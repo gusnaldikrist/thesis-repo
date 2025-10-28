@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      <%= title ? `${title} | Admin Panel | Thesis Repository` : 'Admin Panel | Thesis Repository' %>
+    </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+      integrity="sha384-Mf8A0AK5UF3YvWE0YW9HKTZkxLxJd22TLEVSsSADN8Ox3k31U29Me4Znu+cCSKJ8"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body class="min-h-screen bg-slate-900 text-slate-100 antialiased">
+    <div class="flex min-h-screen">
+      <aside class="hidden w-72 flex-col border-r border-slate-800 bg-slate-950/70 px-6 py-10 lg:flex">
+        <div class="flex items-center gap-3 text-lg font-semibold">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-white">TR</span>
+          <span>Admin Portal</span>
+        </div>
+        <nav class="mt-10 flex flex-1 flex-col gap-1 text-sm font-medium">
+          <a
+            href="/admin/dashboard"
+            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
+            >Dashboard</a
+          >
+          <a
+            href="/admin/faculties"
+            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
+            >Faculties &amp; Departments</a
+          >
+          <a
+            href="/admin/lecturers"
+            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
+            >Lecturers</a
+          >
+          <a
+            href="/admin/users"
+            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
+            >Users</a
+          >
+          <a
+            href="/admin/review"
+            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
+            >Review Queue</a
+          >
+          <a
+            href="/admin/statistics"
+            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
+            >Statistics</a
+          >
+          <a
+            href="/logout"
+            class="nav-link block rounded-md px-3 py-2 text-red-300 transition hover:bg-slate-800/50 hover:text-red-200"
+            >Logout</a
+          >
+        </nav>
+        <p class="text-xs text-slate-500">&copy; <%= new Date().getFullYear() %> Thesis Repository</p>
+      </aside>
+      <div class="flex flex-1 flex-col">
+        <header class="border-b border-slate-800 bg-slate-950/70 backdrop-blur">
+          <div class="flex items-center justify-between px-4 py-4 sm:px-8">
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-md border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:border-slate-500 hover:text-white lg:hidden"
+              x-data="{ open: false }"
+              @click.prevent="open = !open"
+            >
+              <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              Menu
+            </button>
+            <div class="text-right text-sm">
+              <p class="font-semibold text-white"><%= currentUser?.name || currentUser?.username || 'Administrator' %></p>
+              <p class="text-xs text-slate-400">Administrator</p>
+            </div>
+          </div>
+        </header>
+        <main class="flex-1 bg-slate-100 text-slate-900">
+          <div class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8">
+            <%- include('../partials/flash', { flash }) %>
+            <%- body %>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script>
+      document.querySelectorAll('.nav-link').forEach((link) => {
+        if (link.getAttribute('href') === window.location.pathname) {
+          link.classList.add('bg-slate-800/70', 'text-white');
+        }
+      });
+    </script>
+  </body>
+</html>

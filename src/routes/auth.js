@@ -1,0 +1,67 @@
+import { Router } from '../utils/http.js';
+import passport from '../config/passport.js';
+
+const router = Router();
+
+const redirectByRole = (role) => {
+  if (role === 'ADMIN') {
+    return '/admin/dashboard';
+  }
+  if (role === 'STUDENT') {
+    return '/student/dashboard';
+  }
+  return '/';
+};
+
+router.get('/login', (req, res) => {
+  if (req.isAuthenticated && req.isAuthenticated()) {
+    return res.redirect(redirectByRole(req.user.role));
+  }
+
+  return res.render('auth/login', {
+    title: 'Login'
+  });
+});
+
+router.post('/login', (req, res, next) => {
+  passport.authenticate('local', (err, user, info) => {
+    if (err) {
+      return next(err);
+    }
+    if (!user) {
+      if (req.session) {
+        req.session.flash = {
+          error: info?.message || 'Invalid login credentials.'
+        };
+      }
+      return res.redirect('/login');
+    }
+
+    return req.logIn(user, (loginError) => {
+      if (loginError) {
+        return next(loginError);
+      }
+      return res.redirect(redirectByRole(user.role));
+    });
+  })(req, res, next);
+});
+
+router.get('/logout', (req, res, next) => {
+  if (!req.isAuthenticated || !req.isAuthenticated()) {
+    return res.redirect('/login');
+  }
+
+  req.logout((err) => {
+    if (err) {
+      return next(err);
+    }
+    if (req.session) {
+      req.session.flash = {
+        success: 'You have been logged out successfully.'
+      };
+    }
+    return res.redirect('/login');
+  });
+});
+
+export default router;

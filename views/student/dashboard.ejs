@@ -1,0 +1,69 @@
+<section class="space-y-10">
+  <header class="space-y-2">
+    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-indigo-500">Welcome back</p>
+    <h1 class="text-3xl font-bold text-slate-900">Student Dashboard</h1>
+    <p class="text-sm text-slate-600">Track your thesis progress, submission status, and review feedback in one place.</p>
+  </header>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">Submission Status</h2>
+      <p class="mt-2 text-sm text-slate-600">
+        <% if (thesisStatus) { %>
+          Current status: <span class="font-semibold text-indigo-600"><%= thesisStatus %></span>
+        <% } else { %>
+          You have not submitted a thesis yet. Start your submission to begin the review process.
+        <% } %>
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a
+          href="/student/thesis"
+          class="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+        >
+          View Thesis
+        </a>
+        <a
+          href="/student/submit"
+          class="inline-flex items-center gap-2 rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 transition hover:border-indigo-300 hover:bg-indigo-50"
+        >
+          Submit Updates
+        </a>
+      </div>
+    </article>
+
+    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">Advisor &amp; Examiner Team</h2>
+      <ul class="mt-4 space-y-2 text-sm text-slate-600">
+        <% if (advisors && advisors.length) { %>
+          <% advisors.forEach((advisor) => { %>
+            <li class="flex items-center gap-2">
+              <span class="inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+              <%= advisor %>
+            </li>
+          <% }) %>
+        <% } else { %>
+          <li>No advisors assigned yet.</li>
+        <% } %>
+      </ul>
+    </article>
+  </div>
+
+  <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-semibold text-slate-900">Recent Activity</h2>
+    <ul class="mt-4 space-y-3 text-sm text-slate-600">
+      <% if (activities && activities.length) { %>
+        <% activities.forEach((item) => { %>
+          <li class="flex items-start gap-3">
+            <span class="mt-1 inline-flex h-2.5 w-2.5 rounded-full bg-slate-300"></span>
+            <div>
+              <p class="font-medium text-slate-700"><%= item.title %></p>
+              <p class="text-xs text-slate-500"><%= item.timestamp %></p>
+            </div>
+          </li>
+        <% }) %>
+      <% } else { %>
+        <li>No recent updates. Your actions will appear here.</li>
+      <% } %>
+    </ul>
+  </article>
+</section>

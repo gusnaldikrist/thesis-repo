@@ -1,0 +1,24 @@
+<% if (flash && (flash.success || flash.error || flash.warning || flash.info)) { %>
+  <div class="mb-6 space-y-3">
+    <% if (flash.success) { %>
+      <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-700 shadow-sm">
+        <p class="text-sm font-medium"><%= flash.success %></p>
+      </div>
+    <% } %>
+    <% if (flash.error) { %>
+      <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700 shadow-sm">
+        <p class="text-sm font-medium"><%= flash.error %></p>
+      </div>
+    <% } %>
+    <% if (flash.warning) { %>
+      <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-700 shadow-sm">
+        <p class="text-sm font-medium"><%= flash.warning %></p>
+      </div>
+    <% } %>
+    <% if (flash.info) { %>
+      <div class="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sky-700 shadow-sm">
+        <p class="text-sm font-medium"><%= flash.info %></p>
+      </div>
+    <% } %>
+  </div>
+<% } %>

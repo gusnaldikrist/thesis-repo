@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      <%= title ? `${title} | Student Portal | Thesis Repository` : 'Student Portal | Thesis Repository' %>
+    </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+      integrity="sha384-Mf8A0AK5UF3YvWE0YW9HKTZkxLxJd22TLEVSsSADN8Ox3k31U29Me4Znu+cCSKJ8"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+    <div class="flex min-h-screen flex-col">
+      <header class="border-b border-slate-200 bg-white/90 backdrop-blur">
+        <div class="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5">
+          <a href="/" class="flex items-center gap-2 text-lg font-semibold text-indigo-600">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">TR</span>
+            <span class="hidden sm:inline">Student Portal</span>
+          </a>
+          <nav class="flex items-center gap-2 text-sm font-medium text-slate-600">
+            <a
+              href="/student/thesis"
+              class="nav-link rounded-md px-3 py-2 transition hover:bg-indigo-50 hover:text-indigo-600"
+              >My Thesis</a
+            >
+            <% if (!hasSubmittedThesis) { %>
+            <a
+              href="/student/submit"
+              class="nav-link rounded-md px-3 py-2 transition hover:bg-indigo-50 hover:text-indigo-600"
+              >Submit New</a
+            >
+            <% } %>
+            <a
+              href="/logout"
+              class="nav-link rounded-md px-3 py-2 text-red-500 transition hover:bg-red-50 hover:text-red-600"
+              >Logout</a
+            >
+          </nav>
+        </div>
+      </header>
+      <main class="flex-1">
+        <div class="mx-auto w-full max-w-5xl px-4 py-10">
+          <%- include('../partials/flash', { flash }) %>
+          <%- body %>
+        </div>
+      </main>
+      <footer class="border-t border-slate-200 bg-white">
+        <div class="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-6 text-sm text-slate-500">
+          <p>&copy; <%= new Date().getFullYear() %> Thesis Repository System</p>
+          <p class="text-slate-400">Student access</p>
+        </div>
+      </footer>
+    </div>
+    <script>
+      document.querySelectorAll('.nav-link').forEach((link) => {
+        if (link.getAttribute('href') === window.location.pathname) {
+          link.classList.add('bg-indigo-100', 'text-indigo-700');
+        }
+      });
+    </script>
+  </body>
+</html>

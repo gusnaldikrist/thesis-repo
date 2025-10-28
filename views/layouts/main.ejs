@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      <%= title ? `${title} | Thesis Repository` : 'Thesis Repository System' %>
+    </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+      integrity="sha384-Mf8A0AK5UF3YvWE0YW9HKTZkxLxJd22TLEVSsSADN8Ox3k31U29Me4Znu+cCSKJ8"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+    <div class="flex min-h-screen flex-col">
+      <header class="border-b border-slate-200 bg-white/90 backdrop-blur">
+        <div class="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5">
+          <a href="/" class="flex items-center gap-2 text-lg font-semibold text-indigo-600">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">TR</span>
+            <span class="hidden sm:inline">Thesis Repository</span>
+          </a>
+          <nav class="flex items-center gap-6 text-sm font-medium text-slate-600">
+            <a href="/" class="transition hover:text-indigo-600">Home</a>
+            <a href="/browse" class="transition hover:text-indigo-600">Browse</a>
+            <a href="/about" class="transition hover:text-indigo-600">About</a>
+          </nav>
+        </div>
+      </header>
+      <main class="flex-1">
+        <div class="mx-auto w-full max-w-6xl px-4 py-10">
+          <%- include('../partials/flash', { flash }) %>
+          <%- body %>
+        </div>
+      </main>
+      <footer class="border-t border-slate-200 bg-white">
+        <div class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row">
+          <p>&copy; <%= new Date().getFullYear() %> Thesis Repository System. All rights reserved.</p>
+          <p class="flex items-center gap-2">
+            <span class="text-slate-400">Built for academic excellence.</span>
+          </p>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

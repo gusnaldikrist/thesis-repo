@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STUDENT
+}
+
+enum ThesisStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ThesisFileType {
+  COVER
+  CHAPTER_1
+  CHAPTER_2
+  CHAPTER_3
+  CHAPTER_4
+  CHAPTER_5
+  BIBLIOGRAPHY
+  APPENDIX
+  OTHER
+}
+
+enum FileAccessLevel {
+  PUBLIC
+  EMBARGOED
+  RESTRICTED
+}
+
+enum StatisticEventType {
+  VIEW
+  DOWNLOAD
+  METADATA_EXPORT
+}
+
+model Faculty {
+  id          String       @id @default(cuid())
+  name        String
+  nameEn      String?
+  code        String       @unique
+  description String?
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  departments Department[]
+
+  @@map("faculties")
+}
+
+model Department {
+  id         String      @id @default(cuid())
+  faculty    Faculty     @relation(fields: [facultyId], references: [id])
+  facultyId  String
+  name       String
+  nameEn     String?
+  code       String
+  isActive   Boolean     @default(true)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  theses     Thesis[]
+  lecturers  Lecturer[]
+
+  @@index([facultyId])
+  @@unique([facultyId, code])
+  @@map("departments")
+}
+
+model Lecturer {
+  id               String     @id @default(cuid())
+  nidn             String     @unique
+  name             String     /// RIS format: "Last, First"
+  email            String?    @unique
+  department       Department @relation(fields: [departmentId], references: [id])
+  departmentId     String
+  isActive         Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  advisor1Theses   Thesis[]   @relation("Advisor1")
+  advisor2Theses   Thesis[]   @relation("Advisor2")
+  examiner1Theses  Thesis[]   @relation("Examiner1")
+  examiner2Theses  Thesis[]   @relation("Examiner2")
+  examiner3Theses  Thesis[]   @relation("Examiner3")
+
+  @@index([departmentId])
+  @@map("lecturers")
+}
+
+model User {
+  id              String   @id @default(cuid())
+  username        String   @unique
+  password        String
+  role            UserRole
+  name            String
+  email           String?
+  isActive        Boolean  @default(true)
+  lastLogin       DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  submittedTheses Thesis[] @relation("Submitter")
+  reviewedTheses  Thesis[] @relation("Reviewer")
+
+  @@index([role])
+  @@map("users")
+}
+
+model Thesis {
+  id             String       @id @default(cuid())
+  department     Department   @relation(fields: [departmentId], references: [id])
+  departmentId   String
+  submitter      User         @relation("Submitter", fields: [submitterId], references: [id])
+  submitterId    String
+  status         ThesisStatus @default(DRAFT)
+  submittedAt    DateTime     @default(now())
+  reviewedAt     DateTime?
+  reviewer       User?        @relation("Reviewer", fields: [reviewedById], references: [id])
+  reviewedById   String?
+  reviewerNotes  String?
+  title          String
+  titleEn        String?
+  authorName     String
+  studentId      String
+  graduationYear Int?
+  defenseDate    DateTime?
+  abstractId     String?
+  abstractEn     String?
+  keywords       String?
+  keywordsEn     String?
+  advisor1       Lecturer?    @relation("Advisor1", fields: [advisor1Id], references: [id])
+  advisor1Id     String?
+  advisor2       Lecturer?    @relation("Advisor2", fields: [advisor2Id], references: [id])
+  advisor2Id     String?
+  examiner1      Lecturer?    @relation("Examiner1", fields: [examiner1Id], references: [id])
+  examiner1Id    String?
+  examiner2      Lecturer?    @relation("Examiner2", fields: [examiner2Id], references: [id])
+  examiner2Id    String?
+  examiner3      Lecturer?    @relation("Examiner3", fields: [examiner3Id], references: [id])
+  examiner3Id    String?
+  viewCount      Int          @default(0)
+  downloadCount  Int          @default(0)
+  publishedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  files          ThesisFile[]
+  statistics     StatisticsLog[]
+
+  @@index([departmentId])
+  @@index([submitterId])
+  @@index([reviewedById])
+  @@index([advisor1Id])
+  @@index([advisor2Id])
+  @@index([examiner1Id])
+  @@index([examiner2Id])
+  @@index([examiner3Id])
+  @@index([status])
+  @@index([graduationYear])
+  @@index([publishedAt])
+  @@map("theses")
+}
+
+model ThesisFile {
+  id                String          @id @default(cuid())
+  thesis            Thesis          @relation(fields: [thesisId], references: [id])
+  thesisId          String
+  fileType          ThesisFileType
+  filename          String
+  originalFilename  String
+  filePath          String
+  fileSize          Int
+  mimeType          String
+  checksum          String?
+  accessLevel       FileAccessLevel @default(PUBLIC)
+  embargoUntil      DateTime?
+  embargoReason     String?
+  downloadCount     Int             @default(0)
+  sequenceOrder     Int             @default(0)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  statisticsLogs    StatisticsLog[] @relation("FileStatistics")
+
+  @@index([thesisId])
+  @@index([fileType])
+  @@index([accessLevel])
+  @@map("thesis_files")
+}
+
+model StatisticsLog {
+  id        String             @id @default(cuid())
+  thesis    Thesis             @relation(fields: [thesisId], references: [id])
+  thesisId  String
+  file      ThesisFile?        @relation("FileStatistics", fields: [fileId], references: [id])
+  fileId    String?
+  eventType StatisticEventType
+  ipHash    String?
+  userAgent String?
+  referer   String?
+  createdAt DateTime           @default(now())
+
+  @@index([thesisId])
+  @@index([fileId])
+  @@index([createdAt])
+  @@index([eventType])
+  @@map("statistics_logs")
+}
+
+model SystemSetting {
+  id           String   @id @default(cuid())
+  settingKey   String   @unique
+  settingValue String
+  settingType  String
+  description  String?
+  updatedAt    DateTime @default(now())
+
+  @@map("system_settings")
+}
