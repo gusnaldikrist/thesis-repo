@@ -7,6 +7,7 @@ import authRoutes from './routes/auth.js';
 import adminRoutes from './routes/admin.js';
 import dashboardRoutes from './routes/dashboard.js';
 import layoutMiddleware from './middleware/layout.js';
+import methodOverride from './middleware/methodOverride.js';
 
 const sessionModule = await optionalDefaultImport('express-session', () => import('./utils/stubs/expressSession.js'));
 
@@ -25,6 +26,9 @@ app.use(serveStatic(path.join(__dirname, '..', 'public')));
 // Body parsers
 app.use(json());
 app.use(urlencoded({ extended: true }));
+
+// Method override to support PUT and DELETE via forms
+app.use(methodOverride());
 
 // Session configuration (in-memory store for development)
 app.use(
