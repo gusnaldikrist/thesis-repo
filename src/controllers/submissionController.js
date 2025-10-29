@@ -227,6 +227,31 @@ const validateDraftPayload = (payload, currentYear, stage = 1) => {
   };
 };
 
+const buildThesisData = (payload, user, stage, computed = {}) => {
+  const includeStep2 = stage >= 2;
+  const includeStep3 = stage >= 3;
+
+  return {
+    title: enforceMaxLength(payload.title, 500),
+    titleEn: enforceMaxLength(payload.titleEn, 500) || null,
+    authorName: user?.name || user?.username || '',
+    studentId: sanitize(payload.studentId),
+    departmentId: sanitize(payload.departmentId),
+    graduationYear: computed.graduationYear,
+    defenseDate: computed.defenseDate,
+    abstractId: includeStep2 ? enforceMaxLength(payload.abstractId, 2000) : null,
+    abstractEn: includeStep2 ? enforceMaxLength(payload.abstractEn, 2000) : null,
+    keywords: includeStep2 ? enforceMaxLength(payload.keywords, 500) : null,
+    keywordsEn: includeStep2 ? enforceMaxLength(payload.keywordsEn, 500) || null : null,
+    advisor1Id: includeStep3 ? computed.advisor1Id : null,
+    advisor2Id: includeStep3 ? computed.advisor2Id : null,
+    examiner1Id: includeStep3 ? computed.examiner1Id : null,
+    examiner2Id: includeStep3 ? computed.examiner2Id : null,
+    examiner3Id: includeStep3 ? computed.examiner3Id : null,
+    submitterId: user?.id || null
+  };
+};
+
 const mapDepartmentGroups = (faculties = []) =>
   faculties.map((faculty) => ({
     id: faculty.id,
@@ -285,6 +310,53 @@ const normalizeStoredPath = (absolutePath) => {
   if (!absolutePath) return '';
   const relative = path.relative(process.cwd(), absolutePath);
   return relative.split(path.sep).join('/');
+};
+
+const ensureFileOnDisk = async (absolutePath) => {
+  try {
+    await fs.promises.access(absolutePath, fs.constants.F_OK);
+    return true;
+  } catch (error) {
+    return false;
+  }
+};
+
+const moveFileToPermanentStorage = async (file, thesisId) => {
+  if (!file?.filePath) {
+    return null;
+  }
+
+  const currentAbsolutePath = path.resolve(file.filePath);
+  const exists = await ensureFileOnDisk(currentAbsolutePath);
+  if (!exists) {
+    const definition = FILE_DEFINITION_MAP[file.fileType];
+    const label = definition?.label || file.fileType;
+    const error = new Error(`Missing source file for ${label}`);
+    error.code = 'FILE_MISSING';
+    error.fileType = file.fileType;
+    return Promise.reject(error);
+  }
+
+  const permanentDir = path.resolve('public', 'uploads', 'theses', String(thesisId));
+  await fs.promises.mkdir(permanentDir, { recursive: true });
+
+  const destinationPath = path.join(permanentDir, path.basename(file.filePath));
+
+  if (currentAbsolutePath !== destinationPath) {
+    try {
+      await fs.promises.unlink(destinationPath);
+    } catch (error) {
+      // ignore when destination does not exist
+    }
+    await fs.promises.rename(currentAbsolutePath, destinationPath);
+  }
+
+  const checksum = await calculateChecksum(destinationPath);
+
+  return {
+    filePath: normalizeStoredPath(destinationPath),
+    checksum
+  };
 };
 
 export const uploadFile = async (req, res) => {
@@ -573,28 +645,17 @@ export const storeDraft = async (req, res) => {
     return res.status(422).json({ success: false, errors });
   }
 
-  const includeStep2 = stage >= 2;
-  const includeStep3 = stage >= 3;
-
   const data = {
-    title: enforceMaxLength(req.body.title, 500),
-    titleEn: enforceMaxLength(req.body.titleEn, 500) || null,
-    authorName: req.user?.name || req.user?.username || '',
-    studentId: sanitize(req.body.studentId),
-    departmentId: sanitize(req.body.departmentId),
-    graduationYear,
-    defenseDate,
-    abstractId: includeStep2 ? enforceMaxLength(req.body.abstractId, 2000) : null,
-    abstractEn: includeStep2 ? enforceMaxLength(req.body.abstractEn, 2000) : null,
-    keywords: includeStep2 ? enforceMaxLength(req.body.keywords, 500) : null,
-    keywordsEn: includeStep2 ? enforceMaxLength(req.body.keywordsEn, 500) || null : null,
-    advisor1Id: includeStep3 ? advisor1Id : null,
-    advisor2Id: includeStep3 ? advisor2Id : null,
-    examiner1Id: includeStep3 ? examiner1Id : null,
-    examiner2Id: includeStep3 ? examiner2Id : null,
-    examiner3Id: includeStep3 ? examiner3Id : null,
-    status: 'DRAFT',
-    submitterId: studentId
+    ...buildThesisData(req.body, req.user, stage, {
+      defenseDate,
+      graduationYear,
+      advisor1Id,
+      advisor2Id,
+      examiner1Id,
+      examiner2Id,
+      examiner3Id
+    }),
+    status: 'DRAFT'
   };
 
   try {
@@ -634,10 +695,200 @@ export const storeDraft = async (req, res) => {
   }
 };
 
+export const submit = async (req, res) => {
+  const studentId = req.user?.id;
+  if (!studentId) {
+    return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
+
+  const intent = String(req.body?.intent || '').toLowerCase() === 'submit' ? 'submit' : 'draft';
+  const now = new Date();
+  const {
+    errors,
+    defenseDate,
+    graduationYear,
+    advisor1Id,
+    advisor2Id,
+    examiner1Id,
+    examiner2Id,
+    examiner3Id
+  } = validateDraftPayload(req.body || {}, now.getFullYear(), 5);
+
+  if (Object.keys(errors).length > 0) {
+    return res.status(422).json({
+      success: false,
+      message: 'Please review the highlighted fields before continuing.',
+      errors,
+      redirectStep: 1
+    });
+  }
+
+  try {
+    const thesis = await prisma.thesis.findFirst({
+      where: { submitterId: studentId },
+      orderBy: { updatedAt: 'desc' },
+      include: { files: true }
+    });
+
+    if (!thesis && intent === 'submit') {
+      return res.status(409).json({
+        success: false,
+        message: 'Save your draft before submitting for review.',
+        redirectStep: 1
+      });
+    }
+
+    if (thesis && thesis.status !== 'DRAFT') {
+      return res.status(423).json({
+        success: false,
+        message: 'Submission is locked because it has already been submitted.'
+      });
+    }
+
+    const data = buildThesisData(req.body, req.user, 5, {
+      defenseDate,
+      graduationYear,
+      advisor1Id,
+      advisor2Id,
+      examiner1Id,
+      examiner2Id,
+      examiner3Id
+    });
+
+    if (!thesis) {
+      await prisma.thesis.create({
+        data: {
+          ...data,
+          status: 'DRAFT'
+        }
+      });
+
+      if (req.session) {
+        req.session.flash = {
+          success: 'Draft saved successfully.'
+        };
+      }
+
+      return res.json({ success: true, redirect: '/student/dashboard' });
+    }
+
+    if (intent === 'draft') {
+      await prisma.thesis.update({
+        where: { id: thesis.id },
+        data: {
+          ...data,
+          status: 'DRAFT',
+          submittedAt: null,
+          reviewedAt: null,
+          reviewedBy: null
+        }
+      });
+
+      if (req.session) {
+        req.session.flash = {
+          success: 'Draft saved successfully.'
+        };
+      }
+
+      return res.json({ success: true, redirect: '/student/dashboard' });
+    }
+
+    const requiredDefinitions = FILE_DEFINITIONS.filter((definition) => definition.required);
+    const missingFiles = requiredDefinitions.filter(
+      (definition) => !thesis.files?.some((file) => file.fileType === definition.type)
+    );
+
+    if (missingFiles.length > 0) {
+      const fileErrors = {};
+      missingFiles.forEach((definition) => {
+        fileErrors[definition.type] = `${definition.label} is required.`;
+      });
+
+      return res.status(422).json({
+        success: false,
+        message: 'Please upload all required files before submitting.',
+        fileErrors,
+        redirectStep: 4
+      });
+    }
+
+    const fileUpdates = [];
+    for (const file of thesis.files) {
+      try {
+        const movement = await moveFileToPermanentStorage(file, thesis.id);
+        if (movement) {
+          fileUpdates.push({
+            id: file.id,
+            data: {
+              filePath: movement.filePath,
+              checksum: movement.checksum,
+              accessLevel: 'PUBLIC',
+              sequenceOrder: FILE_DEFINITION_MAP[file.fileType]?.sequence || file.sequenceOrder || 0
+            }
+          });
+        }
+      } catch (fileError) {
+        if (fileError?.code === 'FILE_MISSING') {
+          return res.status(422).json({
+            success: false,
+            message: 'One or more uploaded files are no longer available. Please re-upload them before submitting.',
+            fileErrors: {
+              [fileError.fileType]: 'File not found. Please upload the file again.'
+            },
+            redirectStep: 4
+          });
+        }
+
+        throw fileError;
+      }
+    }
+
+    await prisma.$transaction(async (transaction) => {
+      await transaction.thesis.update({
+        where: { id: thesis.id },
+        data: {
+          ...data,
+          status: 'PENDING',
+          submittedAt: now,
+          reviewedAt: null,
+          reviewedBy: null
+        }
+      });
+
+      await Promise.all(
+        fileUpdates.map((update) =>
+          transaction.thesisFile.update({
+            where: { id: update.id },
+            data: update.data
+          })
+        )
+      );
+    });
+
+    if (req.session) {
+      req.session.flash = {
+        success: 'Your thesis has been submitted for review.'
+      };
+    }
+
+    return res.json({ success: true, redirect: '/student/dashboard' });
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database client is unavailable in this environment.'
+      });
+    }
+
+    return res.status(500).json({ success: false, message: 'Failed to submit thesis.' });
+  }
+};
+
 export default {
   create,
   getDraft,
   storeDraft,
   uploadFile,
-  deleteFile
+  deleteFile,
+  submit
 };

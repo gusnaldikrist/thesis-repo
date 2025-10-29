@@ -10,6 +10,7 @@ router.get('/student/dashboard', requireStudent, studentController.dashboard);
 router.get('/student/submit', requireStudent, submissionController.create);
 router.get('/student/submit/draft', requireStudent, submissionController.getDraft);
 router.post('/student/submit/draft', requireStudent, submissionController.storeDraft);
+router.post('/student/submit', requireStudent, submissionController.submit);
 router.post(
   '/student/submit/files/:fileType',
   requireStudent,
