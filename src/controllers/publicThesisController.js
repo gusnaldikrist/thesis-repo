@@ -7,6 +7,7 @@ import { generateRIS } from '../services/risExporter.js';
 import {
   logView,
   logFileView,
+  logDownload,
   logMetadataExport,
   isPrismaUnavailable
 } from '../services/statsService.js';
@@ -99,8 +100,36 @@ const resolvePublicFilePath = (storedPath) => {
   return absolute;
 };
 
+const sanitizeFilename = (value, fallback = 'thesis.pdf') => {
+  if (!value) {
+    return fallback;
+  }
+
+  return String(value)
+    .replace(/[\r\n\t\\/]+/g, '_')
+    .replace(/\s+/g, ' ')
+    .replace(/"/g, '')
+    .trim()
+    .slice(0, 180) || fallback;
+};
+
+const renderErrorResponse = (res, { statusCode = 403, title, message }) => {
+  if (typeof res.render === 'function') {
+    return res.status(statusCode).render('error', {
+      statusCode,
+      title: title || 'Access Denied',
+      message: message || 'You do not have permission to access this resource.'
+    });
+  }
+
+  return res
+    .status(statusCode)
+    .send(message || title || 'You do not have permission to access this resource.');
+};
+
 const buildPublicFile = (file, options = {}) => {
-  const { thesisId } = options;
+  const { thesisId, currentUser } = options;
+  const isAdmin = currentUser?.role === 'ADMIN';
   const definition = getThesisFileDefinition(file.fileType) || {};
   const embargoUntilDate = file.embargoUntil ? new Date(file.embargoUntil) : null;
   const embargoUntilLabel = embargoUntilDate ? formatDate(embargoUntilDate) : null;
@@ -144,6 +173,11 @@ const buildPublicFile = (file, options = {}) => {
   })();
 
   const url = toPublicPath(file.filePath);
+  const adminOverrideDownload = isAdmin && file.accessLevel === 'RESTRICTED';
+  const previewAllowed =
+    accessMeta.status === 'PUBLIC' ||
+    accessMeta.status === 'EMBARGOED_EXPIRED' ||
+    (file.accessLevel === 'RESTRICTED' && adminOverrideDownload);
 
   return {
     id: file.id,
@@ -171,12 +205,16 @@ const buildPublicFile = (file, options = {}) => {
     })(),
     accessLevel: file.accessLevel,
     embargoUntil: embargoUntilLabel,
+    embargoUntilRaw: embargoUntilDate ? embargoUntilDate.toISOString() : null,
     embargoReason: file.embargoReason || null,
+    downloadCount: safeNumber(file.downloadCount),
     publicAccess: accessMeta,
-    publicDownloadAvailable: Boolean(accessMeta?.canDownload),
+    publicDownloadAvailable: Boolean(accessMeta?.canDownload || adminOverrideDownload),
+    publicPreviewAvailable: Boolean(previewAllowed),
+    adminDownloadOverride: adminOverrideDownload,
     url,
-    downloadUrl: url,
-    previewUrl: thesisId ? `/thesis/${thesisId}/files/${file.id}/preview` : null
+    downloadUrl: thesisId ? `/thesis/${thesisId}/files/${file.id}/download` : url,
+    previewUrl: thesisId && previewAllowed ? `/thesis/${thesisId}/files/${file.id}/preview` : null
   };
 };
 
@@ -310,13 +348,22 @@ const buildShareLinks = (url, thesis) => {
 };
 
 const formatThesis = (thesis, options = {}) => {
-  const { baseUrl } = options;
+  const { baseUrl, currentUser } = options;
   const slug = createSlug(thesis.title) || thesis.id;
   const canonicalUrl = baseUrl ? `${baseUrl}/thesis/${thesis.id}/${slug}` : `/thesis/${thesis.id}/${slug}`;
 
   const files = Array.isArray(thesis.files)
-    ? thesis.files.map((file) => buildPublicFile(file, { thesisId: thesis.id }))
+    ? thesis.files.map((file) => buildPublicFile(file, { thesisId: thesis.id, currentUser }))
     : [];
+  let mostDownloadedFileId = null;
+  let highestDownloadCount = -1;
+
+  files.forEach((file) => {
+    if (typeof file.downloadCount === 'number' && file.downloadCount > highestDownloadCount) {
+      highestDownloadCount = file.downloadCount;
+      mostDownloadedFileId = file.id;
+    }
+  });
   const keywords = parseKeywords(thesis.keywords).map((keyword) => ({
     label: keyword,
     href: `/search?q=${encodeURIComponent(keyword)}`
@@ -327,7 +374,9 @@ const formatThesis = (thesis, options = {}) => {
   }));
 
   const committee = buildCommittee(thesis);
-  const downloadCount = sumDownloadCount(thesis.files);
+  const downloadCount = safeNumber(
+    typeof thesis.downloadCount === 'number' ? thesis.downloadCount : sumDownloadCount(thesis.files)
+  );
 
   return {
     thesis: {
@@ -350,6 +399,7 @@ const formatThesis = (thesis, options = {}) => {
       committee,
       viewCount: safeNumber(thesis.viewCount),
       downloadCount,
+      mostDownloadedFileId,
       canonicalUrl,
       shareLinks: buildShareLinks(canonicalUrl, thesis),
       citation: buildCitation(thesis, canonicalUrl),
@@ -395,7 +445,7 @@ export const show = async (req, res, next) => {
     }
 
     const baseUrl = getBaseUrl(req);
-    const { thesis: formattedThesis, meta } = formatThesis(thesis, { baseUrl });
+    const { thesis: formattedThesis, meta } = formatThesis(thesis, { baseUrl, currentUser: req.user });
 
     if (req.params?.slug && req.params.slug !== formattedThesis.slug) {
       return res.redirect(301, `/thesis/${thesis.id}/${formattedThesis.slug}`);
@@ -514,6 +564,181 @@ const shouldLogPreview = (req) => {
   }
 
   return /^bytes=0-/i.test(rangeHeader);
+};
+
+export const download = async (req, res, next) => {
+  const thesisId = req.params?.id;
+  const fileId = req.params?.fileId;
+
+  if (!thesisId || !fileId) {
+    return renderErrorResponse(res, {
+      statusCode: 404,
+      title: 'File Not Found',
+      message: 'The requested file could not be located.'
+    });
+  }
+
+  if (typeof prisma?.thesisFile?.findFirst !== 'function') {
+    return renderErrorResponse(res, {
+      statusCode: 503,
+      title: 'Service Unavailable',
+      message: 'Database client is unavailable; downloads are temporarily disabled.'
+    });
+  }
+
+  try {
+    const file = await prisma.thesisFile.findFirst({
+      where: { id: fileId, thesisId },
+      include: {
+        thesis: {
+          select: {
+            id: true,
+            status: true
+          }
+        }
+      }
+    });
+
+    if (!file || !file.thesis) {
+      return renderErrorResponse(res, {
+        statusCode: 404,
+        title: 'File Not Found',
+        message: 'The requested file could not be located.'
+      });
+    }
+
+    if (file.thesis.status !== 'APPROVED') {
+      return renderErrorResponse(res, {
+        statusCode: 404,
+        title: 'File Not Found',
+        message: 'The requested file could not be located.'
+      });
+    }
+
+    const isAdmin = req.user?.role === 'ADMIN';
+    const embargoUntilDate = file.embargoUntil ? new Date(file.embargoUntil) : null;
+    const embargoActive =
+      file.accessLevel === 'EMBARGOED' && embargoUntilDate ? embargoUntilDate > new Date() : false;
+
+    if (file.accessLevel === 'RESTRICTED' && !isAdmin) {
+      return renderErrorResponse(res, {
+        statusCode: 403,
+        title: 'Access Restricted',
+        message: 'Access to this file is restricted.'
+      });
+    }
+
+    if (embargoActive) {
+      const embargoLabel = embargoUntilDate ? formatDate(embargoUntilDate) : null;
+      const reason = file.embargoReason ? ` Reason: ${file.embargoReason}` : '';
+      return renderErrorResponse(res, {
+        statusCode: 403,
+        title: 'File Embargoed',
+        message: `This file is embargoed${embargoLabel ? ` until ${embargoLabel}` : ''}.${reason}`.trim()
+      });
+    }
+
+    if (!['PUBLIC', 'EMBARGOED', 'RESTRICTED'].includes(file.accessLevel)) {
+      return renderErrorResponse(res, {
+        statusCode: 403,
+        title: 'Access Restricted',
+        message: 'Downloads are not available for this file.'
+      });
+    }
+
+    let absolutePath;
+    try {
+      absolutePath = resolvePublicFilePath(file.filePath);
+    } catch (pathError) {
+      if (pathError.code === 'INVALID_PATH') {
+        return renderErrorResponse(res, {
+          statusCode: 404,
+          title: 'File Not Found',
+          message: 'The requested file could not be located.'
+        });
+      }
+      throw pathError;
+    }
+
+    if (!absolutePath) {
+      return renderErrorResponse(res, {
+        statusCode: 404,
+        title: 'File Not Found',
+        message: 'The requested file could not be located.'
+      });
+    }
+
+    let fileStats;
+    try {
+      fileStats = await fs.promises.stat(absolutePath);
+    } catch (statError) {
+      if (statError.code === 'ENOENT') {
+        return renderErrorResponse(res, {
+          statusCode: 404,
+          title: 'File Not Found',
+          message: 'The requested file could not be located.'
+        });
+      }
+      throw statError;
+    }
+
+    const filename = sanitizeFilename(
+      file.originalFilename || file.filename || `${file.fileType || 'thesis-file'}.pdf`
+    );
+
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Length': fileStats.size
+    });
+
+    const stream = fs.createReadStream(absolutePath);
+
+    const logDownloadOnce = () => {
+      res.removeListener('finish', logDownloadOnce);
+      if (res.statusCode >= 200 && res.statusCode < 400) {
+        Promise.resolve(logDownload(thesisId, fileId, req)).catch((logError) => {
+          if (!isPrismaUnavailable(logError)) {
+            // eslint-disable-next-line no-console
+            console.warn('Failed to log download event', logError);
+          }
+        });
+      }
+    };
+
+    res.on('finish', logDownloadOnce);
+    res.on('close', () => {
+      stream.destroy();
+    });
+    stream.on('error', (streamError) => {
+      res.removeListener('finish', logDownloadOnce);
+      if (!res.headersSent) {
+        res.status(500).send('Error downloading file');
+      }
+      next(streamError);
+    });
+
+    stream.pipe(res);
+    return null;
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return renderErrorResponse(res, {
+        statusCode: 503,
+        title: 'Service Unavailable',
+        message: 'Database client is unavailable; downloads are temporarily disabled.'
+      });
+    }
+
+    if (error.code === 'INVALID_PATH') {
+      return renderErrorResponse(res, {
+        statusCode: 404,
+        title: 'File Not Found',
+        message: 'The requested file could not be located.'
+      });
+    }
+
+    return next(error);
+  }
 };
 
 export const preview = async (req, res, next) => {
@@ -650,5 +875,6 @@ export const preview = async (req, res, next) => {
 export default {
   show,
   preview,
+  download,
   exportRis
 };
