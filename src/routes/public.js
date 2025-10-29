@@ -6,6 +6,9 @@ import searchController from '../controllers/searchController.js';
 const router = Router();
 
 router.get('/', publicController.index);
+router.get('/browse/faculties', publicController.browseFaculties);
+router.get('/browse/faculties/:id', publicController.facultyDetail);
+router.get('/browse/departments/:id', publicController.departmentDetail);
 router.get('/search', searchController.search);
 router.get('/theses/:id', publicThesisController.show);
 

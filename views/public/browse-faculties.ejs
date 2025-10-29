@@ -1,0 +1,98 @@
+<%
+  const hasFaculties = Array.isArray(faculties) && faculties.length > 0;
+%>
+
+<div class="space-y-10">
+  <section class="rounded-3xl bg-gradient-to-r from-sky-500 via-indigo-500 to-indigo-600 p-8 text-white shadow-xl">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <div class="space-y-2">
+        <p class="text-sm uppercase tracking-widest text-indigo-200">Browse Repository</p>
+        <h1 class="text-3xl font-bold lg:text-4xl">Faculties &amp; Schools</h1>
+        <p class="max-w-3xl text-sm text-indigo-100">
+          Explore academic works by faculty. Select a faculty to discover its departments and published theses.
+        </p>
+      </div>
+      <div class="grid gap-4 text-sm">
+        <div class="rounded-2xl bg-white/10 px-6 py-4 text-indigo-50">
+          <p class="text-xs uppercase tracking-wide text-indigo-200">Faculties</p>
+          <p class="text-2xl font-semibold"><%= faculties.length %></p>
+        </div>
+        <div class="rounded-2xl bg-white/10 px-6 py-4 text-indigo-50">
+          <p class="text-xs uppercase tracking-wide text-indigo-200">Status</p>
+          <p class="text-2xl font-semibold"><%= offline ? 'Offline mode' : 'Live data' %></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <% if (offline) { %>
+    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-700">
+      <div class="flex items-start gap-3">
+        <i data-lucide="alert-triangle" class="mt-1 h-5 w-5" aria-hidden="true"></i>
+        <div>
+          <p class="font-semibold">Offline mode</p>
+          <p class="text-sm">Database connectivity is unavailable. Faculty data may be incomplete.</p>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (!hasFaculties) { %>
+    <div class="rounded-3xl border border-dashed border-slate-200 bg-white p-12 text-center text-slate-500">
+      <i data-lucide="layers" class="mx-auto mb-4 h-12 w-12 text-slate-300" aria-hidden="true"></i>
+      <p class="text-lg font-semibold text-slate-800">No faculties available</p>
+      <p class="mt-2 text-sm">Please check again later as new faculties are published.</p>
+    </div>
+  <% } else { %>
+    <section class="space-y-6">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-900">Browse all faculties</h2>
+          <p class="text-sm text-slate-500">Alphabetically sorted for easy exploration.</p>
+        </div>
+        <p class="text-sm text-slate-500">Showing <%= faculties.length %> faculties</p>
+      </div>
+      <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <% faculties.forEach((faculty) => { %>
+          <article class="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg">
+            <div class="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-indigo-100 opacity-50 transition group-hover:scale-110"></div>
+            <div class="relative flex flex-col gap-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-indigo-400">Faculty</p>
+                <h3 class="text-2xl font-semibold text-slate-900"><%= faculty.name %></h3>
+                <% if (faculty.nameEn) { %>
+                  <p class="text-sm text-slate-500"><%= faculty.nameEn %></p>
+                <% } %>
+              </div>
+              <dl class="grid grid-cols-2 gap-4 text-sm">
+                <div class="rounded-2xl bg-slate-50 p-4">
+                  <dt class="text-xs uppercase tracking-wide text-slate-400">Departments</dt>
+                  <dd class="mt-1 text-lg font-semibold text-slate-900"><%= faculty.departmentCount %></dd>
+                </div>
+                <div class="rounded-2xl bg-indigo-50 p-4">
+                  <dt class="text-xs uppercase tracking-wide text-indigo-400">Theses</dt>
+                  <dd class="mt-1 text-lg font-semibold text-indigo-700"><%= faculty.thesisCountLabel %></dd>
+                </div>
+              </dl>
+              <a
+                href="<%= faculty.href %>"
+                class="inline-flex items-center gap-2 self-start rounded-2xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+              >
+                <span>View departments</span>
+                <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </section>
+  <% } %>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  });
+</script>
