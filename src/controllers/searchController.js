@@ -1,0 +1,606 @@
+import prisma from '../config/database.js';
+import { optionalImport } from '../utils/moduleLoader.js';
+
+const PAGE_SIZE = 20;
+const DEFAULT_SORT = 'relevance';
+const SORT_OPTIONS = new Set(['relevance', 'newest', 'oldest', 'title', 'views']);
+const SORT_SELECT_OPTIONS = [
+  { value: 'relevance', label: 'Relevance' },
+  { value: 'newest', label: 'Newest First' },
+  { value: 'oldest', label: 'Oldest First' },
+  { value: 'title', label: 'Title A-Z' },
+  { value: 'views', label: 'Most Viewed' },
+];
+
+let prismaNamespace = null;
+try {
+  const prismaModule = await optionalImport('@prisma/client');
+  prismaNamespace = prismaModule?.Prisma ?? prismaModule?.default?.Prisma ?? null;
+} catch (error) {
+  prismaNamespace = null;
+}
+
+const prismaSql = prismaNamespace?.sql ?? null;
+const prismaJoin = prismaNamespace?.join ?? null;
+const prismaRaw = prismaNamespace?.raw ?? null;
+
+const isPrismaUnavailable = (error) =>
+  typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
+
+const parsePage = (value) => {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+};
+
+const parseSort = (value) => {
+  if (!value) return DEFAULT_SORT;
+  return SORT_OPTIONS.has(value) ? value : DEFAULT_SORT;
+};
+
+const ensureArrayParam = (value) => {
+  if (!value) return [];
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item)).filter(Boolean);
+  }
+  if (typeof value === 'string') {
+    if (value.includes(',')) {
+      return value
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+    return [value];
+  }
+  return [];
+};
+
+const parseYear = (value) => {
+  if (!value) return null;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+const trimQuery = (value) => (typeof value === 'string' ? value.trim() : '');
+
+const shouldUsePostgres = () => {
+  const provider = process.env.DATABASE_PROVIDER?.toLowerCase();
+  if (provider) {
+    if (provider.includes('postgres')) return true;
+    if (provider.includes('mysql')) return false;
+  }
+  const url = process.env.DATABASE_URL?.toLowerCase();
+  if (!url) return false;
+  return url.startsWith('postgres');
+};
+
+const escapeRegExp = (term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const escapeHtml = (value) => {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
+const buildSearchTerms = (query) => {
+  if (!query) return [];
+  const parts = query
+    .split(/[\s]+/)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 1);
+  return Array.from(new Set(parts.map((part) => part.toLowerCase())));
+};
+
+const highlightText = (text, terms) => {
+  if (!text) return '';
+  const escaped = escapeHtml(text);
+  if (!terms.length) return escaped;
+  const pattern = new RegExp(`(${terms.map(escapeRegExp).join('|')})`, 'gi');
+  return escaped.replace(pattern, (match) => `<mark class="rounded bg-yellow-200 px-1 text-slate-900">${match}</mark>`);
+};
+
+const createSnippet = (text, terms) => {
+  if (!text) return '';
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+
+  if (!terms.length) {
+    return clean.slice(0, 200) + (clean.length > 200 ? '…' : '');
+  }
+
+  const lower = clean.toLowerCase();
+  let index = -1;
+  for (const term of terms) {
+    index = lower.indexOf(term);
+    if (index !== -1) break;
+  }
+
+  if (index === -1) {
+    return clean.slice(0, 200) + (clean.length > 200 ? '…' : '');
+  }
+
+  const start = Math.max(0, index - 80);
+  const end = Math.min(clean.length, start + 220);
+  const prefix = start > 0 ? '…' : '';
+  const suffix = end < clean.length ? '…' : '';
+  return `${prefix}${clean.slice(start, end)}${suffix}`;
+};
+
+const formatNumber = (value) => {
+  const numeric = Number(value) || 0;
+  try {
+    return numeric.toLocaleString('en-US');
+  } catch (error) {
+    return String(numeric);
+  }
+};
+
+const formatDate = (value) => {
+  if (!value) return null;
+  try {
+    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value));
+  } catch (error) {
+    return null;
+  }
+};
+
+const buildKeywordTags = (primaryKeywords, secondaryKeywords, terms) => {
+  const tags = [];
+  const seen = new Set();
+
+  const appendKeywords = (value) => {
+    if (!value) return;
+    value
+      .split(',')
+      .map((keyword) => keyword.trim())
+      .filter(Boolean)
+      .forEach((keyword) => {
+        const key = keyword.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        tags.push({
+          label: keyword,
+          highlighted: highlightText(keyword, terms),
+        });
+      });
+  };
+
+  appendKeywords(primaryKeywords);
+  appendKeywords(secondaryKeywords);
+
+  return tags;
+};
+
+const joinConditionsWithAnd = (conditions) => {
+  if (!conditions.length) {
+    return prismaSql``;
+  }
+
+  if (prismaJoin && prismaRaw) {
+    return prismaJoin(conditions, prismaRaw` AND `);
+  }
+
+  let combined = conditions[0];
+  for (let index = 1; index < conditions.length; index += 1) {
+    combined = prismaSql`${combined} AND ${conditions[index]}`;
+  }
+  return combined;
+};
+
+const decorateResults = (rows, terms) =>
+  rows.map((item) => {
+    const snippet = createSnippet(
+      item.abstractId || item.abstract_id || item.abstractEn || item.abstract_en || '',
+      terms
+    );
+    const resolvedTitle = item.title ?? item.title_en ?? item.titleEn ?? '';
+    const departmentName = item.departmentName ?? item.department_name ?? item.department?.name ?? null;
+    const facultyName = item.facultyName ?? item.faculty_name ?? item.department?.faculty?.name ?? null;
+
+    return {
+      id: item.id,
+      title: resolvedTitle,
+      highlightedTitle: highlightText(resolvedTitle, terms),
+      author: item.authorName ?? item.author_name ?? item.submitter?.name ?? item.submitter?.username ?? 'Unknown Student',
+      year: item.graduationYear ?? item.graduation_year ?? null,
+      departmentName,
+      facultyName,
+      snippetHtml: highlightText(snippet, terms),
+      keywords: buildKeywordTags(item.keywords ?? '', item.keywordsEn ?? item.keywords_en ?? '', terms),
+      viewCountLabel: formatNumber(item.viewCount ?? item.view_count ?? 0),
+      downloadCountLabel: formatNumber(item.downloadCount ?? item.download_count ?? 0),
+      detailUrl: `/theses/${item.id}`,
+      publishedLabel: formatDate(item.publishedAt ?? item.published_at ?? null),
+    };
+  });
+
+const buildPagination = (currentPage, totalPages) => {
+  if (totalPages <= 1) return [];
+  const maxButtons = 7;
+  const pages = [];
+  let start = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+  let end = start + maxButtons - 1;
+  if (end > totalPages) {
+    end = totalPages;
+    start = Math.max(1, end - maxButtons + 1);
+  }
+  for (let page = start; page <= end; page += 1) {
+    pages.push(page);
+  }
+  return pages;
+};
+
+const buildActiveFilters = (faculties, facultyIds, departmentIds, year) => {
+  const active = [];
+  const facultyMap = new Map();
+  const departmentMap = new Map();
+
+  faculties.forEach((faculty) => {
+    facultyMap.set(faculty.id, faculty.name);
+    faculty.departments?.forEach((department) => {
+      departmentMap.set(department.id, { name: department.name, facultyName: faculty.name });
+    });
+  });
+
+  facultyIds.forEach((id) => {
+    if (facultyMap.has(id)) {
+      active.push({ type: 'faculty', id, label: facultyMap.get(id) });
+    }
+  });
+
+  departmentIds.forEach((id) => {
+    if (departmentMap.has(id)) {
+      const department = departmentMap.get(id);
+      active.push({ type: 'department', id, label: `${department.name} (${department.facultyName})` });
+    }
+  });
+
+  if (year) {
+    active.push({ type: 'year', id: String(year), label: `Graduation Year ${year}` });
+  }
+
+  return active;
+};
+
+const normalizeFaculties = (faculties) =>
+  faculties.map((faculty) => ({
+    id: faculty.id,
+    name: faculty.name,
+    departments: (faculty.departments || []).map((department) => ({
+      id: department.id,
+      name: department.name,
+    })),
+  }));
+
+const normalizeYears = (groups) =>
+  groups
+    .filter((group) => typeof group.graduationYear === 'number' || typeof group.graduation_year === 'number')
+    .map((group) => ({
+      year: group.graduationYear ?? group.graduation_year,
+      count: Number(group?._count?._all ?? group.count ?? 0),
+    }))
+    .sort((a, b) => b.year - a.year);
+
+const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, sort, page }) => {
+  if (!prismaSql || !prismaJoin) return null;
+  if (!shouldUsePostgres()) return null;
+
+  const vector = prismaSql`to_tsvector('indonesian', coalesce(t.title, '') || ' ' || coalesce(t.abstract_id, '') || ' ' || coalesce(t.keywords, ''))`;
+  const tsQuery = prismaSql`plainto_tsquery('indonesian', ${query})`;
+
+  const conditions = [prismaSql`t.status = 'APPROVED'`, prismaSql`${vector} @@ ${tsQuery}`];
+
+  if (facultyIds.length) {
+    const facultyList = prismaJoin(facultyIds.map((id) => prismaSql`${id}`));
+    conditions.push(prismaSql`f.id IN (${facultyList})`);
+  }
+
+  if (departmentIds.length) {
+    const departmentList = prismaJoin(departmentIds.map((id) => prismaSql`${id}`));
+    conditions.push(prismaSql`d.id IN (${departmentList})`);
+  }
+
+  if (year !== null) {
+    conditions.push(prismaSql`t.graduation_year = ${year}`);
+  }
+
+  const whereClause = prismaSql`WHERE ${joinConditionsWithAnd(conditions)}`;
+
+  const limit = PAGE_SIZE;
+  const offset = (page - 1) * limit;
+
+  let orderClause;
+  switch (sort) {
+    case 'newest':
+      orderClause = prismaSql`ORDER BY t.published_at DESC NULLS LAST`;
+      break;
+    case 'oldest':
+      orderClause = prismaSql`ORDER BY t.published_at ASC NULLS LAST`;
+      break;
+    case 'title':
+      orderClause = prismaSql`ORDER BY t.title ASC`;
+      break;
+    case 'views':
+      orderClause = prismaSql`ORDER BY t.view_count DESC, t.published_at DESC NULLS LAST`;
+      break;
+    case 'relevance':
+    default:
+      orderClause = prismaSql`ORDER BY rank DESC, t.published_at DESC NULLS LAST`;
+      break;
+  }
+
+  const querySql = prismaSql`
+    SELECT
+      t.id,
+      t.title,
+      t.title_en,
+      t.author_name,
+      t.student_id,
+      t.graduation_year,
+      t.published_at,
+      t.abstract_id,
+      t.keywords,
+      t.view_count,
+      t.download_count,
+      t.department_id,
+      d.name AS department_name,
+      f.name AS faculty_name,
+      ts_rank(${vector}, ${tsQuery}) AS rank,
+      COUNT(*) OVER() AS total_count
+    FROM theses t
+    LEFT JOIN departments d ON d.id = t.department_id
+    LEFT JOIN faculties f ON f.id = d.faculty_id
+    ${whereClause}
+    ${orderClause}
+    LIMIT ${limit}
+    OFFSET ${offset}
+  `;
+
+  const rows = await prisma.$queryRaw(querySql);
+  const totalCount = rows.length ? Number(rows[0]?.total_count ?? rows.length) : 0;
+
+  return {
+    totalCount,
+    results: rows.map((row) => ({
+      ...row,
+      graduationYear: row.graduation_year,
+      publishedAt: row.published_at,
+      abstractId: row.abstract_id,
+      departmentName: row.department_name,
+      facultyName: row.faculty_name,
+      viewCount: Number(row.view_count ?? 0),
+      downloadCount: Number(row.download_count ?? 0),
+    })),
+  };
+};
+
+const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, sort, page }) => {
+  const filters = {
+    status: 'APPROVED',
+  };
+
+  if (facultyIds.length) {
+    filters.department = {
+      ...(filters.department || {}),
+      facultyId: facultyIds.length === 1 ? facultyIds[0] : { in: facultyIds },
+    };
+  }
+
+  if (departmentIds.length) {
+    filters.departmentId = departmentIds.length === 1 ? departmentIds[0] : { in: departmentIds };
+  }
+
+  if (year !== null) {
+    filters.graduationYear = year;
+  }
+
+  if (query) {
+    filters.OR = [
+      { title: { contains: query, mode: 'insensitive' } },
+      { abstractId: { contains: query, mode: 'insensitive' } },
+      { keywords: { contains: query, mode: 'insensitive' } },
+    ];
+  }
+
+  let orderBy;
+  switch (sort) {
+    case 'newest':
+      orderBy = [{ publishedAt: 'desc' }];
+      break;
+    case 'oldest':
+      orderBy = [{ publishedAt: 'asc' }];
+      break;
+    case 'title':
+      orderBy = [{ title: 'asc' }];
+      break;
+    case 'views':
+      orderBy = [{ viewCount: 'desc' }, { publishedAt: 'desc' }];
+      break;
+    case 'relevance':
+    default:
+      orderBy = query ? [{ publishedAt: 'desc' }] : [{ publishedAt: 'desc' }];
+      break;
+  }
+
+  const limit = PAGE_SIZE;
+  const skip = (page - 1) * limit;
+
+  const [totalCount, theses] = await Promise.all([
+    prisma.thesis.count({ where: filters }),
+    prisma.thesis.findMany({
+      where: filters,
+      include: {
+        department: {
+          include: {
+            faculty: true,
+          },
+        },
+        submitter: {
+          select: {
+            name: true,
+            username: true,
+          },
+        },
+      },
+      orderBy,
+      take: limit,
+      skip,
+    }),
+  ]);
+
+  return {
+    totalCount,
+    results: theses.map((thesis) => ({
+      id: thesis.id,
+      title: thesis.title,
+      titleEn: thesis.titleEn,
+      authorName: thesis.authorName,
+      studentId: thesis.studentId,
+      graduationYear: thesis.graduationYear,
+      publishedAt: thesis.publishedAt,
+      abstractId: thesis.abstractId,
+      keywords: thesis.keywords,
+      viewCount: thesis.viewCount,
+      downloadCount: thesis.downloadCount,
+      departmentName: thesis.department?.name ?? null,
+      facultyName: thesis.department?.faculty?.name ?? null,
+      submitter: thesis.submitter,
+    })),
+  };
+};
+
+const search = async (req, res, next) => {
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+  const query = trimQuery(req.query.q ?? '');
+  const page = parsePage(req.query.page);
+  const sort = parseSort(req.query.sort);
+  const facultyIds = ensureArrayParam(req.query.faculty);
+  const departmentIds = ensureArrayParam(req.query.department);
+  const year = parseYear(req.query.year);
+
+  res.locals.searchQuery = query;
+
+  const terms = buildSearchTerms(query);
+  const filtersApplied = facultyIds.length > 0 || departmentIds.length > 0 || year !== null;
+  const shouldSearch = Boolean(query) || filtersApplied;
+
+  try {
+    const [facultiesRaw, yearGroups] = await Promise.all([
+      prisma.faculty.findMany({
+        orderBy: { name: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          departments: {
+            orderBy: { name: 'asc' },
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      }),
+      prisma.thesis.groupBy({
+        by: ['graduationYear'],
+        where: { status: 'APPROVED', graduationYear: { not: null } },
+        _count: { _all: true },
+      }),
+    ]);
+
+    const faculties = normalizeFaculties(facultiesRaw);
+    const years = normalizeYears(yearGroups);
+
+    let searchResult = { results: [], totalCount: 0 };
+    let usedPostgres = false;
+
+    if (shouldSearch) {
+      if (query) {
+        try {
+          const postgresResult = await runPostgresSearch({ query, facultyIds, departmentIds, year, sort, page });
+          if (postgresResult) {
+            searchResult = postgresResult;
+            usedPostgres = true;
+          }
+        } catch (error) {
+          if (!isPrismaUnavailable(error)) {
+            // fall back to Prisma search for any runtime errors in raw query
+            console.warn('[search] Falling back to Prisma search due to error:', error.message);
+          } else {
+            throw error;
+          }
+        }
+      }
+
+      if (!usedPostgres) {
+        const prismaResult = await runPrismaSearch({ query, facultyIds, departmentIds, year, sort, page });
+        searchResult = prismaResult;
+      }
+    }
+
+    const decorated = decorateResults(searchResult.results, terms);
+    const totalPages = searchResult.totalCount ? Math.ceil(searchResult.totalCount / PAGE_SIZE) : 0;
+    const pagination = buildPagination(page, totalPages);
+    const start = searchResult.totalCount ? (page - 1) * PAGE_SIZE + 1 : 0;
+    const end = searchResult.totalCount ? Math.min(page * PAGE_SIZE, searchResult.totalCount) : 0;
+    const activeFilters = buildActiveFilters(faculties, facultyIds, departmentIds, year);
+
+    return layoutRenderer('public/search', {
+      title: query ? `Search: ${query}` : 'Search Theses',
+      query,
+      sort,
+      sortOptions: SORT_SELECT_OPTIONS,
+      faculties,
+      years,
+      results: decorated,
+      totalCount: searchResult.totalCount,
+      page,
+      pagination,
+      totalPages,
+      start,
+      end,
+      terms,
+      activeFilters,
+      pageSize: PAGE_SIZE,
+      searchPerformed: shouldSearch,
+      usedPostgres,
+      facultyIds,
+      departmentIds,
+      year,
+    });
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return layoutRenderer('public/search', {
+        title: 'Search Theses',
+        query,
+        sort,
+        sortOptions: SORT_SELECT_OPTIONS,
+        faculties: [],
+        years: [],
+        results: [],
+        totalCount: 0,
+        page,
+        pagination: [],
+        totalPages: 0,
+        start: 0,
+        end: 0,
+        terms,
+        activeFilters: [],
+        pageSize: PAGE_SIZE,
+        searchPerformed: shouldSearch,
+        offline: true,
+        facultyIds,
+        departmentIds,
+        year,
+      });
+    }
+
+    return next(error);
+  }
+};
+
+export default {
+  search,
+};
