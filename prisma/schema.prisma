@@ -76,12 +76,12 @@ model Department {
 }
 
 model Lecturer {
-  id               String     @id @default(cuid())
-  nidn             String     @unique
-  name             String     /// RIS format: "Last, First"
-  email            String?    @unique
-  department       Department @relation(fields: [departmentId], references: [id])
-  departmentId     String
+  id               String      @id @default(cuid())
+  nidn             String?     @unique
+  name             String      /// RIS format: "Last, First"
+  email            String?     @unique
+  department       Department? @relation(fields: [departmentId], references: [id])
+  departmentId     String?
   isActive         Boolean    @default(true)
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt

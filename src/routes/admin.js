@@ -17,6 +17,14 @@ import {
   update as departmentUpdate,
   destroy as departmentDestroy
 } from '../controllers/departmentController.js';
+import {
+  index as lecturerIndex,
+  create as lecturerCreate,
+  store as lecturerStore,
+  edit as lecturerEdit,
+  update as lecturerUpdate,
+  destroy as lecturerDestroy
+} from '../controllers/lecturerController.js';
 
 const router = Router();
 
@@ -33,5 +41,11 @@ router.post('/admin/departments', requireAdmin, departmentStore);
 router.get('/admin/departments/:id/edit', requireAdmin, departmentEdit);
 router.put('/admin/departments/:id', requireAdmin, departmentUpdate);
 router.delete('/admin/departments/:id', requireAdmin, departmentDestroy);
+router.get('/admin/lecturers', requireAdmin, lecturerIndex);
+router.get('/admin/lecturers/create', requireAdmin, lecturerCreate);
+router.post('/admin/lecturers', requireAdmin, lecturerStore);
+router.get('/admin/lecturers/:id/edit', requireAdmin, lecturerEdit);
+router.put('/admin/lecturers/:id', requireAdmin, lecturerUpdate);
+router.delete('/admin/lecturers/:id', requireAdmin, lecturerDestroy);
 
 export default router;
