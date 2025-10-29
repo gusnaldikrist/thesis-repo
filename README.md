@@ -62,6 +62,14 @@ In restricted environments where npm packages cannot be downloaded, the project 
 - `npm run format` – format code using Prettier
 - `npm run seed` – execute the Prisma seed script to insert reference data
 
+### Embargo automation
+
+- A daily embargo auto-release job runs via [`node-cron`](https://www.npmjs.com/package/node-cron) to publish files whose
+  embargo date has passed. Configure the schedule with the `EMBARGO_CRON_SCHEDULE` environment variable (default `1 0 * * *`, i.e.
+  00:01 server time).
+- Administrators can manually trigger a release or review embargoed assets from **Admin → Thesis Management → Embargo Monitor**.
+  The manual action posts to `/admin/embargo/release-expired` and returns a flash summary of released files.
+
 ### Database Migrations & Seeding
 
 - **Create and apply migrations** – generates SQL migration files and syncs the database schema. Run this when you modify the Prisma schema.

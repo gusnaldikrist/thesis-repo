@@ -44,6 +44,11 @@ import {
   reject as reviewReject
 } from '../controllers/reviewController.js';
 import { index as statisticsIndex, exportReport as statisticsExport } from '../controllers/statisticsController.js';
+import {
+  report as embargoReport,
+  releaseExpired as embargoReleaseExpired,
+  releaseSingle as embargoReleaseSingle
+} from '../controllers/embargoController.js';
 
 const router = Router();
 
@@ -83,5 +88,8 @@ router.post('/admin/review/:id/files/embargo', reviewBulkUpdateFileAccess);
 router.get('/admin/review/:thesisId/download/:fileId', reviewDownload);
 router.get('/admin/statistics', statisticsIndex);
 router.get('/admin/statistics/export', statisticsExport);
+router.get('/admin/embargo/report', embargoReport);
+router.post('/admin/embargo/release-expired', embargoReleaseExpired);
+router.post('/admin/embargo/files/:fileId/release', embargoReleaseSingle);
 
 export default router;

@@ -14,6 +14,7 @@
   const userSectionActive = path.startsWith('/admin/users');
   const studentActive = userSectionActive && !url.includes('role=ADMIN');
   const adminActive = userSectionActive && url.includes('role=ADMIN');
+  const embargoActive = path.startsWith('/admin/embargo');
   const iconClass = (active) => (active ? 'text-white' : 'text-slate-400 group-hover:text-white');
 %>
 <aside
@@ -97,6 +98,13 @@
               <%= pendingCount > 99 ? '99+' : pendingCount %>
             </span>
           <% } %>
+        </a>
+        <a
+          href="/admin/embargo/report"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= embargoActive ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
+        >
+          <i data-lucide="lock" class="h-4 w-4 <%= iconClass(embargoActive) %>"></i>
+          <span class="group-hover:text-white <%= embargoActive ? 'text-white font-semibold' : 'text-slate-300' %>">Embargo Monitor</span>
         </a>
         <a
           href="/admin/theses"
