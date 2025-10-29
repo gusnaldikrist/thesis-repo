@@ -14,6 +14,7 @@
       integrity="sha384-Mf8A0AK5UF3YvWE0YW9HKTZkxLxJd22TLEVSsSADN8Ox3k31U29Me4Znu+cCSKJ8"
       crossorigin="anonymous"
     ></script>
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
     <div class="flex min-h-screen flex-col">
@@ -45,5 +46,12 @@
         </div>
       </footer>
     </div>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      });
+    </script>
   </body>
 </html>

@@ -9,6 +9,26 @@ import { sanitizeBasename } from '../utils/fileHandler.js';
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
 
+const ACCESS_LEVELS = new Set(['PUBLIC', 'EMBARGOED', 'RESTRICTED']);
+const MAX_EMBARGO_REASON_LENGTH = 1000;
+
+const toIsoDate = (value) => {
+  if (!value) {
+    return null;
+  }
+
+  try {
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return null;
+    }
+
+    return date.toISOString().slice(0, 10);
+  } catch (error) {
+    return null;
+  }
+};
+
 const REVIEW_BREADCRUMBS = [
   { label: 'Dashboard', href: '/admin/dashboard' },
   { label: 'Review Queue', href: '/admin/review' }
@@ -96,6 +116,47 @@ const formatThesisFiles = (files = []) =>
   files
     .map((file) => {
       const definition = getThesisFileDefinition(file.fileType) || {};
+      const embargoUntilLabel = file.embargoUntil ? formatDate(file.embargoUntil) : null;
+      const embargoUntilIso = toIsoDate(file.embargoUntil);
+      const embargoActive =
+        file.accessLevel === 'EMBARGOED' && file.embargoUntil ? new Date(file.embargoUntil) > new Date() : false;
+
+      const publicAccess = (() => {
+        if (file.accessLevel === 'PUBLIC') {
+          return {
+            status: 'PUBLIC',
+            label: 'Open Access',
+            message: 'Available for download',
+            canDownload: true
+          };
+        }
+
+        if (file.accessLevel === 'EMBARGOED') {
+          if (embargoActive) {
+            return {
+              status: 'EMBARGOED_ACTIVE',
+              label: 'Embargoed',
+              message: embargoUntilLabel ? `Embargoed until ${embargoUntilLabel}` : 'Currently embargoed',
+              canDownload: false
+            };
+          }
+
+          return {
+            status: 'EMBARGOED_EXPIRED',
+            label: 'Embargo expired',
+            message: 'Embargo period has ended; download available',
+            canDownload: true
+          };
+        }
+
+        return {
+          status: 'RESTRICTED',
+          label: 'Restricted',
+          message: 'Access restricted to administrators',
+          canDownload: false
+        };
+      })();
+
       const publicPath = file.filePath?.startsWith('public')
         ? `/${file.filePath.replace(/^public\/?/, '')}`
         : file.filePath?.startsWith('/')
@@ -115,16 +176,84 @@ const formatThesisFiles = (files = []) =>
         sizeLabel: formatBytes(file.fileSize),
         mimeType: file.mimeType,
         accessLevel: file.accessLevel,
-        embargoUntil: file.embargoUntil ? formatDate(file.embargoUntil) : null,
+        embargoUntil: embargoUntilLabel,
+        embargoUntilLabel,
+        embargoUntilRaw: embargoUntilIso,
+        embargoActive,
         embargoReason: file.embargoReason || null,
         downloadCount: file.downloadCount || 0,
         checksum: file.checksum || null,
         sequence: file.sequenceOrder || definition.sequence || 0,
         url: publicPath,
-        downloadUrl: `/admin/review/${file.thesisId}/download/${file.id}`
+        downloadUrl: `/admin/review/${file.thesisId}/download/${file.id}`,
+        publicAccess,
+        publicDownloadAvailable: Boolean(publicAccess?.canDownload)
       };
     })
     .sort((a, b) => a.sequence - b.sequence);
+
+const sanitizeEmbargoReason = (value) => {
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  return trimmed.slice(0, MAX_EMBARGO_REASON_LENGTH);
+};
+
+const parseEmbargoPayload = (payload = {}) => {
+  const rawAccessLevel = typeof payload.accessLevel === 'string' ? payload.accessLevel.trim().toUpperCase() : '';
+
+  if (!ACCESS_LEVELS.has(rawAccessLevel)) {
+    const error = new Error('Invalid access level provided.');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  let embargoUntil = null;
+  let embargoReason = null;
+
+  if (rawAccessLevel === 'EMBARGOED') {
+    const rawDate = typeof payload.embargoUntil === 'string' ? payload.embargoUntil.trim() : '';
+
+    if (!rawDate) {
+      const error = new Error('Embargoed files require an embargo end date.');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const parsed = new Date(rawDate);
+
+    if (Number.isNaN(parsed.getTime())) {
+      const error = new Error('Invalid embargo date.');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const now = new Date();
+    if (parsed <= now) {
+      const error = new Error('Embargo date must be in the future.');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    embargoUntil = parsed;
+    embargoReason = sanitizeEmbargoReason(payload.embargoReason);
+  }
+
+  return {
+    accessLevel: rawAccessLevel,
+    embargoUntil,
+    embargoReason: embargoReason || null
+  };
+};
+
+const respondWithJsonError = (res, statusCode, message) =>
+  res.status(statusCode).json({ success: false, error: message });
 
 const computeValidationSummary = (thesis, advisors, keywords, files) => {
   const normalizedKeywords = Array.isArray(keywords) ? keywords : [];
@@ -318,12 +447,25 @@ export const show = async (req, res, next) => {
     }
 
     const formatted = formatThesisForShow(thesis);
+    const now = new Date();
+    const defaultEmbargoDate = new Date(now.getTime());
+    defaultEmbargoDate.setFullYear(defaultEmbargoDate.getFullYear() + 1);
+    const embargoConfig = {
+      thesisId,
+      endpoints: {
+        update: `/admin/review/${thesisId}/files/:fileId/embargo`,
+        bulk: `/admin/review/${thesisId}/files/embargo`
+      },
+      minDate: toIsoDate(now),
+      defaultDate: toIsoDate(defaultEmbargoDate)
+    };
 
     return renderWithLayout(res, 'admin/review/show', {
       pageTitle: thesis.title,
       title: thesis.title,
       breadcrumbs: buildShowBreadcrumbs(thesis),
-      thesis: formatted
+      thesis: formatted,
+      embargoConfig
     });
   } catch (error) {
     if (isPrismaUnavailable(error)) {
@@ -464,6 +606,138 @@ export const downloadFile = async (req, res, next) => {
   }
 };
 
+export const updateFileAccess = async (req, res, next) => {
+  const thesisId = req.params?.id;
+  const fileId = req.params?.fileId;
+
+  if (!thesisId || !fileId) {
+    return respondWithJsonError(res, 400, 'Invalid thesis or file identifier.');
+  }
+
+  let payload;
+  try {
+    payload = parseEmbargoPayload(req.body || {});
+  } catch (error) {
+    const statusCode = error?.statusCode || 400;
+    return respondWithJsonError(res, statusCode, error.message || 'Invalid embargo payload.');
+  }
+
+  try {
+    const updatedFile = await prisma.$transaction(async (tx) => {
+      const existing = await tx.thesisFile.findFirst({
+        where: { id: fileId, thesisId }
+      });
+
+      if (!existing) {
+        const error = new Error('The requested file could not be found for this thesis.');
+        error.statusCode = 404;
+        throw error;
+      }
+
+      return tx.thesisFile.update({
+        where: { id: fileId },
+        data: {
+          accessLevel: payload.accessLevel,
+          embargoUntil: payload.embargoUntil,
+          embargoReason: payload.accessLevel === 'EMBARGOED' ? payload.embargoReason : null
+        }
+      });
+    });
+
+    const [formatted] = formatThesisFiles([updatedFile]);
+    return res.json({ success: true, file: formatted });
+  } catch (error) {
+    if (error?.statusCode === 404) {
+      return respondWithJsonError(res, 404, 'The requested file could not be found for this thesis.');
+    }
+
+    if (error?.statusCode) {
+      return respondWithJsonError(res, error.statusCode, error.message || 'Unable to update embargo settings.');
+    }
+
+    if (isPrismaUnavailable(error)) {
+      return respondWithJsonError(
+        res,
+        503,
+        'Database client is unavailable; embargo settings cannot be updated right now.'
+      );
+    }
+
+    return next(error);
+  }
+};
+
+export const bulkUpdateFileAccess = async (req, res, next) => {
+  const thesisId = req.params?.id;
+
+  if (!thesisId) {
+    return respondWithJsonError(res, 400, 'Invalid thesis identifier.');
+  }
+
+  const body = { ...req.body };
+  if (!body.accessLevel) {
+    body.accessLevel = 'EMBARGOED';
+  }
+
+  let payload;
+  try {
+    payload = parseEmbargoPayload(body);
+  } catch (error) {
+    const statusCode = error?.statusCode || 400;
+    return respondWithJsonError(res, statusCode, error.message || 'Invalid embargo payload.');
+  }
+
+  try {
+    const updatedFiles = await prisma.$transaction(async (tx) => {
+      const thesis = await tx.thesis.findUnique({
+        where: { id: thesisId },
+        select: { id: true }
+      });
+
+      if (!thesis) {
+        const error = new Error('The requested thesis could not be found.');
+        error.statusCode = 404;
+        throw error;
+      }
+
+      await tx.thesisFile.updateMany({
+        where: { thesisId },
+        data: {
+          accessLevel: payload.accessLevel,
+          embargoUntil: payload.embargoUntil,
+          embargoReason: payload.accessLevel === 'EMBARGOED' ? payload.embargoReason : null
+        }
+      });
+
+      return tx.thesisFile.findMany({
+        where: { thesisId },
+        orderBy: { sequenceOrder: 'asc' }
+      });
+    });
+
+    const formatted = formatThesisFiles(updatedFiles);
+    return res.json({ success: true, files: formatted });
+  } catch (error) {
+    if (error?.statusCode === 404) {
+      return respondWithJsonError(res, 404, 'The requested thesis could not be found.');
+    }
+
+    if (error?.statusCode) {
+      return respondWithJsonError(res, error.statusCode, error.message || 'Unable to update embargo settings.');
+    }
+
+    if (isPrismaUnavailable(error)) {
+      return respondWithJsonError(
+        res,
+        503,
+        'Database client is unavailable; embargo settings cannot be updated right now.'
+      );
+    }
+
+    return next(error);
+  }
+};
+
 const handleReviewAction = async (req, res, next, options) => {
   const thesisId = req.params?.id;
 
@@ -582,6 +856,8 @@ export default {
   index,
   show,
   downloadFile,
+  updateFileAccess,
+  bulkUpdateFileAccess,
   approve,
   requestChanges,
   reject

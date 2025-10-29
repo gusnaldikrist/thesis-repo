@@ -37,6 +37,8 @@ import {
   index as reviewIndex,
   show as reviewShow,
   downloadFile as reviewDownload,
+  updateFileAccess as reviewUpdateFileAccess,
+  bulkUpdateFileAccess as reviewBulkUpdateFileAccess,
   approve as reviewApprove,
   requestChanges as reviewRequestChanges,
   reject as reviewReject
@@ -75,6 +77,8 @@ router.get('/admin/review/:id', reviewShow);
 router.post('/admin/review/:id/approve', reviewApprove);
 router.post('/admin/review/:id/request-changes', reviewRequestChanges);
 router.post('/admin/review/:id/reject', reviewReject);
+router.post('/admin/review/:id/files/:fileId/embargo', reviewUpdateFileAccess);
+router.post('/admin/review/:id/files/embargo', reviewBulkUpdateFileAccess);
 router.get('/admin/review/:thesisId/download/:fileId', reviewDownload);
 
 export default router;
