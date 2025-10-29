@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<% const currentLocale = typeof locale === 'string' ? locale : 'id'; %>
+<% const studentSiteName = typeof t === 'function' ? t('student.portal.name', 'Student Portal | Thesis Repository') : 'Student Portal | Thesis Repository'; %>
+<% const pageHeading = title ? `${title} | ${typeof t === 'function' ? t('app.shortName', 'Thesis Repository') : 'Thesis Repository'}` : studentSiteName; %>
+<html lang="<%= currentLocale %>">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-      <%= title ? `${title} | Student Portal | Thesis Repository` : 'Student Portal | Thesis Repository' %>
-    </title>
+    <title><%= pageHeading %></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script
       defer
@@ -21,25 +22,25 @@
         <div class="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5">
           <a href="/" class="flex items-center gap-2 text-lg font-semibold text-indigo-600">
             <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">TR</span>
-            <span class="hidden sm:inline">Student Portal</span>
+            <span class="hidden sm:inline"><%= typeof t === 'function' ? t('student.portal.title', 'Student Portal') : 'Student Portal' %></span>
           </a>
           <nav class="flex items-center gap-2 text-sm font-medium text-slate-600">
             <a
               href="/student/thesis"
               class="nav-link rounded-md px-3 py-2 transition hover:bg-indigo-50 hover:text-indigo-600"
-              >My Thesis</a
+              ><%= typeof t === 'function' ? t('student.portal.nav.my_thesis', 'My Thesis') : 'My Thesis' %></a
             >
             <% if (!hasSubmittedThesis) { %>
             <a
               href="/student/submit"
               class="nav-link rounded-md px-3 py-2 transition hover:bg-indigo-50 hover:text-indigo-600"
-              >Submit New</a
+              ><%= typeof t === 'function' ? t('student.portal.nav.submit_new', 'Submit New') : 'Submit New' %></a
             >
             <% } %>
             <a
               href="/logout"
               class="nav-link rounded-md px-3 py-2 text-red-500 transition hover:bg-red-50 hover:text-red-600"
-              >Logout</a
+              ><%= typeof t === 'function' ? t('student.portal.nav.logout', 'Logout') : 'Logout' %></a
             >
           </nav>
         </div>
@@ -52,8 +53,9 @@
       </main>
       <footer class="border-t border-slate-200 bg-white">
         <div class="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-6 text-sm text-slate-500">
-          <p>&copy; <%= new Date().getFullYear() %> Thesis Repository System</p>
-          <p class="text-slate-400">Student access</p>
+          <% const currentYear = new Date().getFullYear(); %>
+          <p><%= typeof t === 'function' ? t('app.footer.copyright', '', { year: currentYear }) : `© ${currentYear} Thesis Repository System` %></p>
+          <p class="text-slate-400"><%= typeof t === 'function' ? t('student.portal.footer', 'Student access') : 'Student access' %></p>
         </div>
       </footer>
     </div>

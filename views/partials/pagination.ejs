@@ -1,4 +1,5 @@
 <%
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
   const currentPage = Number(page || 1);
   const lastPage = Number(totalPages || 1);
   const safePageParam = typeof pageParam === 'string' && pageParam.length ? pageParam : 'page';
@@ -22,7 +23,7 @@
       aria-disabled="<%= currentPage === 1 %>"
     >
       <span aria-hidden="true">&larr;</span>
-      Previous
+      <%= translate('pagination.previous', 'Previous') %>
     </a>
     <ul class="flex items-center gap-2 text-sm font-medium">
       <% for (let i = 1; i <= lastPage; i += 1) { %>
@@ -42,7 +43,7 @@
       class="inline-flex items-center gap-1 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900 <%= currentPage === lastPage ? 'pointer-events-none opacity-40' : '' %>"
       aria-disabled="<%= currentPage === lastPage %>"
     >
-      Next
+      <%= translate('pagination.next', 'Next') %>
       <span aria-hidden="true">&rarr;</span>
     </a>
   </nav>

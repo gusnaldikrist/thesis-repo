@@ -1,0 +1,126 @@
+{
+  "app": {
+    "name": "Repository Skripsi Universitas",
+    "tagline": "Mendukung penemuan akademik",
+    "shortName": "Repository Skripsi",
+    "studentName": "Portal Mahasiswa | Repository Skripsi",
+    "adminName": "Panel Admin | Repository Skripsi",
+    "searchPlaceholder": "Cari skripsi...",
+    "searchLabel": "Cari skripsi",
+    "metaDescription": "Repository skripsi universitas dengan pencarian lanjutan dan akses terbuka untuk karya ilmiah.",
+    "footer": {
+      "explore": "Jelajah",
+      "browse": "Telusuri",
+      "connect": "Terhubung",
+      "about": "Tentang Repository",
+      "contact": "Kontak",
+      "terms": "Syarat Penggunaan",
+      "privacy": "Kebijakan Privasi",
+      "stats": "{{count}} skripsi tersimpan",
+      "copyright": "© {{year}} Repository Skripsi Universitas. Seluruh hak cipta.",
+      "studentFooter": "Akses mahasiswa"
+    },
+    "contact": {
+      "email": "library@university.edu",
+      "phone": "+62 123 4567 890",
+      "address": "Jl. Akademia No. 1, Indonesia"
+    }
+  },
+  "navigation": {
+    "home": "Beranda",
+    "browse": "Jelajah",
+    "browse_faculty": "Berdasarkan Fakultas",
+    "browse_year": "Berdasarkan Tahun",
+    "browse_advisor": "Berdasarkan Pembimbing",
+    "advanced_search": "Pencarian Lanjutan",
+    "about": "Tentang",
+    "login": "Masuk",
+    "logout": "Keluar",
+    "dashboard": "Dasbor"
+  },
+  "language": {
+    "label": "Bahasa",
+    "id": "ID",
+    "en": "EN"
+  },
+  "buttons": {
+    "submit": "Kirim",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "next": "Lanjut",
+    "previous": "Sebelumnya",
+    "close": "Tutup",
+    "loading": "Memproses",
+    "copy": "Salin",
+    "view": "Lihat",
+    "download": "Unduh"
+  },
+  "flash": {
+    "dismiss": "Tutup notifikasi"
+  },
+  "breadcrumbs": {
+    "untitled": "Tanpa Judul"
+  },
+  "pagination": {
+    "previous": "Sebelumnya",
+    "next": "Berikutnya"
+  },
+  "admin": {
+    "panel": "Panel Admin",
+    "loading": "Memuat, mohon tunggu…",
+    "sidebar": {
+      "overview": "Ringkasan",
+      "dashboard": "Dasbor",
+      "master_data": "Data Master",
+      "faculties": "Fakultas",
+      "departments": "Departemen",
+      "lecturers": "Dosen",
+      "user_management": "Kelola Pengguna",
+      "students": "Mahasiswa",
+      "admins": "Admin",
+      "thesis_management": "Kelola Skripsi",
+      "review_queue": "Antrian Review",
+      "embargo_monitor": "Monitor Embargo",
+      "all_theses": "Semua Skripsi",
+      "insights": "Insight",
+      "statistics": "Statistik",
+      "settings": "Pengaturan",
+      "logout": "Keluar",
+      "brand": "Thesis Admin",
+      "brandTag": "Konsol Repository"
+    },
+    "topbar": {
+      "toggle": "Tampilkan menu navigasi",
+      "signed_in_as": "Masuk sebagai",
+      "profile_settings": "Profil & Pengaturan",
+      "notifications": "Notifikasi review menunggu"
+    }
+  },
+  "student": {
+    "portal": {
+      "title": "Portal Mahasiswa",
+      "name": "Portal Mahasiswa | Repository Skripsi",
+      "nav": {
+        "my_thesis": "Skripsi Saya",
+        "submit_new": "Kirim Baru",
+        "logout": "Keluar"
+      },
+      "footer": "Akses mahasiswa"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Masuk ke akun Anda",
+      "subtitle": "Akses alat administrasi repository skripsi.",
+      "username": "Nama Pengguna",
+      "password": "Kata Sandi",
+      "submit": "Masuk"
+    }
+  },
+  "errors": {
+    "forbidden": "Anda tidak memiliki izin untuk mengakses halaman ini",
+    "back_home": "Kembali ke beranda",
+    "generic": "Terjadi kesalahan",
+    "generic_message": "Terjadi kesalahan tak terduga. Silakan coba lagi nanti."
+  }
+}

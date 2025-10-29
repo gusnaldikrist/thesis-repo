@@ -1,31 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
+<%
+  const currentLocale = typeof locale === 'string' ? locale : 'id';
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
+  const headingTitle = typeof title === 'string' && title.length ? title : translate('auth.login.title', 'Sign in to your account');
+  const fullTitle = `${headingTitle} | ${translate('app.shortName', 'Thesis Repository')}`;
+%>
+<html lang="<%= currentLocale %>">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><%= title %> | Thesis Repository</title>
+    <title><%= fullTitle %></title>
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
   <body class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
     <div class="w-full max-w-md">
       <div class="bg-white shadow-lg rounded-lg px-8 py-10">
-        <h1 class="text-2xl font-semibold text-center text-slate-800 mb-6">
-          Thesis Repository Login
+        <h1 class="text-2xl font-semibold text-center text-slate-800 mb-2">
+          <%= headingTitle %>
         </h1>
+        <p class="mb-6 text-center text-sm text-slate-500">
+          <%= translate('auth.login.subtitle', 'Access the thesis repository administration tools.') %>
+        </p>
         <% if (flash?.error) { %>
         <div class="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-red-700">
-          <p><%= flash.error %></p>
+          <p><%= translate(flash.error, flash.error) %></p>
         </div>
         <% } %>
         <% if (flash?.success) { %>
         <div class="mb-4 rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-700">
-          <p><%= flash.success %></p>
+          <p><%= translate(flash.success, flash.success) %></p>
         </div>
         <% } %>
         <form action="/login" method="POST" class="space-y-5">
           <div>
-            <label for="username" class="block text-sm font-medium text-slate-700">Username</label>
+            <label for="username" class="block text-sm font-medium text-slate-700"><%= translate('auth.login.username', 'Username') %></label>
             <input
               type="text"
               id="username"
@@ -36,7 +45,7 @@
             />
           </div>
           <div>
-            <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
+            <label for="password" class="block text-sm font-medium text-slate-700"><%= translate('auth.login.password', 'Password') %></label>
             <input
               type="password"
               id="password"
@@ -50,12 +59,13 @@
             type="submit"
             class="w-full rounded bg-indigo-600 px-4 py-2 text-white font-semibold hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
           >
-            Login
+            <%= translate('auth.login.submit', 'Sign In') %>
           </button>
         </form>
       </div>
       <p class="mt-6 text-center text-sm text-slate-500">
-        &copy; <%= new Date().getFullYear() %> Thesis Repository System
+        <% const currentYear = new Date().getFullYear(); %>
+        <%= translate('app.footer.copyright', '', { year: currentYear }) %>
       </p>
     </div>
   </body>

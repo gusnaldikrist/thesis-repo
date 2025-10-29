@@ -1,7 +1,8 @@
 <%
-  const displayTitle = typeof pageTitle === 'string' && pageTitle.length > 0 ? pageTitle : 'Dashboard';
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
+  const displayTitle = typeof pageTitle === 'string' && pageTitle.length > 0 ? pageTitle : translate('navigation.dashboard', 'Dashboard');
   const pendingCount = typeof pendingReviewCount === 'number' ? pendingReviewCount : 0;
-  const userName = currentUser?.name || currentUser?.username || 'Administrator';
+  const userName = currentUser?.name || currentUser?.username || translate('admin.sidebar.brand', 'Thesis Admin');
 %>
 <header class="relative z-30 border-b border-slate-900/80 bg-slate-950/70 backdrop-blur">
   <div class="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-8">
@@ -9,13 +10,13 @@
       <button
         type="button"
         class="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900/80 p-2 text-slate-300 transition hover:border-slate-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-950 lg:hidden"
-        aria-label="Toggle navigation menu"
+        aria-label="<%= translate('admin.topbar.toggle', 'Toggle navigation menu') %>"
         @click="sidebarOpen = !sidebarOpen"
       >
         <i data-lucide="menu" class="h-5 w-5"></i>
       </button>
       <div class="hidden flex-col leading-tight sm:flex">
-        <span class="text-xs uppercase tracking-wider text-indigo-300">Admin Panel</span>
+        <span class="text-xs uppercase tracking-wider text-indigo-300"><%= translate('admin.panel', 'Admin Panel') %></span>
         <span class="text-lg font-semibold text-white"><%= displayTitle %></span>
       </div>
       <div class="flex flex-col leading-tight sm:hidden">
@@ -26,7 +27,7 @@
       <a
         href="/admin/review"
         class="relative inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900/80 p-2 text-slate-300 transition hover:border-indigo-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-950"
-        aria-label="Pending review notifications"
+        aria-label="<%= translate('admin.topbar.notifications', 'Pending review notifications') %>"
       >
         <i data-lucide="bell" class="h-5 w-5"></i>
         <% if (pendingCount > 0) { %>
@@ -44,7 +45,7 @@
           :aria-expanded="open.toString()"
         >
           <span class="hidden sm:flex sm:flex-col sm:items-start">
-            <span class="text-xs uppercase tracking-wider text-slate-400">Signed in as</span>
+            <span class="text-xs uppercase tracking-wider text-slate-400"><%= translate('admin.topbar.signed_in_as', 'Signed in as') %></span>
             <span class="font-semibold text-white"><%= userName %></span>
           </span>
           <span class="sm:hidden font-semibold text-white"><%= userName %></span>
@@ -71,7 +72,7 @@
               role="menuitem"
             >
               <i data-lucide="settings" class="h-4 w-4 text-slate-400"></i>
-              <span>Profile &amp; Settings</span>
+              <span><%= translate('admin.topbar.profile_settings', 'Profile & Settings') %></span>
             </a>
             <a
               href="/logout"
@@ -79,7 +80,7 @@
               role="menuitem"
             >
               <i data-lucide="log-out" class="h-4 w-4"></i>
-              <span>Logout</span>
+              <span><%= translate('admin.sidebar.logout', 'Logout') %></span>
             </a>
           </div>
         </div>

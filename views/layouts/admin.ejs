@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<% const currentLocale = typeof locale === 'string' ? locale : 'id'; %>
+<% const adminSiteName = typeof t === 'function' ? t('app.adminName', 'Admin Panel | Thesis Repository') : 'Admin Panel | Thesis Repository'; %>
+<% const adminPageTitle = title ? `${title} | ${typeof t === 'function' ? t('app.shortName', 'Thesis Repository') : 'Thesis Repository'}` : adminSiteName; %>
+<html lang="<%= currentLocale %>" class="h-full">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-      <%= title ? `${title} | Admin Panel | Thesis Repository` : 'Admin Panel | Thesis Repository' %>
-    </title>
+    <title><%= adminPageTitle %></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script
       defer
@@ -17,7 +18,7 @@
     <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   </head>
   <body class="min-h-full bg-slate-950 text-slate-100 antialiased">
-    <% const resolvedTitle = pageTitle || title || 'Admin'; %>
+    <% const resolvedTitle = pageTitle || title || (typeof t === 'function' ? t('navigation.dashboard', 'Dashboard') : 'Dashboard'); %>
     <% const pendingCount = typeof pendingReviewCount === 'number' ? pendingReviewCount : (stats?.pendingReviews ?? 0) ?? 0; %>
     <div x-data="{ sidebarOpen: false }" class="flex min-h-screen">
       <div
@@ -50,7 +51,7 @@
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>
-        <p class="text-sm font-medium">Loading, please wait…</p>
+        <p class="text-sm font-medium"><%= typeof t === 'function' ? t('admin.loading', 'Loading, please wait…') : 'Loading, please wait…' %></p>
       </div>
     </div>
 

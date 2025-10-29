@@ -1,0 +1,126 @@
+{
+  "app": {
+    "name": "University Thesis Repository",
+    "tagline": "Empowering academic discovery",
+    "shortName": "Thesis Repository",
+    "studentName": "Student Portal | Thesis Repository",
+    "adminName": "Admin Panel | Thesis Repository",
+    "searchPlaceholder": "Search theses...",
+    "searchLabel": "Search theses",
+    "metaDescription": "University thesis repository with advanced search and open access to scholarly works.",
+    "footer": {
+      "explore": "Explore",
+      "browse": "Browse",
+      "connect": "Connect",
+      "about": "About Repository",
+      "contact": "Contact",
+      "terms": "Terms of Use",
+      "privacy": "Privacy Policy",
+      "stats": "{{count}} theses archived",
+      "copyright": "© {{year}} University Thesis Repository. All rights reserved.",
+      "studentFooter": "Student access"
+    },
+    "contact": {
+      "email": "library@university.edu",
+      "phone": "+62 123 4567 890",
+      "address": "Jl. Akademia No. 1, Indonesia"
+    }
+  },
+  "navigation": {
+    "home": "Home",
+    "browse": "Browse",
+    "browse_faculty": "By Faculty",
+    "browse_year": "By Year",
+    "browse_advisor": "By Advisor",
+    "advanced_search": "Advanced Search",
+    "about": "About",
+    "login": "Login",
+    "logout": "Logout",
+    "dashboard": "Dashboard"
+  },
+  "language": {
+    "label": "Language",
+    "id": "ID",
+    "en": "EN"
+  },
+  "buttons": {
+    "submit": "Submit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "next": "Next",
+    "previous": "Previous",
+    "close": "Close",
+    "loading": "Processing",
+    "copy": "Copy",
+    "view": "View",
+    "download": "Download"
+  },
+  "flash": {
+    "dismiss": "Dismiss notification"
+  },
+  "breadcrumbs": {
+    "untitled": "Untitled"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "admin": {
+    "panel": "Admin Panel",
+    "loading": "Loading, please wait…",
+    "sidebar": {
+      "overview": "Overview",
+      "dashboard": "Dashboard",
+      "master_data": "Master Data",
+      "faculties": "Faculties",
+      "departments": "Departments",
+      "lecturers": "Lecturers",
+      "user_management": "User Management",
+      "students": "Students",
+      "admins": "Admins",
+      "thesis_management": "Thesis Management",
+      "review_queue": "Review Queue",
+      "embargo_monitor": "Embargo Monitor",
+      "all_theses": "All Theses",
+      "insights": "Insights",
+      "statistics": "Statistics",
+      "settings": "Settings",
+      "logout": "Logout",
+      "brand": "Thesis Admin",
+      "brandTag": "Repository Console"
+    },
+    "topbar": {
+      "toggle": "Toggle navigation menu",
+      "signed_in_as": "Signed in as",
+      "profile_settings": "Profile & Settings",
+      "notifications": "Pending review notifications"
+    }
+  },
+  "student": {
+    "portal": {
+      "title": "Student Portal",
+      "name": "Student Portal | Thesis Repository",
+      "nav": {
+        "my_thesis": "My Thesis",
+        "submit_new": "Submit New",
+        "logout": "Logout"
+      },
+      "footer": "Student access"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in to your account",
+      "subtitle": "Access the thesis repository administration tools.",
+      "username": "Username",
+      "password": "Password",
+      "submit": "Sign In"
+    }
+  },
+  "errors": {
+    "forbidden": "You don't have permission to access this page",
+    "back_home": "Back to home",
+    "generic": "Something went wrong",
+    "generic_message": "An unexpected error has occurred. Please try again later."
+  }
+}

@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<% const currentLocale = typeof locale === 'string' ? locale : 'id'; %>
+<% const numberLocale = currentLocale === 'id' ? 'id-ID' : 'en-US'; %>
+<% const siteName = typeof t === 'function' ? t('app.name', 'University Thesis Repository') : 'University Thesis Repository'; %>
+<% const shortName = typeof t === 'function' ? t('app.shortName', 'Thesis Repository') : 'Thesis Repository'; %>
+<% const defaultTitle = title ? `${title} | ${shortName}` : siteName; %>
+<% const metaTitle = meta?.title || defaultTitle; %>
+<% const metaDescription = meta?.description || (typeof t === 'function' ? t('app.metaDescription', 'University thesis repository with advanced search and open access to scholarly works.') : 'University thesis repository with advanced search and open access to scholarly works.'); %>
+<html lang="<%= currentLocale %>">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <% const metaTitle = meta?.title || (title ? `${title} | Thesis Repository` : 'Thesis Repository System'); %>
     <title><%= metaTitle %></title>
     <% if (meta?.description) { %>
       <meta name="description" content="<%= meta.description %>" />
     <% } else { %>
-      <meta
-        name="description"
-        content="University thesis repository with advanced search and open access to scholarly works."
-      />
+      <meta name="description" content="<%= metaDescription %>" />
     <% } %>
     <% if (meta?.keywords && meta.keywords.length) { %>
       <meta name="keywords" content="<%= meta.keywords.join(', ') %>" />
@@ -62,15 +65,15 @@
             <a href="/" class="flex items-center gap-3">
               <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-xl font-semibold text-indigo-600">TR</span>
               <span class="flex flex-col">
-                <span class="text-base font-semibold text-slate-900">University Thesis Repository</span>
-                <span class="text-sm text-slate-500">Empowering academic discovery</span>
+                <span class="text-base font-semibold text-slate-900"><%= siteName %></span>
+                <span class="text-sm text-slate-500"><%= typeof t === 'function' ? t('app.tagline', 'Empowering academic discovery') : 'Empowering academic discovery' %></span>
               </span>
             </a>
             <button
               type="button"
               class="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600 md:hidden"
               @click="mobileOpen = !mobileOpen"
-              aria-label="Toggle navigation"
+              aria-label="<%= typeof t === 'function' ? t('admin.topbar.toggle', 'Toggle navigation menu') : 'Toggle navigation menu' %>"
             >
               <i data-lucide="menu" class="h-5 w-5" aria-hidden="true"></i>
             </button>
@@ -80,14 +83,14 @@
             :class="{ 'hidden md:flex': true, 'flex md:flex': mobileOpen }"
           >
             <nav class="flex flex-col gap-3 text-sm font-medium text-slate-600 md:flex-row md:items-center md:gap-6">
-              <a href="/" class="transition hover:text-indigo-600">Home</a>
+              <a href="/" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.home', 'Home') : 'Home' %></a>
               <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
                 <button
                   type="button"
                   class="inline-flex items-center gap-1 text-left transition hover:text-indigo-600"
                   @click="open = !open"
                 >
-                  Browse
+                  <%= typeof t === 'function' ? t('navigation.browse', 'Browse') : 'Browse' %>
                   <i :data-lucide="open ? 'chevron-up' : 'chevron-down'" class="h-4 w-4" aria-hidden="true"></i>
                 </button>
                 <div
@@ -98,30 +101,31 @@
                   <a
                     href="/browse/faculties"
                     class="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600"
-                    >By Faculty</a
+                    ><%= typeof t === 'function' ? t('navigation.browse_faculty', 'By Faculty') : 'By Faculty' %></a
                   >
                   <a
                     href="/browse/years"
                     class="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600"
-                    >By Year</a
+                    ><%= typeof t === 'function' ? t('navigation.browse_year', 'By Year') : 'By Year' %></a
                   >
                   <a
                     href="/browse/advisors"
                     class="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600"
-                    >By Advisor</a
+                    ><%= typeof t === 'function' ? t('navigation.browse_advisor', 'By Advisor') : 'By Advisor' %></a
                   >
                 </div>
               </div>
-              <a href="/search" class="transition hover:text-indigo-600">Advanced Search</a>
-              <a href="/about" class="transition hover:text-indigo-600">About</a>
+              <a href="/search" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></a>
+              <a href="/about" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.about', 'About') : 'About' %></a>
             </nav>
             <form action="/search" method="get" class="relative w-full md:w-72">
-              <label for="site-search" class="sr-only">Search theses</label>
+              <label for="site-search" class="sr-only"><%= typeof t === 'function' ? t('app.searchLabel', 'Search theses') : 'Search theses' %></label>
+              <% const searchPlaceholder = typeof t === 'function' ? t('app.searchPlaceholder', 'Search theses...') : 'Search theses...'; %>
               <input
                 id="site-search"
                 type="search"
                 name="q"
-                placeholder="Search theses..."
+                placeholder="<%= searchPlaceholder %>"
                 value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
                 class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-700 shadow-sm transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               />
@@ -129,10 +133,23 @@
                 <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
               </span>
             </form>
-            <div class="flex items-center gap-3 text-sm font-medium text-slate-500">
-              <span class="rounded-full border border-slate-200 px-3 py-1 text-slate-700">ID</span>
-              <span class="text-slate-300">|</span>
-              <a href="#" class="rounded-full px-3 py-1 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600">EN</a>
+            <div class="flex items-center gap-1 text-sm font-medium text-slate-500" role="group" aria-label="<%= typeof t === 'function' ? t('language.label', 'Language') : 'Language' %>">
+              <% const localesList = Array.isArray(availableLocales) && availableLocales.length ? availableLocales : ['id', 'en']; %>
+              <% localesList.forEach((langCode, index) => { %>
+                <% const isActive = langCode === currentLocale; %>
+                <% const label = typeof languageName === 'function' ? languageName(langCode) : langCode.toUpperCase(); %>
+                <% const langHref = typeof buildLangUrl === 'function' ? buildLangUrl(langCode) : `?lang=${langCode}`; %>
+                <a
+                  href="<%= langHref %>"
+                  class="rounded-full px-3 py-1 transition <%= isActive ? 'border border-indigo-200 bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-indigo-50 hover:text-indigo-600' %>"
+                  aria-current="<%= isActive ? 'true' : 'false' %>"
+                >
+                  <%= label %>
+                </a>
+                <% if (index < localesList.length - 1) { %>
+                  <span class="text-slate-300">|</span>
+                <% } %>
+              <% }); %>
             </div>
           </div>
         </div>
@@ -147,53 +164,55 @@
         <div class="mx-auto w-full max-w-6xl px-4 py-10">
           <div class="grid gap-8 md:grid-cols-4">
             <div class="space-y-3">
-              <p class="text-lg font-semibold text-slate-900">University Thesis Repository</p>
+              <p class="text-lg font-semibold text-slate-900"><%= siteName %></p>
               <p class="text-sm text-slate-500">
-                Curating outstanding scholarly works and enabling open academic collaboration.
+                <%= typeof t === 'function' ? t('app.tagline', 'Empowering academic discovery') : 'Empowering academic discovery' %>
               </p>
               <p class="flex items-center gap-2 text-sm font-medium text-slate-600">
                 <i data-lucide="database" class="h-4 w-4 text-indigo-500" aria-hidden="true"></i>
-                <span><%= Number(publicStats?.totalTheses || 0).toLocaleString('en-US') %> theses archived</span>
+                <% const totalTheses = Number(publicStats?.totalTheses || 0).toLocaleString(numberLocale); %>
+                <span><%= typeof t === 'function' ? t('app.footer.stats', '', { count: totalTheses }) : `${totalTheses} theses archived` %></span>
               </p>
             </div>
             <div>
-              <p class="text-sm font-semibold uppercase tracking-wide text-slate-400">Explore</p>
+              <p class="text-sm font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('app.footer.explore', 'Explore') : 'Explore' %></p>
               <ul class="mt-3 space-y-2 text-sm text-slate-600">
-                <li><a href="/about" class="transition hover:text-indigo-600">About Repository</a></li>
-                <li><a href="/contact" class="transition hover:text-indigo-600">Contact</a></li>
-                <li><a href="/terms" class="transition hover:text-indigo-600">Terms of Use</a></li>
-                <li><a href="/privacy" class="transition hover:text-indigo-600">Privacy Policy</a></li>
+                <li><a href="/about" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('app.footer.about', 'About Repository') : 'About Repository' %></a></li>
+                <li><a href="/contact" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('app.footer.contact', 'Contact') : 'Contact' %></a></li>
+                <li><a href="/terms" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('app.footer.terms', 'Terms of Use') : 'Terms of Use' %></a></li>
+                <li><a href="/privacy" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('app.footer.privacy', 'Privacy Policy') : 'Privacy Policy' %></a></li>
               </ul>
             </div>
             <div>
-              <p class="text-sm font-semibold uppercase tracking-wide text-slate-400">Browse</p>
+              <p class="text-sm font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('app.footer.browse', 'Browse') : 'Browse' %></p>
               <ul class="mt-3 space-y-2 text-sm text-slate-600">
-                <li><a href="/browse/faculties" class="transition hover:text-indigo-600">By Faculty</a></li>
-                <li><a href="/browse/years" class="transition hover:text-indigo-600">By Year</a></li>
-                <li><a href="/browse/advisors" class="transition hover:text-indigo-600">By Advisor</a></li>
-                <li><a href="/search" class="transition hover:text-indigo-600">Advanced Search</a></li>
+                <li><a href="/browse/faculties" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.browse_faculty', 'By Faculty') : 'By Faculty' %></a></li>
+                <li><a href="/browse/years" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.browse_year', 'By Year') : 'By Year' %></a></li>
+                <li><a href="/browse/advisors" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.browse_advisor', 'By Advisor') : 'By Advisor' %></a></li>
+                <li><a href="/search" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></a></li>
               </ul>
             </div>
             <div>
-              <p class="text-sm font-semibold uppercase tracking-wide text-slate-400">Connect</p>
+              <p class="text-sm font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('app.footer.connect', 'Connect') : 'Connect' %></p>
               <ul class="mt-3 space-y-2 text-sm text-slate-600">
                 <li class="flex items-center gap-2">
                   <i data-lucide="mail" class="h-4 w-4 text-indigo-500" aria-hidden="true"></i>
-                  <span>library@university.edu</span>
+                  <span><%= typeof t === 'function' ? t('app.contact.email', 'library@university.edu') : 'library@university.edu' %></span>
                 </li>
                 <li class="flex items-center gap-2">
                   <i data-lucide="phone" class="h-4 w-4 text-indigo-500" aria-hidden="true"></i>
-                  <span>+62 123 4567 890</span>
+                  <span><%= typeof t === 'function' ? t('app.contact.phone', '+62 123 4567 890') : '+62 123 4567 890' %></span>
                 </li>
                 <li class="flex items-center gap-2">
                   <i data-lucide="map-pin" class="h-4 w-4 text-indigo-500" aria-hidden="true"></i>
-                  <span>Jl. Akademia No. 1, Indonesia</span>
+                  <span><%= typeof t === 'function' ? t('app.contact.address', 'Jl. Akademia No. 1, Indonesia') : 'Jl. Akademia No. 1, Indonesia' %></span>
                 </li>
               </ul>
             </div>
           </div>
           <div class="mt-10 border-t border-slate-200 pt-6 text-center text-sm text-slate-500">
-            &copy; <%= new Date().getFullYear() %> University Thesis Repository. All rights reserved.
+            <% const currentYear = new Date().getFullYear(); %>
+            <%= typeof t === 'function' ? t('app.footer.copyright', '', { year: currentYear }) : `© ${currentYear} University Thesis Repository. All rights reserved.` %>
           </div>
         </div>
       </footer>

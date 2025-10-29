@@ -1,4 +1,5 @@
 <%
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
   const crumbs = Array.isArray(breadcrumbs) ? breadcrumbs.filter(Boolean) : [];
 %>
 <% if (crumbs.length > 0) { %>
@@ -6,16 +7,18 @@
     <ol class="flex flex-wrap items-center gap-2">
       <% crumbs.forEach((crumb, index) => { %>
         <% const isLast = index === crumbs.length - 1; %>
+        <% const labelValue = typeof crumb?.label === 'string' ? translate(crumb.label, crumb.label) : crumb?.label; %>
+        <% const fallbackLabel = translate('breadcrumbs.untitled', 'Untitled'); %>
         <li class="inline-flex items-center gap-2">
           <% if (index !== 0) { %>
             <i data-lucide="chevron-right" class="h-3 w-3 text-slate-500"></i>
           <% } %>
           <% if (crumb?.href && !isLast) { %>
             <a href="<%= crumb.href %>" class="rounded px-1.5 py-0.5 text-slate-300 transition hover:bg-slate-800/50 hover:text-white">
-              <%= crumb.label || 'Untitled' %>
+              <%= labelValue || fallbackLabel %>
             </a>
           <% } else { %>
-            <span class="rounded px-1.5 py-0.5 font-semibold text-white"><%= crumb?.label || 'Untitled' %></span>
+            <span class="rounded px-1.5 py-0.5 font-semibold text-white"><%= labelValue || fallbackLabel %></span>
           <% } %>
         </li>
       <% }); %>
