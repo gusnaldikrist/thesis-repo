@@ -13,8 +13,16 @@ import publicRoutes from './routes/public.js';
 import layoutMiddleware from './middleware/layout.js';
 import methodOverride from './middleware/methodOverride.js';
 import errorHandler from './middleware/errorHandler.js';
+import sanitizeMiddleware from './middleware/sanitize.js';
+import { generalRateLimiter } from './middleware/rateLimit.js';
 
 const sessionModule = await optionalDefaultImport('express-session', () => import('./utils/stubs/expressSession.js'));
+const helmetModule = await optionalDefaultImport('helmet', () => import('./utils/stubs/helmet.js'));
+const cookieParserModule = await optionalDefaultImport('cookie-parser', () =>
+  import('./utils/stubs/cookieParser.js')
+);
+const csrfModule = await optionalDefaultImport('csurf', () => import('./utils/stubs/csurf.js'));
+
 const availableLocales = (typeof i18n?.getLocales === 'function' && i18n.getLocales().length
   ? i18n.getLocales()
   : ['id', 'en']);
@@ -24,6 +32,83 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
+const helmet =
+  typeof helmetModule === 'function'
+    ? helmetModule
+    : typeof helmetModule?.default === 'function'
+    ? helmetModule.default
+    : null;
+
+if (helmet) {
+  const contentSecurityPolicyDirectives = {
+    defaultSrc: ["'self'"],
+    baseUri: ["'self'"],
+    childSrc: ["'self'", 'blob:'],
+    connectSrc: ["'self'"],
+    fontSrc: ["'self'", 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'data:'],
+    formAction: ["'self'"],
+    frameAncestors: ["'none'"],
+    imgSrc: ["'self'", 'data:', 'https:'],
+    objectSrc: ["'none'"],
+    scriptSrc: [
+      "'self'",
+      "'unsafe-inline'",
+      'https://cdn.tailwindcss.com',
+      'https://cdnjs.cloudflare.com',
+      'https://cdn.jsdelivr.net',
+      'https://unpkg.com'
+    ],
+    styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdn.jsdelivr.net', 'https://unpkg.com'],
+    workerSrc: ["'self'", 'blob:', 'https://cdnjs.cloudflare.com']
+  };
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+      crossOriginEmbedderPolicy: false,
+      crossOriginOpenerPolicy: { policy: 'same-origin' }
+    })
+  );
+
+  if (typeof helmet.contentSecurityPolicy === 'function') {
+    app.use(
+      helmet.contentSecurityPolicy({
+        directives: contentSecurityPolicyDirectives
+      })
+    );
+  }
+
+  if (typeof helmet.hsts === 'function') {
+    app.use(
+      helmet.hsts({
+        maxAge: 60 * 60 * 24 * 365,
+        includeSubDomains: true,
+        preload: true
+      })
+    );
+  }
+
+  if (typeof helmet.frameguard === 'function') {
+    app.use(helmet.frameguard({ action: 'deny' }));
+  }
+
+  if (typeof helmet.referrerPolicy === 'function') {
+    app.use(helmet.referrerPolicy({ policy: 'no-referrer' }));
+  }
+
+  if (typeof helmet.permittedCrossDomainPolicies === 'function') {
+    app.use(helmet.permittedCrossDomainPolicies());
+  }
+
+  if (typeof helmet.xssFilter === 'function') {
+    app.use(helmet.xssFilter());
+  }
+
+  if (typeof helmet.noSniff === 'function') {
+    app.use(helmet.noSniff());
+  }
+}
+
 // View engine configuration
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
@@ -31,15 +116,32 @@ app.set('views', path.join(__dirname, '..', 'views'));
 // Static files
 app.use(serveStatic(path.join(__dirname, '..', 'public')));
 
+if (typeof generalRateLimiter === 'function') {
+  app.use(generalRateLimiter);
+}
+
 // Body parsers
 app.use(json());
 app.use(urlencoded({ extended: true }));
+
+app.use(sanitizeMiddleware());
 
 // Method override to support PUT and DELETE via forms
 app.use(methodOverride());
 
 // Internationalisation middleware
 app.use(i18n.init);
+
+const cookieParser =
+  typeof cookieParserModule === 'function'
+    ? cookieParserModule
+    : typeof cookieParserModule?.default === 'function'
+    ? cookieParserModule.default
+    : null;
+
+if (cookieParser) {
+  app.use(cookieParser(process.env.COOKIE_SECRET || process.env.SESSION_SECRET || 'change_me'));
+}
 
 const applyTemplateVariables = (value, variables = {}) => {
   if (typeof value !== 'string' || !variables || typeof variables !== 'object') {
@@ -159,7 +261,8 @@ app.use(
     cookie: {
       maxAge: Number(process.env.SESSION_LIFETIME) || 1000 * 60 * 60 * 2,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax'
+      sameSite: 'lax',
+      httpOnly: true
     }
   })
 );
@@ -167,6 +270,29 @@ app.use(
 // Passport initialization
 app.use(passport.initialize());
 app.use(passport.session());
+
+const csrfProtection =
+  typeof csrfModule === 'function'
+    ? csrfModule({
+        cookie: {
+          httpOnly: true,
+          sameSite: 'lax',
+          secure: process.env.NODE_ENV === 'production'
+        }
+      })
+    : typeof csrfModule?.default === 'function'
+    ? csrfModule.default({
+        cookie: {
+          httpOnly: true,
+          sameSite: 'lax',
+          secure: process.env.NODE_ENV === 'production'
+        }
+      })
+    : null;
+
+if (csrfProtection && cookieParser) {
+  app.use(csrfProtection);
+}
 
 // Flash + locals middleware
 app.use((req, res, next) => {
@@ -186,6 +312,23 @@ app.use((req, res, next) => {
     delete req.session.flash;
   }
   next();
+});
+
+app.use((req, res, next) => {
+  if (typeof req.csrfToken === 'function') {
+    try {
+      const token = req.csrfToken();
+      res.locals.csrfToken = () => token;
+      res.locals.csrfTokenValue = token;
+    } catch (error) {
+      return next(error);
+    }
+  } else {
+    res.locals.csrfToken = null;
+    res.locals.csrfTokenValue = null;
+  }
+
+  return next();
 });
 
 // Layout helper middleware

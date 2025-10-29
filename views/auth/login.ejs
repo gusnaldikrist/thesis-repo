@@ -11,6 +11,10 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= fullTitle %></title>
+    <% const csrfMetaToken = typeof csrfToken === 'function' ? csrfToken() : (csrfTokenValue || ''); %>
+    <% if (csrfMetaToken) { %>
+      <meta name="csrf-token" content="<%= csrfMetaToken %>" />
+    <% } %>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
   </head>
@@ -34,6 +38,7 @@
         </div>
         <% } %>
         <form action="/login" method="POST" class="space-y-5" @submit.prevent="handleSubmit($event)">
+          <%- include('../partials/csrf') %>
           <div>
             <label for="username" class="block text-sm font-medium text-slate-700"><%= translate('auth.login.username', 'Username') %></label>
             <input
@@ -96,6 +101,16 @@
       </p>
     </div>
     <script>
+      <% if (csrfMetaToken) { %>
+        window.csrfToken = '<%= csrfMetaToken %>';
+        window.getCsrfToken = function () {
+          if (window.csrfToken) {
+            return window.csrfToken;
+          }
+          const meta = document.querySelector('meta[name="csrf-token"]');
+          return meta ? meta.getAttribute('content') || '' : '';
+        };
+      <% } %>
       document.addEventListener('alpine:init', () => {
         Alpine.data('loginForm', () => ({
           form: {

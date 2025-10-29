@@ -134,6 +134,8 @@
     "validation": "Validation failed.",
     "file_size_limit": "File size exceeds limit.",
     "upload_failed": "File upload failed.",
+    "csrf": "Security verification failed. Please refresh the page and try again.",
+    "csrf_title": "Security check failed",
     "go_back": "Go back",
     "back_home": "Back to home",
     "contact_support": "If you believe this is a mistake, please contact the administrator.",

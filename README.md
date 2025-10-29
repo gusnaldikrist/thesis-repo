@@ -33,6 +33,8 @@ A Node.js-based repository management system for academic theses. This project p
 3. Update the environment variables in `.env` with your configuration values. At minimum provide:
    - `DATABASE_URL` – PostgreSQL connection string
    - `SESSION_SECRET` – cryptographically secure string for session signing
+   - `COOKIE_SECRET` – secret for signing CSRF cookies (defaults to `SESSION_SECRET` if omitted)
+   - `LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_MINUTES` – optional controls for login lockout thresholds
    - `STATS_SALT` – salt used when hashing IP addresses for anonymised statistics logs
 
 4. Initialize the database schema and generate the Prisma Client:

@@ -129,6 +129,7 @@
                           class="relative"
                           x-data="{ open: false, loading: false }"
                         >
+                          <%- include('../../partials/csrf') %>
                           <input type="hidden" name="redirectTo" value="<%= currentPath %>" />
                           <button
                             type="button"
@@ -174,6 +175,7 @@
                         class="relative"
                         x-data="{ open: false, loading: false }"
                       >
+                        <%- include('../../partials/csrf') %>
                         <input type="hidden" name="redirectTo" value="<%= currentPath %>" />
                         <button
                           type="button"

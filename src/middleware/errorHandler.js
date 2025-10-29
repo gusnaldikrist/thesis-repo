@@ -102,6 +102,12 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
+  if (err.code === 'EBADCSRFTOKEN') {
+    return sendError(403, resolveMessage(req, 'errors.csrf', 'Security verification failed. Please refresh the page and try again.'), {
+      title: resolveMessage(req, 'errors.csrf_title', 'Security check failed')
+    });
+  }
+
   if (status === 403) {
     return sendError(403, err.message || resolveMessage(req, 'errors.403.description', "You don't have permission to access this page."));
   }

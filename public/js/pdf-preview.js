@@ -5,6 +5,20 @@
 
   const pdfCache = new Map();
 
+  const resolveCsrfToken = () => {
+    if (typeof window === 'undefined') {
+      return '';
+    }
+    if (typeof window.getCsrfToken === 'function') {
+      return window.getCsrfToken();
+    }
+    if (typeof window.csrfToken === 'string') {
+      return window.csrfToken;
+    }
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute('content') || '' : '';
+  };
+
   const state = {
     open: false,
     pdfDoc: null,
@@ -29,8 +43,12 @@
       return pdfCache.get(url);
     }
 
+    const csrfToken = resolveCsrfToken();
     const response = await fetch(url, {
-      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+      }
     });
 
     if (!response.ok) {

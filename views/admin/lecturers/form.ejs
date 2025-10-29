@@ -29,6 +29,7 @@
         class="space-y-6"
         @submit="submitting = true"
       >
+        <%- include('../../partials/csrf') %>
         <% if (methodOverride) { %>
           <input type="hidden" name="_method" value="<%= methodOverride %>" />
         <% } %>

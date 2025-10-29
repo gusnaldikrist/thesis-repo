@@ -46,6 +46,10 @@
         <%= meta.structuredData %>
       </script>
     <% } %>
+    <% const csrfMetaToken = typeof csrfToken === 'function' ? csrfToken() : (csrfTokenValue || ''); %>
+    <% if (csrfMetaToken) { %>
+      <meta name="csrf-token" content="<%= csrfMetaToken %>" />
+    <% } %>
     <script src="https://cdn.tailwindcss.com"></script>
     <script
       defer
@@ -72,6 +76,18 @@
     </style>
     <script defer src="/js/pdf-preview.js"></script>
     <script defer src="/js/main.js"></script>
+    <% if (csrfMetaToken) { %>
+      <script>
+        window.csrfToken = '<%= csrfMetaToken %>';
+        window.getCsrfToken = function () {
+          if (window.csrfToken) {
+            return window.csrfToken;
+          }
+          const meta = document.querySelector('meta[name="csrf-token"]');
+          return meta ? meta.getAttribute('content') || '' : '';
+        };
+      </script>
+    <% } %>
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
     <% const localesList = Array.isArray(availableLocales) && availableLocales.length ? availableLocales : ['id', 'en']; %>

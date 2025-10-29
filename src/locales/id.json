@@ -134,6 +134,8 @@
     "validation": "Validasi gagal.",
     "file_size_limit": "Ukuran file melebihi batas.",
     "upload_failed": "Gagal mengunggah file.",
+    "csrf": "Verifikasi keamanan gagal. Silakan segarkan halaman dan coba lagi.",
+    "csrf_title": "Pemeriksaan keamanan gagal",
     "go_back": "Kembali",
     "back_home": "Kembali ke beranda",
     "contact_support": "Jika menurut Anda ini kesalahan, hubungi administrator.",

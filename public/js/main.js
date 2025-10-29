@@ -1,3 +1,13 @@
+if (typeof window !== 'undefined' && typeof window.getCsrfToken !== 'function') {
+  window.getCsrfToken = function getCsrfToken() {
+    if (typeof window.csrfToken === 'string') {
+      return window.csrfToken;
+    }
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute('content') || '' : '';
+  };
+}
+
 const selectors = {
   mobileMenuToggles: '[data-mobile-menu-toggle]',
   mobileMenuClose: '[data-mobile-menu-close]',

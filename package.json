@@ -21,11 +21,14 @@
   "license": "MIT",
   "dependencies": {
     "bcrypt": "^5.1.1",
+    "cookie-parser": "^1.4.6",
+    "csurf": "^1.11.0",
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
     "express": "^4.19.2",
     "express-session": "^1.17.3",
     "express-rate-limit": "^6.10.0",
+    "helmet": "^7.1.0",
     "i18n": "^0.15.1",
     "joi": "^17.12.1",
     "multer": "^1.4.5-lts.1",
@@ -33,7 +36,8 @@
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",
     "pg": "^8.11.5",
-    "winston": "^3.13.0"
+    "winston": "^3.13.0",
+    "xss": "^1.0.15"
   },
   "devDependencies": {
     "nodemon": "^3.1.0",

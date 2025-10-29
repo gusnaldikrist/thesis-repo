@@ -96,6 +96,7 @@
   </template>
 
   <form x-ref="wizardForm" @submit.prevent class="space-y-6">
+    <%- include('../partials/csrf') %>
     <div class="rounded-2xl border border-slate-200 bg-white/80 p-6 shadow-sm">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 class="text-xl font-semibold text-slate-800" x-text="activeStepTitle"></h2>
@@ -898,6 +899,24 @@
         { key: 'examiner2Id', label: 'Examiner 2 (Penguji 2)' },
         { key: 'examiner3Id', label: 'Examiner 3 (Penguji 3)' }
       ],
+      csrfToken() {
+        if (typeof window.getCsrfToken === 'function') {
+          return window.getCsrfToken();
+        }
+        if (typeof window.csrfToken === 'string') {
+          return window.csrfToken;
+        }
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute('content') || '' : '';
+      },
+      buildHeaders(base = {}) {
+        const token = this.csrfToken();
+        const headers = { ...base };
+        if (token) {
+          headers['X-CSRF-Token'] = token;
+        }
+        return headers;
+      },
       get activeStepTitle() {
         const active = this.steps.find((step) => step.id === this.currentStep);
         return active ? `${active.id}. ${active.label}` : 'Submission Step';
@@ -1088,7 +1107,7 @@
       async loadDraft() {
         try {
           const response = await fetch('/student/submit/draft', {
-            headers: { Accept: 'application/json' }
+            headers: this.buildHeaders({ Accept: 'application/json' })
           });
           if (!response.ok) {
             return;
@@ -1274,10 +1293,10 @@
         try {
           const response = await fetch('/student/submit/draft', {
             method: 'POST',
-            headers: {
+            headers: this.buildHeaders({
               'Content-Type': 'application/json',
               Accept: 'application/json'
-            },
+            }),
             body: JSON.stringify({
               ...this.form,
               stage
@@ -1363,7 +1382,7 @@
             method: 'post',
             maxFiles: 1,
             acceptedFiles: 'application/pdf',
-            headers: { Accept: 'application/json' },
+            headers: this.buildHeaders({ Accept: 'application/json' }),
             maxFilesize: maxSizeMb,
             clickable: true,
             createImageThumbnails: false,
@@ -1372,9 +1391,15 @@
             previewTemplate: '<div></div>'
           });
 
-          dz.on('sending', () => {
+          dz.on('sending', (file, xhr) => {
             this.uploadStates[type] = { uploading: true, progress: 0 };
             this.fileErrors[type] = null;
+            if (xhr && typeof xhr.setRequestHeader === 'function') {
+              const token = this.csrfToken();
+              if (token) {
+                xhr.setRequestHeader('X-CSRF-Token', token);
+              }
+            }
           });
 
           dz.on('uploadprogress', (file, progress) => {
@@ -1428,7 +1453,7 @@
           }
           const response = await fetch(`/upload/thesis-file/${encodeURIComponent(filename)}`, {
             method: 'DELETE',
-            headers: { Accept: 'application/json' }
+            headers: this.buildHeaders({ Accept: 'application/json' })
           });
           if (!response.ok) {
             const payload = await response.json().catch(() => ({}));
@@ -1511,10 +1536,10 @@
         try {
           const response = await fetch('/student/submit', {
             method: 'POST',
-            headers: {
+            headers: this.buildHeaders({
               'Content-Type': 'application/json',
               Accept: 'application/json'
-            },
+            }),
             body: JSON.stringify({
               ...this.form,
               intent: targetIntent

@@ -43,6 +43,23 @@ const downloadRateLimitHandler = (req, res) => {
   return res.status(429).send(message);
 };
 
+export const generalRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+export const loginRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  max: 5,
+  message: 'Too many login attempts, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
 export const downloadRateLimiter = createRateLimiter({
   windowMs: 60 * 60 * 1000,
   limit: 20,
@@ -55,5 +72,7 @@ export const downloadRateLimiter = createRateLimiter({
 
 export default {
   createRateLimiter,
-  downloadRateLimiter
+  downloadRateLimiter,
+  generalRateLimiter,
+  loginRateLimiter
 };

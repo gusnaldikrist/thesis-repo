@@ -1,5 +1,6 @@
 import { optionalImport, optionalDefaultImport } from '../utils/moduleLoader.js';
 import prisma from './database.js';
+import { isLockedOut, registerFailedAttempt, clearAttempts } from '../services/authLockout.js';
 
 const passport = await optionalDefaultImport('passport', () => import('../utils/stubs/passport.js'));
 const localModule = await optionalImport('passport-local', () => import('../utils/stubs/passportLocal.js'));
@@ -15,11 +16,20 @@ passport.use(
     },
     async (username, password, done) => {
       try {
+        const lockStatus = isLockedOut(username);
+        if (lockStatus.locked) {
+          const remainingMinutes = Math.max(1, Math.ceil(lockStatus.remainingMs / 60000));
+          return done(null, false, {
+            message: `Account temporarily locked. Please try again in ${remainingMinutes} minute(s).`
+          });
+        }
+
         const user = await prisma.user.findUnique({
           where: { username }
         });
 
         if (!user || !user.isActive) {
+          registerFailedAttempt(username);
           return done(null, false, {
             message: 'Invalid credentials or inactive account.'
           });
@@ -27,8 +37,11 @@ passport.use(
 
         const isValidPassword = await bcrypt.compare(password, user.password);
         if (!isValidPassword) {
+          registerFailedAttempt(username);
           return done(null, false, { message: 'Invalid username or password.' });
         }
+
+        clearAttempts(username);
 
         const updatedUser = await prisma.user.update({
           where: { id: user.id },

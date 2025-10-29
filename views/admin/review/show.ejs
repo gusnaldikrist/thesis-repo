@@ -667,7 +667,9 @@
           </button>
         </div>
 
-        <form x-ref="approveForm" method="post" :action="approveUrl" class="hidden" data-skip-loading="true"></form>
+        <form x-ref="approveForm" method="post" :action="approveUrl" class="hidden" data-skip-loading="true">
+          <%- include('../../partials/csrf') %>
+        </form>
 
         <div
           x-cloak
@@ -693,6 +695,7 @@
               class="mt-4 space-y-4"
               @submit.prevent="submitRequest()"
             >
+              <%- include('../../partials/csrf') %>
               <div>
                 <label for="request-notes" class="text-sm font-medium text-slate-200">Notes for student</label>
                 <textarea
@@ -771,6 +774,7 @@
               class="mt-4 space-y-4"
               @submit.prevent="submitReject()"
             >
+              <%- include('../../partials/csrf') %>
               <div>
                 <label for="reject-notes" class="text-sm font-medium text-slate-200">Rejection reason</label>
                 <textarea
@@ -915,6 +919,25 @@
       const embargoDefaults = {
         minDate: config?.embargo?.minDate || '',
         defaultDate: config?.embargo?.defaultDate || ''
+      };
+
+      const resolveCsrfToken = () => {
+        if (typeof window.getCsrfToken === 'function') {
+          return window.getCsrfToken();
+        }
+        if (typeof window.csrfToken === 'string') {
+          return window.csrfToken;
+        }
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute('content') || '' : '';
+      };
+
+      const withCsrf = (base = {}) => {
+        const token = resolveCsrfToken();
+        if (token) {
+          return { ...base, 'X-CSRF-Token': token };
+        }
+        return { ...base };
       };
 
       const createFormatter = () => {
@@ -1191,10 +1214,10 @@
           try {
             const response = await fetch(url, {
               method: 'POST',
-              headers: {
+              headers: withCsrf({
                 'Content-Type': 'application/json',
                 Accept: 'application/json'
-              },
+              }),
               body: JSON.stringify({
                 accessLevel: file.accessLevel,
                 embargoUntil: file.accessLevel === 'EMBARGOED' ? file.embargoUntilRaw : null,
@@ -1261,10 +1284,10 @@
           try {
             const response = await fetch(this.endpoints.bulk, {
               method: 'POST',
-              headers: {
+              headers: withCsrf({
                 'Content-Type': 'application/json',
                 Accept: 'application/json'
-              },
+              }),
               body: JSON.stringify({
                 accessLevel: 'EMBARGOED',
                 embargoUntil: this.embargoState.bulk.embargoUntil,

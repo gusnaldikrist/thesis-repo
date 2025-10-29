@@ -29,6 +29,7 @@
       </div>
     <% } %>
     <form method="POST" action="<%= formAction %>" class="space-y-6">
+      <%- include('../../partials/csrf') %>
       <% if (formMethod && formMethod !== 'POST') { %>
         <input type="hidden" name="_method" value="<%= formMethod %>" />
       <% } %>

@@ -1,5 +1,6 @@
 import { Router } from '../utils/http.js';
 import passport from '../config/passport.js';
+import { loginRateLimiter } from '../middleware/rateLimit.js';
 
 const router = Router();
 
@@ -23,7 +24,7 @@ router.get('/login', (req, res) => {
   });
 });
 
-router.post('/login', (req, res, next) => {
+router.post('/login', loginRateLimiter, (req, res, next) => {
   passport.authenticate('local', (err, user, info) => {
     if (err) {
       return next(err);
