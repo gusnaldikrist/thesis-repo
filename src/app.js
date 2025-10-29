@@ -6,6 +6,7 @@ import passport from './config/passport.js';
 import authRoutes from './routes/auth.js';
 import adminRoutes from './routes/admin.js';
 import studentRoutes from './routes/student.js';
+import uploadRoutes from './routes/upload.js';
 import dashboardRoutes from './routes/dashboard.js';
 import layoutMiddleware from './middleware/layout.js';
 import methodOverride from './middleware/methodOverride.js';
@@ -72,6 +73,7 @@ app.use(layoutMiddleware());
 app.use('/', authRoutes);
 app.use('/', adminRoutes);
 app.use('/', studentRoutes);
+app.use('/', uploadRoutes);
 app.use('/', dashboardRoutes);
 
 // Placeholder route

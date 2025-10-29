@@ -1,8 +1,16 @@
 import fs from 'fs';
 import path from 'path';
-import crypto from 'crypto';
 
 import prisma from '../config/database.js';
+import {
+  calculateChecksum,
+  deleteFile as deletePhysicalFile,
+  ensureDiskSpace,
+  getFileSize,
+  moveFileToStorage,
+  normalizeStoredPath,
+  validatePDF
+} from '../utils/fileHandler.js';
 
 const FILE_DEFINITIONS = [
   { type: 'COVER', label: 'Cover', required: true, maxSize: 5 * 1024 * 1024, sequence: 1 },
@@ -21,33 +29,15 @@ const FILE_DEFINITION_MAP = FILE_DEFINITIONS.reduce((acc, definition) => {
   return acc;
 }, {});
 
+const MAX_TOTAL_UPLOAD_SIZE = FILE_DEFINITIONS.reduce(
+  (total, definition) => total + (definition.maxSize || 0),
+  0
+);
+
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
 
 const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
-
-const calculateChecksum = (filePath) => {
-  try {
-    const hash = crypto.createHash('sha256');
-    const stream = fs.createReadStream(filePath);
-    return new Promise((resolve, reject) => {
-      stream.on('data', (chunk) => hash.update(chunk));
-      stream.on('end', () => resolve(hash.digest('hex')));
-      stream.on('error', reject);
-    });
-  } catch (error) {
-    return Promise.resolve(null);
-  }
-};
-
-const removePhysicalFile = async (filePath) => {
-  if (!filePath) return;
-  try {
-    await fs.promises.unlink(filePath);
-  } catch (error) {
-    // Ignore missing files during cleanup
-  }
-};
 
 const formatFileRecord = (file) => {
   if (!file) return null;
@@ -84,6 +74,60 @@ const buildFileRequirements = () =>
     maxSize: definition.maxSize,
     sequence: definition.sequence
   }));
+
+const getUploadSession = (req) => {
+  if (!req.session || !req.user?.id) {
+    return null;
+  }
+
+  if (!req.session.thesisUploads) {
+    req.session.thesisUploads = {};
+  }
+
+  const key = String(req.user.id);
+  if (!req.session.thesisUploads[key]) {
+    req.session.thesisUploads[key] = { files: {} };
+  }
+
+  return req.session.thesisUploads[key];
+};
+
+const calculateTotalUploadSize = (files) =>
+  Object.values(files || {}).reduce((sum, file) => sum + (file.size || 0), 0);
+
+const registerSessionUpload = (req, fileType, payload) => {
+  const sessionState = getUploadSession(req);
+  if (!sessionState) {
+    return;
+  }
+
+  const files = sessionState.files || {};
+  const previous = files[fileType];
+  const currentTotal = calculateTotalUploadSize(files) - (previous?.size || 0) + (payload.size || 0);
+  sessionState.files = {
+    ...files,
+    [fileType]: {
+      ...payload,
+      uploadedAt: new Date().toISOString()
+    }
+  };
+  sessionState.totalSize = currentTotal;
+};
+
+const removeSessionUpload = (req, identifier) => {
+  const sessionState = getUploadSession(req);
+  if (!sessionState) {
+    return;
+  }
+  const entries = Object.entries(sessionState.files || {});
+  for (const [type, file] of entries) {
+    if (file.filename === identifier || file.tempFilename === identifier) {
+      delete sessionState.files[type];
+      sessionState.totalSize = calculateTotalUploadSize(sessionState.files);
+      break;
+    }
+  }
+};
 
 const enforceMaxLength = (value, length) => {
   const sanitized = sanitize(value);
@@ -306,12 +350,6 @@ const findStudentThesis = (studentId) =>
     include: { files: true }
   });
 
-const normalizeStoredPath = (absolutePath) => {
-  if (!absolutePath) return '';
-  const relative = path.relative(process.cwd(), absolutePath);
-  return relative.split(path.sep).join('/');
-};
-
 const ensureFileOnDisk = async (absolutePath) => {
   try {
     await fs.promises.access(absolutePath, fs.constants.F_OK);
@@ -326,8 +364,8 @@ const moveFileToPermanentStorage = async (file, thesisId) => {
     return null;
   }
 
-  const currentAbsolutePath = path.resolve(file.filePath);
-  const exists = await ensureFileOnDisk(currentAbsolutePath);
+  const absolutePath = path.resolve(file.filePath);
+  const exists = await ensureFileOnDisk(absolutePath);
   if (!exists) {
     const definition = FILE_DEFINITION_MAP[file.fileType];
     const label = definition?.label || file.fileType;
@@ -337,25 +375,10 @@ const moveFileToPermanentStorage = async (file, thesisId) => {
     return Promise.reject(error);
   }
 
-  const permanentDir = path.resolve('public', 'uploads', 'theses', String(thesisId));
-  await fs.promises.mkdir(permanentDir, { recursive: true });
-
-  const destinationPath = path.join(permanentDir, path.basename(file.filePath));
-
-  if (currentAbsolutePath !== destinationPath) {
-    try {
-      await fs.promises.unlink(destinationPath);
-    } catch (error) {
-      // ignore when destination does not exist
-    }
-    await fs.promises.rename(currentAbsolutePath, destinationPath);
-  }
-
-  const checksum = await calculateChecksum(destinationPath);
-
+  const stored = await moveFileToStorage(absolutePath, thesisId, file.fileType);
   return {
-    filePath: normalizeStoredPath(destinationPath),
-    checksum
+    filePath: stored.filePath,
+    checksum: stored.checksum
   };
 };
 
@@ -363,16 +386,16 @@ export const uploadFile = async (req, res) => {
   const studentId = req.user?.id;
   if (!studentId) {
     if (req.file?.path) {
-      await removePhysicalFile(req.file.path);
+      await deletePhysicalFile(req.file.path).catch(() => {});
     }
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
-  const fileType = String(req.params?.fileType || '').toUpperCase();
+  const fileType = String(req.body?.fileType || '').toUpperCase();
   const definition = FILE_DEFINITION_MAP[fileType];
   if (!definition) {
     if (req.file?.path) {
-      await removePhysicalFile(req.file.path);
+      await deletePhysicalFile(req.file.path).catch(() => {});
     }
     return res.status(400).json({ success: false, message: 'Unsupported file type.' });
   }
@@ -381,24 +404,34 @@ export const uploadFile = async (req, res) => {
     return res.status(400).json({ success: false, message: 'No file uploaded.' });
   }
 
-  if (definition.maxSize && req.file.size > definition.maxSize) {
-    await removePhysicalFile(req.file.path);
-    return res
-      .status(422)
-      .json({ success: false, message: `File exceeds the maximum size of ${Math.round(definition.maxSize / (1024 * 1024))} MB.` });
+  const fileSize = req.file.size || (await getFileSize(req.file.path));
+  if (definition.maxSize && fileSize > definition.maxSize) {
+    await deletePhysicalFile(req.file.path).catch(() => {});
+    return res.status(422).json({
+      success: false,
+      message: `File size exceeds the ${(definition.maxSize / (1024 * 1024)).toFixed(0)}MB limit.`
+    });
   }
 
-  const isPdf =
-    req.file.mimetype === 'application/pdf' || req.file.mimetype === 'application/x-pdf' || req.file.originalname?.toLowerCase().endsWith('.pdf');
-  if (!isPdf) {
-    await removePhysicalFile(req.file.path);
+  const hasSpace = await ensureDiskSpace(fileSize * 2 || fileSize + 1024 * 1024);
+  if (!hasSpace) {
+    await deletePhysicalFile(req.file.path).catch(() => {});
+    return res.status(507).json({
+      success: false,
+      message: 'Insufficient storage space available for this upload.'
+    });
+  }
+
+  const isValidPdf = await validatePDF(req.file.path);
+  if (!isValidPdf) {
+    await deletePhysicalFile(req.file.path).catch(() => {});
     return res.status(422).json({ success: false, message: 'Only PDF files are allowed.' });
   }
 
   try {
     const thesis = await findStudentThesis(studentId);
     if (!thesis) {
-      await removePhysicalFile(req.file.path);
+      await deletePhysicalFile(req.file.path).catch(() => {});
       return res.status(409).json({
         success: false,
         message: 'Please complete the earlier steps and save your draft before uploading files.'
@@ -406,12 +439,26 @@ export const uploadFile = async (req, res) => {
     }
 
     if (thesis.status !== 'DRAFT') {
-      await removePhysicalFile(req.file.path);
+      await deletePhysicalFile(req.file.path).catch(() => {});
       return res.status(423).json({
         success: false,
         message: 'Submission is locked because it has already been submitted.'
       });
     }
+
+    const sessionState = getUploadSession(req);
+    const totalSize = sessionState
+      ? calculateTotalUploadSize(sessionState.files || {}) - (sessionState.files?.[fileType]?.size || 0) + fileSize
+      : fileSize;
+    if (totalSize > MAX_TOTAL_UPLOAD_SIZE) {
+      await deletePhysicalFile(req.file.path).catch(() => {});
+      return res.status(422).json({
+        success: false,
+        message: 'Total upload size exceeds the allowed limit for a single submission.'
+      });
+    }
+
+    await fs.promises.chmod(req.file.path, 0o640).catch(() => {});
 
     const normalizedPath = normalizeStoredPath(req.file.path);
     const checksum = await calculateChecksum(req.file.path);
@@ -420,7 +467,7 @@ export const uploadFile = async (req, res) => {
       filename: req.file.filename,
       originalFilename: req.file.originalname,
       filePath: normalizedPath,
-      fileSize: req.file.size,
+      fileSize,
       mimeType: req.file.mimetype,
       checksum,
       fileType,
@@ -436,8 +483,8 @@ export const uploadFile = async (req, res) => {
         where: { id: existing.id },
         data: payload
       });
-      if (previousPath) {
-        await removePhysicalFile(path.resolve(previousPath));
+      if (previousPath && previousPath !== normalizedPath) {
+        await deletePhysicalFile(path.resolve(previousPath)).catch(() => {});
       }
     } else {
       storedFile = await prisma.thesisFile.create({
@@ -445,10 +492,31 @@ export const uploadFile = async (req, res) => {
       });
     }
 
-    return res.json({ success: true, file: formatFileRecord(storedFile) });
+    registerSessionUpload(req, fileType, {
+      filename: storedFile.filename,
+      tempFilename: req.file.filename,
+      originalFilename: storedFile.originalFilename,
+      size: storedFile.fileSize,
+      checksum: storedFile.checksum,
+      mimeType: storedFile.mimeType,
+      tempPath: normalizedPath
+    });
+
+    return res.json({
+      success: true,
+      filename: storedFile.filename,
+      size: storedFile.fileSize,
+      checksum: storedFile.checksum,
+      tempPath: normalizedPath,
+      file: {
+        ...formatFileRecord(storedFile),
+        checksum: storedFile.checksum,
+        tempPath: normalizedPath
+      }
+    });
   } catch (error) {
     if (req.file?.path) {
-      await removePhysicalFile(req.file.path);
+      await deletePhysicalFile(req.file.path).catch(() => {});
     }
 
     if (isPrismaUnavailable(error)) {
@@ -468,11 +536,12 @@ export const deleteFile = async (req, res) => {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
-  const fileType = String(req.params?.fileType || '').toUpperCase();
-  const definition = FILE_DEFINITION_MAP[fileType];
-  if (!definition) {
-    return res.status(400).json({ success: false, message: 'Unsupported file type.' });
+  const rawFilename = String(req.params?.filename || '').trim();
+  if (!rawFilename) {
+    return res.status(400).json({ success: false, message: 'Filename is required.' });
   }
+
+  const sanitizedFilename = rawFilename.replace(/[^a-zA-Z0-9_.-]+/g, '-');
 
   try {
     const thesis = await findStudentThesis(studentId);
@@ -480,13 +549,14 @@ export const deleteFile = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Draft not found.' });
     }
 
-    const existing = thesis.files?.find((file) => file.fileType === fileType);
+    const existing = thesis.files?.find((file) => file.filename === sanitizedFilename);
     if (!existing) {
       return res.status(404).json({ success: false, message: 'File not found.' });
     }
 
     await prisma.thesisFile.delete({ where: { id: existing.id } });
-    await removePhysicalFile(path.resolve(existing.filePath));
+    removeSessionUpload(req, sanitizedFilename);
+    await deletePhysicalFile(path.resolve(existing.filePath)).catch(() => {});
 
     return res.json({ success: true });
   } catch (error) {
@@ -866,6 +936,9 @@ export const submit = async (req, res) => {
     });
 
     if (req.session) {
+      if (req.session.thesisUploads && req.user?.id) {
+        delete req.session.thesisUploads[String(req.user.id)];
+      }
       req.session.flash = {
         success: 'Your thesis has been submitted for review.'
       };

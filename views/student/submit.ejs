@@ -1338,7 +1338,7 @@
           }
           const maxSizeMb = requirement.maxSize ? requirement.maxSize / (1024 * 1024) : undefined;
           const dz = new Dropzone(element, {
-            url: `/student/submit/files/${type}`,
+            url: '/upload/thesis-file',
             paramName: 'file',
             method: 'post',
             maxFiles: 1,
@@ -1348,6 +1348,7 @@
             clickable: true,
             createImageThumbnails: false,
             autoProcessQueue: true,
+            params: () => ({ fileType: type }),
             previewTemplate: '<div></div>'
           });
 
@@ -1401,7 +1402,11 @@
           return;
         }
         try {
-          const response = await fetch(`/student/submit/files/${type}`, {
+          const filename = this.uploadedFiles[type]?.filename;
+          if (!filename) {
+            return;
+          }
+          const response = await fetch(`/upload/thesis-file/${encodeURIComponent(filename)}`, {
             method: 'DELETE',
             headers: { Accept: 'application/json' }
           });
