@@ -55,11 +55,40 @@
     ></script>
     <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+      @supports (padding: env(safe-area-inset-bottom)) {
+        .safe-bottom {
+          padding-bottom: env(safe-area-inset-bottom);
+        }
+      }
+
+      @media (max-width: 767px) {
+        .mobile-nav-scroll-lock {
+          overflow: hidden;
+          position: fixed;
+          width: 100%;
+        }
+      }
+    </style>
     <script defer src="/js/pdf-preview.js"></script>
+    <script defer src="/js/main.js"></script>
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
-    <div class="flex min-h-screen flex-col" x-data="{ mobileOpen: false }">
-      <header class="border-b border-slate-200 bg-white/95 backdrop-blur">
+    <% const localesList = Array.isArray(availableLocales) && availableLocales.length ? availableLocales : ['id', 'en']; %>
+    <div
+      class="flex min-h-screen flex-col"
+      x-data="{ mobileOpen: false, searchOpen: false }"
+      x-on:mobile-nav-open.window="mobileOpen = true"
+      x-on:mobile-nav-close.window="mobileOpen = false"
+      :class="{ 'mobile-nav-scroll-lock': mobileOpen }"
+    >
+      <div
+        id="mobile-navigation-backdrop"
+        class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm md:hidden"
+        data-mobile-menu-close
+        @click="mobileOpen = false"
+      ></div>
+      <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:justify-between">
           <div class="flex items-center justify-between gap-6">
             <a href="/" class="flex items-center gap-3">
@@ -69,19 +98,29 @@
                 <span class="text-sm text-slate-500"><%= typeof t === 'function' ? t('app.tagline', 'Empowering academic discovery') : 'Empowering academic discovery' %></span>
               </span>
             </a>
-            <button
-              type="button"
-              class="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600 md:hidden"
-              @click="mobileOpen = !mobileOpen"
-              aria-label="<%= typeof t === 'function' ? t('admin.topbar.toggle', 'Toggle navigation menu') : 'Toggle navigation menu' %>"
-            >
-              <i data-lucide="menu" class="h-5 w-5" aria-hidden="true"></i>
-            </button>
+            <div class="flex items-center gap-2 md:hidden">
+              <button
+                type="button"
+                class="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600"
+                @click="searchOpen = !searchOpen"
+                :aria-expanded="searchOpen.toString()"
+                aria-controls="mobile-search"
+                aria-label="<%= typeof t === 'function' ? t('app.searchLabel', 'Search theses') : 'Search theses' %>"
+              >
+                <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600"
+                data-mobile-menu-toggle
+                @click="mobileOpen = true"
+                aria-label="<%= typeof t === 'function' ? t('admin.topbar.toggle', 'Toggle navigation menu') : 'Toggle navigation menu' %>"
+              >
+                <i data-lucide="menu" class="h-5 w-5" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
-          <div
-            class="flex flex-col gap-4 md:flex-row md:items-center md:gap-6"
-            :class="{ 'hidden md:flex': true, 'flex md:flex': mobileOpen }"
-          >
+          <div class="hidden flex-col gap-4 md:flex md:flex-row md:items-center md:gap-6">
             <nav class="flex flex-col gap-3 text-sm font-medium text-slate-600 md:flex-row md:items-center md:gap-6">
               <a href="/" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.home', 'Home') : 'Home' %></a>
               <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
@@ -94,6 +133,7 @@
                   <i :data-lucide="open ? 'chevron-up' : 'chevron-down'" class="h-4 w-4" aria-hidden="true"></i>
                 </button>
                 <div
+                  x-cloak
                   x-show="open"
                   x-transition
                   class="absolute left-0 top-full z-20 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
@@ -134,7 +174,6 @@
               </span>
             </form>
             <div class="flex items-center gap-1 text-sm font-medium text-slate-500" role="group" aria-label="<%= typeof t === 'function' ? t('language.label', 'Language') : 'Language' %>">
-              <% const localesList = Array.isArray(availableLocales) && availableLocales.length ? availableLocales : ['id', 'en']; %>
               <% localesList.forEach((langCode, index) => { %>
                 <% const isActive = langCode === currentLocale; %>
                 <% const label = typeof languageName === 'function' ? languageName(langCode) : langCode.toUpperCase(); %>
@@ -153,9 +192,32 @@
             </div>
           </div>
         </div>
+        <div
+          id="mobile-search"
+          x-cloak
+          x-show="searchOpen"
+          x-transition
+          class="mx-auto mt-3 w-full max-w-6xl px-4 md:hidden"
+        >
+          <form action="/search" method="get" class="relative">
+            <label for="mobile-site-search" class="sr-only"><%= typeof t === 'function' ? t('app.searchLabel', 'Search theses') : 'Search theses' %></label>
+            <% const mobileSearchPlaceholder = typeof t === 'function' ? t('app.searchPlaceholder', 'Search theses...') : 'Search theses...'; %>
+            <input
+              id="mobile-site-search"
+              type="search"
+              name="q"
+              placeholder="<%= mobileSearchPlaceholder %>"
+              value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+              class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-base text-slate-700 shadow-sm transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            />
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+              <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
+            </span>
+          </form>
+        </div>
       </header>
       <main class="flex-1">
-        <div class="mx-auto w-full max-w-6xl px-4 py-10">
+        <div class="mx-auto w-full max-w-6xl px-4 py-10 pb-24 md:pb-12">
           <%- include('../partials/flash', { flash }) %>
           <%- body %>
         </div>
@@ -217,6 +279,114 @@
         </div>
       </footer>
     </div>
+    <div
+      id="mobile-navigation-panel"
+      class="fixed inset-y-0 right-0 z-50 w-80 max-w-full translate-x-full transform border-l border-slate-200 bg-white px-6 py-8 shadow-xl transition duration-200 ease-in-out md:hidden"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="flex items-center justify-between">
+        <div class="flex flex-col">
+          <span class="text-sm font-semibold text-slate-400"><%= typeof t === 'function' ? t('navigation.menu', 'Menu') : 'Menu' %></span>
+          <span class="text-lg font-semibold text-slate-900"><%= siteName %></span>
+        </div>
+        <button
+          type="button"
+          class="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-indigo-200 hover:text-indigo-600"
+          data-mobile-menu-close
+          @click="mobileOpen = false"
+        >
+          <span class="sr-only"><%= typeof t === 'function' ? t('actions.close', 'Close') : 'Close' %></span>
+          <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <nav class="mt-8 space-y-6">
+        <div class="space-y-3">
+          <a href="/" class="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-600">
+            <i data-lucide="home" class="h-5 w-5 text-indigo-500" aria-hidden="true"></i>
+            <span><%= typeof t === 'function' ? t('navigation.home', 'Home') : 'Home' %></span>
+          </a>
+          <a href="/search" class="flex items-center gap-3 rounded-xl px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-600">
+            <i data-lucide="search" class="h-5 w-5 text-indigo-500" aria-hidden="true"></i>
+            <span><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></span>
+          </a>
+        </div>
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('navigation.browse', 'Browse') : 'Browse' %></p>
+          <div class="flex flex-col gap-2 text-sm font-medium text-slate-600">
+            <a href="/browse/faculties" class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 transition hover:border-indigo-200 hover:text-indigo-600">
+              <span><%= typeof t === 'function' ? t('navigation.browse_faculty', 'By Faculty') : 'By Faculty' %></span>
+              <i data-lucide="building" class="h-4 w-4" aria-hidden="true"></i>
+            </a>
+            <a href="/browse/years" class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 transition hover:border-indigo-200 hover:text-indigo-600">
+              <span><%= typeof t === 'function' ? t('navigation.browse_year', 'By Year') : 'By Year' %></span>
+              <i data-lucide="calendar" class="h-4 w-4" aria-hidden="true"></i>
+            </a>
+            <a href="/browse/advisors" class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 transition hover:border-indigo-200 hover:text-indigo-600">
+              <span><%= typeof t === 'function' ? t('navigation.browse_advisor', 'By Advisor') : 'By Advisor' %></span>
+              <i data-lucide="user-check" class="h-4 w-4" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('language.label', 'Language') : 'Language' %></p>
+          <div class="flex flex-wrap gap-2">
+            <% localesList.forEach((langCode) => { %>
+              <% const isActive = langCode === currentLocale; %>
+              <% const label = typeof languageName === 'function' ? languageName(langCode) : langCode.toUpperCase(); %>
+              <% const langHref = typeof buildLangUrl === 'function' ? buildLangUrl(langCode) : `?lang=${langCode}`; %>
+              <a
+                href="<%= langHref %>"
+                class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition <%= isActive ? 'border-indigo-200 bg-indigo-50 text-indigo-600' : 'border-slate-200 text-slate-500 hover:border-indigo-200 hover:text-indigo-600' %>"
+              >
+                <i data-lucide="globe" class="h-4 w-4" aria-hidden="true"></i>
+                <span><%= label %></span>
+              </a>
+            <% }); %>
+          </div>
+        </div>
+      </nav>
+      <div class="mt-8 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+        <p><%= typeof t === 'function' ? t('app.mobileHint', 'Browse the repository easily on your device.') : 'Browse the repository easily on your device.' %></p>
+      </div>
+    </div>
+    <nav class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-lg backdrop-blur md:hidden">
+      <ul class="flex items-center justify-around px-2 py-2 text-xs font-medium text-slate-600">
+        <li>
+          <a href="/" class="flex flex-col items-center gap-1 rounded-lg px-3 py-2 transition hover:text-indigo-600">
+            <i data-lucide="home" class="h-5 w-5" aria-hidden="true"></i>
+            <span><%= typeof t === 'function' ? t('navigation.home', 'Home') : 'Home' %></span>
+          </a>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="flex flex-col items-center gap-1 rounded-lg px-3 py-2 transition hover:text-indigo-600"
+            @click="searchOpen = !searchOpen"
+          >
+            <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
+            <span><%= typeof t === 'function' ? t('navigation.search', 'Search') : 'Search' %></span>
+          </button>
+        </li>
+        <li>
+          <a href="/browse/faculties" class="flex flex-col items-center gap-1 rounded-lg px-3 py-2 transition hover:text-indigo-600">
+            <i data-lucide="layers" class="h-5 w-5" aria-hidden="true"></i>
+            <span><%= typeof t === 'function' ? t('navigation.browse_short', 'Browse') : 'Browse' %></span>
+          </a>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="flex flex-col items-center gap-1 rounded-lg px-3 py-2 transition hover:text-indigo-600"
+            data-mobile-menu-toggle
+            @click="mobileOpen = true"
+          >
+            <i data-lucide="menu" class="h-5 w-5" aria-hidden="true"></i>
+            <span><%= typeof t === 'function' ? t('navigation.menu', 'Menu') : 'Menu' %></span>
+          </button>
+        </li>
+      </ul>
+    </nav>
     <script>
       document.addEventListener('DOMContentLoaded', () => {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {

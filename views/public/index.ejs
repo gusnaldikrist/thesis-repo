@@ -1,6 +1,6 @@
 <% const quickStats = stats || {}; %>
-<section class="space-y-16">
-  <div class="overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 px-8 py-16 text-white shadow-xl">
+<section class="space-y-16 pb-6">
+  <div class="overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 px-6 py-14 text-white shadow-xl sm:px-8 sm:py-16">
     <div class="mx-auto flex max-w-3xl flex-col gap-8">
       <div class="space-y-4">
         <p class="text-sm font-semibold uppercase tracking-[0.35em] text-white/70">University Thesis Repository</p>
@@ -125,7 +125,7 @@
         <% recentTheses.forEach((thesis) => { %>
           <article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg">
             <div class="relative h-44 w-full overflow-hidden bg-slate-100">
-              <img src="<%= thesis.coverImage %>" alt="<%= thesis.title %> cover" class="h-full w-full object-cover" />
+              <img src="<%= thesis.coverImage %>" alt="<%= thesis.title %> cover" loading="lazy" class="h-full w-full object-cover" />
             </div>
             <div class="flex flex-1 flex-col gap-4 p-6">
               <div class="space-y-2">
@@ -167,7 +167,7 @@
         <% mostViewedTheses.forEach((thesis) => { %>
           <article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg">
             <div class="relative h-44 w-full overflow-hidden bg-slate-100">
-              <img src="<%= thesis.coverImage %>" alt="<%= thesis.title %> cover" class="h-full w-full object-cover" />
+              <img src="<%= thesis.coverImage %>" alt="<%= thesis.title %> cover" loading="lazy" class="h-full w-full object-cover" />
             </div>
             <div class="flex flex-1 flex-col gap-4 p-6">
               <div class="space-y-2">

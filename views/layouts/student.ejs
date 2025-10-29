@@ -15,16 +15,41 @@
       integrity="sha384-Mf8A0AK5UF3YvWE0YW9HKTZkxLxJd22TLEVSsSADN8Ox3k31U29Me4Znu+cCSKJ8"
       crossorigin="anonymous"
     ></script>
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      @supports (padding: env(safe-area-inset-bottom)) {
+        .student-safe-bottom {
+          padding-bottom: env(safe-area-inset-bottom);
+        }
+      }
+    </style>
   </head>
   <body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
-    <div class="flex min-h-screen flex-col">
-      <header class="border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div class="flex min-h-screen flex-col" x-data="{ mobileNav: false }" :class="{ 'overflow-hidden': mobileNav }">
+      <div
+        id="student-mobile-backdrop"
+        class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm md:hidden"
+        x-cloak
+        :class="mobileNav ? 'block' : 'hidden'"
+        @click="mobileNav = false"
+      ></div>
+      <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div class="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5">
           <a href="/" class="flex items-center gap-2 text-lg font-semibold text-indigo-600">
             <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">TR</span>
             <span class="hidden sm:inline"><%= typeof t === 'function' ? t('student.portal.title', 'Student Portal') : 'Student Portal' %></span>
           </a>
-          <nav class="flex items-center gap-2 text-sm font-medium text-slate-600">
+          <div class="flex items-center gap-2 md:hidden">
+            <button
+              type="button"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:border-indigo-200 hover:text-indigo-600"
+              @click="mobileNav = !mobileNav"
+              aria-label="Toggle navigation"
+            >
+              <i data-lucide="menu" class="h-5 w-5"></i>
+            </button>
+          </div>
+          <nav class="hidden items-center gap-2 text-sm font-medium text-slate-600 md:flex">
             <a
               href="/student/thesis"
               class="nav-link rounded-md px-3 py-2 transition hover:bg-indigo-50 hover:text-indigo-600"
@@ -44,9 +69,41 @@
             >
           </nav>
         </div>
+        <div class="md:hidden" x-cloak x-show="mobileNav" x-transition>
+          <div class="border-t border-slate-200 bg-white/95">
+            <nav class="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 py-4 text-sm font-medium text-slate-600">
+              <a
+                href="/student/thesis"
+                class="nav-link flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 transition hover:border-indigo-200 hover:text-indigo-600"
+                @click="mobileNav = false"
+              >
+                <i data-lucide="layers" class="h-4 w-4"></i>
+                <span><%= typeof t === 'function' ? t('student.portal.nav.my_thesis', 'My Thesis') : 'My Thesis' %></span>
+              </a>
+              <% if (!hasSubmittedThesis) { %>
+              <a
+                href="/student/submit"
+                class="nav-link flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 transition hover:border-indigo-200 hover:text-indigo-600"
+                @click="mobileNav = false"
+              >
+                <i data-lucide="file-plus" class="h-4 w-4"></i>
+                <span><%= typeof t === 'function' ? t('student.portal.nav.submit_new', 'Submit New') : 'Submit New' %></span>
+              </a>
+              <% } %>
+              <a
+                href="/logout"
+                class="nav-link flex items-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-rose-500 transition hover:bg-rose-50 hover:text-rose-600"
+                @click="mobileNav = false"
+              >
+                <i data-lucide="log-out" class="h-4 w-4"></i>
+                <span><%= typeof t === 'function' ? t('student.portal.nav.logout', 'Logout') : 'Logout' %></span>
+              </a>
+            </nav>
+          </div>
+        </div>
       </header>
       <main class="flex-1">
-        <div class="mx-auto w-full max-w-5xl px-4 py-10">
+        <div class="mx-auto w-full max-w-5xl px-4 py-10 pb-20">
           <%- include('../partials/flash', { flash }) %>
           <%- body %>
         </div>
@@ -59,10 +116,58 @@
         </div>
       </footer>
     </div>
+    <nav class="student-safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-xl backdrop-blur md:hidden">
+      <ul class="flex items-center justify-around px-2 py-2 text-xs font-medium text-slate-600">
+        <li>
+          <a href="/student/dashboard" class="flex flex-col items-center gap-1 rounded-lg px-3 py-2 transition hover:text-indigo-600">
+            <i data-lucide="home" class="h-5 w-5"></i>
+            <span><%= typeof t === 'function' ? t('navigation.dashboard', 'Dashboard') : 'Dashboard' %></span>
+          </a>
+        </li>
+        <li>
+          <a href="/student/thesis" class="flex flex-col items-center gap-1 rounded-lg px-3 py-2 transition hover:text-indigo-600">
+            <i data-lucide="layers" class="h-5 w-5"></i>
+            <span><%= typeof t === 'function' ? t('student.portal.nav.my_thesis', 'My Thesis') : 'My Thesis' %></span>
+          </a>
+        </li>
+        <li>
+          <% if (!hasSubmittedThesis) { %>
+          <a href="/student/submit" class="flex flex-col items-center gap-1 rounded-lg px-3 py-2 transition hover:text-indigo-600">
+            <i data-lucide="plus-circle" class="h-5 w-5"></i>
+            <span><%= typeof t === 'function' ? t('student.portal.nav.submit_new', 'Submit New') : 'Submit New' %></span>
+          </a>
+          <% } else { %>
+          <a href="/student/submit" class="flex flex-col items-center gap-1 rounded-lg px-3 py-2 transition hover:text-indigo-600">
+            <i data-lucide="file-text" class="h-5 w-5"></i>
+            <span><%= typeof t === 'function' ? t('student.portal.nav.my_thesis', 'My Thesis') : 'My Thesis' %></span>
+          </a>
+          <% } %>
+        </li>
+        <li>
+          <a href="/logout" class="flex flex-col items-center gap-1 rounded-lg px-3 py-2 text-rose-500 transition hover:text-rose-600">
+            <i data-lucide="log-out" class="h-5 w-5"></i>
+            <span><%= typeof t === 'function' ? t('student.portal.nav.logout', 'Logout') : 'Logout' %></span>
+          </a>
+        </li>
+      </ul>
+    </nav>
     <script>
-      document.querySelectorAll('.nav-link').forEach((link) => {
-        if (link.getAttribute('href') === window.location.pathname) {
-          link.classList.add('bg-indigo-100', 'text-indigo-700');
+      const highlightActiveLinks = () => {
+        document.querySelectorAll('.nav-link').forEach((link) => {
+          const href = link.getAttribute('href');
+          if (!href) return;
+          if (href === window.location.pathname) {
+            link.classList.add('bg-indigo-100', 'text-indigo-700');
+          } else {
+            link.classList.remove('bg-indigo-100', 'text-indigo-700');
+          }
+        });
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        highlightActiveLinks();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
         }
       });
     </script>

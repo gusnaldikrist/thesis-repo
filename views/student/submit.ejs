@@ -1,3 +1,23 @@
+<style>
+  @media (max-width: 767px) {
+    [data-sticky-actions] {
+      position: sticky;
+      bottom: 1rem;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-radius: 1rem;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      padding: 0.75rem;
+      box-shadow: 0 20px 45px -15px rgba(79, 70, 229, 0.4);
+    }
+
+    [data-sticky-actions] .action-buttons {
+      flex-direction: column;
+    }
+  }
+</style>
+
 <div
   class="space-y-8"
   x-data="submissionWizard({
@@ -775,7 +795,7 @@
     </div>
 
     <template x-if="currentStep < 5">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" data-sticky-actions>
         <div class="text-sm text-slate-500 sm:w-1/2">
           <template x-if="locked">
             <p class="text-amber-600">Draft saving is disabled because this submission is locked.</p>
@@ -787,7 +807,7 @@
             </p>
           </template>
         </div>
-        <div class="flex flex-1 flex-wrap items-center justify-end gap-3">
+        <div class="action-buttons flex flex-1 flex-wrap items-center justify-end gap-3 md:flex-nowrap">
           <button
             type="button"
             class="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
