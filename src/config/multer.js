@@ -1,6 +1,9 @@
-import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+
+import { optionalDefaultImport } from '../utils/moduleLoader.js';
+
+const multer = await optionalDefaultImport('multer', () => import('../utils/stubs/multer.js'));
 
 const uploadsDir = path.resolve('public', 'uploads');
 

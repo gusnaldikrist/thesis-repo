@@ -5,6 +5,8 @@
     draft: <%- JSON.stringify(draft) %>,
     departmentGroups: <%- JSON.stringify(departmentGroups) %>,
     graduationYears: <%- JSON.stringify(graduationYears) %>,
+    lecturers: <%- JSON.stringify(lecturers) %>,
+    fileRequirements: <%- JSON.stringify(fileRequirements) %>,
     locked: <%= submissionLocked ? 'true' : 'false' %>
   })"
   x-init="init()"
@@ -49,7 +51,8 @@
               <div>
                 <p class="font-semibold" x-text="step.label"></p>
                 <p class="text-xs" :class="step.id <= currentStep ? 'text-slate-500' : 'text-slate-400'">
-                  <template x-if="step.id <= currentStep">In progress</template>
+                  <template x-if="step.id < currentStep">Completed</template>
+                  <template x-if="step.id === currentStep">In progress</template>
                   <template x-if="step.id > currentStep">Upcoming</template>
                 </p>
               </div>
@@ -59,6 +62,8 @@
       </ol>
     </div>
   </div>
+
+  <div x-effect="if (currentStep === 4) initDropzones()"></div>
 
   <template x-if="locked">
     <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-800">
@@ -70,15 +75,11 @@
     </div>
   </template>
 
-  <form
-    x-ref="wizardForm"
-    @submit.prevent
-    class="space-y-6"
-  >
+  <form x-ref="wizardForm" @submit.prevent class="space-y-6">
     <div class="rounded-2xl border border-slate-200 bg-white/80 p-6 shadow-sm">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 class="text-xl font-semibold text-slate-800" x-text="activeStepTitle"></h2>
-        <span class="hidden text-sm text-slate-500 sm:inline" x-text="`Step ${currentStep} of ${steps.length}`"></span>
+        <span class="text-sm text-slate-500" x-text="`Step ${currentStep} of ${steps.length}`"></span>
       </div>
 
       <!-- Step 1 -->
@@ -114,6 +115,7 @@
             rows="3"
             maxlength="500"
             x-model.trim="form.titleEn"
+            @blur="validateField('titleEn')"
             :disabled="locked"
             class="mt-2 w-full rounded-xl border px-4 py-3 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
             placeholder="Enter the English translation (optional)"
@@ -298,9 +300,191 @@
         </div>
       </section>
 
-      <section x-show="currentStep > 2" x-transition class="mt-6">
+      <!-- Step 3 -->
+      <section x-show="currentStep === 3" x-transition class="mt-6 space-y-6">
+        <div class="rounded-xl border border-indigo-100 bg-indigo-50/70 p-4 text-sm text-indigo-700">
+          Assign your advisory and examination committee. Each lecturer can only occupy one role.
+        </div>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div>
+            <label for="advisor1Id" class="text-sm font-medium text-slate-700">Main Advisor (Pembimbing Utama)</label>
+            <select
+              id="advisor1Id"
+              name="advisor1Id"
+              x-model="form.advisor1Id"
+              @change="validateField('advisor1Id')"
+              :disabled="locked"
+              class="mt-2 w-full rounded-xl border px-4 py-3 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              required
+            >
+              <option value="">Select advisor</option>
+              <template x-for="option in lecturers" :key="option.id">
+                <option :value="option.id" x-text="option.label"></option>
+              </template>
+            </select>
+            <p class="mt-2 text-xs text-rose-500" x-show="errors.advisor1Id" x-text="errors.advisor1Id"></p>
+          </div>
+          <div>
+            <label for="advisor2Id" class="text-sm font-medium text-slate-700">Co-Advisor (Pembimbing Pendamping)</label>
+            <select
+              id="advisor2Id"
+              name="advisor2Id"
+              x-model="form.advisor2Id"
+              @change="validateField('advisor2Id')"
+              :disabled="locked"
+              class="mt-2 w-full rounded-xl border px-4 py-3 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            >
+              <option value="">Not assigned</option>
+              <template x-for="option in lecturers" :key="option.id">
+                <option :value="option.id" x-text="option.label"></option>
+              </template>
+            </select>
+          </div>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-3">
+          <div>
+            <label for="examiner1Id" class="text-sm font-medium text-slate-700">Examiner 1 (Penguji 1)</label>
+            <select
+              id="examiner1Id"
+              name="examiner1Id"
+              x-model="form.examiner1Id"
+              @change="validateField('examiner1Id')"
+              :disabled="locked"
+              class="mt-2 w-full rounded-xl border px-4 py-3 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            >
+              <option value="">Not assigned</option>
+              <template x-for="option in lecturers" :key="option.id">
+                <option :value="option.id" x-text="option.label"></option>
+              </template>
+            </select>
+          </div>
+          <div>
+            <label for="examiner2Id" class="text-sm font-medium text-slate-700">Examiner 2 (Penguji 2)</label>
+            <select
+              id="examiner2Id"
+              name="examiner2Id"
+              x-model="form.examiner2Id"
+              @change="validateField('examiner2Id')"
+              :disabled="locked"
+              class="mt-2 w-full rounded-xl border px-4 py-3 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            >
+              <option value="">Not assigned</option>
+              <template x-for="option in lecturers" :key="option.id">
+                <option :value="option.id" x-text="option.label"></option>
+              </template>
+            </select>
+          </div>
+          <div>
+            <label for="examiner3Id" class="text-sm font-medium text-slate-700">Examiner 3 (Penguji 3)</label>
+            <select
+              id="examiner3Id"
+              name="examiner3Id"
+              x-model="form.examiner3Id"
+              @change="validateField('examiner3Id')"
+              :disabled="locked"
+              class="mt-2 w-full rounded-xl border px-4 py-3 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            >
+              <option value="">Not assigned</option>
+              <template x-for="option in lecturers" :key="option.id">
+                <option :value="option.id" x-text="option.label"></option>
+              </template>
+            </select>
+          </div>
+        </div>
+        <template x-if="errors.lecturerAssignments">
+          <p class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600" x-text="errors.lecturerAssignments"></p>
+        </template>
+        <template x-if="!lecturers.length">
+          <p class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+            Lecturers are not available yet. Please contact the administrator.
+          </p>
+        </template>
+      </section>
+
+      <!-- Step 4 -->
+      <section x-show="currentStep === 4" x-transition class="mt-6 space-y-6">
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm text-slate-600">
+          Upload your thesis documents as PDF files. Required documents must be uploaded before submission.
+        </div>
+        <template x-for="requirement in fileRequirements" :key="requirement.type">
+          <div class="rounded-2xl border border-slate-200 bg-white/70 p-4 shadow-sm">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="text-sm font-semibold text-slate-700" x-text="requirement.label"></p>
+                <p class="text-xs text-slate-500">
+                  PDF only · Max <span x-text="formatFileSize(requirement.maxSize)"></span>
+                </p>
+              </div>
+              <span
+                class="inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-semibold"
+                :class="requirement.required ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'"
+              >
+                <span x-text="requirement.required ? 'Required' : 'Optional'"></span>
+              </span>
+            </div>
+            <div
+              class="mt-4 flex flex-col gap-4"
+              :data-type="requirement.type"
+              data-dropzone
+              :class="locked ? 'pointer-events-none opacity-70' : ''"
+            >
+              <div
+                class="flex min-h-[140px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-center text-sm text-slate-500 transition hover:border-indigo-400 hover:text-indigo-600"
+              >
+                <p class="font-medium">Drag &amp; drop your file here</p>
+                <p class="text-xs text-slate-400">or click to browse</p>
+              </div>
+              <template x-if="uploadStates[requirement.type]?.uploading">
+                <div>
+                  <div class="h-2 rounded-full bg-slate-200">
+                    <div
+                      class="h-2 rounded-full bg-indigo-500 transition-all"
+                      :style="`width: ${uploadStates[requirement.type].progress}%`"
+                    ></div>
+                  </div>
+                  <p class="mt-1 text-xs text-slate-500" x-text="`Uploading… ${uploadStates[requirement.type].progress}%`"></p>
+                </div>
+              </template>
+              <template x-if="uploadedFiles[requirement.type]">
+                <div class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                  <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p class="font-semibold text-slate-700" x-text="uploadedFiles[requirement.type].originalFilename"></p>
+                      <p class="text-xs text-slate-500">
+                        Size: <span x-text="formatFileSize(uploadedFiles[requirement.type].fileSize)"></span>
+                      </p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <a
+                        class="text-xs font-medium text-indigo-600 hover:text-indigo-500"
+                        :href="uploadedFiles[requirement.type].url"
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        Preview
+                      </a>
+                      <button
+                        type="button"
+                        class="text-xs font-semibold text-rose-600 hover:text-rose-500"
+                        @click="removeUploadedFile(requirement.type)"
+                        :disabled="locked || uploadStates[requirement.type]?.uploading"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </template>
+              <p class="text-xs text-rose-500" x-show="fileErrors[requirement.type]" x-text="fileErrors[requirement.type]"></p>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <!-- Step 5 Placeholder -->
+      <section x-show="currentStep === 5" x-transition class="mt-6">
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">
-          Steps 3 to 5 will be available soon. Please complete the first two steps and save your draft.
+          Final review and submission will be available soon. Please ensure all previous steps are complete.
         </div>
       </section>
     </div>
@@ -320,7 +504,7 @@
       <div class="flex flex-1 flex-wrap items-center justify-end gap-3">
         <button
           type="button"
-          class="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100"
+          class="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
           @click="previousStep"
           :disabled="currentStep === 1"
         >
@@ -348,15 +532,16 @@
           type="button"
           class="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
           @click="nextStep"
-          :disabled="locked || currentStep >= 2"
+          :disabled="locked || currentStep >= 4"
         >
-          <span x-text="currentStep === 2 ? 'Next (Coming Soon)' : 'Next Step'"></span>
+          <span x-text="currentStep >= 4 ? 'Review & Submit (Coming Soon)' : 'Next Step'"></span>
         </button>
       </div>
     </div>
   </form>
 </div>
 
+<script src="https://unpkg.com/dropzone@5/dist/min/dropzone.min.js"></script>
 <script>
   function submissionWizard(config) {
     return {
@@ -373,8 +558,20 @@
         abstractId: '',
         abstractEn: '',
         keywords: '',
-        keywordsEn: ''
+        keywordsEn: '',
+        advisor1Id: '',
+        advisor2Id: '',
+        examiner1Id: '',
+        examiner2Id: '',
+        examiner3Id: ''
       },
+      lecturers: config.lecturers || [],
+      fileRequirements: config.fileRequirements || [],
+      uploadedFiles: {},
+      uploadStates: {},
+      fileErrors: {},
+      dropzones: {},
+      initializedDropzones: false,
       errors: {},
       saving: false,
       locked: Boolean(config.locked),
@@ -404,6 +601,18 @@
               .filter(Boolean)
           : [];
       },
+      formatFileSize(bytes) {
+        if (!bytes || Number.isNaN(Number(bytes))) {
+          return '0 MB';
+        }
+        if (bytes < 1024) {
+          return `${bytes} B`;
+        }
+        if (bytes < 1024 * 1024) {
+          return `${(bytes / 1024).toFixed(1)} KB`;
+        }
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      },
       init() {
         this.applyDraft(config.draft || {});
         this.loadDraft();
@@ -422,21 +631,28 @@
         if (!draft) {
           return;
         }
+        const { files = {}, ...payload } = draft;
         this.form = {
           ...this.form,
-          ...draft,
-          title: draft.title || '',
-          titleEn: draft.titleEn || '',
-          authorName: draft.authorName || this.form.authorName,
-          studentId: draft.studentId || '',
-          departmentId: draft.departmentId || '',
-          graduationYear: draft.graduationYear || '',
-          defenseDate: draft.defenseDate || '',
-          abstractId: draft.abstractId || '',
-          abstractEn: draft.abstractEn || '',
-          keywords: draft.keywords || '',
-          keywordsEn: draft.keywordsEn || ''
+          ...payload,
+          title: payload.title || '',
+          titleEn: payload.titleEn || '',
+          authorName: payload.authorName || this.form.authorName,
+          studentId: payload.studentId || '',
+          departmentId: payload.departmentId || '',
+          graduationYear: payload.graduationYear || '',
+          defenseDate: payload.defenseDate || '',
+          abstractId: payload.abstractId || '',
+          abstractEn: payload.abstractEn || '',
+          keywords: payload.keywords || '',
+          keywordsEn: payload.keywordsEn || '',
+          advisor1Id: payload.advisor1Id || '',
+          advisor2Id: payload.advisor2Id || '',
+          examiner1Id: payload.examiner1Id || '',
+          examiner2Id: payload.examiner2Id || '',
+          examiner3Id: payload.examiner3Id || ''
         };
+        this.uploadedFiles = { ...files };
       },
       async loadDraft() {
         try {
@@ -460,8 +676,18 @@
       validateField(field) {
         this.validateStep(this.currentStep, { focusedField: field });
       },
+      getSelectedLecturers() {
+        return [
+          this.form.advisor1Id,
+          this.form.advisor2Id,
+          this.form.examiner1Id,
+          this.form.examiner2Id,
+          this.form.examiner3Id
+        ].filter(Boolean);
+      },
       validateStep(step, { silent = false, focusedField = null } = {}) {
         const localErrors = { ...this.errors };
+        const localFileErrors = { ...this.fileErrors };
         let stepHasErrors = false;
         const registerError = (field, message) => {
           localErrors[field] = message;
@@ -552,8 +778,49 @@
           }
         }
 
+        if (step === 3) {
+          ['advisor1Id', 'advisor2Id', 'examiner1Id', 'examiner2Id', 'examiner3Id', 'lecturerAssignments'].forEach((field) =>
+            clearError(field)
+          );
+
+          if (!this.form.advisor1Id) {
+            registerError('advisor1Id', 'Main advisor is required.');
+          }
+
+          const selections = this.getSelectedLecturers();
+          if (selections.length > 0) {
+            const seen = new Set();
+            let hasDuplicates = false;
+            selections.forEach((value) => {
+              if (seen.has(value)) {
+                hasDuplicates = true;
+              }
+              seen.add(value);
+            });
+            if (hasDuplicates) {
+              registerError('lecturerAssignments', 'Each advisor and examiner must be unique.');
+            }
+          }
+        }
+
+        if (step === 4) {
+          this.fileRequirements.forEach((requirement) => {
+            if (requirement.required && !this.uploadedFiles[requirement.type]) {
+              localFileErrors[requirement.type] = `${requirement.label} is required.`;
+              stepHasErrors = true;
+            } else {
+              delete localFileErrors[requirement.type];
+            }
+          });
+        }
+
         if (!silent) {
           this.errors = localErrors;
+          this.fileErrors = localFileErrors;
+        }
+
+        if (step === 4 && silent) {
+          this.fileErrors = localFileErrors;
         }
 
         return !stepHasErrors;
@@ -610,23 +877,137 @@
         if (this.currentStep >= 2 && !this.validateStep(2, { silent: true })) {
           return;
         }
+        if (this.currentStep >= 3 && !this.validateStep(3, { silent: true })) {
+          return;
+        }
         await this.saveDraft(true);
       },
       async nextStep() {
-        if (this.currentStep >= 2) {
+        if (this.currentStep >= 4) {
           return;
         }
         if (!this.validateStep(this.currentStep)) {
           return;
         }
         await this.saveDraft();
-        if (this.currentStep < 2) {
+        if (this.currentStep < 4) {
           this.currentStep += 1;
+          if (this.currentStep === 4) {
+            this.$nextTick(() => this.initDropzones());
+          }
         }
       },
       previousStep() {
         if (this.currentStep > 1) {
           this.currentStep -= 1;
+        }
+      },
+      initDropzones() {
+        if (this.initializedDropzones || this.locked) {
+          return;
+        }
+        if (typeof Dropzone === 'undefined') {
+          console.warn('Dropzone library is unavailable.');
+          return;
+        }
+        Dropzone.autoDiscover = false;
+        const containers = this.$root.querySelectorAll('[data-dropzone]');
+        containers.forEach((element) => {
+          const type = element.getAttribute('data-type');
+          if (!type || this.dropzones[type]) {
+            return;
+          }
+          const requirement = this.fileRequirements.find((item) => item.type === type);
+          if (!requirement) {
+            return;
+          }
+          const maxSizeMb = requirement.maxSize ? requirement.maxSize / (1024 * 1024) : undefined;
+          const dz = new Dropzone(element, {
+            url: `/student/submit/files/${type}`,
+            paramName: 'file',
+            method: 'post',
+            maxFiles: 1,
+            acceptedFiles: 'application/pdf',
+            headers: { Accept: 'application/json' },
+            maxFilesize: maxSizeMb,
+            clickable: true,
+            createImageThumbnails: false,
+            autoProcessQueue: true,
+            previewTemplate: '<div></div>'
+          });
+
+          dz.on('sending', () => {
+            this.uploadStates[type] = { uploading: true, progress: 0 };
+            this.fileErrors[type] = null;
+          });
+
+          dz.on('uploadprogress', (file, progress) => {
+            this.uploadStates[type] = { uploading: true, progress: Math.round(progress) };
+          });
+
+          dz.on('success', (file, response) => {
+            if (response?.success && response.file) {
+              this.uploadedFiles = { ...this.uploadedFiles, [type]: response.file };
+              this.fileErrors = { ...this.fileErrors, [type]: null };
+              this.uploadStates[type] = { uploading: false, progress: 100 };
+              setTimeout(() => {
+                this.uploadStates[type] = { uploading: false, progress: 0 };
+              }, 600);
+            } else {
+              this.fileErrors = {
+                ...this.fileErrors,
+                [type]: (response && response.message) || 'Failed to upload file.'
+              };
+              this.uploadStates[type] = { uploading: false, progress: 0 };
+            }
+            dz.removeFile(file);
+          });
+
+          dz.on('error', (file, message) => {
+            const errorMessage = typeof message === 'string' ? message : message?.message || 'Upload failed.';
+            this.fileErrors = { ...this.fileErrors, [type]: errorMessage };
+            this.uploadStates[type] = { uploading: false, progress: 0 };
+            dz.removeFile(file);
+          });
+
+          dz.on('maxfilesexceeded', (file) => {
+            dz.removeFile(file);
+          });
+
+          this.dropzones[type] = dz;
+        });
+        this.initializedDropzones = true;
+      },
+      async removeUploadedFile(type) {
+        if (!this.uploadedFiles[type]) {
+          return;
+        }
+        try {
+          const response = await fetch(`/student/submit/files/${type}`, {
+            method: 'DELETE',
+            headers: { Accept: 'application/json' }
+          });
+          if (!response.ok) {
+            const payload = await response.json().catch(() => ({}));
+            this.fileErrors = {
+              ...this.fileErrors,
+              [type]: payload?.message || 'Failed to remove file.'
+            };
+            return;
+          }
+          const updatedFiles = { ...this.uploadedFiles };
+          delete updatedFiles[type];
+          this.uploadedFiles = updatedFiles;
+          this.fileErrors = { ...this.fileErrors, [type]: null };
+          if (this.dropzones[type]) {
+            this.dropzones[type].removeAllFiles(true);
+          }
+        } catch (error) {
+          console.error('Failed to remove file', error);
+          this.fileErrors = {
+            ...this.fileErrors,
+            [type]: 'Failed to remove file.'
+          };
         }
       }
     };

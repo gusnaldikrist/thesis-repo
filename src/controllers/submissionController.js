@@ -1,9 +1,89 @@
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+
 import prisma from '../config/database.js';
+
+const FILE_DEFINITIONS = [
+  { type: 'COVER', label: 'Cover', required: true, maxSize: 5 * 1024 * 1024, sequence: 1 },
+  { type: 'CHAPTER_1', label: 'Chapter 1 (Introduction)', required: true, maxSize: 10 * 1024 * 1024, sequence: 2 },
+  { type: 'CHAPTER_2', label: 'Chapter 2 (Literature Review)', required: true, maxSize: 10 * 1024 * 1024, sequence: 3 },
+  { type: 'CHAPTER_3', label: 'Chapter 3 (Methodology)', required: true, maxSize: 10 * 1024 * 1024, sequence: 4 },
+  { type: 'CHAPTER_4', label: 'Chapter 4 (Results & Discussion)', required: true, maxSize: 10 * 1024 * 1024, sequence: 5 },
+  { type: 'CHAPTER_5', label: 'Chapter 5 (Conclusion)', required: true, maxSize: 10 * 1024 * 1024, sequence: 6 },
+  { type: 'BIBLIOGRAPHY', label: 'Bibliography (Daftar Pustaka)', required: true, maxSize: 5 * 1024 * 1024, sequence: 7 },
+  { type: 'APPENDIX', label: 'Appendix (Lampiran)', required: false, maxSize: 20 * 1024 * 1024, sequence: 8 },
+  { type: 'OTHER', label: 'Other Supporting Documents', required: false, maxSize: 10 * 1024 * 1024, sequence: 9 }
+];
+
+const FILE_DEFINITION_MAP = FILE_DEFINITIONS.reduce((acc, definition) => {
+  acc[definition.type] = definition;
+  return acc;
+}, {});
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
 
 const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
+
+const calculateChecksum = (filePath) => {
+  try {
+    const hash = crypto.createHash('sha256');
+    const stream = fs.createReadStream(filePath);
+    return new Promise((resolve, reject) => {
+      stream.on('data', (chunk) => hash.update(chunk));
+      stream.on('end', () => resolve(hash.digest('hex')));
+      stream.on('error', reject);
+    });
+  } catch (error) {
+    return Promise.resolve(null);
+  }
+};
+
+const removePhysicalFile = async (filePath) => {
+  if (!filePath) return;
+  try {
+    await fs.promises.unlink(filePath);
+  } catch (error) {
+    // Ignore missing files during cleanup
+  }
+};
+
+const formatFileRecord = (file) => {
+  if (!file) return null;
+  const relativePath = file.filePath?.startsWith('public')
+    ? `/${file.filePath.replace(/^public\/?/, '')}`
+    : file.filePath;
+  return {
+    id: file.id,
+    fileType: file.fileType,
+    filename: file.filename,
+    originalFilename: file.originalFilename,
+    fileSize: file.fileSize,
+    mimeType: file.mimeType,
+    url: relativePath,
+    uploadedAt: file.updatedAt || file.createdAt
+  };
+};
+
+const buildLecturerOptions = (lecturers = []) =>
+  lecturers.map((lecturer) => ({
+    id: lecturer.id,
+    name: lecturer.name,
+    department: lecturer.department?.name || 'Unassigned Department',
+    label: lecturer.department?.name
+      ? `${lecturer.name} – ${lecturer.department.name}`
+      : lecturer.name
+  }));
+
+const buildFileRequirements = () =>
+  FILE_DEFINITIONS.map((definition) => ({
+    type: definition.type,
+    label: definition.label,
+    required: definition.required,
+    maxSize: definition.maxSize,
+    sequence: definition.sequence
+  }));
 
 const enforceMaxLength = (value, length) => {
   const sanitized = sanitize(value);
@@ -55,6 +135,11 @@ const validateDraftPayload = (payload, currentYear, stage = 1) => {
   const abstractEn = sanitize(payload.abstractEn);
   const keywords = sanitize(payload.keywords);
   const keywordsEn = sanitize(payload.keywordsEn);
+  const advisor1Id = sanitize(payload.advisor1Id);
+  const advisor2Id = sanitize(payload.advisor2Id);
+  const examiner1Id = sanitize(payload.examiner1Id);
+  const examiner2Id = sanitize(payload.examiner2Id);
+  const examiner3Id = sanitize(payload.examiner3Id);
 
   if (!title) {
     errors.title = 'Title is required.';
@@ -109,7 +194,37 @@ const validateDraftPayload = (payload, currentYear, stage = 1) => {
     errors.defenseDate = 'Defense date must be a valid date.';
   }
 
-  return { errors, defenseDate, graduationYear };
+  if (stage >= 3) {
+    if (!advisor1Id) {
+      errors.advisor1Id = 'Main advisor is required.';
+    }
+
+    const selections = [advisor1Id, advisor2Id, examiner1Id, examiner2Id, examiner3Id].filter(Boolean);
+    if (selections.length > 0) {
+      const seen = new Set();
+      const duplicates = new Set();
+      selections.forEach((value) => {
+        if (seen.has(value)) {
+          duplicates.add(value);
+        }
+        seen.add(value);
+      });
+      if (duplicates.size > 0) {
+        errors.lecturerAssignments = 'Each advisor and examiner must be unique.';
+      }
+    }
+  }
+
+  return {
+    errors,
+    defenseDate,
+    graduationYear,
+    advisor1Id: advisor1Id || null,
+    advisor2Id: advisor2Id || null,
+    examiner1Id: examiner1Id || null,
+    examiner2Id: examiner2Id || null,
+    examiner3Id: examiner3Id || null
+  };
 };
 
 const mapDepartmentGroups = (faculties = []) =>
@@ -124,6 +239,20 @@ const mapDepartmentGroups = (faculties = []) =>
       : []
   }));
 
+const serializeFiles = (files = []) => {
+  const fileMap = {};
+  files.forEach((file) => {
+    if (!file?.fileType) return;
+    const definition = FILE_DEFINITION_MAP[file.fileType];
+    fileMap[file.fileType] = {
+      ...(formatFileRecord(file) || {}),
+      required: definition?.required ?? false,
+      label: definition?.label ?? file.fileType
+    };
+  });
+  return fileMap;
+};
+
 const serializeDraft = (thesis, user) => ({
   id: thesis?.id || null,
   title: thesis?.title || '',
@@ -136,8 +265,169 @@ const serializeDraft = (thesis, user) => ({
   abstractEn: thesis?.abstractEn || '',
   keywords: thesis?.keywords || '',
   keywordsEn: thesis?.keywordsEn || '',
+  advisor1Id: thesis?.advisor1Id || '',
+  advisor2Id: thesis?.advisor2Id || '',
+  examiner1Id: thesis?.examiner1Id || '',
+  examiner2Id: thesis?.examiner2Id || '',
+  examiner3Id: thesis?.examiner3Id || '',
+  files: serializeFiles(thesis?.files || []),
   authorName: user?.name || user?.username || ''
 });
+
+const findStudentThesis = (studentId) =>
+  prisma.thesis.findFirst({
+    where: { submitterId: studentId },
+    orderBy: { updatedAt: 'desc' },
+    include: { files: true }
+  });
+
+const normalizeStoredPath = (absolutePath) => {
+  if (!absolutePath) return '';
+  const relative = path.relative(process.cwd(), absolutePath);
+  return relative.split(path.sep).join('/');
+};
+
+export const uploadFile = async (req, res) => {
+  const studentId = req.user?.id;
+  if (!studentId) {
+    if (req.file?.path) {
+      await removePhysicalFile(req.file.path);
+    }
+    return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
+
+  const fileType = String(req.params?.fileType || '').toUpperCase();
+  const definition = FILE_DEFINITION_MAP[fileType];
+  if (!definition) {
+    if (req.file?.path) {
+      await removePhysicalFile(req.file.path);
+    }
+    return res.status(400).json({ success: false, message: 'Unsupported file type.' });
+  }
+
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: 'No file uploaded.' });
+  }
+
+  if (definition.maxSize && req.file.size > definition.maxSize) {
+    await removePhysicalFile(req.file.path);
+    return res
+      .status(422)
+      .json({ success: false, message: `File exceeds the maximum size of ${Math.round(definition.maxSize / (1024 * 1024))} MB.` });
+  }
+
+  const isPdf =
+    req.file.mimetype === 'application/pdf' || req.file.mimetype === 'application/x-pdf' || req.file.originalname?.toLowerCase().endsWith('.pdf');
+  if (!isPdf) {
+    await removePhysicalFile(req.file.path);
+    return res.status(422).json({ success: false, message: 'Only PDF files are allowed.' });
+  }
+
+  try {
+    const thesis = await findStudentThesis(studentId);
+    if (!thesis) {
+      await removePhysicalFile(req.file.path);
+      return res.status(409).json({
+        success: false,
+        message: 'Please complete the earlier steps and save your draft before uploading files.'
+      });
+    }
+
+    if (thesis.status !== 'DRAFT') {
+      await removePhysicalFile(req.file.path);
+      return res.status(423).json({
+        success: false,
+        message: 'Submission is locked because it has already been submitted.'
+      });
+    }
+
+    const normalizedPath = normalizeStoredPath(req.file.path);
+    const checksum = await calculateChecksum(req.file.path);
+
+    const payload = {
+      filename: req.file.filename,
+      originalFilename: req.file.originalname,
+      filePath: normalizedPath,
+      fileSize: req.file.size,
+      mimeType: req.file.mimetype,
+      checksum,
+      fileType,
+      sequenceOrder: definition.sequence,
+      thesisId: thesis.id
+    };
+
+    const existing = thesis.files?.find((file) => file.fileType === fileType);
+    let storedFile;
+    if (existing) {
+      const previousPath = existing.filePath;
+      storedFile = await prisma.thesisFile.update({
+        where: { id: existing.id },
+        data: payload
+      });
+      if (previousPath) {
+        await removePhysicalFile(path.resolve(previousPath));
+      }
+    } else {
+      storedFile = await prisma.thesisFile.create({
+        data: payload
+      });
+    }
+
+    return res.json({ success: true, file: formatFileRecord(storedFile) });
+  } catch (error) {
+    if (req.file?.path) {
+      await removePhysicalFile(req.file.path);
+    }
+
+    if (isPrismaUnavailable(error)) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database client is unavailable in this environment.'
+      });
+    }
+
+    return res.status(500).json({ success: false, message: 'Failed to upload file.' });
+  }
+};
+
+export const deleteFile = async (req, res) => {
+  const studentId = req.user?.id;
+  if (!studentId) {
+    return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
+
+  const fileType = String(req.params?.fileType || '').toUpperCase();
+  const definition = FILE_DEFINITION_MAP[fileType];
+  if (!definition) {
+    return res.status(400).json({ success: false, message: 'Unsupported file type.' });
+  }
+
+  try {
+    const thesis = await findStudentThesis(studentId);
+    if (!thesis) {
+      return res.status(404).json({ success: false, message: 'Draft not found.' });
+    }
+
+    const existing = thesis.files?.find((file) => file.fileType === fileType);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'File not found.' });
+    }
+
+    await prisma.thesisFile.delete({ where: { id: existing.id } });
+    await removePhysicalFile(path.resolve(existing.filePath));
+
+    return res.json({ success: true });
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database client is unavailable in this environment.'
+      });
+    }
+
+    return res.status(500).json({ success: false, message: 'Failed to delete file.' });
+  }
+};
 
 export const create = async (req, res, next) => {
   const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
@@ -148,7 +438,7 @@ export const create = async (req, res, next) => {
   }
 
   try {
-    const [faculties, thesis] = await Promise.all([
+    const [faculties, thesis, lecturers] = await Promise.all([
       prisma.faculty.findMany({
         where: { isActive: true },
         include: {
@@ -161,7 +451,13 @@ export const create = async (req, res, next) => {
       }),
       prisma.thesis.findFirst({
         where: { submitterId: studentId },
-        orderBy: { updatedAt: 'desc' }
+        orderBy: { updatedAt: 'desc' },
+        include: { files: true }
+      }),
+      prisma.lecturer.findMany({
+        where: { isActive: true },
+        include: { department: true },
+        orderBy: { name: 'asc' }
       })
     ]);
 
@@ -178,6 +474,8 @@ export const create = async (req, res, next) => {
         draft: serializeDraft(thesis, req.user),
         departmentGroups: mapDepartmentGroups(faculties),
         graduationYears: buildGraduationYears(),
+        lecturers: buildLecturerOptions(lecturers),
+        fileRequirements: buildFileRequirements(),
         steps: [
           { id: 1, label: 'Basic Information' },
           { id: 2, label: 'Abstract & Keywords' },
@@ -200,6 +498,8 @@ export const create = async (req, res, next) => {
           draft: serializeDraft(null, req.user),
           departmentGroups: [],
           graduationYears: buildGraduationYears(),
+          lecturers: [],
+          fileRequirements: buildFileRequirements(),
           steps: [
             { id: 1, label: 'Basic Information' },
             { id: 2, label: 'Abstract & Keywords' },
@@ -225,7 +525,8 @@ export const getDraft = async (req, res) => {
   try {
     const thesis = await prisma.thesis.findFirst({
       where: { submitterId: studentId },
-      orderBy: { updatedAt: 'desc' }
+      orderBy: { updatedAt: 'desc' },
+      include: { files: true }
     });
 
     return res.json({
@@ -257,13 +558,23 @@ export const storeDraft = async (req, res) => {
   const now = new Date();
   const stageValue = Number.parseInt(req.body?.stage, 10);
   const stage = Number.isNaN(stageValue) ? 1 : Math.min(Math.max(stageValue, 1), 5);
-  const { errors, defenseDate, graduationYear } = validateDraftPayload(req.body || {}, now.getFullYear(), stage);
+  const {
+    errors,
+    defenseDate,
+    graduationYear,
+    advisor1Id,
+    advisor2Id,
+    examiner1Id,
+    examiner2Id,
+    examiner3Id
+  } = validateDraftPayload(req.body || {}, now.getFullYear(), stage);
 
   if (Object.keys(errors).length > 0) {
     return res.status(422).json({ success: false, errors });
   }
 
   const includeStep2 = stage >= 2;
+  const includeStep3 = stage >= 3;
 
   const data = {
     title: enforceMaxLength(req.body.title, 500),
@@ -277,6 +588,11 @@ export const storeDraft = async (req, res) => {
     abstractEn: includeStep2 ? enforceMaxLength(req.body.abstractEn, 2000) : null,
     keywords: includeStep2 ? enforceMaxLength(req.body.keywords, 500) : null,
     keywordsEn: includeStep2 ? enforceMaxLength(req.body.keywordsEn, 500) || null : null,
+    advisor1Id: includeStep3 ? advisor1Id : null,
+    advisor2Id: includeStep3 ? advisor2Id : null,
+    examiner1Id: includeStep3 ? examiner1Id : null,
+    examiner2Id: includeStep3 ? examiner2Id : null,
+    examiner3Id: includeStep3 ? examiner3Id : null,
     status: 'DRAFT',
     submitterId: studentId
   };
@@ -321,5 +637,7 @@ export const storeDraft = async (req, res) => {
 export default {
   create,
   getDraft,
-  storeDraft
+  storeDraft,
+  uploadFile,
+  deleteFile
 };
