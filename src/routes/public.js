@@ -9,6 +9,8 @@ router.get('/', publicController.index);
 router.get('/browse/faculties', publicController.browseFaculties);
 router.get('/browse/faculties/:id', publicController.facultyDetail);
 router.get('/browse/departments/:id', publicController.departmentDetail);
+router.get('/browse/years', publicController.browseYears);
+router.get('/browse/years/:year', publicController.yearDetail);
 router.get('/search', searchController.search);
 router.get('/theses/:id', publicThesisController.show);
 

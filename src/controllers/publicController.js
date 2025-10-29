@@ -7,7 +7,9 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 
 const caches = {
   faculties: { data: null, expiresAt: 0 },
-  facultyDetails: new Map()
+  years: { data: null, expiresAt: 0 },
+  facultyDetails: new Map(),
+  yearDetails: new Map()
 };
 
 const getCachedValue = (entry) => {
@@ -24,18 +26,19 @@ const setCachedValue = (entry, data) => {
   entry.expiresAt = Date.now() + CACHE_TTL_MS;
 };
 
-const getCachedDetail = (key) => {
-  if (!caches.facultyDetails.has(key)) return null;
-  const entry = caches.facultyDetails.get(key);
+const getCachedDetail = (map, key) => {
+  if (!map || !map.has(key)) return null;
+  const entry = map.get(key);
   if (entry.expiresAt > Date.now()) {
     return entry.data;
   }
-  caches.facultyDetails.delete(key);
+  map.delete(key);
   return null;
 };
 
-const setCachedDetail = (key, data) => {
-  caches.facultyDetails.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
+const setCachedDetail = (map, key, data) => {
+  if (!map) return;
+  map.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
 };
 
 const safeNumber = (value) => {
@@ -115,6 +118,61 @@ const buildYearTimeline = (groups) => {
       thesisCount: safeNumber(group?._count?._all),
       thesisCountLabel: formatNumber(group?._count?._all)
     }));
+};
+
+const YEAR_PAGE_SIZE = 20;
+
+const normalizeYearSort = (value) => {
+  const allowed = new Set(['published_desc', 'title_asc', 'views_desc', 'author_asc']);
+  if (!value || !allowed.has(value)) {
+    return 'published_desc';
+  }
+  return value;
+};
+
+const buildYearOrderBy = (sort) => {
+  switch (sort) {
+    case 'title_asc':
+      return [{ title: 'asc' }, { publishedAt: 'desc' }];
+    case 'views_desc':
+      return [{ viewCount: 'desc' }, { publishedAt: 'desc' }];
+    case 'author_asc':
+      return [{ authorName: 'asc' }, { title: 'asc' }];
+    case 'published_desc':
+    default:
+      return [{ publishedAt: 'desc' }, { title: 'asc' }];
+  }
+};
+
+const buildFacultyBreakdown = (departments, departmentCountMap) => {
+  const facultyMap = new Map();
+
+  departments.forEach((department) => {
+    const thesisCount = departmentCountMap.get(department.id) || 0;
+    const facultyId = department.faculty?.id;
+
+    if (!facultyId) {
+      return;
+    }
+
+    if (!facultyMap.has(facultyId)) {
+      facultyMap.set(facultyId, {
+        id: facultyId,
+        name: department.faculty.name,
+        thesisCount: 0
+      });
+    }
+
+    const summary = facultyMap.get(facultyId);
+    summary.thesisCount += thesisCount;
+  });
+
+  return Array.from(facultyMap.values())
+    .map((summary) => ({
+      ...summary,
+      thesisCountLabel: formatNumber(summary.thesisCount)
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 };
 
 const buildThesisCard = (thesis) => {
@@ -430,6 +488,44 @@ export const browseFaculties = async (req, res, next) => {
   }
 };
 
+export const browseYears = async (req, res, next) => {
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+
+  try {
+    let years = getCachedValue(caches.years);
+
+    if (!years) {
+      const yearGroups = await prisma.thesis.groupBy({
+        by: ['graduationYear'],
+        where: {
+          status: 'APPROVED',
+          graduationYear: { not: null }
+        },
+        _count: { _all: true },
+        orderBy: { graduationYear: 'desc' }
+      });
+
+      years = buildYearTimeline(yearGroups);
+      setCachedValue(caches.years, years);
+    }
+
+    return layoutRenderer('public/browse-years', {
+      title: 'Browse by Year',
+      years
+    });
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return layoutRenderer('public/browse-years', {
+        title: 'Browse by Year',
+        years: [],
+        offline: true
+      });
+    }
+
+    return next(error);
+  }
+};
+
 export const facultyDetail = async (req, res, next) => {
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
   const facultyId = parseIdentifier(req.params.id);
@@ -443,7 +539,7 @@ export const facultyDetail = async (req, res, next) => {
   }
 
   try {
-    let facultyData = getCachedDetail(facultyId);
+    let facultyData = getCachedDetail(caches.facultyDetails, facultyId);
 
     if (!facultyData) {
       const faculty = await prisma.faculty.findUnique({
@@ -500,7 +596,7 @@ export const facultyDetail = async (req, res, next) => {
         departments
       };
 
-      setCachedDetail(facultyId, facultyData);
+      setCachedDetail(caches.facultyDetails, facultyId, facultyData);
     }
 
     const breadcrumbs = [
@@ -740,9 +836,245 @@ export const departmentDetail = async (req, res, next) => {
   }
 };
 
+export const yearDetail = async (req, res, next) => {
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+  const targetYear = parseYearFilter(req.params.year);
+
+  if (targetYear === null) {
+    return res.status(404).render('error', {
+      title: 'Year not found',
+      message: 'The requested year does not exist in the repository.',
+      statusCode: 404
+    });
+  }
+
+  const selectedFaculty = parseIdentifier(req.query.faculty);
+  const selectedDepartment = parseIdentifier(req.query.department);
+  const page = parsePositiveInt(req.query.page, 1);
+  const sort = normalizeYearSort(req.query.sort);
+
+  const baseWhere = {
+    status: 'APPROVED',
+    graduationYear: targetYear
+  };
+
+  const filteredWhere = {
+    ...baseWhere
+  };
+
+  if (selectedDepartment) {
+    filteredWhere.departmentId = selectedDepartment;
+  }
+
+  if (selectedFaculty) {
+    filteredWhere.department = { ...(filteredWhere.department || {}), facultyId: selectedFaculty };
+  }
+
+  try {
+    let browseYears = getCachedValue(caches.years);
+
+    if (!browseYears) {
+      const yearGroups = await prisma.thesis.groupBy({
+        by: ['graduationYear'],
+        where: {
+          status: 'APPROVED',
+          graduationYear: { not: null }
+        },
+        _count: { _all: true },
+        orderBy: { graduationYear: 'desc' }
+      });
+
+      browseYears = buildYearTimeline(yearGroups);
+      setCachedValue(caches.years, browseYears);
+    }
+
+    const overviewKey = `overview:${targetYear}`;
+    let overview = getCachedDetail(caches.yearDetails, overviewKey) || null;
+
+    if (!overview) {
+      const [departmentGroupsAll, totalYearCount] = await Promise.all([
+        prisma.thesis.groupBy({
+          by: ['departmentId'],
+          where: {
+            ...baseWhere,
+            departmentId: { not: null }
+          },
+          _count: { _all: true }
+        }),
+        prisma.thesis.count({ where: baseWhere })
+      ]);
+
+      const departmentIdsAll = departmentGroupsAll
+        .map((group) => group.departmentId)
+        .filter((id) => typeof id === 'number');
+
+      const departmentsAll = departmentIdsAll.length
+        ? await prisma.department.findMany({
+            where: { id: { in: departmentIdsAll } },
+            include: {
+              faculty: {
+                select: {
+                  id: true,
+                  name: true
+                }
+              }
+            }
+          })
+        : [];
+
+      overview = {
+        departmentGroups: departmentGroupsAll,
+        departments: departmentsAll,
+        totalYearCount
+      };
+
+      setCachedDetail(caches.yearDetails, overviewKey, overview);
+    }
+
+    const departmentCountMap = mapDepartmentCounts(overview.departmentGroups);
+    const departmentSummaries = overview.departments
+      .map((department) => ({
+        id: department.id,
+        name: department.name,
+        facultyId: department.faculty?.id || null,
+        facultyName: department.faculty?.name || null,
+        thesisCount: departmentCountMap.get(department.id) || 0,
+        thesisCountLabel: formatNumber(departmentCountMap.get(department.id) || 0)
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const facultyBreakdown = buildFacultyBreakdown(overview.departments, departmentCountMap);
+
+    const totalCount = await prisma.thesis.count({ where: filteredWhere });
+    const totalPages = Math.max(1, Math.ceil(totalCount / YEAR_PAGE_SIZE));
+    const currentPage = Math.min(page, totalPages);
+    const skip = (currentPage - 1) * YEAR_PAGE_SIZE;
+
+    const thesesRaw = await prisma.thesis.findMany({
+      where: filteredWhere,
+      include: {
+        submitter: {
+          select: {
+            name: true,
+            username: true
+          }
+        },
+        department: {
+          select: {
+            id: true,
+            name: true,
+            faculty: {
+              select: {
+                id: true,
+                name: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: buildYearOrderBy(sort),
+      skip,
+      take: YEAR_PAGE_SIZE
+    });
+
+    const theses = thesesRaw.map(buildDepartmentResult);
+    const from = totalCount === 0 ? 0 : skip + 1;
+    const to = totalCount === 0 ? 0 : Math.min(skip + YEAR_PAGE_SIZE, totalCount);
+
+    const breadcrumbs = [
+      { label: 'Home', href: '/' },
+      { label: 'Browse', href: '/browse/years' },
+      { label: `Year ${targetYear}`, href: `/browse/years/${targetYear}` }
+    ];
+
+    const sortOptions = [
+      { value: 'published_desc', label: 'Published (Newest)' },
+      { value: 'title_asc', label: 'Title A-Z' },
+      { value: 'views_desc', label: 'Most Viewed' },
+      { value: 'author_asc', label: 'Author A-Z' }
+    ];
+
+    const paginationQuery = {};
+    if (selectedFaculty) {
+      paginationQuery.faculty = selectedFaculty;
+    }
+    if (selectedDepartment) {
+      paginationQuery.department = selectedDepartment;
+    }
+    if (sort && sort !== 'published_desc') {
+      paginationQuery.sort = sort;
+    }
+
+    return layoutRenderer('public/year-detail', {
+      title: `Theses from ${targetYear}`,
+      year: targetYear,
+      stats: {
+        totalTheses: overview.totalYearCount,
+        totalThesesLabel: formatNumber(overview.totalYearCount),
+        facultyBreakdown
+      },
+      breadcrumbs,
+      years: browseYears,
+      theses,
+      selectedFaculty,
+      selectedDepartment,
+      faculties: facultyBreakdown,
+      departments: departmentSummaries,
+      sort,
+      sortOptions,
+      page: currentPage,
+      totalPages,
+      totalCount,
+      from,
+      to,
+      baseUrl: `/browse/years/${targetYear}`,
+      paginationQuery
+    });
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return layoutRenderer('public/year-detail', {
+        title: `Theses from ${targetYear}`,
+        year: targetYear,
+        stats: {
+          totalTheses: 0,
+          totalThesesLabel: '0',
+          facultyBreakdown: []
+        },
+        breadcrumbs: [
+          { label: 'Home', href: '/' },
+          { label: 'Browse', href: '/browse/years' }
+        ],
+        years: [],
+        theses: [],
+        faculties: [],
+        departments: [],
+        sort: normalizeYearSort(sort),
+        sortOptions: [
+          { value: 'published_desc', label: 'Published (Newest)' },
+          { value: 'title_asc', label: 'Title A-Z' },
+          { value: 'views_desc', label: 'Most Viewed' },
+          { value: 'author_asc', label: 'Author A-Z' }
+        ],
+        page: 1,
+        totalPages: 1,
+        totalCount: 0,
+        from: 0,
+        to: 0,
+        baseUrl: `/browse/years/${targetYear}`,
+        paginationQuery: {},
+        offline: true
+      });
+    }
+
+    return next(error);
+  }
+};
+
 export default {
   index,
   browseFaculties,
+  browseYears,
   facultyDetail,
-  departmentDetail
+  departmentDetail,
+  yearDetail
 };
