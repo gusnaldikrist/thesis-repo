@@ -53,6 +53,11 @@ app.use(passport.session());
 app.use((req, res, next) => {
   res.locals.currentUser = req.user || null;
   res.locals.flash = req.session?.flash || {};
+  res.locals.currentPath = req.path || req.url || '/';
+  res.locals.currentUrl = req.originalUrl || req.url || '/';
+  if (typeof res.locals.pendingReviewCount !== 'number') {
+    res.locals.pendingReviewCount = 0;
+  }
   if (req.session) {
     delete req.session.flash;
   }

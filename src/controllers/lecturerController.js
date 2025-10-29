@@ -51,9 +51,23 @@ const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
 
 const generateFallbackNidn = () => `LCT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
+const LECTURER_BREADCRUMBS = [
+  { label: 'Dashboard', href: '/admin/dashboard' },
+  { label: 'Lecturers', href: '/admin/lecturers' }
+];
+
 const renderWithLayout = (res, view, payload = {}) => {
   const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  return renderer(view, { title: 'Lecturer Management', ...payload }, 'layouts/admin');
+  return renderer(
+    view,
+    {
+      title: 'Lecturer Management',
+      pageTitle: 'Lecturers',
+      breadcrumbs: LECTURER_BREADCRUMBS,
+      ...payload
+    },
+    'layouts/admin'
+  );
 };
 
 const serializeLecturer = (lecturer) => ({
@@ -131,7 +145,7 @@ export const index = async (req, res, next) => {
     });
 
     return renderWithLayout(res, 'admin/lecturers/index', {
-      title: 'Lecturer Management',
+      pageTitle: 'Lecturers',
       lecturers: lecturers.map(serializeLecturer)
     });
   } catch (error) {
@@ -142,7 +156,7 @@ export const index = async (req, res, next) => {
         'Database client is unavailable; lecturer data cannot be loaded in this environment.'
       );
       return renderWithLayout(res, 'admin/lecturers/index', {
-        title: 'Lecturer Management',
+        pageTitle: 'Lecturers',
         lecturers: []
       });
     }
@@ -159,6 +173,7 @@ export const create = async (req, res, next) => {
     return renderWithLayout(res, 'admin/lecturers/form', {
       title: 'Create Lecturer',
       pageTitle: 'Create Lecturer',
+      breadcrumbs: [...LECTURER_BREADCRUMBS, { label: 'Create', href: '/admin/lecturers/create' }],
       formAction: '/admin/lecturers',
       formMethod: 'POST',
       submitLabel: 'Create Lecturer',
@@ -171,6 +186,7 @@ export const create = async (req, res, next) => {
       return renderWithLayout(res, 'admin/lecturers/form', {
         title: 'Create Lecturer',
         pageTitle: 'Create Lecturer',
+        breadcrumbs: [...LECTURER_BREADCRUMBS, { label: 'Create', href: '/admin/lecturers/create' }],
         formAction: '/admin/lecturers',
         formMethod: 'POST',
         submitLabel: 'Create Lecturer',
@@ -273,6 +289,7 @@ export const edit = async (req, res, next) => {
     return renderWithLayout(res, 'admin/lecturers/form', {
       title: 'Edit Lecturer',
       pageTitle: 'Edit Lecturer',
+      breadcrumbs: [...LECTURER_BREADCRUMBS, { label: 'Edit', href: `/admin/lecturers/${lecturer.id}/edit` }],
       formAction: `/admin/lecturers/${lecturer.id}`,
       formMethod: 'POST',
       submitLabel: 'Update Lecturer',
@@ -286,6 +303,7 @@ export const edit = async (req, res, next) => {
       return renderWithLayout(res, 'admin/lecturers/form', {
         title: 'Edit Lecturer',
         pageTitle: 'Edit Lecturer',
+        breadcrumbs: [...LECTURER_BREADCRUMBS, { label: 'Edit', href: `/admin/lecturers/${id}/edit` }],
         formAction: `/admin/lecturers/${id}`,
         formMethod: 'POST',
         submitLabel: 'Update Lecturer',

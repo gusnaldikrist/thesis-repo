@@ -106,9 +106,23 @@ const serializeFaculty = (faculty) => ({
   updatedAt: faculty.updatedAt
 });
 
+const FACULTY_BREADCRUMBS = [
+  { label: 'Dashboard', href: '/admin/dashboard' },
+  { label: 'Faculties', href: '/admin/faculties' }
+];
+
 const renderWithLayout = (res, view, payload = {}) => {
   const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  return renderer(view, { title: 'Faculty Management', ...payload }, 'layouts/admin');
+  return renderer(
+    view,
+    {
+      title: 'Faculty Management',
+      pageTitle: 'Faculties',
+      breadcrumbs: FACULTY_BREADCRUMBS,
+      ...payload
+    },
+    'layouts/admin'
+  );
 };
 
 export const index = async (req, res, next) => {
@@ -123,14 +137,14 @@ export const index = async (req, res, next) => {
     });
 
     return renderWithLayout(res, 'admin/faculties/index', {
-      title: 'Faculty Management',
+      pageTitle: 'Faculties',
       faculties: faculties.map(serializeFaculty)
     });
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       applyImmediateFlash(res, 'warning', 'Database client is unavailable; faculty data cannot be loaded in this environment.');
       return renderWithLayout(res, 'admin/faculties/index', {
-        title: 'Faculty Management',
+        pageTitle: 'Faculties',
         faculties: []
       });
     }
@@ -145,6 +159,7 @@ export const create = (req, res) => {
   return renderWithLayout(res, 'admin/faculties/form', {
     title: 'Create Faculty',
     pageTitle: 'Create Faculty',
+    breadcrumbs: [...FACULTY_BREADCRUMBS, { label: 'Create', href: '/admin/faculties/create' }],
     formAction: '/admin/faculties',
     formMethod: 'POST',
     submitLabel: 'Create Faculty',
@@ -226,6 +241,7 @@ export const edit = async (req, res, next) => {
     return renderWithLayout(res, 'admin/faculties/form', {
       title: 'Edit Faculty',
       pageTitle: 'Edit Faculty',
+      breadcrumbs: [...FACULTY_BREADCRUMBS, { label: 'Edit', href: `/admin/faculties/${faculty.id}/edit` }],
       formAction: `/admin/faculties/${faculty.id}`,
       formMethod: 'PUT',
       submitLabel: 'Update Faculty',

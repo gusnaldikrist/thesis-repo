@@ -111,6 +111,8 @@ export const dashboard = async (req, res, next) => {
       'admin/dashboard',
       {
         title: 'Admin Dashboard',
+        pageTitle: 'Dashboard',
+        breadcrumbs: [{ label: 'Dashboard', href: '/admin/dashboard' }],
         adminName: req.user?.name || req.user?.username || 'Administrator',
         stats: {
           pendingReviews,
@@ -120,6 +122,7 @@ export const dashboard = async (req, res, next) => {
           totalFaculties: facultyCount,
           totalDepartments: departmentCount
         },
+        pendingReviewCount: pendingReviews,
         chart: {
           labels: THESIS_STATUSES,
           values: THESIS_STATUSES.map((status) => thesisStatusMap[status])
@@ -135,6 +138,8 @@ export const dashboard = async (req, res, next) => {
         'admin/dashboard',
         {
           title: 'Admin Dashboard',
+          pageTitle: 'Dashboard',
+          breadcrumbs: [{ label: 'Dashboard', href: '/admin/dashboard' }],
           adminName: req.user?.name || req.user?.username || 'Administrator',
           stats: {
             pendingReviews: 0,
@@ -144,6 +149,7 @@ export const dashboard = async (req, res, next) => {
             totalFaculties: 0,
             totalDepartments: 0
           },
+          pendingReviewCount: 0,
           chart: {
             labels: THESIS_STATUSES,
             values: THESIS_STATUSES.map(() => 0)

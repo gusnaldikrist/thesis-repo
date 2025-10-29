@@ -128,9 +128,23 @@ const safeRedirect = (value, fallback = '/admin/users') => {
   return trimmed || fallback;
 };
 
+const USER_BREADCRUMBS = [
+  { label: 'Dashboard', href: '/admin/dashboard' },
+  { label: 'Users', href: '/admin/users' }
+];
+
 const renderWithLayout = (res, view, payload = {}) => {
   const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  return renderer(view, { title: 'User Management', ...payload }, 'layouts/admin');
+  return renderer(
+    view,
+    {
+      title: 'User Management',
+      pageTitle: 'Users',
+      breadcrumbs: USER_BREADCRUMBS,
+      ...payload
+    },
+    'layouts/admin'
+  );
 };
 
 const serializeUser = (user) => ({
@@ -213,6 +227,7 @@ export const create = async (req, res) => {
   return renderWithLayout(res, 'admin/users/create', {
     title: 'Create Student Account',
     pageTitle: 'Create Student Account',
+    breadcrumbs: [...USER_BREADCRUMBS, { label: 'Create', href: '/admin/users/create' }],
     formAction: '/admin/users',
     submitLabel: 'Create Student Account',
     formData,

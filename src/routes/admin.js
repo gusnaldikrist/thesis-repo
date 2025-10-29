@@ -1,5 +1,6 @@
 import { Router } from '../utils/http.js';
 import { requireAdmin } from '../middleware/role.js';
+import adminContext from '../middleware/adminContext.js';
 import { dashboard } from '../controllers/adminController.js';
 import {
   index as facultyIndex,
@@ -35,29 +36,31 @@ import {
 
 const router = Router();
 
-router.get('/admin/dashboard', requireAdmin, dashboard);
-router.get('/admin/faculties', requireAdmin, facultyIndex);
-router.get('/admin/faculties/create', requireAdmin, facultyCreate);
-router.post('/admin/faculties', requireAdmin, facultyStore);
-router.get('/admin/faculties/:id/edit', requireAdmin, facultyEdit);
-router.put('/admin/faculties/:id', requireAdmin, facultyUpdate);
-router.delete('/admin/faculties/:id', requireAdmin, facultyDestroy);
-router.get('/admin/departments', requireAdmin, departmentIndex);
-router.get('/admin/departments/create', requireAdmin, departmentCreate);
-router.post('/admin/departments', requireAdmin, departmentStore);
-router.get('/admin/departments/:id/edit', requireAdmin, departmentEdit);
-router.put('/admin/departments/:id', requireAdmin, departmentUpdate);
-router.delete('/admin/departments/:id', requireAdmin, departmentDestroy);
-router.get('/admin/lecturers', requireAdmin, lecturerIndex);
-router.get('/admin/lecturers/create', requireAdmin, lecturerCreate);
-router.post('/admin/lecturers', requireAdmin, lecturerStore);
-router.get('/admin/lecturers/:id/edit', requireAdmin, lecturerEdit);
-router.put('/admin/lecturers/:id', requireAdmin, lecturerUpdate);
-router.delete('/admin/lecturers/:id', requireAdmin, lecturerDestroy);
-router.get('/admin/users', requireAdmin, userIndex);
-router.get('/admin/users/create', requireAdmin, userCreate);
-router.post('/admin/users', requireAdmin, userStore);
-router.post('/admin/users/:id/reset-password', requireAdmin, userResetPassword);
-router.post('/admin/users/:id/toggle-status', requireAdmin, userToggleStatus);
+router.use('/admin', requireAdmin, adminContext);
+
+router.get('/admin/dashboard', dashboard);
+router.get('/admin/faculties', facultyIndex);
+router.get('/admin/faculties/create', facultyCreate);
+router.post('/admin/faculties', facultyStore);
+router.get('/admin/faculties/:id/edit', facultyEdit);
+router.put('/admin/faculties/:id', facultyUpdate);
+router.delete('/admin/faculties/:id', facultyDestroy);
+router.get('/admin/departments', departmentIndex);
+router.get('/admin/departments/create', departmentCreate);
+router.post('/admin/departments', departmentStore);
+router.get('/admin/departments/:id/edit', departmentEdit);
+router.put('/admin/departments/:id', departmentUpdate);
+router.delete('/admin/departments/:id', departmentDestroy);
+router.get('/admin/lecturers', lecturerIndex);
+router.get('/admin/lecturers/create', lecturerCreate);
+router.post('/admin/lecturers', lecturerStore);
+router.get('/admin/lecturers/:id/edit', lecturerEdit);
+router.put('/admin/lecturers/:id', lecturerUpdate);
+router.delete('/admin/lecturers/:id', lecturerDestroy);
+router.get('/admin/users', userIndex);
+router.get('/admin/users/create', userCreate);
+router.post('/admin/users', userStore);
+router.post('/admin/users/:id/reset-password', userResetPassword);
+router.post('/admin/users/:id/toggle-status', userToggleStatus);
 
 export default router;

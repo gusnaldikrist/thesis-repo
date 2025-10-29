@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -14,86 +14,141 @@
       integrity="sha384-Mf8A0AK5UF3YvWE0YW9HKTZkxLxJd22TLEVSsSADN8Ox3k31U29Me4Znu+cCSKJ8"
       crossorigin="anonymous"
     ></script>
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   </head>
-  <body class="min-h-screen bg-slate-900 text-slate-100 antialiased">
-    <div class="flex min-h-screen">
-      <aside class="hidden w-72 flex-col border-r border-slate-800 bg-slate-950/70 px-6 py-10 lg:flex">
-        <div class="flex items-center gap-3 text-lg font-semibold">
-          <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-white">TR</span>
-          <span>Admin Portal</span>
-        </div>
-        <nav class="mt-10 flex flex-1 flex-col gap-1 text-sm font-medium">
-          <a
-            href="/admin/dashboard"
-            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
-            >Dashboard</a
-          >
-          <a
-            href="/admin/faculties"
-            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
-            >Faculties &amp; Departments</a
-          >
-          <a
-            href="/admin/lecturers"
-            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
-            >Lecturers</a
-          >
-          <a
-            href="/admin/users"
-            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
-            >Users</a
-          >
-          <a
-            href="/admin/review"
-            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
-            >Review Queue</a
-          >
-          <a
-            href="/admin/statistics"
-            class="nav-link block rounded-md px-3 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white"
-            >Statistics</a
-          >
-          <a
-            href="/logout"
-            class="nav-link block rounded-md px-3 py-2 text-red-300 transition hover:bg-slate-800/50 hover:text-red-200"
-            >Logout</a
-          >
-        </nav>
-        <p class="text-xs text-slate-500">&copy; <%= new Date().getFullYear() %> Thesis Repository</p>
-      </aside>
-      <div class="flex flex-1 flex-col">
-        <header class="border-b border-slate-800 bg-slate-950/70 backdrop-blur">
-          <div class="flex items-center justify-between px-4 py-4 sm:px-8">
-            <button
-              type="button"
-              class="inline-flex items-center gap-2 rounded-md border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:border-slate-500 hover:text-white lg:hidden"
-              x-data="{ open: false }"
-              @click.prevent="open = !open"
-            >
-              <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-              Menu
-            </button>
-            <div class="text-right text-sm">
-              <p class="font-semibold text-white"><%= currentUser?.name || currentUser?.username || 'Administrator' %></p>
-              <p class="text-xs text-slate-400">Administrator</p>
-            </div>
-          </div>
-        </header>
-        <main class="flex-1 bg-slate-100 text-slate-900">
-          <div class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8">
+  <body class="min-h-full bg-slate-950 text-slate-100 antialiased">
+    <% const resolvedTitle = pageTitle || title || 'Admin'; %>
+    <% const pendingCount = typeof pendingReviewCount === 'number' ? pendingReviewCount : (stats?.pendingReviews ?? 0) ?? 0; %>
+    <div x-data="{ sidebarOpen: false }" class="flex min-h-screen">
+      <div
+        x-show="sidebarOpen"
+        x-transition.opacity
+        class="fixed inset-0 z-30 bg-slate-900/70 backdrop-blur-sm lg:hidden"
+        @click="sidebarOpen = false"
+      ></div>
+      <%- include('../partials/admin-sidebar', { currentPath, currentUrl, pendingReviewCount: pendingCount, currentUser }) %>
+      <div class="flex min-h-screen flex-1 flex-col">
+        <%- include('../partials/admin-topbar', { pageTitle: resolvedTitle, pendingReviewCount: pendingCount, currentUser }) %>
+        <main class="relative flex-1 bg-slate-900/80 text-slate-100">
+          <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
             <%- include('../partials/flash', { flash }) %>
-            <%- body %>
+            <%- include('../partials/breadcrumbs', { breadcrumbs }) %>
+            <div class="mt-6">
+              <%- body %>
+            </div>
           </div>
         </main>
       </div>
     </div>
+
+    <div
+      id="page-loading-overlay"
+      class="pointer-events-none fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/80 backdrop-blur"
+    >
+      <div class="flex flex-col items-center gap-3 text-slate-100">
+        <svg class="h-8 w-8 animate-spin text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+        </svg>
+        <p class="text-sm font-medium">Loading, please wait…</p>
+      </div>
+    </div>
+
     <script>
-      document.querySelectorAll('.nav-link').forEach((link) => {
-        if (link.getAttribute('href') === window.location.pathname) {
-          link.classList.add('bg-slate-800/70', 'text-white');
+      document.addEventListener('alpine:init', () => {
+        document.body.classList.add('alpine-ready');
+      });
+
+      const initLucide = () => {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
         }
+      };
+
+      const showOverlay = () => {
+        const overlay = document.getElementById('page-loading-overlay');
+        if (overlay && overlay.classList.contains('hidden')) {
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        initLucide();
+
+        let lucideRefreshPending = false;
+        const scheduleLucideRefresh = () => {
+          if (lucideRefreshPending) {
+            return;
+          }
+          lucideRefreshPending = true;
+          requestAnimationFrame(() => {
+            lucideRefreshPending = false;
+            initLucide();
+          });
+        };
+
+        const reinitObserver = new MutationObserver(scheduleLucideRefresh);
+        reinitObserver.observe(document.body, { childList: true, subtree: true });
+
+        const anchors = Array.from(document.querySelectorAll('a[href]'));
+        anchors.forEach((anchor) => {
+          anchor.addEventListener('click', (event) => {
+            const href = anchor.getAttribute('href');
+            const target = anchor.getAttribute('target');
+            const download = anchor.hasAttribute('download');
+            if (
+              !href ||
+              href.startsWith('#') ||
+              href.startsWith('javascript:') ||
+              download ||
+              (target && target !== '_self') ||
+              event.defaultPrevented
+            ) {
+              return;
+            }
+            showOverlay();
+          });
+        });
+
+        document.addEventListener('submit', (event) => {
+          const submitter = event.submitter;
+          if (!submitter || event.defaultPrevented) {
+            return;
+          }
+
+          if (submitter.dataset.skipLoading === 'true') {
+            return;
+          }
+
+          if (submitter.tagName === 'BUTTON') {
+            const originalWidth = submitter.getBoundingClientRect().width;
+            submitter.style.width = `${originalWidth}px`;
+            submitter.classList.add('cursor-not-allowed', 'opacity-80');
+            submitter.disabled = true;
+            const labelText = submitter.dataset.loadingLabel || submitter.textContent.trim() || 'Processing';
+            submitter.innerHTML = `
+              <span class="flex items-center justify-center gap-2">
+                <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+                <span>${labelText}</span>
+              </span>
+            `;
+          } else if (submitter.disabled !== undefined) {
+            submitter.disabled = true;
+            if (submitter.classList) {
+              submitter.classList.add('cursor-not-allowed', 'opacity-80');
+            }
+          }
+
+          showOverlay();
+        });
+
+        window.addEventListener('beforeunload', () => {
+          showOverlay();
+        });
       });
     </script>
   </body>

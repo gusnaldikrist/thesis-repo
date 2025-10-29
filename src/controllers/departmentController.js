@@ -91,9 +91,23 @@ const ensureUniqueDepartmentCode = async ({ proposedCode, name, facultyId, exclu
   }
 };
 
+const DEPARTMENT_BREADCRUMBS = [
+  { label: 'Dashboard', href: '/admin/dashboard' },
+  { label: 'Departments', href: '/admin/departments' }
+];
+
 const renderWithLayout = (res, view, payload = {}) => {
   const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  return renderer(view, { title: 'Department Management', ...payload }, 'layouts/admin');
+  return renderer(
+    view,
+    {
+      title: 'Department Management',
+      pageTitle: 'Departments',
+      breadcrumbs: DEPARTMENT_BREADCRUMBS,
+      ...payload
+    },
+    'layouts/admin'
+  );
 };
 
 const serializeDepartment = (department) => ({
@@ -161,6 +175,7 @@ export const create = async (req, res, next) => {
     return renderWithLayout(res, 'admin/departments/form', {
       title: 'Create Department',
       pageTitle: 'Create Department',
+      breadcrumbs: [...DEPARTMENT_BREADCRUMBS, { label: 'Create', href: '/admin/departments/create' }],
       formAction: '/admin/departments',
       formMethod: 'POST',
       submitLabel: 'Create Department',
@@ -177,6 +192,7 @@ export const create = async (req, res, next) => {
       return renderWithLayout(res, 'admin/departments/form', {
         title: 'Create Department',
         pageTitle: 'Create Department',
+        breadcrumbs: [...DEPARTMENT_BREADCRUMBS, { label: 'Create', href: '/admin/departments/create' }],
         formAction: '/admin/departments',
         formMethod: 'POST',
         submitLabel: 'Create Department',
@@ -290,6 +306,7 @@ export const edit = async (req, res, next) => {
     return renderWithLayout(res, 'admin/departments/form', {
       title: 'Edit Department',
       pageTitle: 'Edit Department',
+      breadcrumbs: [...DEPARTMENT_BREADCRUMBS, { label: 'Edit', href: `/admin/departments/${department.id}/edit` }],
       formAction: `/admin/departments/${department.id}`,
       formMethod: 'PUT',
       submitLabel: 'Update Department',

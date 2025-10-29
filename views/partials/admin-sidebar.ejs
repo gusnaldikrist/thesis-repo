@@ -1,0 +1,138 @@
+<%
+  const path = typeof currentPath === 'string' ? currentPath : '/';
+  const url = typeof currentUrl === 'string' ? currentUrl : path;
+  const pendingCount = typeof pendingReviewCount === 'number' ? pendingReviewCount : 0;
+  const isActive = (matcher) => {
+    if (typeof matcher === 'string') {
+      return path.startsWith(matcher);
+    }
+    if (Array.isArray(matcher)) {
+      return matcher.some((item) => path.startsWith(item));
+    }
+    return false;
+  };
+  const userSectionActive = path.startsWith('/admin/users');
+  const studentActive = userSectionActive && !url.includes('role=ADMIN');
+  const adminActive = userSectionActive && url.includes('role=ADMIN');
+  const iconClass = (active) => (active ? 'text-white' : 'text-slate-400 group-hover:text-white');
+%>
+<aside
+  class="fixed inset-y-0 left-0 z-40 w-72 transform bg-slate-950/95 shadow-xl ring-1 ring-slate-900/60 transition-all duration-300 lg:static lg:translate-x-0"
+  :class="{ '-translate-x-full': !sidebarOpen, 'translate-x-0': sidebarOpen }"
+  aria-label="Admin sidebar navigation"
+>
+  <div class="flex h-full flex-col overflow-y-auto px-6 py-8">
+    <div class="flex items-center gap-3 text-lg font-semibold text-white">
+      <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-indigo-500 text-lg">TR</span>
+      <div>
+        <p>Thesis Admin</p>
+        <p class="text-xs font-normal text-slate-400">Repository Console</p>
+      </div>
+    </div>
+    <nav class="mt-10 flex-1 space-y-6 text-sm">
+      <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-500">Overview</p>
+        <a
+          href="/admin/dashboard"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/dashboard') ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
+        >
+          <i data-lucide="home" class="h-4 w-4 <%= iconClass(isActive('/admin/dashboard')) %>"></i>
+          <span class="group-hover:text-white <%= isActive('/admin/dashboard') ? 'text-white font-semibold' : 'text-slate-300' %>">Dashboard</span>
+        </a>
+      </div>
+
+      <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-500">Master Data</p>
+        <a
+          href="/admin/faculties"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/faculties') ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
+        >
+          <i data-lucide="building" class="h-4 w-4 <%= iconClass(isActive('/admin/faculties')) %>"></i>
+          <span class="group-hover:text-white <%= isActive('/admin/faculties') ? 'text-white font-semibold' : 'text-slate-300' %>">Faculties</span>
+        </a>
+        <a
+          href="/admin/departments"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/departments') ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
+        >
+          <i data-lucide="folder" class="h-4 w-4 <%= iconClass(isActive('/admin/departments')) %>"></i>
+          <span class="group-hover:text-white <%= isActive('/admin/departments') ? 'text-white font-semibold' : 'text-slate-300' %>">Departments</span>
+        </a>
+        <a
+          href="/admin/lecturers"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/lecturers') ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
+        >
+          <i data-lucide="users" class="h-4 w-4 <%= iconClass(isActive('/admin/lecturers')) %>"></i>
+          <span class="group-hover:text-white <%= isActive('/admin/lecturers') ? 'text-white font-semibold' : 'text-slate-300' %>">Lecturers</span>
+        </a>
+      </div>
+
+      <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-500">User Management</p>
+        <a
+          href="/admin/users?role=STUDENT"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= studentActive ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
+        >
+          <i data-lucide="user" class="h-4 w-4 <%= iconClass(studentActive) %>"></i>
+          <span class="group-hover:text-white <%= studentActive ? 'text-white font-semibold' : 'text-slate-300' %>">Students</span>
+        </a>
+        <a
+          href="/admin/users?role=ADMIN"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= adminActive ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
+        >
+          <i data-lucide="shield" class="h-4 w-4 <%= iconClass(adminActive) %>"></i>
+          <span class="group-hover:text-white <%= adminActive ? 'text-white font-semibold' : 'text-slate-300' %>">Admins</span>
+        </a>
+      </div>
+
+      <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-500">Thesis Management</p>
+        <a
+          href="/admin/review"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/review') ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
+        >
+          <i data-lucide="clock" class="h-4 w-4 <%= iconClass(isActive('/admin/review')) %>"></i>
+          <span class="group-hover:text-white <%= isActive('/admin/review') ? 'text-white font-semibold' : 'text-slate-300' %>">Review Queue</span>
+          <% if (pendingCount > 0) { %>
+            <span class="ml-auto inline-flex min-w-[1.75rem] items-center justify-center rounded-full bg-rose-500 px-2 text-xs font-semibold text-white">
+              <%= pendingCount > 99 ? '99+' : pendingCount %>
+            </span>
+          <% } %>
+        </a>
+        <a
+          href="/admin/theses"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/theses') ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
+        >
+          <i data-lucide="book" class="h-4 w-4 <%= iconClass(isActive('/admin/theses')) %>"></i>
+          <span class="group-hover:text-white <%= isActive('/admin/theses') ? 'text-white font-semibold' : 'text-slate-300' %>">All Theses</span>
+        </a>
+      </div>
+
+      <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-500">Insights</p>
+        <a
+          href="/admin/statistics"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/statistics') ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
+        >
+          <i data-lucide="bar-chart-3" class="h-4 w-4 <%= iconClass(isActive('/admin/statistics')) %>"></i>
+          <span class="group-hover:text-white <%= isActive('/admin/statistics') ? 'text-white font-semibold' : 'text-slate-300' %>">Statistics</span>
+        </a>
+        <a
+          href="/admin/settings"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/settings') ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
+        >
+          <i data-lucide="settings" class="h-4 w-4 <%= iconClass(isActive('/admin/settings')) %>"></i>
+          <span class="group-hover:text-white <%= isActive('/admin/settings') ? 'text-white font-semibold' : 'text-slate-300' %>">Settings</span>
+        </a>
+      </div>
+    </nav>
+    <div class="border-t border-slate-800 pt-6">
+      <a
+        href="/logout"
+        class="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-rose-300 transition hover:bg-rose-500/10 hover:text-white"
+      >
+        <i data-lucide="log-out" class="h-4 w-4 text-rose-400 group-hover:text-rose-200"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </div>
+</aside>

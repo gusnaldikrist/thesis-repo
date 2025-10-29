@@ -1,24 +1,52 @@
-<% if (flash && (flash.success || flash.error || flash.warning || flash.info)) { %>
-  <div class="mb-6 space-y-3">
-    <% if (flash.success) { %>
-      <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-700 shadow-sm">
-        <p class="text-sm font-medium"><%= flash.success %></p>
+<%
+  const flashMap = flash && typeof flash === 'object' ? flash : {};
+  const entries = Object.entries(flashMap).filter(([, message]) => Boolean(message));
+  const styles = {
+    success: {
+      wrapper: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-100',
+      icon: 'check-circle'
+    },
+    error: {
+      wrapper: 'border-rose-500/40 bg-rose-500/15 text-rose-100',
+      icon: 'x-circle'
+    },
+    warning: {
+      wrapper: 'border-amber-500/40 bg-amber-500/15 text-amber-100',
+      icon: 'alert-triangle'
+    },
+    info: {
+      wrapper: 'border-sky-500/40 bg-sky-500/15 text-sky-100',
+      icon: 'info'
+    }
+  };
+%>
+<% if (entries.length > 0) { %>
+  <div class="space-y-3">
+    <% entries.forEach(([type, message]) => { const style = styles[type] || styles.info; %>
+      <div
+        x-data="{ open: true }"
+        x-init="setTimeout(() => { open = false }, 5000)"
+        x-show="open"
+        x-transition.opacity
+        class="overflow-hidden rounded-xl border px-4 py-3 shadow-lg shadow-black/10 <%= style.wrapper %>"
+      >
+        <div class="flex items-start gap-3 text-sm">
+          <span class="mt-0.5 inline-flex items-center justify-center rounded-full bg-black/10 p-1">
+            <i data-lucide="<%= style.icon %>" class="h-4 w-4"></i>
+          </span>
+          <div class="flex-1">
+            <p class="font-semibold leading-snug"><%= message %></p>
+          </div>
+          <button
+            type="button"
+            class="inline-flex rounded-lg p-1 text-xs text-white/70 transition hover:bg-white/10 hover:text-white"
+            aria-label="Dismiss notification"
+            @click="open = false"
+          >
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </button>
+        </div>
       </div>
-    <% } %>
-    <% if (flash.error) { %>
-      <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700 shadow-sm">
-        <p class="text-sm font-medium"><%= flash.error %></p>
-      </div>
-    <% } %>
-    <% if (flash.warning) { %>
-      <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-700 shadow-sm">
-        <p class="text-sm font-medium"><%= flash.warning %></p>
-      </div>
-    <% } %>
-    <% if (flash.info) { %>
-      <div class="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sky-700 shadow-sm">
-        <p class="text-sm font-medium"><%= flash.info %></p>
-      </div>
-    <% } %>
+    <% }); %>
   </div>
 <% } %>

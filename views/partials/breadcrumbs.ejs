@@ -1,0 +1,24 @@
+<%
+  const crumbs = Array.isArray(breadcrumbs) ? breadcrumbs.filter(Boolean) : [];
+%>
+<% if (crumbs.length > 0) { %>
+  <nav class="flex items-center text-xs text-slate-400" aria-label="Breadcrumb">
+    <ol class="flex flex-wrap items-center gap-2">
+      <% crumbs.forEach((crumb, index) => { %>
+        <% const isLast = index === crumbs.length - 1; %>
+        <li class="inline-flex items-center gap-2">
+          <% if (index !== 0) { %>
+            <i data-lucide="chevron-right" class="h-3 w-3 text-slate-500"></i>
+          <% } %>
+          <% if (crumb?.href && !isLast) { %>
+            <a href="<%= crumb.href %>" class="rounded px-1.5 py-0.5 text-slate-300 transition hover:bg-slate-800/50 hover:text-white">
+              <%= crumb.label || 'Untitled' %>
+            </a>
+          <% } else { %>
+            <span class="rounded px-1.5 py-0.5 font-semibold text-white"><%= crumb?.label || 'Untitled' %></span>
+          <% } %>
+        </li>
+      <% }); %>
+    </ol>
+  </nav>
+<% } %>
