@@ -1,10 +1,10 @@
-import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
 import prisma from '../config/database.js';
 import { getThesisFileDefinition, THESIS_FILE_DEFINITIONS } from '../constants/thesisFiles.js';
 import { sanitizeBasename } from '../utils/fileHandler.js';
+import { logDownload } from '../services/statsService.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
@@ -493,34 +493,6 @@ const resolveStoredPath = (storedPath) => {
   return absolute;
 };
 
-const computeIpHash = (req) => {
-  const source =
-    req.ip ||
-    req.headers?.['x-forwarded-for'] ||
-    req.connection?.remoteAddress ||
-    req.socket?.remoteAddress ||
-    req.connection?.socket?.remoteAddress ||
-    '';
-
-  if (!source) {
-    return null;
-  }
-
-  try {
-    return crypto.createHash('sha256').update(String(source)).digest('hex');
-  } catch (error) {
-    return null;
-  }
-};
-
-const getUserAgent = (req) => {
-  if (typeof req.get === 'function') {
-    return req.get('user-agent') || null;
-  }
-
-  return req.headers?.['user-agent'] || null;
-};
-
 export const downloadFile = async (req, res, next) => {
   const { thesisId, fileId } = req.params || {};
 
@@ -556,28 +528,7 @@ export const downloadFile = async (req, res, next) => {
     const filename = sanitizeBasename(file.originalFilename || file.filename || `${file.fileType}.pdf`, `${file.fileType}.pdf`);
 
     try {
-      await prisma.$transaction(async (tx) => {
-        await tx.statisticsLog.create({
-          data: {
-            thesisId,
-            fileId,
-            eventType: 'DOWNLOAD',
-            ipHash: computeIpHash(req),
-            userAgent: getUserAgent(req),
-            referer: typeof req.get === 'function' ? req.get('referer') || null : req.headers?.referer || null
-          }
-        });
-
-        await tx.thesisFile.update({
-          where: { id: fileId },
-          data: { downloadCount: { increment: 1 } }
-        });
-
-        await tx.thesis.update({
-          where: { id: thesisId },
-          data: { downloadCount: { increment: 1 } }
-        });
-      });
+      await logDownload(thesisId, fileId, req);
     } catch (loggingError) {
       if (!isPrismaUnavailable(loggingError)) {
         // Non-fatal logging error, surface it for visibility but continue with download

@@ -43,6 +43,7 @@ import {
   requestChanges as reviewRequestChanges,
   reject as reviewReject
 } from '../controllers/reviewController.js';
+import { index as statisticsIndex, exportReport as statisticsExport } from '../controllers/statisticsController.js';
 
 const router = Router();
 
@@ -80,5 +81,7 @@ router.post('/admin/review/:id/reject', reviewReject);
 router.post('/admin/review/:id/files/:fileId/embargo', reviewUpdateFileAccess);
 router.post('/admin/review/:id/files/embargo', reviewBulkUpdateFileAccess);
 router.get('/admin/review/:thesisId/download/:fileId', reviewDownload);
+router.get('/admin/statistics', statisticsIndex);
+router.get('/admin/statistics/export', statisticsExport);
 
 export default router;

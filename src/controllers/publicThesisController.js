@@ -1,13 +1,15 @@
-import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
 import prisma from '../config/database.js';
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
 import { generateRIS } from '../services/risExporter.js';
-
-const isPrismaUnavailable = (error) =>
-  typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
+import {
+  logView,
+  logFileView,
+  logMetadataExport,
+  isPrismaUnavailable
+} from '../services/statsService.js';
 
 const isTransactionUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('$transaction is not a function');
@@ -69,42 +71,6 @@ const createSlug = (value) => {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 120);
-};
-
-const computeIpHash = (req) => {
-  const source =
-    req.ip ||
-    req.headers?.['x-forwarded-for'] ||
-    req.connection?.remoteAddress ||
-    req.socket?.remoteAddress ||
-    req.connection?.socket?.remoteAddress ||
-    '';
-
-  if (!source) {
-    return null;
-  }
-
-  try {
-    return crypto.createHash('sha256').update(String(source)).digest('hex');
-  } catch (error) {
-    return null;
-  }
-};
-
-const getUserAgent = (req) => {
-  if (typeof req.get === 'function') {
-    return req.get('user-agent') || null;
-  }
-
-  return req.headers?.['user-agent'] || null;
-};
-
-const getReferer = (req) => {
-  if (typeof req.get === 'function') {
-    return req.get('referer') || null;
-  }
-
-  return req.headers?.referer || null;
 };
 
 const safeNumber = (value, fallback = 0) => {
@@ -439,45 +405,10 @@ export const show = async (req, res, next) => {
       typeof res.renderWithLayout === 'function' ? res.renderWithLayout.bind(res) : res.render.bind(res);
 
     try {
-      if (typeof prisma.$transaction === 'function') {
-        await prisma.$transaction(async (tx) => {
-          await tx.thesis.update({
-            where: { id: thesis.id },
-            data: { viewCount: { increment: 1 } }
-          });
-
-          await tx.statisticsLog.create({
-            data: {
-              thesisId: thesis.id,
-              eventType: 'VIEW',
-              ipHash: computeIpHash(req),
-              userAgent: getUserAgent(req),
-              referer: getReferer(req)
-            }
-          });
-        });
-      } else {
-        await prisma.thesis
-          .update({
-            where: { id: thesis.id },
-            data: { viewCount: { increment: 1 } }
-          })
-          .catch(() => {});
-
-        await prisma.statisticsLog
-          .create({
-            data: {
-              thesisId: thesis.id,
-              eventType: 'VIEW',
-              ipHash: computeIpHash(req),
-              userAgent: getUserAgent(req),
-              referer: getReferer(req)
-            }
-          })
-          .catch(() => {});
+      const updatedCount = await logView(thesis.id, req);
+      if (typeof updatedCount === 'number') {
+        formattedThesis.viewCount = updatedCount;
       }
-
-      formattedThesis.viewCount += 1;
     } catch (logError) {
       if (!isPrismaUnavailable(logError) && !isTransactionUnavailable(logError)) {
         // eslint-disable-next-line no-console
@@ -549,17 +480,7 @@ export const exportRis = async (req, res, next) => {
 
     res.send(buffer);
 
-    Promise.resolve(
-      prisma.statisticsLog.create({
-        data: {
-          thesisId,
-          eventType: 'METADATA_EXPORT',
-          ipHash: computeIpHash(req),
-          userAgent: getUserAgent(req),
-          referer: getReferer(req)
-        }
-      })
-    ).catch((logError) => {
+    Promise.resolve(logMetadataExport(thesisId, req)).catch((logError) => {
       if (!isPrismaUnavailable(logError)) {
         // eslint-disable-next-line no-console
         console.warn('Failed to log RIS export event', logError);
@@ -658,31 +579,14 @@ export const preview = async (req, res, next) => {
       throw statError;
     }
 
-    const logPreviewEvent = async () => {
-      if (!shouldLogPreview(req)) {
-        return;
-      }
-
-      try {
-        await prisma.statisticsLog.create({
-          data: {
-            thesisId,
-            fileId,
-            eventType: 'VIEW',
-            ipHash: computeIpHash(req),
-            userAgent: getUserAgent(req),
-            referer: getReferer(req)
-          }
-        });
-      } catch (error) {
+    if (shouldLogPreview(req)) {
+      Promise.resolve(logFileView(thesisId, fileId, req)).catch((error) => {
         if (!isPrismaUnavailable(error)) {
           // eslint-disable-next-line no-console
           console.warn('Failed to log preview event', error);
         }
-      }
-    };
-
-    logPreviewEvent();
+      });
+    }
 
     const range = req.headers?.range;
     const filename = encodeURIComponent(file.filename || `${file.fileType || 'file'}.pdf`);

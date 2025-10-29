@@ -1,0 +1,686 @@
+import crypto from 'crypto';
+
+import prisma from '../config/database.js';
+import { getThesisFileDefinition } from '../constants/thesisFiles.js';
+
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+let cachedGlobalStats = null;
+let cachedGlobalStatsAt = 0;
+
+export const isPrismaUnavailable = (error) =>
+  typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
+
+const safeNumber = (value, fallback = 0) => {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : fallback;
+};
+
+const clone = (value) => JSON.parse(JSON.stringify(value));
+
+const invalidateCache = () => {
+  cachedGlobalStats = null;
+  cachedGlobalStatsAt = 0;
+};
+
+const getClientIp = (req) => {
+  if (!req) {
+    return '';
+  }
+
+  return (
+    req.ip ||
+    req.headers?.['x-forwarded-for'] ||
+    req.connection?.remoteAddress ||
+    req.socket?.remoteAddress ||
+    req.connection?.socket?.remoteAddress ||
+    ''
+  );
+};
+
+export const anonymizeIP = (ipAddress) => {
+  if (!ipAddress) {
+    return null;
+  }
+
+  try {
+    const salt = process.env.STATS_SALT || 'default-salt';
+    return crypto.createHash('sha256').update(String(ipAddress) + salt).digest('hex');
+  } catch (error) {
+    return null;
+  }
+};
+
+const getRequestMetadata = (req) => {
+  const ipSource = getClientIp(req);
+  return {
+    ipHash: ipSource ? anonymizeIP(ipSource) : null,
+    userAgent: typeof req?.get === 'function' ? req.get('user-agent') || null : req?.headers?.['user-agent'] || null,
+    referer: typeof req?.get === 'function' ? req.get('referer') || null : req?.headers?.referer || null
+  };
+};
+
+const createTimelineBuckets = (days = 30) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const buckets = [];
+
+  for (let offset = days - 1; offset >= 0; offset -= 1) {
+    const bucketDate = new Date(today);
+    bucketDate.setDate(today.getDate() - offset);
+    buckets.push({
+      key: bucketDate.toISOString().slice(0, 10),
+      label: bucketDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }),
+      views: 0,
+      downloads: 0
+    });
+  }
+
+  const indexLookup = buckets.reduce((acc, bucket, index) => {
+    acc[bucket.key] = index;
+    return acc;
+  }, {});
+
+  return { buckets, indexLookup };
+};
+
+const recordStatisticsEvent = async (client, payload) => {
+  if (!payload?.thesisId || !payload?.eventType) {
+    return null;
+  }
+
+  return client.statisticsLog.create({
+    data: {
+      thesisId: payload.thesisId,
+      fileId: payload.fileId ?? null,
+      eventType: payload.eventType,
+      ipHash: payload.ipHash ?? null,
+      userAgent: payload.userAgent ?? null,
+      referer: payload.referer ?? null
+    }
+  });
+};
+
+export const logView = async (thesisId, req) => {
+  if (!thesisId) {
+    return null;
+  }
+
+  const metadata = getRequestMetadata(req);
+
+  if (typeof prisma?.thesis?.update !== 'function') {
+    return null;
+  }
+
+  const performUpdate = async (client) => {
+    const updated = await client.thesis.update({
+      where: { id: thesisId },
+      data: { viewCount: { increment: 1 } },
+      select: { viewCount: true }
+    });
+
+    await recordStatisticsEvent(client, { thesisId, eventType: 'VIEW', ...metadata });
+    return updated?.viewCount ?? null;
+  };
+
+  try {
+    let viewCount = null;
+
+    if (typeof prisma.$transaction === 'function') {
+      viewCount = await prisma.$transaction((tx) => performUpdate(tx));
+    } else {
+      viewCount = await performUpdate(prisma);
+    }
+
+    invalidateCache();
+    return viewCount;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const logFileView = async (thesisId, fileId, req) => {
+  if (!thesisId || !fileId || typeof prisma?.statisticsLog?.create !== 'function') {
+    return null;
+  }
+
+  const metadata = getRequestMetadata(req);
+
+  try {
+    return prisma.statisticsLog.create({
+      data: {
+        thesisId,
+        fileId,
+        eventType: 'VIEW',
+        ipHash: metadata.ipHash,
+        userAgent: metadata.userAgent,
+        referer: metadata.referer
+      }
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const logDownload = async (thesisId, fileId, req) => {
+  if (!thesisId || !fileId) {
+    return null;
+  }
+
+  const metadata = getRequestMetadata(req);
+
+  if (
+    typeof prisma?.thesis?.update !== 'function' ||
+    typeof prisma?.thesisFile?.update !== 'function' ||
+    typeof prisma?.statisticsLog?.create !== 'function'
+  ) {
+    return null;
+  }
+
+  const performUpdate = async (client) => {
+    const [updatedFile, updatedThesis] = await Promise.all([
+      client.thesisFile.update({
+        where: { id: fileId },
+        data: { downloadCount: { increment: 1 } },
+        select: { downloadCount: true }
+      }),
+      client.thesis.update({
+        where: { id: thesisId },
+        data: { downloadCount: { increment: 1 } },
+        select: { downloadCount: true }
+      })
+    ]);
+
+    await recordStatisticsEvent(client, { thesisId, fileId, eventType: 'DOWNLOAD', ...metadata });
+
+    return {
+      thesisDownloadCount: updatedThesis?.downloadCount ?? null,
+      fileDownloadCount: updatedFile?.downloadCount ?? null
+    };
+  };
+
+  try {
+    let result = null;
+
+    if (typeof prisma.$transaction === 'function') {
+      result = await prisma.$transaction((tx) => performUpdate(tx));
+    } else {
+      result = await performUpdate(prisma);
+    }
+
+    invalidateCache();
+    return result;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const logMetadataExport = async (thesisId, req) => {
+  if (!thesisId || typeof prisma?.statisticsLog?.create !== 'function') {
+    return null;
+  }
+
+  const metadata = getRequestMetadata(req);
+
+  try {
+    return prisma.statisticsLog.create({
+      data: {
+        thesisId,
+        eventType: 'METADATA_EXPORT',
+        ipHash: metadata.ipHash,
+        userAgent: metadata.userAgent,
+        referer: metadata.referer
+      }
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getThesisStats = async (thesisId) => {
+  if (!thesisId || typeof prisma?.thesis?.findUnique !== 'function') {
+    return {
+      viewCount: 0,
+      downloadCount: 0,
+      files: []
+    };
+  }
+
+  try {
+    const thesis = await prisma.thesis.findUnique({
+      where: { id: thesisId },
+      select: {
+        viewCount: true,
+        downloadCount: true,
+        files: {
+          select: {
+            id: true,
+            fileType: true,
+            filename: true,
+            downloadCount: true
+          },
+          orderBy: { sequenceOrder: 'asc' }
+        }
+      }
+    });
+
+    if (!thesis) {
+      return {
+        viewCount: 0,
+        downloadCount: 0,
+        files: []
+      };
+    }
+
+    return {
+      viewCount: safeNumber(thesis.viewCount),
+      downloadCount: safeNumber(thesis.downloadCount),
+      files: thesis.files.map((file) => {
+        const definition = getThesisFileDefinition(file.fileType) || {};
+        return {
+          id: file.id,
+          fileType: file.fileType,
+          label: definition.label || file.fileType,
+          filename: file.filename,
+          downloadCount: safeNumber(file.downloadCount)
+        };
+      })
+    };
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return {
+        viewCount: 0,
+        downloadCount: 0,
+        files: []
+      };
+    }
+
+    throw error;
+  }
+};
+
+const buildFacultyDistribution = (departmentGroups, departments) => {
+  const countLookup = departmentGroups.reduce((acc, group) => {
+    acc[group.departmentId] = safeNumber(group._count?._all);
+    return acc;
+  }, {});
+
+  const facultyMap = new Map();
+
+  departments.forEach((department) => {
+    const facultyId = department.faculty?.id || 'unknown';
+    const facultyName = department.faculty?.name || 'Unassigned';
+    const thesisCount = countLookup[department.id] ?? 0;
+
+    if (!facultyMap.has(facultyId)) {
+      facultyMap.set(facultyId, {
+        facultyId,
+        facultyName,
+        thesisCount: 0
+      });
+    }
+
+    const entry = facultyMap.get(facultyId);
+    entry.thesisCount += thesisCount;
+  });
+
+  return Array.from(facultyMap.values()).sort((a, b) => b.thesisCount - a.thesisCount);
+};
+
+const buildYearDistribution = (yearGroups) =>
+  yearGroups
+    .filter((group) => group.graduationYear != null)
+    .map((group) => ({
+      year: group.graduationYear,
+      thesisCount: safeNumber(group._count?._all)
+    }))
+    .sort((a, b) => a.year - b.year);
+
+const DEFAULT_GLOBAL_STATS = {
+  totals: {
+    totalTheses: 0,
+    totalViews: 0,
+    totalDownloads: 0,
+    viewsThisMonth: 0,
+    downloadsThisMonth: 0
+  },
+  timeline: {
+    labels: [],
+    views: [],
+    downloads: []
+  },
+  facultyDistribution: [],
+  yearDistribution: [],
+  topViewed: [],
+  topDownloaded: [],
+  recentEvents: []
+};
+
+export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
+  const now = Date.now();
+
+  if (!forceRefresh && cachedGlobalStats && now - cachedGlobalStatsAt < CACHE_TTL_MS) {
+    return cachedGlobalStats;
+  }
+
+  if (typeof prisma?.thesis?.findMany !== 'function') {
+    return clone(DEFAULT_GLOBAL_STATS);
+  }
+
+  const today = new Date();
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const timelineStart = new Date(today);
+  timelineStart.setHours(0, 0, 0, 0);
+  timelineStart.setDate(timelineStart.getDate() - 29);
+
+  const lastFiveYear = today.getFullYear() - 4;
+
+  try {
+    const [
+      totalTheses,
+      aggregateCounts,
+      monthlyLogs,
+      timelineLogs,
+      departmentGroups,
+      departments,
+      yearGroups,
+      topViewed,
+      topDownloaded,
+      recentEvents
+    ] = await Promise.all([
+      prisma.thesis.count({ where: { status: 'APPROVED' } }),
+      prisma.thesis.aggregate({
+        where: { status: 'APPROVED' },
+        _sum: { viewCount: true, downloadCount: true }
+      }),
+      prisma.statisticsLog.findMany({
+        where: {
+          createdAt: { gte: monthStart },
+          eventType: { in: ['VIEW', 'DOWNLOAD'] }
+        },
+        select: { eventType: true }
+      }),
+      prisma.statisticsLog.findMany({
+        where: { createdAt: { gte: timelineStart } },
+        select: { createdAt: true, eventType: true }
+      }),
+      prisma.thesis.groupBy({
+        by: ['departmentId'],
+        where: { status: 'APPROVED' },
+        _count: { _all: true }
+      }),
+      prisma.department.findMany({
+        where: {
+          id: {
+            in: departmentGroups.map((group) => group.departmentId)
+          }
+        },
+        select: {
+          id: true,
+          name: true,
+          faculty: {
+            select: {
+              id: true,
+              name: true
+            }
+          }
+        }
+      }),
+      prisma.thesis.groupBy({
+        by: ['graduationYear'],
+        where: {
+          status: 'APPROVED',
+          graduationYear: { gte: lastFiveYear }
+        },
+        _count: { _all: true }
+      }),
+      prisma.thesis.findMany({
+        where: { status: 'APPROVED' },
+        orderBy: [
+          { viewCount: 'desc' },
+          { downloadCount: 'desc' }
+        ],
+        take: 10,
+        select: {
+          id: true,
+          title: true,
+          authorName: true,
+          graduationYear: true,
+          viewCount: true,
+          downloadCount: true,
+          department: {
+            select: {
+              name: true,
+              faculty: { select: { name: true } }
+            }
+          }
+        }
+      }),
+      prisma.thesis.findMany({
+        where: { status: 'APPROVED' },
+        orderBy: [
+          { downloadCount: 'desc' },
+          { viewCount: 'desc' }
+        ],
+        take: 10,
+        select: {
+          id: true,
+          title: true,
+          authorName: true,
+          graduationYear: true,
+          viewCount: true,
+          downloadCount: true,
+          department: {
+            select: {
+              name: true,
+              faculty: { select: { name: true } }
+            }
+          }
+        }
+      }),
+      prisma.statisticsLog.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        include: {
+          thesis: {
+            select: {
+              id: true,
+              title: true,
+              authorName: true,
+              graduationYear: true
+            }
+          },
+          file: {
+            select: {
+              id: true,
+              fileType: true,
+              filename: true
+            }
+          }
+        }
+      })
+    ]);
+
+    const totals = {
+      totalTheses: safeNumber(totalTheses),
+      totalViews: safeNumber(aggregateCounts?._sum?.viewCount),
+      totalDownloads: safeNumber(aggregateCounts?._sum?.downloadCount),
+      viewsThisMonth: monthlyLogs.filter((log) => log.eventType === 'VIEW').length,
+      downloadsThisMonth: monthlyLogs.filter((log) => log.eventType === 'DOWNLOAD').length
+    };
+
+    const { buckets, indexLookup } = createTimelineBuckets(30);
+
+    timelineLogs.forEach((log) => {
+      const dateKey = log.createdAt?.toISOString().slice(0, 10);
+      const index = dateKey ? indexLookup[dateKey] : undefined;
+
+      if (typeof index !== 'number') {
+        return;
+      }
+
+      if (log.eventType === 'VIEW') {
+        buckets[index].views += 1;
+      } else if (log.eventType === 'DOWNLOAD') {
+        buckets[index].downloads += 1;
+      }
+    });
+
+    const facultyDistribution = buildFacultyDistribution(departmentGroups, departments);
+    const yearDistribution = buildYearDistribution(yearGroups);
+
+    const topViewedFormatted = topViewed.map((item) => ({
+      id: item.id,
+      title: item.title,
+      author: item.authorName,
+      year: item.graduationYear,
+      viewCount: safeNumber(item.viewCount),
+      downloadCount: safeNumber(item.downloadCount),
+      department: item.department?.name || '—',
+      faculty: item.department?.faculty?.name || '—'
+    }));
+
+    const topDownloadedFormatted = topDownloaded.map((item) => ({
+      id: item.id,
+      title: item.title,
+      author: item.authorName,
+      year: item.graduationYear,
+      viewCount: safeNumber(item.viewCount),
+      downloadCount: safeNumber(item.downloadCount),
+      department: item.department?.name || '—',
+      faculty: item.department?.faculty?.name || '—'
+    }));
+
+    const recentEventsFormatted = recentEvents.map((event) => ({
+      id: event.id,
+      thesisId: event.thesisId,
+      thesisTitle: event.thesis?.title || 'Unknown thesis',
+      authorName: event.thesis?.authorName || '—',
+      graduationYear: event.thesis?.graduationYear || null,
+      eventType: event.eventType,
+      createdAt: event.createdAt,
+      ipHash: event.ipHash || '—',
+      fileType: event.file?.fileType || null,
+      filename: event.file?.filename || null
+    }));
+
+    cachedGlobalStats = {
+      totals,
+      timeline: {
+        labels: buckets.map((bucket) => bucket.label),
+        views: buckets.map((bucket) => bucket.views),
+        downloads: buckets.map((bucket) => bucket.downloads)
+      },
+      facultyDistribution,
+      yearDistribution,
+      topViewed: topViewedFormatted,
+      topDownloaded: topDownloadedFormatted,
+      recentEvents: recentEventsFormatted
+    };
+
+    cachedGlobalStatsAt = Date.now();
+    return cachedGlobalStats;
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return clone(DEFAULT_GLOBAL_STATS);
+    }
+
+    throw error;
+  }
+};
+
+const parseDate = (value, fallback) => {
+  if (!value) {
+    return fallback;
+  }
+
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? fallback : date;
+};
+
+export const fetchEventsForExport = async (filters = {}) => {
+  if (typeof prisma?.statisticsLog?.findMany !== 'function') {
+    return [];
+  }
+
+  const startDate = parseDate(filters.startDate, null);
+  const endDate = parseDate(filters.endDate, null);
+
+  const where = {
+    ...(filters.eventType ? { eventType: filters.eventType } : {}),
+    ...(startDate || endDate
+      ? {
+          createdAt: {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {})
+          }
+        }
+      : {})
+  };
+
+  if (filters.facultyId || filters.departmentId) {
+    where.thesis = {
+      ...(filters.departmentId ? { departmentId: filters.departmentId } : {}),
+      ...(filters.facultyId
+        ? {
+            department: {
+              facultyId: filters.facultyId
+            }
+          }
+        : {})
+    };
+  }
+
+  try {
+    return prisma.statisticsLog.findMany({
+      where,
+      orderBy: { createdAt: 'asc' },
+      include: {
+        thesis: {
+          select: {
+            id: true,
+            title: true,
+            authorName: true,
+            graduationYear: true,
+            department: {
+              select: {
+                id: true,
+                name: true,
+                faculty: { select: { id: true, name: true } }
+              }
+            }
+          }
+        },
+        file: {
+          select: {
+            id: true,
+            fileType: true,
+            filename: true
+          }
+        }
+      }
+    });
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return [];
+    }
+
+    throw error;
+  }
+};
+
+export const createEmptyGlobalStats = () => clone(DEFAULT_GLOBAL_STATS);
+
+export default {
+  anonymizeIP,
+  logView,
+  logFileView,
+  logDownload,
+  logMetadataExport,
+  getThesisStats,
+  getGlobalStats,
+  fetchEventsForExport,
+  isPrismaUnavailable,
+  createEmptyGlobalStats
+};

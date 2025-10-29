@@ -30,7 +30,10 @@ A Node.js-based repository management system for academic theses. This project p
    cp .env.example .env
    ```
 
-3. Update the environment variables in `.env` with your configuration values.
+3. Update the environment variables in `.env` with your configuration values. At minimum provide:
+   - `DATABASE_URL` – PostgreSQL connection string
+   - `SESSION_SECRET` – cryptographically secure string for session signing
+   - `STATS_SALT` – salt used when hashing IP addresses for anonymised statistics logs
 
 4. Initialize the database schema and generate the Prisma Client:
    ```bash
