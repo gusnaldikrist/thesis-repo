@@ -25,6 +25,13 @@ import {
   update as lecturerUpdate,
   destroy as lecturerDestroy
 } from '../controllers/lecturerController.js';
+import {
+  index as userIndex,
+  create as userCreate,
+  store as userStore,
+  resetPassword as userResetPassword,
+  toggleStatus as userToggleStatus
+} from '../controllers/userController.js';
 
 const router = Router();
 
@@ -47,5 +54,10 @@ router.post('/admin/lecturers', requireAdmin, lecturerStore);
 router.get('/admin/lecturers/:id/edit', requireAdmin, lecturerEdit);
 router.put('/admin/lecturers/:id', requireAdmin, lecturerUpdate);
 router.delete('/admin/lecturers/:id', requireAdmin, lecturerDestroy);
+router.get('/admin/users', requireAdmin, userIndex);
+router.get('/admin/users/create', requireAdmin, userCreate);
+router.post('/admin/users', requireAdmin, userStore);
+router.post('/admin/users/:id/reset-password', requireAdmin, userResetPassword);
+router.post('/admin/users/:id/toggle-status', requireAdmin, userToggleStatus);
 
 export default router;

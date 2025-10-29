@@ -1,0 +1,275 @@
+<% const initialData = formData || {}; %>
+<section class="space-y-6">
+  <style>
+    [x-cloak] {
+      display: none !important;
+    }
+  </style>
+  <div class="flex flex-col gap-2">
+    <nav class="text-sm text-slate-400">
+      <a href="/admin/users" class="font-medium text-indigo-300 hover:text-indigo-200">Users</a>
+      <span class="mx-1 text-slate-500">/</span>
+      <span class="text-slate-300">Create</span>
+    </nav>
+    <h1 class="text-2xl font-semibold text-white"><%= pageTitle %></h1>
+    <p class="text-sm text-slate-300">
+      Fill out the details below to create a new student account. You can auto-generate a secure password or provide one manually.
+    </p>
+  </div>
+
+  <div
+    class="rounded-xl border border-slate-800 bg-slate-900 p-6 shadow"
+    x-data="userForm(<%- JSON.stringify(initialData) %>, <%- JSON.stringify(validationErrors || {}) %>)"
+  >
+    <form method="POST" action="<%= formAction %>" class="space-y-6" @submit="handleSubmit($event)">
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="lg:col-span-1">
+          <label for="username" class="flex items-center gap-2 text-sm font-medium text-slate-200">
+            Username
+            <span class="inline-flex items-center justify-center rounded-full bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white">Required</span>
+          </label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            x-model="form.username"
+            x-on:input="handleUsernameInput"
+            x-ref="usernameInput"
+            required
+            minlength="3"
+            autocomplete="off"
+            value="<%= initialData.username || '' %>"
+            class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-white placeholder-slate-400 shadow focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            :class="{ 'border-rose-500 focus:border-rose-500 focus:ring-rose-500': errors.username }"
+            placeholder="e.g. student01"
+          />
+          <p class="mt-1 text-xs text-slate-400">Use lowercase letters, numbers, dots, or hyphens. Spaces are not allowed.</p>
+          <p x-show="errors.username" x-text="errors.username" class="mt-1 text-xs font-medium text-rose-400"></p>
+        </div>
+        <div class="lg:col-span-1">
+          <label for="name" class="text-sm font-medium text-slate-200">Full Name</label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            x-model="form.name"
+            value="<%= initialData.name || '' %>"
+            class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-white placeholder-slate-400 shadow focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            placeholder="Optional full name"
+          />
+        </div>
+        <div class="lg:col-span-1">
+          <label for="email" class="text-sm font-medium text-slate-200">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            x-model="form.email"
+            value="<%= initialData.email || '' %>"
+            class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-white placeholder-slate-400 shadow focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            placeholder="Optional email address"
+            :class="{ 'border-rose-500 focus:border-rose-500 focus:ring-rose-500': errors.email }"
+          />
+          <p x-show="errors.email" x-text="errors.email" class="mt-1 text-xs font-medium text-rose-400"></p>
+        </div>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="lg:col-span-2 space-y-4">
+          <p class="text-sm font-semibold text-slate-200">Password Options</p>
+          <div class="space-y-3 rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+            <label class="flex items-start gap-3">
+              <input
+                type="radio"
+                name="passwordMode"
+                value="auto"
+                class="mt-1 h-4 w-4 border-slate-600 text-indigo-500 focus:ring-indigo-500"
+                x-model="form.passwordMode"
+              />
+              <span>
+                <span class="text-sm font-medium text-white">Auto-generate a secure password</span>
+                <p class="text-xs text-slate-400">A 12-character password with letters and numbers will be generated and shown once after creation.</p>
+              </span>
+            </label>
+            <label class="flex items-start gap-3">
+              <input
+                type="radio"
+                name="passwordMode"
+                value="manual"
+                class="mt-1 h-4 w-4 border-slate-600 text-indigo-500 focus:ring-indigo-500"
+                x-model="form.passwordMode"
+              />
+              <span>
+                <span class="text-sm font-medium text-white">Enter password manually</span>
+                <p class="text-xs text-slate-400">Password must be at least 8 characters and include a mix of letters and numbers.</p>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2" x-show="isManual" x-cloak>
+          <label for="password" class="text-sm font-medium text-slate-200">Manual Password</label>
+          <div class="relative mt-2">
+            <input
+              :type="showPassword ? 'text' : 'password'"
+              id="password"
+              name="password"
+              x-model="form.password"
+              x-ref="passwordInput"
+              minlength="8"
+              autocomplete="new-password"
+              class="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-white placeholder-slate-400 shadow focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              :class="{ 'border-rose-500 focus:border-rose-500 focus:ring-rose-500': errors.password }"
+              placeholder="Enter a strong password"
+            />
+            <button
+              type="button"
+              class="absolute inset-y-0 right-3 flex items-center text-xs font-medium text-slate-400 hover:text-slate-200"
+              @click="showPassword = !showPassword"
+            >
+              <span x-text="showPassword ? 'Hide' : 'Show'"></span>
+            </button>
+          </div>
+          <p x-show="errors.password" x-text="errors.password" class="mt-1 text-xs font-medium text-rose-400"></p>
+          <div class="mt-3 space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>Password strength</span>
+              <span :class="strength.textClass" class="font-semibold" x-text="strength.label"></span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-slate-700">
+              <div :class="strength.barClass" :style="{ width: strength.percent + '%' }" class="h-full rounded-full transition-all"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+        <a
+          href="/admin/users"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:text-white"
+        >
+          Cancel
+        </a>
+        <button
+          type="submit"
+          x-ref="submitButton"
+          class="inline-flex items-center justify-center rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-offset-2 focus:ring-offset-slate-900"
+          :class="{ 'cursor-not-allowed opacity-70': loading }"
+          :disabled="loading"
+        >
+          <span x-show="!loading"><%= submitLabel %></span>
+          <span x-cloak x-show="loading" class="flex items-center gap-2">
+            <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
+            </svg>
+            Processing...
+          </span>
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('alpine:init', () => {
+    const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+
+    Alpine.data('userForm', (initial = {}, initialErrors = {}) => ({
+      form: {
+        username: (initial.username || '').trim(),
+        name: initial.name || '',
+        email: initial.email || '',
+        passwordMode: initial.passwordMode === 'manual' ? 'manual' : 'auto',
+        password: ''
+      },
+      errors: { ...initialErrors },
+      loading: false,
+      showPassword: false,
+      get isManual() {
+        return this.form.passwordMode === 'manual';
+      },
+      get strength() {
+        const password = this.form.password || '';
+        let score = 0;
+        if (password.length >= 8) score += 1;
+        if (password.length >= 12) score += 1;
+        if (/[A-Z]/.test(password)) score += 1;
+        if (/[a-z]/.test(password)) score += 1;
+        if (/[0-9]/.test(password)) score += 1;
+        if (/[^A-Za-z0-9]/.test(password)) score += 1;
+        if (!password) score = 0;
+
+        if (score >= 5) {
+          return { label: 'Strong', percent: 100, barClass: 'bg-emerald-500', textClass: 'text-emerald-400' };
+        }
+        if (score >= 3) {
+          return { label: 'Moderate', percent: 66, barClass: 'bg-amber-500', textClass: 'text-amber-400' };
+        }
+        if (score > 0) {
+          return { label: 'Weak', percent: 33, barClass: 'bg-rose-500', textClass: 'text-rose-400' };
+        }
+        return { label: 'No password', percent: 0, barClass: 'bg-slate-700', textClass: 'text-slate-400' };
+      },
+      handleUsernameInput(event) {
+        if (event && event.target) {
+          this.form.username = event.target.value.toLowerCase();
+        }
+        if (this.errors.username) {
+          this.errors.username = '';
+        }
+      },
+      validate() {
+        const errors = {};
+        const username = (this.form.username || '').trim().toLowerCase();
+        const email = (this.form.email || '').trim();
+
+        if (!username) {
+          errors.username = 'Username is required.';
+        } else if (username.length < 3) {
+          errors.username = 'Username must be at least 3 characters.';
+        } else if (username.length > 32) {
+          errors.username = 'Username must be 32 characters or fewer.';
+        } else if (/\s/.test(username)) {
+          errors.username = 'Username cannot contain spaces.';
+        } else if (!USERNAME_REGEX.test(username)) {
+          errors.username = 'Username may only contain letters, numbers, periods, hyphens, and underscores.';
+        }
+
+        if (email && !EMAIL_REGEX.test(email)) {
+          errors.email = 'Please provide a valid email address.';
+        }
+
+        if (this.isManual) {
+          if (!this.form.password) {
+            errors.password = 'Password is required when using manual mode.';
+          } else if (this.form.password.length < 8) {
+            errors.password = 'Password must be at least 8 characters long.';
+          }
+        }
+
+        this.errors = errors;
+        return Object.keys(errors).length === 0;
+      },
+      handleSubmit(event) {
+        if (!this.validate()) {
+          event.preventDefault();
+          if (this.errors.username && this.$refs.usernameInput) {
+            this.$refs.usernameInput.focus();
+            return;
+          }
+          if (this.errors.password && this.$refs.passwordInput) {
+            this.$refs.passwordInput.focus();
+          }
+          return;
+        }
+        this.form.username = (this.form.username || '').trim().toLowerCase();
+        if (this.form.email) {
+          this.form.email = this.form.email.trim();
+        }
+        this.loading = true;
+      }
+    }));
+  });
+</script>

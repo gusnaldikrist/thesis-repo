@@ -1,0 +1,380 @@
+import { randomBytes } from 'crypto';
+import prisma from '../config/database.js';
+import { optionalImport } from '../utils/moduleLoader.js';
+
+const bcryptModule = await optionalImport('bcrypt', () => import('../utils/stubs/bcrypt.js'));
+const bcrypt = bcryptModule?.default ?? bcryptModule;
+
+const isPrismaUnavailable = (error) => typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
+
+const buildFormState = (source = {}) => ({
+  username: typeof source.username === 'string' ? source.username : '',
+  name: typeof source.name === 'string' ? source.name : '',
+  email: typeof source.email === 'string' ? source.email : '',
+  passwordMode: typeof source.passwordMode === 'string' ? source.passwordMode : 'auto'
+});
+
+const persistFormState = (req, data) => {
+  if (req?.session) {
+    req.session.formData = buildFormState(data);
+  }
+};
+
+const consumeFormState = (req, fallback = {}) => {
+  const stored = req?.session?.formData;
+  if (req?.session && 'formData' in req.session) {
+    delete req.session.formData;
+  }
+  return buildFormState({ passwordMode: 'auto', ...fallback, ...(stored || {}) });
+};
+
+const persistValidationErrors = (req, errors = {}) => {
+  if (req?.session) {
+    req.session.validationErrors = errors;
+  }
+};
+
+const consumeValidationErrors = (req) => {
+  const stored = req?.session?.validationErrors || {};
+  if (req?.session && 'validationErrors' in req.session) {
+    delete req.session.validationErrors;
+  }
+  return stored;
+};
+
+const applyFlash = (req, type, message) => {
+  if (!req?.session || !type || !message) {
+    return;
+  }
+  const previous = req.session.flash || {};
+  req.session.flash = { ...previous, [type]: message };
+};
+
+const applyImmediateFlash = (res, type, message) => {
+  if (!res || !type || !message) {
+    return;
+  }
+  res.locals = res.locals || {};
+  const previous = res.locals.flash || {};
+  res.locals.flash = { ...previous, [type]: message };
+};
+
+const consumeGeneratedCredentials = (req) => {
+  const credentials = req?.session?.generatedCredentials || null;
+  if (req?.session && 'generatedCredentials' in req.session) {
+    delete req.session.generatedCredentials;
+  }
+  return credentials;
+};
+
+const storeGeneratedCredentials = (req, credentials) => {
+  if (req?.session) {
+    req.session.generatedCredentials = credentials;
+  }
+};
+
+const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
+
+const normalizeEmail = (value) => {
+  const sanitized = sanitize(value);
+  return sanitized ? sanitized.toLowerCase() : null;
+};
+
+const formatDateTime = (value) => {
+  if (!value) {
+    return 'Never';
+  }
+  try {
+    return new Date(value).toLocaleString('en-GB', {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
+  } catch (error) {
+    return new Date(value).toISOString();
+  }
+};
+
+const generatePassword = (length = 12) => {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789';
+  if (length < 8) {
+    length = 8;
+  }
+  let password = '';
+  do {
+    const bytes = randomBytes(length);
+    let candidate = '';
+    for (let index = 0; index < length; index += 1) {
+      candidate += alphabet[bytes[index] % alphabet.length];
+    }
+    password = candidate;
+  } while (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password));
+  return password;
+};
+
+const safeRedirect = (value, fallback = '/admin/users') => {
+  if (typeof value !== 'string') {
+    return fallback;
+  }
+  const trimmed = value.trim();
+  if (!trimmed.startsWith('/')) {
+    return fallback;
+  }
+  if (trimmed.startsWith('//') || trimmed.includes('://')) {
+    return fallback;
+  }
+  return trimmed || fallback;
+};
+
+const renderWithLayout = (res, view, payload = {}) => {
+  const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+  return renderer(view, { title: 'User Management', ...payload }, 'layouts/admin');
+};
+
+const serializeUser = (user) => ({
+  id: user.id,
+  username: user.username,
+  name: user.name || '',
+  role: user.role,
+  roleLabel: user.role === 'ADMIN' ? 'Administrator' : 'Student',
+  isActive: Boolean(user.isActive),
+  statusLabel: user.isActive ? 'Active' : 'Inactive',
+  lastLogin: user.lastLogin ? user.lastLogin.toISOString() : null,
+  lastLoginLabel: formatDateTime(user.lastLogin),
+  email: user.email || ''
+});
+
+const ensureUniqueUsername = async (username) => {
+  if (!username) {
+    return false;
+  }
+  const existing = await prisma.user.findUnique({
+    where: { username }
+  });
+  return Boolean(existing);
+};
+
+export const index = async (req, res, next) => {
+  const allowedFilters = ['ALL', 'ADMIN', 'STUDENT'];
+  const requestedFilter = typeof req?.query?.role === 'string' ? req.query.role.toUpperCase() : 'ALL';
+  const activeFilter = allowedFilters.includes(requestedFilter) ? requestedFilter : 'ALL';
+  const redirectPath = safeRedirect(req.originalUrl || '/admin/users');
+
+  try {
+    const users = await prisma.user.findMany({
+      orderBy: [{ role: 'asc' }, { username: 'asc' }]
+    });
+    const serialized = users.map(serializeUser);
+    const counts = {
+      ALL: serialized.length,
+      ADMIN: serialized.filter((user) => user.role === 'ADMIN').length,
+      STUDENT: serialized.filter((user) => user.role === 'STUDENT').length
+    };
+    const filteredUsers = activeFilter === 'ALL' ? serialized : serialized.filter((user) => user.role === activeFilter);
+
+    return renderWithLayout(res, 'admin/users/index', {
+      title: 'User Management',
+      users: filteredUsers,
+      activeFilter,
+      filterTabs: [
+        { key: 'ALL', label: 'All Users', count: counts.ALL },
+        { key: 'ADMIN', label: 'Admins', count: counts.ADMIN },
+        { key: 'STUDENT', label: 'Students', count: counts.STUDENT }
+      ],
+      currentPath: redirectPath,
+      credentials: consumeGeneratedCredentials(req)
+    });
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      applyImmediateFlash(res, 'warning', 'Database client is unavailable; user data cannot be loaded in this environment.');
+      return renderWithLayout(res, 'admin/users/index', {
+        title: 'User Management',
+        users: [],
+        activeFilter,
+        filterTabs: [
+          { key: 'ALL', label: 'All Users', count: 0 },
+          { key: 'ADMIN', label: 'Admins', count: 0 },
+          { key: 'STUDENT', label: 'Students', count: 0 }
+        ],
+        currentPath: redirectPath,
+        credentials: consumeGeneratedCredentials(req)
+      });
+    }
+    return next(error);
+  }
+};
+
+export const create = async (req, res) => {
+  const formData = consumeFormState(req);
+  const validationErrors = consumeValidationErrors(req);
+
+  return renderWithLayout(res, 'admin/users/create', {
+    title: 'Create Student Account',
+    pageTitle: 'Create Student Account',
+    formAction: '/admin/users',
+    submitLabel: 'Create Student Account',
+    formData,
+    validationErrors
+  });
+};
+
+export const store = async (req, res, next) => {
+  const formData = buildFormState(req.body);
+  const username = sanitize(formData.username).toLowerCase();
+  const name = sanitize(formData.name);
+  const email = normalizeEmail(formData.email);
+  const passwordMode = formData.passwordMode === 'manual' ? 'manual' : 'auto';
+  const manualPassword = sanitize(req?.body?.password);
+
+  const errors = {};
+
+  if (!username) {
+    errors.username = 'Username is required.';
+  } else if (username.length < 3) {
+    errors.username = 'Username must be at least 3 characters.';
+  } else if (username.length > 32) {
+    errors.username = 'Username must be 32 characters or fewer.';
+  } else if (/\s/.test(username)) {
+    errors.username = 'Username cannot contain spaces.';
+  } else if (!USERNAME_REGEX.test(username)) {
+    errors.username = 'Username may only contain letters, numbers, periods, hyphens, and underscores.';
+  }
+
+  if (email && !EMAIL_REGEX.test(email)) {
+    errors.email = 'Please provide a valid email address.';
+  }
+
+  if (passwordMode === 'manual') {
+    if (!manualPassword) {
+      errors.password = 'Password is required when using manual mode.';
+    } else if (manualPassword.length < 8) {
+      errors.password = 'Password must be at least 8 characters long.';
+    }
+  }
+
+  if (Object.keys(errors).length > 0) {
+    persistFormState(req, { ...formData, username, name, email, passwordMode });
+    persistValidationErrors(req, errors);
+    applyFlash(req, 'error', 'Please correct the highlighted errors before continuing.');
+    return res.redirect('/admin/users/create');
+  }
+
+  try {
+    const usernameExists = await ensureUniqueUsername(username);
+    if (usernameExists) {
+      errors.username = 'This username is already taken. Please choose another.';
+      persistFormState(req, { ...formData, username, name, email, passwordMode });
+      persistValidationErrors(req, errors);
+      applyFlash(req, 'error', 'The username is already in use. Please try a different value.');
+      return res.redirect('/admin/users/create');
+    }
+
+    const plainPassword = passwordMode === 'manual' ? manualPassword : generatePassword(12);
+    const hashedPassword = await bcrypt.hash(plainPassword, 10);
+
+    const createdUser = await prisma.user.create({
+      data: {
+        username,
+        password: hashedPassword,
+        role: 'STUDENT',
+        name: name || username,
+        email,
+        isActive: true
+      }
+    });
+
+    storeGeneratedCredentials(req, { username: createdUser.username, password: plainPassword });
+    applyFlash(req, 'success', 'Student account created successfully. Share the credentials securely with the student.');
+
+    return res.redirect('/admin/users');
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      applyFlash(
+        req,
+        'error',
+        'Database client is unavailable; cannot create a student account in this environment.'
+      );
+      persistFormState(req, { ...formData, username, name, email, passwordMode });
+      return res.redirect('/admin/users/create');
+    }
+    return next(error);
+  }
+};
+
+export const resetPassword = async (req, res, next) => {
+  const userId = req.params?.id;
+  const redirectTo = safeRedirect(req.body?.redirectTo);
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId }
+    });
+
+    if (!user) {
+      applyFlash(req, 'error', 'User not found.');
+      return res.redirect(redirectTo);
+    }
+
+    if (user.role !== 'STUDENT') {
+      applyFlash(req, 'error', 'Password resets are only available for student accounts.');
+      return res.redirect(redirectTo);
+    }
+
+    const newPassword = generatePassword(12);
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { password: hashedPassword }
+    });
+
+    storeGeneratedCredentials(req, { username: user.username, password: newPassword });
+    applyFlash(req, 'success', 'Password reset successfully. Provide the new password to the student.');
+
+    return res.redirect(redirectTo);
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      applyFlash(req, 'error', 'Database client is unavailable; unable to reset the password in this environment.');
+      return res.redirect(redirectTo);
+    }
+    return next(error);
+  }
+};
+
+export const toggleStatus = async (req, res, next) => {
+  const userId = req.params?.id;
+  const redirectTo = safeRedirect(req.body?.redirectTo);
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId }
+    });
+
+    if (!user) {
+      applyFlash(req, 'error', 'User not found.');
+      return res.redirect(redirectTo);
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: userId },
+      data: { isActive: !user.isActive }
+    });
+
+    applyFlash(
+      req,
+      'success',
+      updated.isActive ? 'User account activated successfully.' : 'User account deactivated successfully.'
+    );
+
+    return res.redirect(redirectTo);
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      applyFlash(req, 'error', 'Database client is unavailable; unable to update the user status in this environment.');
+      return res.redirect(redirectTo);
+    }
+    return next(error);
+  }
+};
+
