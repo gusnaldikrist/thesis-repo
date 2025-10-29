@@ -16,6 +16,7 @@ import {
   THESIS_FILE_DEFINITION_MAP,
   THESIS_FILE_DEFINITIONS
 } from '../constants/thesisFiles.js';
+import { validateThesis } from '../utils/validators.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
@@ -77,6 +78,18 @@ const getUploadSession = (req) => {
 
 const calculateTotalUploadSize = (files) =>
   Object.values(files || {}).reduce((sum, file) => sum + (file.size || 0), 0);
+
+const buildValidationErrorMap = (details = []) => {
+  const map = {};
+  details.forEach((detail) => {
+    const path = Array.isArray(detail?.path) ? detail.path[0] : detail?.path;
+    const key = path || detail?.context?.label;
+    if (key && !map[key]) {
+      map[key] = detail?.message || 'Invalid value';
+    }
+  });
+  return map;
+};
 
 const registerSessionUpload = (req, fileType, payload) => {
   const sessionState = getUploadSession(req);
@@ -755,6 +768,9 @@ export const submit = async (req, res) => {
   }
 
   const intent = String(req.body?.intent || '').toLowerCase() === 'submit' ? 'submit' : 'draft';
+  const payload = req.validated
+    ? { ...(req.body || {}), ...(req.validated || {}) }
+    : { ...(req.body || {}) };
   const now = new Date();
   const {
     errors,
@@ -765,7 +781,7 @@ export const submit = async (req, res) => {
     examiner1Id,
     examiner2Id,
     examiner3Id
-  } = validateDraftPayload(req.body || {}, now.getFullYear(), 5);
+  } = validateDraftPayload(payload, now.getFullYear(), 5);
 
   if (Object.keys(errors).length > 0) {
     return res.status(422).json({
@@ -774,6 +790,24 @@ export const submit = async (req, res) => {
       errors,
       redirectStep: 1
     });
+  }
+
+  if (intent === 'submit') {
+    try {
+      validateThesis({ ...payload, intent: 'submit' });
+    } catch (validationError) {
+      if (validationError?.name === 'ValidationError') {
+        const fieldErrors = buildValidationErrorMap(validationError.details);
+        return res.status(422).json({
+          success: false,
+          message: 'Please review the highlighted fields before continuing.',
+          errors: fieldErrors,
+          redirectStep: 1
+        });
+      }
+
+      throw validationError;
+    }
   }
 
   try {
@@ -798,7 +832,7 @@ export const submit = async (req, res) => {
       });
     }
 
-    const data = buildThesisData(req.body, req.user, 5, {
+    const data = buildThesisData(payload, req.user, 5, {
       defenseDate,
       graduationYear,
       advisor1Id,

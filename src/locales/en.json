@@ -118,9 +118,34 @@
     }
   },
   "errors": {
-    "forbidden": "You don't have permission to access this page",
+    "403": {
+      "title": "Access denied",
+      "description": "You don't have permission to access this page."
+    },
+    "404": {
+      "title": "Page not found",
+      "description": "The page you are looking for was not found."
+    },
+    "500": {
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred. Please try again later."
+    },
+    "duplicate": "Duplicate entry. This record already exists.",
+    "validation": "Validation failed.",
+    "file_size_limit": "File size exceeds limit.",
+    "upload_failed": "File upload failed.",
+    "go_back": "Go back",
     "back_home": "Back to home",
+    "contact_support": "If you believe this is a mistake, please contact the administrator.",
+    "explore_repository": "Explore the repository",
+    "try_again": "If the problem persists, please try again later or contact support.",
     "generic": "Something went wrong",
-    "generic_message": "An unexpected error has occurred. Please try again later."
+    "generic_message": "An unexpected error has occurred. Please try again later.",
+    "status": {
+      "forbidden": "403 Forbidden",
+      "not_found": "404 Not Found",
+      "server": "500 Server Error",
+      "generic": "Error"
+    }
   }
 }

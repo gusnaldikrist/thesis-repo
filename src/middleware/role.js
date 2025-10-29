@@ -24,7 +24,7 @@ export function requireRole(allowedRoles = []) {
     const userRole = req.user?.role;
 
     if (!userRole || !normalizedRoles.includes(userRole)) {
-      return res.status(403).render('error', {
+      return res.status(403).render('errors/403', {
         title: 'Forbidden',
         statusCode: 403,
         message: "You don't have permission to access this page."

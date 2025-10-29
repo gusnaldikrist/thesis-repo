@@ -12,10 +12,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= fullTitle %></title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
   </head>
   <body class="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-100/60 to-white flex items-center justify-center p-4 sm:p-10">
     <div class="w-full max-w-md">
-      <div class="bg-white shadow-xl rounded-3xl px-8 py-10">
+      <div class="bg-white shadow-xl rounded-3xl px-8 py-10" x-data="loginForm()" x-init="init()">
         <h1 class="text-2xl font-semibold text-center text-slate-800 mb-2">
           <%= headingTitle %>
         </h1>
@@ -32,7 +33,7 @@
           <p><%= translate(flash.success, flash.success) %></p>
         </div>
         <% } %>
-        <form action="/login" method="POST" class="space-y-5">
+        <form action="/login" method="POST" class="space-y-5" @submit.prevent="handleSubmit($event)">
           <div>
             <label for="username" class="block text-sm font-medium text-slate-700"><%= translate('auth.login.username', 'Username') %></label>
             <input
@@ -41,8 +42,17 @@
               name="username"
               required
               autocomplete="username"
-              class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              x-model.trim="form.username"
+              @blur="validateField('username')"
+              @input="clearError('username')"
+              x-ref="username"
+              :class="{
+                'border-rose-400 focus:border-rose-500 focus:ring-rose-300': errors.username,
+                'border-slate-300': !errors.username
+              }"
+              class="mt-1 w-full rounded border px-3 py-2 text-slate-900 focus:outline-none focus:ring-2"
             />
+            <p x-show="errors.username" x-text="errors.username" class="mt-1 text-xs font-medium text-rose-500"></p>
           </div>
           <div>
             <label for="password" class="block text-sm font-medium text-slate-700"><%= translate('auth.login.password', 'Password') %></label>
@@ -52,14 +62,31 @@
               name="password"
               required
               autocomplete="current-password"
-              class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              x-model.trim="form.password"
+              @blur="validateField('password')"
+              @input="clearError('password')"
+              x-ref="password"
+              :class="{
+                'border-rose-400 focus:border-rose-500 focus:ring-rose-300': errors.password,
+                'border-slate-300': !errors.password
+              }"
+              class="mt-1 w-full rounded border px-3 py-2 text-slate-900 focus:outline-none focus:ring-2"
             />
+            <p x-show="errors.password" x-text="errors.password" class="mt-1 text-xs font-medium text-rose-500"></p>
           </div>
           <button
             type="submit"
-            class="w-full rounded-full bg-indigo-600 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
+            :disabled="submitting"
+            class="w-full rounded-full bg-indigo-600 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            <%= translate('auth.login.submit', 'Sign In') %>
+            <span x-show="!submitting"><%= translate('auth.login.submit', 'Sign In') %></span>
+            <span x-show="submitting" class="flex items-center justify-center gap-2 text-sm">
+              <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
+              </svg>
+              <span><%= translate('app.loading', 'Processing...') %></span>
+            </span>
           </button>
         </form>
       </div>
@@ -68,5 +95,59 @@
         <%= translate('app.footer.copyright', '', { year: currentYear }) %>
       </p>
     </div>
+    <script>
+      document.addEventListener('alpine:init', () => {
+        Alpine.data('loginForm', () => ({
+          form: {
+            username: '',
+            password: ''
+          },
+          errors: {},
+          submitting: false,
+          init() {
+            if (this.$refs.username) {
+              this.$refs.username.focus();
+            }
+          },
+          clearError(field) {
+            if (this.errors[field]) {
+              this.errors[field] = '';
+            }
+          },
+          validateField(field) {
+            if (field === 'username') {
+              if (!this.form.username || this.form.username.length < 3) {
+                this.errors.username = 'Username must be at least 3 characters long.';
+              }
+            }
+            if (field === 'password') {
+              if (!this.form.password || this.form.password.length < 6) {
+                this.errors.password = 'Password must be at least 6 characters long.';
+              }
+            }
+          },
+          validate() {
+            this.errors = {};
+            this.validateField('username');
+            this.validateField('password');
+            return Object.values(this.errors).every((value) => !value);
+          },
+          handleSubmit(event) {
+            if (!this.validate()) {
+              event.preventDefault();
+              if (this.errors.username && this.$refs.username) {
+                this.$refs.username.focus();
+              } else if (this.errors.password && this.$refs.password) {
+                this.$refs.password.focus();
+              }
+              return false;
+            }
+            this.submitting = true;
+            event.target.submit();
+            return true;
+          }
+        }));
+      });
+    </script>
   </body>
 </html>

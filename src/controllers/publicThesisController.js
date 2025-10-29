@@ -115,9 +115,12 @@ const sanitizeFilename = (value, fallback = 'thesis.pdf') => {
 
 const renderErrorResponse = (res, { statusCode = 403, title, message }) => {
   if (typeof res.render === 'function') {
-    return res.status(statusCode).render('error', {
+    const template =
+      statusCode === 404 ? 'errors/404' : statusCode === 403 ? 'errors/403' : 'errors/500';
+
+    return res.status(statusCode).render(template, {
       statusCode,
-      title: title || 'Access Denied',
+      title: title || (statusCode === 404 ? 'Not Found' : 'Access Denied'),
       message: message || 'You do not have permission to access this resource.'
     });
   }
@@ -437,7 +440,7 @@ export const show = async (req, res, next) => {
     });
 
     if (!thesis) {
-      return res.status(404).render('error', {
+      return res.status(404).render('errors/404', {
         title: 'Thesis Not Found',
         message: "The requested thesis couldn't be found or isn't published yet.",
         statusCode: 404
@@ -490,7 +493,7 @@ export const show = async (req, res, next) => {
     });
   } catch (error) {
     if (isPrismaUnavailable(error)) {
-      return res.status(503).render('error', {
+      return res.status(503).render('errors/500', {
         title: 'Service Unavailable',
         message: 'Database client is unavailable; thesis details cannot be loaded right now.',
         statusCode: 503

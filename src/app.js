@@ -12,6 +12,7 @@ import dashboardRoutes from './routes/dashboard.js';
 import publicRoutes from './routes/public.js';
 import layoutMiddleware from './middleware/layout.js';
 import methodOverride from './middleware/methodOverride.js';
+import errorHandler from './middleware/errorHandler.js';
 
 const sessionModule = await optionalDefaultImport('express-session', () => import('./utils/stubs/expressSession.js'));
 const availableLocales = (typeof i18n?.getLocales === 'function' && i18n.getLocales().length
@@ -202,5 +203,17 @@ app.use('/', publicRoutes);
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
+
+app.use((req, res, next) => {
+  const notFoundError = new Error(
+    typeof req.t === 'function'
+      ? req.t('errors.404.description', 'The page you are looking for was not found.')
+      : 'The page you are looking for was not found.'
+  );
+  notFoundError.status = 404;
+  next(notFoundError);
+});
+
+app.use(errorHandler);
 
 export default app;

@@ -531,7 +531,7 @@ export const facultyDetail = async (req, res, next) => {
   const facultyId = parseIdentifier(req.params.id);
 
   if (!facultyId) {
-    return res.status(404).render('error', {
+    return res.status(404).render('errors/404', {
       title: 'Faculty not found',
       message: 'The requested faculty could not be located.',
       statusCode: 404
@@ -557,7 +557,7 @@ export const facultyDetail = async (req, res, next) => {
       });
 
       if (!faculty) {
-        return res.status(404).render('error', {
+        return res.status(404).render('errors/404', {
           title: 'Faculty not found',
           message: 'The requested faculty could not be located.',
           statusCode: 404
@@ -634,7 +634,7 @@ export const departmentDetail = async (req, res, next) => {
   const departmentId = parseIdentifier(req.params.id);
 
   if (!departmentId) {
-    return res.status(404).render('error', {
+    return res.status(404).render('errors/404', {
       title: 'Department not found',
       message: 'The requested department could not be located.',
       statusCode: 404
@@ -685,7 +685,7 @@ export const departmentDetail = async (req, res, next) => {
     });
 
     if (!department) {
-      return res.status(404).render('error', {
+      return res.status(404).render('errors/404', {
         title: 'Department not found',
         message: 'The requested department could not be located.',
         statusCode: 404
@@ -841,7 +841,7 @@ export const yearDetail = async (req, res, next) => {
   const targetYear = parseYearFilter(req.params.year);
 
   if (targetYear === null) {
-    return res.status(404).render('error', {
+    return res.status(404).render('errors/404', {
       title: 'Year not found',
       message: 'The requested year does not exist in the repository.',
       statusCode: 404

@@ -1,0 +1,46 @@
+<%
+  const currentLocale = typeof locale === 'string' ? locale : 'id';
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
+  const pageTitle =
+    typeof title === 'string' && title.length
+      ? title
+      : translate('errors.404.title', 'Page not found');
+  const messageText =
+    typeof message === 'string' && message.length
+      ? message
+      : translate('errors.404.description', 'The page you are looking for was not found.');
+%>
+<!DOCTYPE html>
+<html lang="<%= currentLocale %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-slate-100">
+    <div class="flex min-h-screen flex-col items-center justify-center px-6 py-16">
+      <div class="mx-auto flex max-w-2xl flex-col items-center text-center">
+        <img src="/images/placeholder-cover.svg" alt="Not found" class="h-32 w-32 text-slate-400" />
+        <p class="mt-8 text-sm font-semibold uppercase tracking-wide text-indigo-500"><%= translate('errors.status.not_found', '404 Not Found') %></p>
+        <h1 class="mt-3 text-4xl font-bold text-slate-900 sm:text-5xl"><%= pageTitle %></h1>
+        <p class="mt-4 text-base text-slate-600 sm:text-lg"><%= messageText %></p>
+        <div class="mt-8 flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <a
+            href="/search"
+            class="inline-flex items-center justify-center rounded-full border border-slate-200 px-5 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900"
+          >
+            <%= translate('errors.explore_repository', 'Explore the repository') %>
+          </a>
+          <a
+            href="/"
+            class="inline-flex items-center justify-center rounded-full bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
+          >
+            <%= translate('errors.back_home', 'Back to home') %>
+          </a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

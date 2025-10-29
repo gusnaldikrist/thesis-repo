@@ -29,7 +29,7 @@ const downloadRateLimitHandler = (req, res) => {
   const message = 'Too many download requests, try again later.';
 
   if (typeof res.render === 'function') {
-    return res.status(429).render('error', {
+    return res.status(429).render('errors/500', {
       title: 'Download Rate Limit Reached',
       message,
       statusCode: 429
