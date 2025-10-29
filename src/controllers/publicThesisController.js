@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 
 import prisma from '../config/database.js';
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
@@ -112,7 +114,26 @@ const safeNumber = (value, fallback = 0) => {
 const sumDownloadCount = (files) =>
   Array.isArray(files) ? files.reduce((total, file) => total + safeNumber(file?.downloadCount), 0) : 0;
 
-const buildPublicFile = (file) => {
+const resolvePublicFilePath = (storedPath) => {
+  if (!storedPath) {
+    return null;
+  }
+
+  const relative = storedPath.startsWith('/') ? storedPath.slice(1) : storedPath;
+  const absolute = path.resolve(relative);
+  const publicDir = path.resolve('public');
+
+  if (!absolute.startsWith(publicDir)) {
+    const error = new Error('Invalid file path');
+    error.code = 'INVALID_PATH';
+    throw error;
+  }
+
+  return absolute;
+};
+
+const buildPublicFile = (file, options = {}) => {
+  const { thesisId } = options;
   const definition = getThesisFileDefinition(file.fileType) || {};
   const embargoUntilDate = file.embargoUntil ? new Date(file.embargoUntil) : null;
   const embargoUntilLabel = embargoUntilDate ? formatDate(embargoUntilDate) : null;
@@ -187,7 +208,8 @@ const buildPublicFile = (file) => {
     publicAccess: accessMeta,
     publicDownloadAvailable: Boolean(accessMeta?.canDownload),
     url,
-    downloadUrl: url
+    downloadUrl: url,
+    previewUrl: thesisId ? `/thesis/${thesisId}/files/${file.id}/preview` : null
   };
 };
 
@@ -341,7 +363,9 @@ const formatThesis = (thesis, options = {}) => {
   const slug = createSlug(thesis.title) || thesis.id;
   const canonicalUrl = baseUrl ? `${baseUrl}/thesis/${thesis.id}/${slug}` : `/thesis/${thesis.id}/${slug}`;
 
-  const files = Array.isArray(thesis.files) ? thesis.files.map(buildPublicFile) : [];
+  const files = Array.isArray(thesis.files)
+    ? thesis.files.map((file) => buildPublicFile(file, { thesisId: thesis.id }))
+    : [];
   const keywords = parseKeywords(thesis.keywords).map((keyword) => ({
     label: keyword,
     href: `/search?q=${encodeURIComponent(keyword)}`
@@ -511,6 +535,164 @@ export const show = async (req, res, next) => {
   }
 };
 
+const shouldLogPreview = (req) => {
+  const rangeHeader = req.headers?.range;
+  if (!rangeHeader) {
+    return true;
+  }
+
+  return /^bytes=0-/i.test(rangeHeader);
+};
+
+export const preview = async (req, res, next) => {
+  const thesisId = req.params?.id;
+  const fileId = req.params?.fileId;
+
+  if (!thesisId || !fileId) {
+    return res.status(404).send('File not found');
+  }
+
+  try {
+    const thesis = await prisma.thesis.findFirst({
+      where: {
+        id: thesisId,
+        status: 'APPROVED'
+      },
+      include: {
+        files: true
+      }
+    });
+
+    if (!thesis) {
+      return res.status(404).send('Thesis not found');
+    }
+
+    const file = thesis.files.find((item) => item.id === fileId);
+
+    if (!file) {
+      return res.status(404).send('File not found');
+    }
+
+    const now = new Date();
+    const embargoActive =
+      file.accessLevel === 'EMBARGOED' && file.embargoUntil
+        ? new Date(file.embargoUntil) > now
+        : false;
+
+    if (file.accessLevel === 'RESTRICTED' && req.user?.role !== 'ADMIN') {
+      return res.status(403).send('Access restricted to administrators.');
+    }
+
+    if (embargoActive) {
+      return res.status(403).send('File is embargoed and unavailable for preview.');
+    }
+
+    if (file.accessLevel !== 'PUBLIC' && file.accessLevel !== 'EMBARGOED' && file.accessLevel !== 'RESTRICTED') {
+      return res.status(403).send('File preview is not available.');
+    }
+
+    const absolutePath = resolvePublicFilePath(file.filePath);
+
+    if (!absolutePath) {
+      return res.status(404).send('File not found');
+    }
+
+    let fileStats;
+    try {
+      fileStats = await fs.promises.stat(absolutePath);
+    } catch (statError) {
+      if (statError.code === 'ENOENT') {
+        return res.status(404).send('File not found');
+      }
+      throw statError;
+    }
+
+    const logPreviewEvent = async () => {
+      if (!shouldLogPreview(req)) {
+        return;
+      }
+
+      try {
+        await prisma.statisticsLog.create({
+          data: {
+            thesisId,
+            fileId,
+            eventType: 'VIEW',
+            ipHash: computeIpHash(req),
+            userAgent: getUserAgent(req),
+            referer: getReferer(req)
+          }
+        });
+      } catch (error) {
+        if (!isPrismaUnavailable(error)) {
+          // eslint-disable-next-line no-console
+          console.warn('Failed to log preview event', error);
+        }
+      }
+    };
+
+    logPreviewEvent();
+
+    const range = req.headers?.range;
+    const filename = encodeURIComponent(file.filename || `${file.fileType || 'file'}.pdf`);
+    const streamHeaders = {
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `inline; filename="${filename}"`,
+      'Accept-Ranges': 'bytes'
+    };
+
+    if (range) {
+      const matches = /^bytes=(\d+)-(\d*)$/i.exec(range);
+      if (!matches) {
+        return res.status(416).send('Invalid range');
+      }
+
+      const start = Number(matches[1]);
+      let end = matches[2] ? Number(matches[2]) : fileStats.size - 1;
+
+      if (Number.isNaN(start) || Number.isNaN(end) || start >= fileStats.size) {
+        return res.status(416).send('Requested range not satisfiable');
+      }
+
+      if (end >= fileStats.size) {
+        end = fileStats.size - 1;
+      }
+
+      const chunkSize = end - start + 1;
+      res.status(206);
+      res.set({
+        ...streamHeaders,
+        'Content-Length': chunkSize,
+        'Content-Range': `bytes ${start}-${end}/${fileStats.size}`
+      });
+
+      const stream = fs.createReadStream(absolutePath, { start, end });
+      stream.on('error', next);
+      return stream.pipe(res);
+    }
+
+    res.set({
+      ...streamHeaders,
+      'Content-Length': fileStats.size
+    });
+
+    const stream = fs.createReadStream(absolutePath);
+    stream.on('error', next);
+    return stream.pipe(res);
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return res.status(503).send('Database client is unavailable; file preview cannot be loaded.');
+    }
+
+    if (error.code === 'INVALID_PATH') {
+      return res.status(404).send('File not found');
+    }
+
+    return next(error);
+  }
+};
+
 export default {
-  show
+  show,
+  preview
 };

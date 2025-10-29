@@ -12,6 +12,7 @@ router.get('/browse/departments/:id', publicController.departmentDetail);
 router.get('/browse/years', publicController.browseYears);
 router.get('/browse/years/:year', publicController.yearDetail);
 router.get('/search', searchController.search);
+router.get('/thesis/:id/files/:fileId/preview', publicThesisController.preview);
 router.get('/thesis/:id/:slug?', publicThesisController.show);
 router.get('/theses/:id', publicThesisController.show);
 
