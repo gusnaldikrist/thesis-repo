@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 import prisma from '../config/database.js';
-import { getThesisFileDefinition } from '../constants/thesisFiles.js';
+import { getThesisFileDefinition, THESIS_FILE_DEFINITIONS } from '../constants/thesisFiles.js';
 import { sanitizeBasename } from '../utils/fileHandler.js';
 
 const isPrismaUnavailable = (error) =>
@@ -126,6 +126,32 @@ const formatThesisFiles = (files = []) =>
     })
     .sort((a, b) => a.sequence - b.sequence);
 
+const computeValidationSummary = (thesis, advisors, keywords, files) => {
+  const normalizedKeywords = Array.isArray(keywords) ? keywords : [];
+  const advisorCount = Array.isArray(advisors) ? advisors.length : 0;
+  const existingTypes = new Set((files || []).map((file) => file.fileType));
+
+  const missingRequiredDefinitions = (THESIS_FILE_DEFINITIONS || []).filter(
+    (definition) => definition.required && !existingTypes.has(definition.type)
+  );
+
+  const hasTitle = Boolean(String(thesis?.title || '').trim());
+  const hasAuthor = Boolean(String(thesis?.authorName || '').trim());
+  const hasStudentId = Boolean(String(thesis?.studentId || '').trim());
+  const hasDepartment = Boolean(thesis?.departmentId);
+  const hasAbstractId = Boolean(String(thesis?.abstractId || '').trim());
+  const hasAbstractEn = Boolean(String(thesis?.abstractEn || '').trim());
+
+  return {
+    basicInfo: hasTitle && hasAuthor && hasStudentId && hasDepartment,
+    abstracts: hasAbstractId && hasAbstractEn,
+    keywords: normalizedKeywords.length > 0,
+    advisors: advisorCount > 0,
+    requiredFiles: missingRequiredDefinitions.length === 0,
+    missingFiles: missingRequiredDefinitions.map((definition) => definition.label || definition.type)
+  };
+};
+
 const formatThesisForIndex = (thesis) => ({
   id: thesis.id,
   title: thesis.title,
@@ -155,6 +181,9 @@ const formatThesisForShow = (thesis) => {
     formatContributor(thesis.examiner3, 'Examiner 3')
   ].filter(Boolean);
 
+  const keywords = parseKeywords(thesis.keywords);
+  const files = formatThesisFiles(thesis.files || []);
+
   return {
     id: thesis.id,
     title: thesis.title,
@@ -170,7 +199,7 @@ const formatThesisForShow = (thesis) => {
     defenseDateLabel: formatDate(thesis.defenseDate) || null,
     abstractId: thesis.abstractId || null,
     abstractEn: thesis.abstractEn || null,
-    keywords: parseKeywords(thesis.keywords),
+    keywords,
     keywordsEn: parseKeywords(thesis.keywordsEn),
     reviewerNotes: thesis.reviewerNotes || null,
     submitter: thesis.submitter
@@ -183,9 +212,17 @@ const formatThesisForShow = (thesis) => {
       : null,
     advisors,
     examiners,
-    files: formatThesisFiles(thesis.files || [])
+    files,
+    validation: computeValidationSummary(thesis, advisors, keywords, files)
   };
 };
+
+const MIN_REVIEW_NOTE_LENGTH = 50;
+
+const ACTION_ERRORS = Object.freeze({
+  NOT_FOUND: 'REVIEW_NOT_FOUND',
+  INVALID_STATUS: 'REVIEW_INVALID_STATUS'
+});
 
 const applyImmediateFlash = (res, type, message) => {
   if (!res || !type || !message) {
@@ -427,8 +464,125 @@ export const downloadFile = async (req, res, next) => {
   }
 };
 
+const handleReviewAction = async (req, res, next, options) => {
+  const thesisId = req.params?.id;
+
+  if (!thesisId) {
+    applyImmediateFlash(res, 'error', 'Invalid thesis identifier.');
+    return res.redirect('/admin/review');
+  }
+
+  const notesRaw = typeof req.body?.notes === 'string' ? req.body.notes.trim() : '';
+
+  if (options.requireNotes && notesRaw.length < MIN_REVIEW_NOTE_LENGTH) {
+    applyImmediateFlash(
+      res,
+      'error',
+      `Reviewer notes must be at least ${MIN_REVIEW_NOTE_LENGTH} characters.`
+    );
+    return res.redirect(`/admin/review/${thesisId}`);
+  }
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const thesis = await tx.thesis.findUnique({
+        where: { id: thesisId },
+        select: { status: true }
+      });
+
+      if (!thesis) {
+        const error = new Error('The requested thesis could not be found.');
+        error.code = ACTION_ERRORS.NOT_FOUND;
+        throw error;
+      }
+
+      if (thesis.status !== 'PENDING') {
+        const error = new Error('Only theses awaiting review can be updated.');
+        error.code = ACTION_ERRORS.INVALID_STATUS;
+        throw error;
+      }
+
+      const now = new Date();
+      const payload = {
+        status: options.newStatus,
+        reviewedBy: req.user?.id || null,
+        reviewedAt: now
+      };
+
+      if (options.newStatus === 'APPROVED') {
+        payload.publishedAt = now;
+        payload.reviewerNotes = notesRaw ? notesRaw : null;
+      } else if (options.requireNotes) {
+        payload.reviewerNotes = notesRaw;
+      } else if (options.clearNotes) {
+        payload.reviewerNotes = null;
+      }
+
+      if (typeof options.mutation === 'function') {
+        options.mutation(payload, { now });
+      }
+
+      await tx.thesis.update({
+        where: { id: thesisId },
+        data: payload
+      });
+    });
+
+    applyImmediateFlash(res, 'success', options.successMessage);
+    return res.redirect('/admin/review');
+  } catch (error) {
+    if (error?.code === ACTION_ERRORS.NOT_FOUND) {
+      applyImmediateFlash(res, 'error', 'The requested thesis could not be found.');
+      return res.redirect('/admin/review');
+    }
+
+    if (error?.code === ACTION_ERRORS.INVALID_STATUS) {
+      applyImmediateFlash(res, 'error', 'Only pending theses can be updated.');
+      return res.redirect(`/admin/review/${thesisId}`);
+    }
+
+    if (isPrismaUnavailable(error)) {
+      applyImmediateFlash(res, 'warning', 'Database client is unavailable; review actions are disabled.');
+      return res.redirect(`/admin/review/${thesisId}`);
+    }
+
+    return next(error);
+  }
+};
+
+export const approve = (req, res, next) =>
+  handleReviewAction(req, res, next, {
+    newStatus: 'APPROVED',
+    requireNotes: false,
+    clearNotes: true,
+    successMessage: 'Thesis approved and published.'
+  });
+
+export const requestChanges = (req, res, next) =>
+  handleReviewAction(req, res, next, {
+    newStatus: 'DRAFT',
+    requireNotes: true,
+    successMessage: 'Changes requested, student notified.',
+    mutation: (payload) => {
+      payload.publishedAt = null;
+    }
+  });
+
+export const reject = (req, res, next) =>
+  handleReviewAction(req, res, next, {
+    newStatus: 'REJECTED',
+    requireNotes: true,
+    successMessage: 'Thesis rejected.',
+    mutation: (payload) => {
+      payload.publishedAt = null;
+    }
+  });
+
 export default {
   index,
   show,
-  downloadFile
+  downloadFile,
+  approve,
+  requestChanges,
+  reject
 };

@@ -19,6 +19,21 @@
   };
   const status = thesis?.status || 'PENDING';
   const statusConfig = statusStyles[status] || statusStyles.PENDING;
+  const validation = thesis?.validation || {};
+  const missingFiles = Array.isArray(validation.missingFiles) ? validation.missingFiles : [];
+  const reviewActionConfig = {
+    approveUrl: thesis ? `/admin/review/${thesis.id}/approve` : '',
+    requestUrl: thesis ? `/admin/review/${thesis.id}/request-changes` : '',
+    rejectUrl: thesis ? `/admin/review/${thesis.id}/reject` : '',
+    checklist: {
+      basicInfo: Boolean(validation.basicInfo),
+      abstracts: Boolean(validation.abstracts),
+      keywords: Boolean(validation.keywords),
+      advisors: Boolean(validation.advisors),
+      requiredFiles: Boolean(validation.requiredFiles),
+      missingFiles
+    }
+  };
 %>
 <section
   class="space-y-8"
@@ -274,12 +289,298 @@
         </div>
       </div>
 
-      <div class="rounded-2xl border border-slate-800/60 bg-slate-950/60 p-6 shadow-lg shadow-slate-950/40">
-        <h2 class="text-lg font-semibold text-white">Review Decision</h2>
-        <p class="mt-2 text-sm text-slate-400">
-          Decision tools will be added in the next phase. Use the preview panel above to evaluate the manuscript files before
-          providing feedback to the student.
-        </p>
+      <div
+        class="rounded-2xl border border-slate-800/60 bg-slate-950/60 p-6 shadow-lg shadow-slate-950/40"
+        x-data="reviewActions(<%- JSON.stringify(reviewActionConfig) %>)"
+        x-init="init()"
+        @keydown.window.escape="closeModals()"
+      >
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Review Decision</h2>
+            <p class="mt-1 text-sm text-slate-400">
+              Confirm the submission meets library requirements before publishing. Request changes if revisions are needed or
+              reject the thesis when it cannot proceed.
+            </p>
+          </div>
+          <span
+            class="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-300"
+          >
+            <i data-lucide="shield-check" class="h-4 w-4"></i>
+            Moderator Tools
+          </span>
+        </div>
+
+        <div class="mt-5 space-y-3 text-sm">
+          <div
+            class="flex items-start gap-3 rounded-xl border px-4 py-3"
+            :class="checklist.basicInfo ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100' : 'border-amber-500/40 bg-amber-500/10 text-amber-100'"
+          >
+            <i :data-lucide="checklist.basicInfo ? 'check-circle-2' : 'alert-triangle'" class="mt-1 h-4 w-4"></i>
+            <div>
+              <p class="font-semibold">Basic information complete</p>
+              <p class="text-xs opacity-80">Title, author, student ID, and department are provided.</p>
+            </div>
+          </div>
+          <div
+            class="flex items-start gap-3 rounded-xl border px-4 py-3"
+            :class="checklist.abstracts ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100' : 'border-amber-500/40 bg-amber-500/10 text-amber-100'"
+          >
+            <i :data-lucide="checklist.abstracts ? 'check-circle-2' : 'alert-triangle'" class="mt-1 h-4 w-4"></i>
+            <div>
+              <p class="font-semibold">Abstracts ready</p>
+              <p class="text-xs opacity-80">Indonesian and English abstracts are present.</p>
+            </div>
+          </div>
+          <div
+            class="flex items-start gap-3 rounded-xl border px-4 py-3"
+            :class="checklist.keywords ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100' : 'border-amber-500/40 bg-amber-500/10 text-amber-100'"
+          >
+            <i :data-lucide="checklist.keywords ? 'check-circle-2' : 'alert-triangle'" class="mt-1 h-4 w-4"></i>
+            <div>
+              <p class="font-semibold">Keywords supplied</p>
+              <p class="text-xs opacity-80">Primary keywords are filled in.</p>
+            </div>
+          </div>
+          <div
+            class="flex items-start gap-3 rounded-xl border px-4 py-3"
+            :class="checklist.advisors ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100' : 'border-amber-500/40 bg-amber-500/10 text-amber-100'"
+          >
+            <i :data-lucide="checklist.advisors ? 'check-circle-2' : 'alert-triangle'" class="mt-1 h-4 w-4"></i>
+            <div>
+              <p class="font-semibold">Advisor assigned</p>
+              <p class="text-xs opacity-80">At least one advisor is linked to the submission.</p>
+            </div>
+          </div>
+          <div
+            class="flex items-start gap-3 rounded-xl border px-4 py-3"
+            :class="checklist.requiredFiles ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100' : 'border-amber-500/40 bg-amber-500/10 text-amber-100'"
+          >
+            <i :data-lucide="checklist.requiredFiles ? 'check-circle-2' : 'alert-triangle'" class="mt-1 h-4 w-4"></i>
+            <div>
+              <p class="font-semibold">Required files uploaded</p>
+              <p class="text-xs opacity-80">Cover, chapters, and bibliography are present.</p>
+              <% if (missingFiles.length) { %>
+                <p class="mt-1 text-xs font-medium text-amber-200">Missing: <%= missingFiles.join(', ') %></p>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <template x-if="checklistAlert">
+          <div class="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+            Please ensure all requirements are satisfied before approving this thesis.
+          </div>
+        </template>
+
+        <div class="mt-6 flex flex-col gap-3">
+          <button
+            type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
+            @click="confirmApprove()"
+            :disabled="loading.approve"
+          >
+            <template x-if="loading.approve">
+              <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+              </svg>
+            </template>
+            <i x-show="!loading.approve" data-lucide="check" class="h-4 w-4"></i>
+            Approve &amp; Publish
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-400/60 bg-amber-500/20 px-4 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/30 focus:outline-none focus:ring-2 focus:ring-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
+            @click="openRequestModal()"
+            :disabled="loading.request"
+          >
+            <template x-if="loading.request">
+              <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+              </svg>
+            </template>
+            <i x-show="!loading.request" data-lucide="edit-3" class="h-4 w-4"></i>
+            Request Changes
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-500/70 bg-rose-500/20 px-4 py-2 text-sm font-semibold text-rose-100 transition hover:bg-rose-500/30 focus:outline-none focus:ring-2 focus:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-60"
+            @click="openRejectModal()"
+            :disabled="loading.reject"
+          >
+            <template x-if="loading.reject">
+              <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+              </svg>
+            </template>
+            <i x-show="!loading.reject" data-lucide="x-circle" class="h-4 w-4"></i>
+            Reject Submission
+          </button>
+        </div>
+
+        <form x-ref="approveForm" method="post" :action="approveUrl" class="hidden" data-skip-loading="true"></form>
+
+        <div
+          x-cloak
+          x-show="modals.request"
+          x-transition.opacity
+          class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur"
+        >
+          <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900/95 p-6 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-white">Request Changes</h3>
+              <button type="button" class="text-slate-400 hover:text-slate-200" @click="closeRequestModal()">
+                <i data-lucide="x" class="h-5 w-5"></i>
+              </button>
+            </div>
+            <p class="mt-2 text-sm text-slate-300">
+              Provide clear instructions for the student. They will be able to edit their submission and re-submit once updates are
+              completed.
+            </p>
+            <form
+              x-ref="requestForm"
+              method="post"
+              :action="requestUrl"
+              class="mt-4 space-y-4"
+              @submit.prevent="submitRequest()"
+            >
+              <div>
+                <label for="request-notes" class="text-sm font-medium text-slate-200">Notes for student</label>
+                <textarea
+                  id="request-notes"
+                  name="notes"
+                  x-ref="requestTextarea"
+                  x-model="requestNotes"
+                  rows="5"
+                  class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Detail the revisions needed..."
+                  @input="requestTouched = true"
+                ></textarea>
+                <div class="mt-1 flex items-center justify-between text-[11px]">
+                  <span :class="requestValid ? 'text-emerald-300' : 'text-amber-300'">
+                    <span x-text="requestNotes.trim().length"></span>/50 characters minimum
+                  </span>
+                  <span class="text-slate-500">Minimum 50 characters</span>
+                </div>
+                <template x-if="requestTouched && !requestValid">
+                  <p class="mt-2 text-xs font-medium text-amber-300">
+                    Please provide at least <span x-text="minNotesLength"></span> characters of feedback.
+                  </p>
+                </template>
+              </div>
+              <div class="flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-slate-800"
+                  @click="closeRequestModal()"
+                  :disabled="loading.request"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  class="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
+                  :disabled="!requestValid || loading.request"
+                >
+                  <template x-if="loading.request">
+                    <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                    </svg>
+                  </template>
+                  <span x-show="!loading.request" class="inline-flex items-center gap-2">
+                    <i data-lucide="send" class="h-4 w-4"></i>
+                    Submit request
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div
+          x-cloak
+          x-show="modals.reject"
+          x-transition.opacity
+          class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur"
+        >
+          <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900/95 p-6 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-white">Reject Thesis</h3>
+              <button type="button" class="text-slate-400 hover:text-slate-200" @click="closeRejectModal()">
+                <i data-lucide="x" class="h-5 w-5"></i>
+              </button>
+            </div>
+            <p class="mt-2 text-sm text-slate-300">
+              Provide the reason for rejection. This action cannot be undone. The thesis will not be published and the student will
+              need to start a new submission in the future.
+            </p>
+            <form
+              x-ref="rejectForm"
+              method="post"
+              :action="rejectUrl"
+              class="mt-4 space-y-4"
+              @submit.prevent="submitReject()"
+            >
+              <div>
+                <label for="reject-notes" class="text-sm font-medium text-slate-200">Rejection reason</label>
+                <textarea
+                  id="reject-notes"
+                  name="notes"
+                  x-ref="rejectTextarea"
+                  x-model="rejectNotes"
+                  rows="5"
+                  class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-400"
+                  placeholder="Explain why the thesis must be rejected..."
+                  @input="rejectTouched = true"
+                ></textarea>
+                <div class="mt-1 flex items-center justify-between text-[11px]">
+                  <span :class="rejectValid ? 'text-emerald-300' : 'text-amber-300'">
+                    <span x-text="rejectNotes.trim().length"></span>/50 characters minimum
+                  </span>
+                  <span class="text-slate-500">Minimum 50 characters</span>
+                </div>
+                <template x-if="rejectTouched && !rejectValid">
+                  <p class="mt-2 text-xs font-medium text-amber-300">
+                    Please provide at least <span x-text="minNotesLength"></span> characters for the rejection reason.
+                  </p>
+                </template>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-semibold uppercase tracking-wide text-rose-300">This action cannot be undone</div>
+                <div class="flex items-center gap-3">
+                  <button
+                    type="button"
+                    class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-slate-800"
+                    @click="closeRejectModal()"
+                    :disabled="loading.reject"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    class="inline-flex items-center gap-2 rounded-lg bg-rose-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-rose-400 disabled:cursor-not-allowed disabled:opacity-60"
+                    :disabled="!rejectValid || loading.reject"
+                  >
+                    <template x-if="loading.reject">
+                      <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                      </svg>
+                    </template>
+                    <span x-show="!loading.reject" class="inline-flex items-center gap-2">
+                      <i data-lucide="slash" class="h-4 w-4"></i>
+                      Reject thesis
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -485,6 +786,124 @@
             const context = this.viewer.context;
             context?.clearRect(0, 0, this.viewer.canvas.width, this.viewer.canvas.height);
           }
+        }
+      };
+    };
+
+    window.reviewActions = function reviewActions(config = {}) {
+      const checklistConfig = config?.checklist || {};
+
+      return {
+        approveUrl: config?.approveUrl || '',
+        requestUrl: config?.requestUrl || '',
+        rejectUrl: config?.rejectUrl || '',
+        checklist: {
+          basicInfo: Boolean(checklistConfig.basicInfo),
+          abstracts: Boolean(checklistConfig.abstracts),
+          keywords: Boolean(checklistConfig.keywords),
+          advisors: Boolean(checklistConfig.advisors),
+          requiredFiles: Boolean(checklistConfig.requiredFiles),
+          missingFiles: Array.isArray(checklistConfig.missingFiles) ? checklistConfig.missingFiles : []
+        },
+        modals: { request: false, reject: false },
+        loading: { approve: false, request: false, reject: false },
+        requestNotes: '',
+        rejectNotes: '',
+        requestTouched: false,
+        rejectTouched: false,
+        checklistAlert: false,
+        minNotesLength: 50,
+        init() {},
+        closeModals() {
+          if (this.loading.request || this.loading.reject) {
+            return;
+          }
+          this.modals.request = false;
+          this.modals.reject = false;
+        },
+        confirmApprove() {
+          this.checklistAlert = false;
+          if (!this.canApprove) {
+            this.checklistAlert = true;
+            return;
+          }
+          if (this.loading.approve) {
+            return;
+          }
+          if (window.confirm('Publish this thesis to public?')) {
+            this.loading.approve = true;
+            this.$refs.approveForm?.submit();
+          }
+        },
+        openRequestModal() {
+          if (this.loading.approve || this.loading.reject) {
+            return;
+          }
+          this.modals.reject = false;
+          this.modals.request = true;
+          this.requestNotes = '';
+          this.requestTouched = false;
+          this.$nextTick(() => {
+            this.$refs.requestTextarea?.focus();
+          });
+        },
+        closeRequestModal() {
+          if (this.loading.request) {
+            return;
+          }
+          this.modals.request = false;
+        },
+        openRejectModal() {
+          if (this.loading.approve || this.loading.request) {
+            return;
+          }
+          this.modals.request = false;
+          this.modals.reject = true;
+          this.rejectNotes = '';
+          this.rejectTouched = false;
+          this.$nextTick(() => {
+            this.$refs.rejectTextarea?.focus();
+          });
+        },
+        closeRejectModal() {
+          if (this.loading.reject) {
+            return;
+          }
+          this.modals.reject = false;
+        },
+        submitRequest() {
+          this.requestTouched = true;
+          if (!this.requestValid) {
+            return;
+          }
+          this.loading.request = true;
+          this.$refs.requestForm?.submit();
+        },
+        submitReject() {
+          this.rejectTouched = true;
+          if (!this.rejectValid) {
+            return;
+          }
+          if (!window.confirm('Reject this thesis? This action cannot be undone.')) {
+            return;
+          }
+          this.loading.reject = true;
+          this.$refs.rejectForm?.submit();
+        },
+        get requestValid() {
+          return (this.requestNotes || '').trim().length >= this.minNotesLength;
+        },
+        get rejectValid() {
+          return (this.rejectNotes || '').trim().length >= this.minNotesLength;
+        },
+        get canApprove() {
+          return (
+            this.checklist.basicInfo &&
+            this.checklist.abstracts &&
+            this.checklist.keywords &&
+            this.checklist.advisors &&
+            this.checklist.requiredFiles
+          );
         }
       };
     };

@@ -36,7 +36,10 @@ import {
 import {
   index as reviewIndex,
   show as reviewShow,
-  downloadFile as reviewDownload
+  downloadFile as reviewDownload,
+  approve as reviewApprove,
+  requestChanges as reviewRequestChanges,
+  reject as reviewReject
 } from '../controllers/reviewController.js';
 
 const router = Router();
@@ -69,6 +72,9 @@ router.post('/admin/users/:id/reset-password', userResetPassword);
 router.post('/admin/users/:id/toggle-status', userToggleStatus);
 router.get('/admin/review', reviewIndex);
 router.get('/admin/review/:id', reviewShow);
+router.post('/admin/review/:id/approve', reviewApprove);
+router.post('/admin/review/:id/request-changes', reviewRequestChanges);
+router.post('/admin/review/:id/reject', reviewReject);
 router.get('/admin/review/:thesisId/download/:fileId', reviewDownload);
 
 export default router;
