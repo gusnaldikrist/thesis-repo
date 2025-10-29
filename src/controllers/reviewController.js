@@ -1,0 +1,434 @@
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+
+import prisma from '../config/database.js';
+import { getThesisFileDefinition } from '../constants/thesisFiles.js';
+import { sanitizeBasename } from '../utils/fileHandler.js';
+
+const isPrismaUnavailable = (error) =>
+  typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
+
+const REVIEW_BREADCRUMBS = [
+  { label: 'Dashboard', href: '/admin/dashboard' },
+  { label: 'Review Queue', href: '/admin/review' }
+];
+
+const renderWithLayout = (res, view, payload = {}) => {
+  const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+  return renderer(
+    view,
+    {
+      title: 'Review Queue',
+      pageTitle: 'Review Queue',
+      breadcrumbs: REVIEW_BREADCRUMBS,
+      ...payload
+    },
+    'layouts/admin'
+  );
+};
+
+const formatDate = (value, options = {}) => {
+  if (!value) {
+    return null;
+  }
+
+  try {
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return null;
+    }
+
+    const formatter = new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      ...options
+    });
+
+    return formatter.format(date);
+  } catch (error) {
+    return null;
+  }
+};
+
+const formatDateTime = (value) =>
+  formatDate(value, {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+const formatBytes = (bytes) => {
+  const value = Number(bytes);
+  if (!Number.isFinite(value) || value <= 0) {
+    return '0 B';
+  }
+
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let size = value;
+  let unitIndex = 0;
+
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024;
+    unitIndex += 1;
+  }
+
+  return `${size.toFixed(size >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+};
+
+const parseKeywords = (value) =>
+  String(value || '')
+    .split(',')
+    .map((keyword) => keyword.trim())
+    .filter(Boolean);
+
+const formatContributor = (lecturer, role) =>
+  lecturer
+    ? {
+        id: lecturer.id,
+        name: lecturer.name,
+        role,
+        department: lecturer.department?.name || null
+      }
+    : null;
+
+const formatThesisFiles = (files = []) =>
+  files
+    .map((file) => {
+      const definition = getThesisFileDefinition(file.fileType) || {};
+      const publicPath = file.filePath?.startsWith('public')
+        ? `/${file.filePath.replace(/^public\/?/, '')}`
+        : file.filePath?.startsWith('/')
+        ? file.filePath
+        : file.filePath
+        ? `/${file.filePath}`
+        : '';
+
+      return {
+        id: file.id,
+        fileType: file.fileType,
+        label: definition.label || file.fileType,
+        required: Boolean(definition.required),
+        filename: file.filename,
+        originalFilename: file.originalFilename,
+        size: file.fileSize,
+        sizeLabel: formatBytes(file.fileSize),
+        mimeType: file.mimeType,
+        accessLevel: file.accessLevel,
+        embargoUntil: file.embargoUntil ? formatDate(file.embargoUntil) : null,
+        embargoReason: file.embargoReason || null,
+        downloadCount: file.downloadCount || 0,
+        checksum: file.checksum || null,
+        sequence: file.sequenceOrder || definition.sequence || 0,
+        url: publicPath,
+        downloadUrl: `/admin/review/${file.thesisId}/download/${file.id}`
+      };
+    })
+    .sort((a, b) => a.sequence - b.sequence);
+
+const formatThesisForIndex = (thesis) => ({
+  id: thesis.id,
+  title: thesis.title,
+  submittedAt: thesis.submittedAt,
+  submittedAtLabel: formatDateTime(thesis.submittedAt) || '—',
+  submitterName: thesis.submitter?.name || thesis.authorName || 'Unknown Student',
+  departmentName: thesis.department?.name || 'Unassigned Department',
+  facultyName: thesis.department?.faculty?.name || null,
+  filesCount: thesis._count?.files ?? 0,
+  advisorNames: [thesis.advisor1?.name, thesis.advisor2?.name].filter(Boolean)
+});
+
+const buildShowBreadcrumbs = (thesis) => [
+  ...REVIEW_BREADCRUMBS,
+  { label: thesis.title?.length > 60 ? `${thesis.title.slice(0, 57)}…` : thesis.title, href: `/admin/review/${thesis.id}` }
+];
+
+const formatThesisForShow = (thesis) => {
+  const advisors = [
+    formatContributor(thesis.advisor1, 'Main Advisor'),
+    formatContributor(thesis.advisor2, 'Co-Advisor')
+  ].filter(Boolean);
+
+  const examiners = [
+    formatContributor(thesis.examiner1, 'Examiner 1'),
+    formatContributor(thesis.examiner2, 'Examiner 2'),
+    formatContributor(thesis.examiner3, 'Examiner 3')
+  ].filter(Boolean);
+
+  return {
+    id: thesis.id,
+    title: thesis.title,
+    titleEn: thesis.titleEn || null,
+    authorName: thesis.authorName,
+    studentId: thesis.studentId,
+    status: thesis.status,
+    submittedAt: thesis.submittedAt,
+    submittedAtLabel: formatDateTime(thesis.submittedAt) || '—',
+    departmentName: thesis.department?.name || 'Unassigned Department',
+    facultyName: thesis.department?.faculty?.name || null,
+    graduationYear: thesis.graduationYear || null,
+    defenseDateLabel: formatDate(thesis.defenseDate) || null,
+    abstractId: thesis.abstractId || null,
+    abstractEn: thesis.abstractEn || null,
+    keywords: parseKeywords(thesis.keywords),
+    keywordsEn: parseKeywords(thesis.keywordsEn),
+    reviewerNotes: thesis.reviewerNotes || null,
+    submitter: thesis.submitter
+      ? {
+          id: thesis.submitter.id,
+          username: thesis.submitter.username,
+          name: thesis.submitter.name || thesis.submitter.username,
+          email: thesis.submitter.email || null
+        }
+      : null,
+    advisors,
+    examiners,
+    files: formatThesisFiles(thesis.files || [])
+  };
+};
+
+const applyImmediateFlash = (res, type, message) => {
+  if (!res || !type || !message) {
+    return;
+  }
+
+  res.locals = res.locals || {};
+  const previous = res.locals.flash || {};
+  res.locals.flash = { ...previous, [type]: message };
+};
+
+export const index = async (req, res, next) => {
+  const filterDepartmentId = typeof req.query?.department === 'string' ? req.query.department.trim() : '';
+
+  try {
+    const [theses, departments] = await Promise.all([
+      prisma.thesis.findMany({
+        where: {
+          status: 'PENDING',
+          ...(filterDepartmentId ? { departmentId: filterDepartmentId } : {})
+        },
+        orderBy: { submittedAt: 'asc' },
+        include: {
+          department: { include: { faculty: true } },
+          submitter: true,
+          advisor1: true,
+          advisor2: true,
+          _count: { select: { files: true } }
+        }
+      }),
+      prisma.department.findMany({
+        where: { isActive: true },
+        orderBy: [{ faculty: { name: 'asc' } }, { name: 'asc' }],
+        include: { faculty: true }
+      })
+    ]);
+
+    const pendingTheses = theses.map(formatThesisForIndex);
+    const departmentOptions = departments.map((department) => ({
+      id: department.id,
+      name: department.name,
+      facultyName: department.faculty?.name || 'Unassigned Faculty'
+    }));
+
+    return renderWithLayout(res, 'admin/review/index', {
+      pageTitle: 'Review Queue',
+      breadcrumbs: REVIEW_BREADCRUMBS,
+      theses: pendingTheses,
+      pendingCount: pendingTheses.length,
+      departmentOptions,
+      filterDepartmentId
+    });
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      applyImmediateFlash(res, 'warning', 'Database client is unavailable; pending theses cannot be loaded.');
+      return renderWithLayout(res, 'admin/review/index', {
+        pageTitle: 'Review Queue',
+        breadcrumbs: REVIEW_BREADCRUMBS,
+        theses: [],
+        pendingCount: 0,
+        departmentOptions: [],
+        filterDepartmentId
+      });
+    }
+
+    return next(error);
+  }
+};
+
+export const show = async (req, res, next) => {
+  const thesisId = req.params?.id;
+
+  try {
+    const thesis = await prisma.thesis.findUnique({
+      where: { id: thesisId },
+      include: {
+        department: { include: { faculty: true } },
+        submitter: true,
+        advisor1: { include: { department: true } },
+        advisor2: { include: { department: true } },
+        examiner1: { include: { department: true } },
+        examiner2: { include: { department: true } },
+        examiner3: { include: { department: true } },
+        files: {
+          orderBy: { sequenceOrder: 'asc' }
+        }
+      }
+    });
+
+    if (!thesis) {
+      applyImmediateFlash(res, 'error', 'The requested thesis could not be found.');
+      return res.redirect('/admin/review');
+    }
+
+    const formatted = formatThesisForShow(thesis);
+
+    return renderWithLayout(res, 'admin/review/show', {
+      pageTitle: thesis.title,
+      title: thesis.title,
+      breadcrumbs: buildShowBreadcrumbs(thesis),
+      thesis: formatted
+    });
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      applyImmediateFlash(res, 'warning', 'Database client is unavailable; thesis details cannot be loaded.');
+      return res.redirect('/admin/review');
+    }
+
+    return next(error);
+  }
+};
+
+const resolveStoredPath = (storedPath) => {
+  if (!storedPath) {
+    return null;
+  }
+
+  const normalized = storedPath.replace(/^\/+/, '');
+  const absolute = path.resolve(process.cwd(), normalized);
+  const uploadsDir = path.resolve(process.cwd(), 'public', 'uploads');
+
+  if (!absolute.startsWith(uploadsDir)) {
+    return null;
+  }
+
+  return absolute;
+};
+
+const computeIpHash = (req) => {
+  const source =
+    req.ip ||
+    req.headers?.['x-forwarded-for'] ||
+    req.connection?.remoteAddress ||
+    req.socket?.remoteAddress ||
+    req.connection?.socket?.remoteAddress ||
+    '';
+
+  if (!source) {
+    return null;
+  }
+
+  try {
+    return crypto.createHash('sha256').update(String(source)).digest('hex');
+  } catch (error) {
+    return null;
+  }
+};
+
+const getUserAgent = (req) => {
+  if (typeof req.get === 'function') {
+    return req.get('user-agent') || null;
+  }
+
+  return req.headers?.['user-agent'] || null;
+};
+
+export const downloadFile = async (req, res, next) => {
+  const { thesisId, fileId } = req.params || {};
+
+  try {
+    const file = await prisma.thesisFile.findFirst({
+      where: { id: fileId, thesisId },
+      include: { thesis: true }
+    });
+
+    if (!file) {
+      applyImmediateFlash(res, 'error', 'The requested file could not be found.');
+      return res.redirect('/admin/review');
+    }
+
+    const absolutePath = resolveStoredPath(file.filePath);
+
+    if (!absolutePath) {
+      applyImmediateFlash(res, 'error', 'Stored file path is invalid or outside the allowed directory.');
+      return res.redirect(`/admin/review/${thesisId}`);
+    }
+
+    const exists = await fs.promises
+      .access(absolutePath, fs.constants.R_OK)
+      .then(() => true)
+      .catch(() => false);
+
+    if (!exists) {
+      applyImmediateFlash(res, 'error', 'File is missing from storage.');
+      return res.redirect(`/admin/review/${thesisId}`);
+    }
+
+    const stats = await fs.promises.stat(absolutePath);
+    const filename = sanitizeBasename(file.originalFilename || file.filename || `${file.fileType}.pdf`, `${file.fileType}.pdf`);
+
+    try {
+      await prisma.$transaction(async (tx) => {
+        await tx.statisticsLog.create({
+          data: {
+            thesisId,
+            fileId,
+            eventType: 'DOWNLOAD',
+            ipHash: computeIpHash(req),
+            userAgent: getUserAgent(req),
+            referer: typeof req.get === 'function' ? req.get('referer') || null : req.headers?.referer || null
+          }
+        });
+
+        await tx.thesisFile.update({
+          where: { id: fileId },
+          data: { downloadCount: { increment: 1 } }
+        });
+
+        await tx.thesis.update({
+          where: { id: thesisId },
+          data: { downloadCount: { increment: 1 } }
+        });
+      });
+    } catch (loggingError) {
+      if (!isPrismaUnavailable(loggingError)) {
+        // Non-fatal logging error, surface it for visibility but continue with download
+        // eslint-disable-next-line no-console
+        console.warn('Failed to log download event:', loggingError);
+      }
+    }
+
+    res.setHeader('Content-Type', file.mimeType || 'application/pdf');
+    res.setHeader('Content-Length', stats.size);
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+
+    const stream = fs.createReadStream(absolutePath);
+    stream.on('error', (error) => {
+      stream.destroy();
+      next(error);
+    });
+    return stream.pipe(res);
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      applyImmediateFlash(res, 'warning', 'Database client is unavailable; file downloads are disabled.');
+      return res.redirect(`/admin/review/${thesisId}`);
+    }
+
+    return next(error);
+  }
+};
+
+export default {
+  index,
+  show,
+  downloadFile
+};

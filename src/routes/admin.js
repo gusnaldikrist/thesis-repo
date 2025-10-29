@@ -33,6 +33,11 @@ import {
   resetPassword as userResetPassword,
   toggleStatus as userToggleStatus
 } from '../controllers/userController.js';
+import {
+  index as reviewIndex,
+  show as reviewShow,
+  downloadFile as reviewDownload
+} from '../controllers/reviewController.js';
 
 const router = Router();
 
@@ -62,5 +67,8 @@ router.get('/admin/users/create', userCreate);
 router.post('/admin/users', userStore);
 router.post('/admin/users/:id/reset-password', userResetPassword);
 router.post('/admin/users/:id/toggle-status', userToggleStatus);
+router.get('/admin/review', reviewIndex);
+router.get('/admin/review/:id', reviewShow);
+router.get('/admin/review/:thesisId/download/:fileId', reviewDownload);
 
 export default router;

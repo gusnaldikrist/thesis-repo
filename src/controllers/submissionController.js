@@ -11,28 +11,11 @@ import {
   normalizeStoredPath,
   validatePDF
 } from '../utils/fileHandler.js';
-
-const FILE_DEFINITIONS = [
-  { type: 'COVER', label: 'Cover', required: true, maxSize: 5 * 1024 * 1024, sequence: 1 },
-  { type: 'CHAPTER_1', label: 'Chapter 1 (Introduction)', required: true, maxSize: 10 * 1024 * 1024, sequence: 2 },
-  { type: 'CHAPTER_2', label: 'Chapter 2 (Literature Review)', required: true, maxSize: 10 * 1024 * 1024, sequence: 3 },
-  { type: 'CHAPTER_3', label: 'Chapter 3 (Methodology)', required: true, maxSize: 10 * 1024 * 1024, sequence: 4 },
-  { type: 'CHAPTER_4', label: 'Chapter 4 (Results & Discussion)', required: true, maxSize: 10 * 1024 * 1024, sequence: 5 },
-  { type: 'CHAPTER_5', label: 'Chapter 5 (Conclusion)', required: true, maxSize: 10 * 1024 * 1024, sequence: 6 },
-  { type: 'BIBLIOGRAPHY', label: 'Bibliography (Daftar Pustaka)', required: true, maxSize: 5 * 1024 * 1024, sequence: 7 },
-  { type: 'APPENDIX', label: 'Appendix (Lampiran)', required: false, maxSize: 20 * 1024 * 1024, sequence: 8 },
-  { type: 'OTHER', label: 'Other Supporting Documents', required: false, maxSize: 10 * 1024 * 1024, sequence: 9 }
-];
-
-const FILE_DEFINITION_MAP = FILE_DEFINITIONS.reduce((acc, definition) => {
-  acc[definition.type] = definition;
-  return acc;
-}, {});
-
-const MAX_TOTAL_UPLOAD_SIZE = FILE_DEFINITIONS.reduce(
-  (total, definition) => total + (definition.maxSize || 0),
-  0
-);
+import {
+  MAX_TOTAL_UPLOAD_SIZE,
+  THESIS_FILE_DEFINITION_MAP,
+  THESIS_FILE_DEFINITIONS
+} from '../constants/thesisFiles.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
@@ -67,7 +50,7 @@ const buildLecturerOptions = (lecturers = []) =>
   }));
 
 const buildFileRequirements = () =>
-  FILE_DEFINITIONS.map((definition) => ({
+  THESIS_FILE_DEFINITIONS.map((definition) => ({
     type: definition.type,
     label: definition.label,
     required: definition.required,
@@ -312,7 +295,7 @@ const serializeFiles = (files = []) => {
   const fileMap = {};
   files.forEach((file) => {
     if (!file?.fileType) return;
-    const definition = FILE_DEFINITION_MAP[file.fileType];
+    const definition = THESIS_FILE_DEFINITION_MAP[file.fileType];
     fileMap[file.fileType] = {
       ...(formatFileRecord(file) || {}),
       required: definition?.required ?? false,
@@ -367,7 +350,7 @@ const moveFileToPermanentStorage = async (file, thesisId) => {
   const absolutePath = path.resolve(file.filePath);
   const exists = await ensureFileOnDisk(absolutePath);
   if (!exists) {
-    const definition = FILE_DEFINITION_MAP[file.fileType];
+    const definition = THESIS_FILE_DEFINITION_MAP[file.fileType];
     const label = definition?.label || file.fileType;
     const error = new Error(`Missing source file for ${label}`);
     error.code = 'FILE_MISSING';
@@ -392,7 +375,7 @@ export const uploadFile = async (req, res) => {
   }
 
   const fileType = String(req.body?.fileType || '').toUpperCase();
-  const definition = FILE_DEFINITION_MAP[fileType];
+  const definition = THESIS_FILE_DEFINITION_MAP[fileType];
   if (!definition) {
     if (req.file?.path) {
       await deletePhysicalFile(req.file.path).catch(() => {});
@@ -863,7 +846,7 @@ export const submit = async (req, res) => {
       return res.json({ success: true, redirect: '/student/dashboard' });
     }
 
-    const requiredDefinitions = FILE_DEFINITIONS.filter((definition) => definition.required);
+    const requiredDefinitions = THESIS_FILE_DEFINITIONS.filter((definition) => definition.required);
     const missingFiles = requiredDefinitions.filter(
       (definition) => !thesis.files?.some((file) => file.fileType === definition.type)
     );
@@ -893,7 +876,7 @@ export const submit = async (req, res) => {
               filePath: movement.filePath,
               checksum: movement.checksum,
               accessLevel: 'PUBLIC',
-              sequenceOrder: FILE_DEFINITION_MAP[file.fileType]?.sequence || file.sequenceOrder || 0
+              sequenceOrder: THESIS_FILE_DEFINITION_MAP[file.fileType]?.sequence || file.sequenceOrder || 0
             }
           });
         }
