@@ -22,6 +22,7 @@
   "dependencies": {
     "bcrypt": "^5.1.1",
     "cookie-parser": "^1.4.6",
+    "compression": "^1.7.4",
     "csurf": "^1.11.0",
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
@@ -36,6 +37,7 @@
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",
     "pg": "^8.11.5",
+    "redis": "^4.6.12",
     "winston": "^3.13.0",
     "xss": "^1.0.15"
   },
@@ -45,6 +47,7 @@
     "prisma": "^5.13.0"
   },
   "optionalDependencies": {
-    "@prisma/client": "^5.13.0"
+    "@prisma/client": "^5.13.0",
+    "@prisma/instrumentation": "^5.13.0"
   }
 }

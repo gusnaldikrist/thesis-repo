@@ -17,6 +17,7 @@ A Node.js-based repository management system for academic theses. This project p
 - Node.js 18 LTS or later
 - npm or yarn package manager
 - PostgreSQL 15 or later
+- Redis 6 or later (optional, enables shared cache across instances)
 
 ### Installation
 
@@ -36,6 +37,11 @@ A Node.js-based repository management system for academic theses. This project p
    - `COOKIE_SECRET` – secret for signing CSRF cookies (defaults to `SESSION_SECRET` if omitted)
    - `LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_MINUTES` – optional controls for login lockout thresholds
    - `STATS_SALT` – salt used when hashing IP addresses for anonymised statistics logs
+   - `REDIS_URL` – Redis connection string for distributed caching (defaults to in-memory cache if omitted)
+   - `CACHE_PREFIX` – namespace prefix for cache keys (defaults to `thesis`)
+   - `STATIC_CACHE_SECONDS` – override for static asset cache-control max-age (defaults to 86400 seconds)
+   - `PRISMA_SLOW_QUERY_THRESHOLD` – log warning for queries taking longer than the specified milliseconds (defaults to 1000)
+   - `PRISMA_LOG_QUERIES` – set to `true` to emit Prisma query logs for debugging
 
 4. Initialize the database schema and generate the Prisma Client:
    ```bash
@@ -63,6 +69,14 @@ In restricted environments where npm packages cannot be downloaded, the project 
 - `npm start` – run the server in production mode
 - `npm run format` – format code using Prettier
 - `npm run seed` – execute the Prisma seed script to insert reference data
+
+### Performance & monitoring
+
+- **HTTP compression** – responses are compressed automatically when the `compression` package is available.
+- **Static asset caching** – assets served from `public/` include cache headers (`max-age` defaults to one day, HTML stays non-cacheable).
+- **Application caching** – expensive read operations (homepage stats, search results, thesis details, browse lists, and admin statistics) are cached for several minutes. Redis is used when configured, otherwise an in-memory store is utilised.
+- **Prisma instrumentation** – slow queries (default >1000 ms) are logged via Winston. Enable verbose query logging by setting `PRISMA_LOG_QUERIES=true`.
+- **Statistics invalidation** – view/download/metadata events flush cached aggregates so dashboards stay accurate.
 
 ### Embargo automation
 

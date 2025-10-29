@@ -2,8 +2,15 @@ import crypto from 'crypto';
 
 import prisma from '../config/database.js';
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
+import {
+  buildCacheKey,
+  getCache as getRemoteCache,
+  setCache as setRemoteCache,
+  deleteCache as deleteRemoteCache,
+} from './cacheService.js';
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const GLOBAL_STATS_CACHE_KEY = buildCacheKey('stats', 'global');
 
 let cachedGlobalStats = null;
 let cachedGlobalStatsAt = 0;
@@ -21,6 +28,7 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 const invalidateCache = () => {
   cachedGlobalStats = null;
   cachedGlobalStatsAt = 0;
+  Promise.resolve(deleteRemoteCache(GLOBAL_STATS_CACHE_KEY)).catch(() => {});
 };
 
 const getClientIp = (req) => {
@@ -360,8 +368,17 @@ const DEFAULT_GLOBAL_STATS = {
 export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
   const now = Date.now();
 
+  if (!forceRefresh) {
+    const remoteCached = await getRemoteCache(GLOBAL_STATS_CACHE_KEY);
+    if (remoteCached) {
+      cachedGlobalStats = clone(remoteCached);
+      cachedGlobalStatsAt = now;
+      return clone(remoteCached);
+    }
+  }
+
   if (!forceRefresh && cachedGlobalStats && now - cachedGlobalStatsAt < CACHE_TTL_MS) {
-    return cachedGlobalStats;
+    return clone(cachedGlobalStats);
   }
 
   if (typeof prisma?.thesis?.findMany !== 'function') {
@@ -580,7 +597,15 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
     };
 
     cachedGlobalStatsAt = Date.now();
-    return cachedGlobalStats;
+    const snapshot = clone(cachedGlobalStats);
+    try {
+      await setRemoteCache(GLOBAL_STATS_CACHE_KEY, snapshot, CACHE_TTL_MS / 1000);
+    } catch (cacheError) {
+      // eslint-disable-next-line no-console
+      console.warn?.('Failed to cache global statistics', cacheError);
+    }
+
+    return snapshot;
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       return clone(DEFAULT_GLOBAL_STATS);

@@ -18,6 +18,7 @@ import { generalRateLimiter } from './middleware/rateLimit.js';
 
 const sessionModule = await optionalDefaultImport('express-session', () => import('./utils/stubs/expressSession.js'));
 const helmetModule = await optionalDefaultImport('helmet', () => import('./utils/stubs/helmet.js'));
+const compressionModule = await optionalDefaultImport('compression', () => import('./utils/stubs/compression.js'));
 const cookieParserModule = await optionalDefaultImport('cookie-parser', () =>
   import('./utils/stubs/cookieParser.js')
 );
@@ -31,6 +32,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+
+app.disable?.('x-powered-by');
 
 const helmet =
   typeof helmetModule === 'function'
@@ -113,8 +116,39 @@ if (helmet) {
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
 
+const compression =
+  typeof compressionModule === 'function'
+    ? compressionModule
+    : typeof compressionModule?.default === 'function'
+    ? compressionModule.default
+    : null;
+
+if (compression) {
+  app.use(compression());
+}
+
 // Static files
-app.use(serveStatic(path.join(__dirname, '..', 'public')));
+const STATIC_CACHE_SECONDS = Number(process.env.STATIC_CACHE_SECONDS || 60 * 60 * 24);
+app.use(
+  serveStatic(path.join(__dirname, '..', 'public'), {
+    maxAge: STATIC_CACHE_SECONDS * 1000,
+    etag: true,
+    setHeaders: (res, filePath) => {
+      if (!res?.setHeader) {
+        return;
+      }
+
+      const normalized = filePath.toLowerCase();
+      if (/(?:\.html|\.htm)$/.test(normalized)) {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      } else if (/(?:\.js|\.css|\.svg|\.png|\.jpg|\.jpeg|\.gif|\.webp|\.ico|\.woff2?)$/.test(normalized)) {
+        res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+      }
+    },
+  })
+);
 
 if (typeof generalRateLimiter === 'function') {
   app.use(generalRateLimiter);

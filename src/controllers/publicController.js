@@ -1,9 +1,14 @@
 import prisma from '../config/database.js';
+import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache } from '../services/cacheService.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
+const REMOTE_HOME_TTL = 5 * 60;
+const REMOTE_COLLECTION_TTL = 60 * 60;
+const REMOTE_DETAIL_TTL = 10 * 60;
+const REMOTE_YEAR_DETAIL_TTL = 5 * 60;
 
 const caches = {
   faculties: { data: null, expiresAt: 0 },
@@ -272,8 +277,21 @@ const buildDepartmentResult = (thesis) => {
 
 export const index = async (req, res, next) => {
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const cacheKey = buildCacheKey('public', 'home', locale);
 
   try {
+    const cachedPayload = await getRemoteCache(cacheKey);
+    if (cachedPayload) {
+      if (res.locals.publicStats) {
+        res.locals.publicStats.totalTheses = cachedPayload.stats?.totalTheses ?? 0;
+      } else {
+        res.locals.publicStats = { totalTheses: cachedPayload.stats?.totalTheses ?? 0 };
+      }
+
+      return layoutRenderer('public/index', cachedPayload);
+    }
+
     const [
       totalThesesCount,
       downloadAggregate,
@@ -391,20 +409,24 @@ export const index = async (req, res, next) => {
       facultyCountLabel: formatNumber(facultiesRaw.length)
     };
 
-    if (res.locals.publicStats) {
-      res.locals.publicStats.totalTheses = stats.totalTheses;
-    } else {
-      res.locals.publicStats = { totalTheses: stats.totalTheses };
-    }
-
-    return layoutRenderer('public/index', {
+    const payload = {
       title: 'Thesis Repository',
       stats,
       faculties,
       browseYears,
       recentTheses,
       mostViewedTheses
-    });
+    };
+
+    if (res.locals.publicStats) {
+      res.locals.publicStats.totalTheses = stats.totalTheses;
+    } else {
+      res.locals.publicStats = { totalTheses: stats.totalTheses };
+    }
+
+    await setRemoteCache(cacheKey, payload, REMOTE_HOME_TTL);
+
+    return layoutRenderer('public/index', payload);
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       const stats = {
@@ -439,8 +461,15 @@ export const index = async (req, res, next) => {
 
 export const browseFaculties = async (req, res, next) => {
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const cacheKey = buildCacheKey('public', 'faculties', locale);
 
   try {
+    const cachedPayload = await getRemoteCache(cacheKey);
+    if (cachedPayload) {
+      return layoutRenderer('public/browse-faculties', cachedPayload);
+    }
+
     let faculties = getCachedValue(caches.faculties);
 
     if (!faculties) {
@@ -471,10 +500,14 @@ export const browseFaculties = async (req, res, next) => {
       setCachedValue(caches.faculties, faculties);
     }
 
-    return layoutRenderer('public/browse-faculties', {
+    const payload = {
       title: 'Browse by Faculty',
       faculties
-    });
+    };
+
+    await setRemoteCache(cacheKey, payload, REMOTE_COLLECTION_TTL);
+
+    return layoutRenderer('public/browse-faculties', payload);
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       return layoutRenderer('public/browse-faculties', {
@@ -490,8 +523,15 @@ export const browseFaculties = async (req, res, next) => {
 
 export const browseYears = async (req, res, next) => {
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const cacheKey = buildCacheKey('public', 'years', locale);
 
   try {
+    const cachedPayload = await getRemoteCache(cacheKey);
+    if (cachedPayload) {
+      return layoutRenderer('public/browse-years', cachedPayload);
+    }
+
     let years = getCachedValue(caches.years);
 
     if (!years) {
@@ -509,10 +549,14 @@ export const browseYears = async (req, res, next) => {
       setCachedValue(caches.years, years);
     }
 
-    return layoutRenderer('public/browse-years', {
+    const payload = {
       title: 'Browse by Year',
       years
-    });
+    };
+
+    await setRemoteCache(cacheKey, payload, REMOTE_COLLECTION_TTL);
+
+    return layoutRenderer('public/browse-years', payload);
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       return layoutRenderer('public/browse-years', {
@@ -539,6 +583,13 @@ export const facultyDetail = async (req, res, next) => {
   }
 
   try {
+    const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+    const cacheKey = buildCacheKey('public', 'faculty', facultyId, locale);
+    const cachedPayload = await getRemoteCache(cacheKey);
+    if (cachedPayload) {
+      return layoutRenderer('public/faculty-detail', cachedPayload);
+    }
+
     let facultyData = getCachedDetail(caches.facultyDetails, facultyId);
 
     if (!facultyData) {
@@ -605,12 +656,16 @@ export const facultyDetail = async (req, res, next) => {
       { label: facultyData.faculty.name, href: `/browse/faculties/${facultyId}` }
     ];
 
-    return layoutRenderer('public/faculty-detail', {
+    const payload = {
       title: `${facultyData.faculty.name} Faculty`,
       faculty: facultyData.faculty,
       departments: facultyData.departments,
       breadcrumbs
-    });
+    };
+
+    await setRemoteCache(cacheKey, payload, REMOTE_DETAIL_TTL);
+
+    return layoutRenderer('public/faculty-detail', payload);
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       return layoutRenderer('public/faculty-detail', {
@@ -778,7 +833,7 @@ export const departmentDetail = async (req, res, next) => {
       paginationQuery.sort = sort;
     }
 
-    return layoutRenderer('public/department-detail', {
+    const payload = {
       title: `${department.name} Theses`,
       department: {
         id: department.id,
@@ -801,7 +856,11 @@ export const departmentDetail = async (req, res, next) => {
       to,
       baseUrl: `/browse/departments/${departmentId}`,
       paginationQuery
-    });
+    };
+
+    await setRemoteCache(cacheKey, payload, REMOTE_YEAR_DETAIL_TTL);
+
+    return layoutRenderer('public/department-detail', payload);
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       return layoutRenderer('public/department-detail', {
@@ -852,6 +911,17 @@ export const yearDetail = async (req, res, next) => {
   const selectedDepartment = parseIdentifier(req.query.department);
   const page = parsePositiveInt(req.query.page, 1);
   const sort = normalizeYearSort(req.query.sort);
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const cacheKey = buildCacheKey(
+    'public',
+    'year-detail',
+    targetYear,
+    locale,
+    selectedFaculty ?? 'all',
+    selectedDepartment ?? 'all',
+    sort || 'published_desc',
+    page
+  );
 
   const baseWhere = {
     status: 'APPROVED',
@@ -871,6 +941,11 @@ export const yearDetail = async (req, res, next) => {
   }
 
   try {
+    const cachedPayload = await getRemoteCache(cacheKey);
+    if (cachedPayload) {
+      return layoutRenderer('public/year-detail', cachedPayload);
+    }
+
     let browseYears = getCachedValue(caches.years);
 
     if (!browseYears) {
@@ -1005,7 +1080,7 @@ export const yearDetail = async (req, res, next) => {
       paginationQuery.sort = sort;
     }
 
-    return layoutRenderer('public/year-detail', {
+    const payload = {
       title: `Theses from ${targetYear}`,
       year: targetYear,
       stats: {
@@ -1029,7 +1104,11 @@ export const yearDetail = async (req, res, next) => {
       to,
       baseUrl: `/browse/years/${targetYear}`,
       paginationQuery
-    });
+    };
+
+    await setRemoteCache(cacheKey, payload, REMOTE_YEAR_DETAIL_TTL);
+
+    return layoutRenderer('public/year-detail', payload);
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       return layoutRenderer('public/year-detail', {

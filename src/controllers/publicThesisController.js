@@ -11,9 +11,13 @@ import {
   logMetadataExport,
   isPrismaUnavailable
 } from '../services/statsService.js';
+import { buildCacheKey, withCache, setCache as setRemoteCache } from '../services/cacheService.js';
 
 const isTransactionUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('$transaction is not a function');
+
+const THESIS_CACHE_TTL = 5 * 60;
+const TOTAL_APPROVED_CACHE_KEY = buildCacheKey('thesis', 'approved', 'count');
 
 const formatDate = (value, options = {}) => {
   if (!value) {
@@ -420,32 +424,124 @@ export const show = async (req, res, next) => {
   }
 
   try {
-    const thesis = await prisma.thesis.findFirst({
-      where: {
-        id: thesisId,
-        status: 'APPROVED'
-      },
-      include: {
-        department: { include: { faculty: true } },
-        submitter: true,
-        advisor1: { include: { department: true } },
-        advisor2: { include: { department: true } },
-        examiner1: { include: { department: true } },
-        examiner2: { include: { department: true } },
-        examiner3: { include: { department: true } },
-        files: {
-          orderBy: { sequenceOrder: 'asc' }
+    const thesisCacheKey = buildCacheKey('thesis', thesisId);
+    const thesisRaw = await withCache(
+      thesisCacheKey,
+      THESIS_CACHE_TTL,
+      async () => {
+        if (typeof prisma?.thesis?.findFirst !== 'function') {
+          const unavailable = new Error('@prisma/client is not installed');
+          unavailable.code = 'PRISMA_UNAVAILABLE';
+          throw unavailable;
         }
-      }
-    });
 
-    if (!thesis) {
+        return prisma.thesis.findFirst({
+          where: {
+            id: thesisId,
+            status: 'APPROVED'
+          },
+          select: {
+            id: true,
+            title: true,
+            titleEn: true,
+            authorName: true,
+            studentId: true,
+            graduationYear: true,
+            defenseDate: true,
+            publishedAt: true,
+            abstractId: true,
+            abstractEn: true,
+            keywords: true,
+            keywordsEn: true,
+            viewCount: true,
+            downloadCount: true,
+            department: {
+              select: {
+                id: true,
+                name: true,
+                faculty: {
+                  select: {
+                    id: true,
+                    name: true
+                  }
+                }
+              }
+            },
+            submitter: {
+              select: {
+                id: true,
+                name: true
+              }
+            },
+            advisor1: {
+              select: {
+                id: true,
+                name: true,
+                department: { select: { id: true, name: true } }
+              }
+            },
+            advisor2: {
+              select: {
+                id: true,
+                name: true,
+                department: { select: { id: true, name: true } }
+              }
+            },
+            examiner1: {
+              select: {
+                id: true,
+                name: true,
+                department: { select: { id: true, name: true } }
+              }
+            },
+            examiner2: {
+              select: {
+                id: true,
+                name: true,
+                department: { select: { id: true, name: true } }
+              }
+            },
+            examiner3: {
+              select: {
+                id: true,
+                name: true,
+                department: { select: { id: true, name: true } }
+              }
+            },
+            files: {
+              orderBy: { sequenceOrder: 'asc' },
+              select: {
+                id: true,
+                thesisId: true,
+                fileType: true,
+                filename: true,
+                originalFilename: true,
+                filePath: true,
+                fileSize: true,
+                mimeType: true,
+                accessLevel: true,
+                embargoUntil: true,
+                embargoReason: true,
+                downloadCount: true,
+                sequenceOrder: true
+              }
+            }
+          }
+        });
+      },
+      { skipNull: true }
+    );
+
+    if (!thesisRaw) {
       return res.status(404).render('errors/404', {
         title: 'Thesis Not Found',
         message: "The requested thesis couldn't be found or isn't published yet.",
         statusCode: 404
       });
     }
+
+    const thesis =
+      typeof structuredClone === 'function' ? structuredClone(thesisRaw) : JSON.parse(JSON.stringify(thesisRaw));
 
     const baseUrl = getBaseUrl(req);
     const { thesis: formattedThesis, meta } = formatThesis(thesis, { baseUrl, currentUser: req.user });
@@ -461,6 +557,14 @@ export const show = async (req, res, next) => {
       const updatedCount = await logView(thesis.id, req);
       if (typeof updatedCount === 'number') {
         formattedThesis.viewCount = updatedCount;
+        const updatedRaw = {
+          ...thesisRaw,
+          viewCount: updatedCount,
+        };
+        if (Array.isArray(thesisRaw?.files)) {
+          updatedRaw.files = thesisRaw.files.map((file) => ({ ...file }));
+        }
+        await setRemoteCache(thesisCacheKey, updatedRaw, THESIS_CACHE_TTL);
       }
     } catch (logError) {
       if (!isPrismaUnavailable(logError) && !isTransactionUnavailable(logError)) {
@@ -470,14 +574,27 @@ export const show = async (req, res, next) => {
     }
 
     try {
-      const totalApproved = await prisma.thesis.count({
-        where: { status: 'APPROVED' }
-      });
+      const totalApproved = await withCache(
+        TOTAL_APPROVED_CACHE_KEY,
+        THESIS_CACHE_TTL,
+        async () => {
+          if (typeof prisma?.thesis?.count !== 'function') {
+            const unavailable = new Error('@prisma/client is not installed');
+            unavailable.code = 'PRISMA_UNAVAILABLE';
+            throw unavailable;
+          }
+          return prisma.thesis.count({
+            where: { status: 'APPROVED' }
+          });
+        }
+      );
 
-      if (res.locals.publicStats) {
-        res.locals.publicStats.totalTheses = totalApproved;
-      } else {
-        res.locals.publicStats = { totalTheses: totalApproved };
+      if (typeof totalApproved === 'number') {
+        if (res.locals.publicStats) {
+          res.locals.publicStats.totalTheses = totalApproved;
+        } else {
+          res.locals.publicStats = { totalTheses: totalApproved };
+        }
       }
     } catch (countError) {
       if (!isPrismaUnavailable(countError)) {

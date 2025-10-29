@@ -1,5 +1,6 @@
 import prisma from '../config/database.js';
 import { optionalImport } from '../utils/moduleLoader.js';
+import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache } from '../services/cacheService.js';
 
 const PAGE_SIZE = 20;
 const DEFAULT_SORT = 'relevance';
@@ -480,6 +481,17 @@ const search = async (req, res, next) => {
   const facultyIds = ensureArrayParam(req.query.faculty);
   const departmentIds = ensureArrayParam(req.query.department);
   const year = parseYear(req.query.year);
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const cacheKey = buildCacheKey(
+    'search',
+    locale,
+    query || 'all',
+    facultyIds.length ? [...facultyIds].sort().join('-') : 'all-faculties',
+    departmentIds.length ? [...departmentIds].sort().join('-') : 'all-departments',
+    year ?? 'all-years',
+    sort,
+    page
+  );
 
   res.locals.searchQuery = query;
 
@@ -488,6 +500,11 @@ const search = async (req, res, next) => {
   const shouldSearch = Boolean(query) || filtersApplied;
 
   try {
+    const cachedPayload = await getRemoteCache(cacheKey);
+    if (cachedPayload) {
+      return layoutRenderer('public/search', cachedPayload);
+    }
+
     const [facultiesRaw, yearGroups] = await Promise.all([
       prisma.faculty.findMany({
         orderBy: { name: 'asc' },
@@ -547,7 +564,7 @@ const search = async (req, res, next) => {
     const end = searchResult.totalCount ? Math.min(page * PAGE_SIZE, searchResult.totalCount) : 0;
     const activeFilters = buildActiveFilters(faculties, facultyIds, departmentIds, year);
 
-    return layoutRenderer('public/search', {
+    const payload = {
       title: query ? `Search: ${query}` : 'Search Theses',
       query,
       sort,
@@ -569,7 +586,11 @@ const search = async (req, res, next) => {
       facultyIds,
       departmentIds,
       year,
-    });
+    };
+
+    await setRemoteCache(cacheKey, payload, 2 * 60);
+
+    return layoutRenderer('public/search', payload);
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       return layoutRenderer('public/search', {
