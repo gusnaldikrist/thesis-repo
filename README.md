@@ -1,128 +1,150 @@
 # Thesis Repository System
 
-A Node.js-based repository management system for academic theses. This project provides a foundation for building features such as thesis submission, review workflows, and administrative management.
+A production-ready repository platform for managing undergraduate theses. The system supports student submissions, librarian review workflows, public discovery, and analytics while remaining deployable on commodity infrastructure.
 
 ## Features
 
-- Express.js server configured with EJS templating
-- Prisma ORM with PostgreSQL datasource
-- Session management and Passport.js integration scaffolding
-- Structured project layout for maintainable development
-- Prettier for consistent code formatting
+- 🔐 Authentication with Passport.js, role-based access control, and login lockout protection.
+- 🧾 End-to-end thesis submission wizard with auto-save drafts, advisor assignment, and embargo-aware file uploads.
+- 🗃️ Comprehensive admin dashboard for managing faculties, departments, lecturers, student accounts, and review queues.
+- 📊 Embedded statistics tracking for views, downloads, and metadata exports plus interactive admin analytics.
+- 🌐 Public discovery portal featuring search (full-text enabled), browse by faculty/year/department, and SEO friendly thesis pages with PDF preview and RIS export.
+- 🗂️ Scheduled embargo auto-release job, manual override controls, and access-level enforcement on downloads.
+- 🌍 Indonesian/English localisation with language switcher across public and authenticated interfaces.
+- ⚙️ Optional Redis-backed caching, HTTP compression, and Prisma query monitoring for high-traffic deployments.
 
-## Getting Started
+## Technology Stack
 
-### Prerequisites
+- **Runtime:** Node.js 18 LTS
+- **Framework:** Express.js 4 + EJS templating
+- **ORM:** Prisma 5 with PostgreSQL 15+
+- **Authentication:** Passport.js (Local strategy) & express-session
+- **Upload Handling:** Multer + custom file pipeline with checksum validation
+- **Front-end Helpers:** Tailwind CSS, Alpine.js, Chart.js, Dropzone.js, PDF.js, Lucide Icons
+- **Background Tasks:** node-cron for embargo automation
+- **Caching & Metrics:** Redis (optional), Winston logging, Prisma instrumentation
 
-- Node.js 18 LTS or later
-- npm or yarn package manager
-- PostgreSQL 15 or later
-- Redis 6 or later (optional, enables shared cache across instances)
+## Prerequisites
 
-### Installation
+- Node.js **18.x** or later
+- npm (bundled with Node.js) or Yarn
+- PostgreSQL **15+**
+- Redis **6+** (optional – enables shared caching; without it the application falls back to in-memory cache)
+- Recommended: ClamAV or similar for virus scanning uploaded PDFs (optional)
 
-1. Install project dependencies:
+## Installation
+
+1. **Install dependencies**
    ```bash
    npm install
    ```
-
-2. Create a `.env` file based on the provided `.env.example`:
+2. **Create environment configuration**
    ```bash
    cp .env.example .env
    ```
-
-3. Update the environment variables in `.env` with your configuration values. At minimum provide:
-   - `DATABASE_URL` – PostgreSQL connection string
-   - `SESSION_SECRET` – cryptographically secure string for session signing
-   - `COOKIE_SECRET` – secret for signing CSRF cookies (defaults to `SESSION_SECRET` if omitted)
-   - `LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_MINUTES` – optional controls for login lockout thresholds
-   - `STATS_SALT` – salt used when hashing IP addresses for anonymised statistics logs
-   - `REDIS_URL` – Redis connection string for distributed caching (defaults to in-memory cache if omitted)
-   - `CACHE_PREFIX` – namespace prefix for cache keys (defaults to `thesis`)
-   - `STATIC_CACHE_SECONDS` – override for static asset cache-control max-age (defaults to 86400 seconds)
-   - `PRISMA_SLOW_QUERY_THRESHOLD` – log warning for queries taking longer than the specified milliseconds (defaults to 1000)
-   - `PRISMA_LOG_QUERIES` – set to `true` to emit Prisma query logs for debugging
-
-4. Initialize the database schema and generate the Prisma Client:
+3. **Set environment variables** (see [Environment Variables](#environment-variables)).
+4. **Prepare the database**
    ```bash
    npx prisma migrate dev --name init
    npx prisma generate
    ```
-
-5. (Optional) Populate the database with sample data:
+5. **Seed reference data** (optional but recommended for demos)
    ```bash
    npm run seed
    ```
-
-6. Start the development server:
+6. **Start the development server**
    ```bash
    npm run dev
    ```
 
-### Offline development stubs
+> **Offline mode** – The repository bundles lightweight stubs for critical dependencies (Express, Prisma Client, bcrypt, etc.) so the codebase remains importable in sandboxed environments. In production, always run `npm install` to use the official packages.
 
-In restricted environments where npm packages cannot be downloaded, the project ships with lightweight fallbacks for Express, Passport, Prisma Client, bcrypt, and the Prisma CLI. These shims allow configuration files to load and commands such as `npx prisma format` to succeed for documentation purposes. When working in a fully connected environment you should still run `npm install` so the real packages replace the stubs.
+## Environment Variables
 
-### Available Scripts
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string (required). |
+| `SESSION_SECRET` | Strong random string for signing sessions (required). |
+| `COOKIE_SECRET` | CSRF cookie signing secret (defaults to `SESSION_SECRET`). |
+| `PORT` | HTTP port (default: `3000`). |
+| `NODE_ENV` | `development` or `production` (affects logging and security defaults). |
+| `LOGIN_MAX_ATTEMPTS` | Maximum login attempts before lockout (default: `5`). |
+| `LOGIN_LOCKOUT_MINUTES` | Lockout duration in minutes (default: `15`). |
+| `STATS_SALT` | Salt used when hashing IP addresses for anonymised statistics (required for GDPR compliance). |
+| `REDIS_URL` | Redis connection string (`redis://`…), enables shared cache if provided. |
+| `CACHE_PREFIX` | Cache namespace prefix (default: `thesis`). |
+| `STATIC_CACHE_SECONDS` | Cache-Control max-age for static assets (default: `86400`). |
+| `EMBARGO_CRON_SCHEDULE` | Cron expression for embargo release job (default: `1 0 * * *`). |
+| `UNIVERSITY_NAME` | Displayed in metadata exports and public pages (default: `University Thesis Repository`). |
+| `PRISMA_SLOW_QUERY_THRESHOLD` | Milliseconds before a query is logged as slow (default: `1000`). |
+| `PRISMA_LOG_QUERIES` | Set to `true` to log all Prisma queries (verbose). |
+| `CSRF_COOKIE_NAME` | Override CSRF cookie key (default: `_csrf`). |
+| `TRUST_PROXY` | Set to `1` (or higher) when running behind a reverse proxy. |
 
-- `npm run dev` – start the development server with hot-reload using Nodemon
-- `npm start` – run the server in production mode
-- `npm run format` – format code using Prettier
-- `npm run seed` – execute the Prisma seed script to insert reference data
+Review `.env.example` for the complete list, including optional performance and security toggles.
 
-### Performance & monitoring
+## Running Locally
 
-- **HTTP compression** – responses are compressed automatically when the `compression` package is available.
-- **Static asset caching** – assets served from `public/` include cache headers (`max-age` defaults to one day, HTML stays non-cacheable).
-- **Application caching** – expensive read operations (homepage stats, search results, thesis details, browse lists, and admin statistics) are cached for several minutes. Redis is used when configured, otherwise an in-memory store is utilised.
-- **Prisma instrumentation** – slow queries (default >1000 ms) are logged via Winston. Enable verbose query logging by setting `PRISMA_LOG_QUERIES=true`.
-- **Statistics invalidation** – view/download/metadata events flush cached aggregates so dashboards stay accurate.
+```bash
+npm run dev
+```
 
-### Embargo automation
+The command starts the Express server with Nodemon, compiles Tailwind via CDN, and auto-loads locale/i18n resources. Access http://localhost:3000 and log in with seeded credentials (`admin` / `admin123`).
 
-- A daily embargo auto-release job runs via [`node-cron`](https://www.npmjs.com/package/node-cron) to publish files whose
-  embargo date has passed. Configure the schedule with the `EMBARGO_CRON_SCHEDULE` environment variable (default `1 0 * * *`, i.e.
-  00:01 server time).
-- Administrators can manually trigger a release or review embargoed assets from **Admin → Thesis Management → Embargo Monitor**.
-  The manual action posts to `/admin/embargo/release-expired` and returns a flash summary of released files.
+### Scripts
 
-### Database Migrations & Seeding
+- `npm start` – production server without Nodemon
+- `npm run dev` – development server with auto-reload
+- `npm run seed` – run the Prisma seed script
+- `npm run format` – format the codebase with Prettier
+- `npm test` – reserved for future automated tests
 
-- **Create and apply migrations** – generates SQL migration files and syncs the database schema. Run this when you modify the Prisma schema.
-  ```bash
-  npx prisma migrate dev --name <migration_name>
-  ```
+## Testing
 
-- **Generate Prisma Client** – regenerates the typed client after schema updates or dependency reinstalls.
-  ```bash
-  npx prisma generate
-  ```
+Unit/integration tests are pending. Until then, manual smoke tests include:
 
-- **Apply migrations in production environments** – uses the generated migration files without prompting for development extras.
-  ```bash
-  npx prisma migrate deploy
-  ```
+1. Student login, thesis submission across all five steps, and final submission for review.
+2. Admin review approval, request changes, and rejection flows.
+3. Public search, browse, PDF preview, download, and RIS export.
+4. Statistics dashboard refresh after view/download/export activity.
 
-- **Seed the database** – fills the database with baseline faculties, departments, lecturers, users, theses, and thesis files.
-  ```bash
-  npm run seed
-  ```
+Add automated suites under `tests/` and wire them into `npm test` as the project evolves.
 
-### Project Structure
+## Deployment Guide
+
+High-level deployment guidance is provided in [`docs/deployment.md`](docs/deployment.md). It covers:
+
+- Railway/Render quick start
+- VPS setup (Ubuntu on DigitalOcean/Linode)
+- AWS/GCP production considerations
+- Database provisioning and migrations
+- SSL, reverse proxies, and monitoring hooks
+
+## Troubleshooting
+
+| Issue | Resolution |
+| --- | --- |
+| Cannot connect to PostgreSQL | Verify `DATABASE_URL`, ensure the DB accepts remote connections, and run `npx prisma migrate deploy`. |
+| Login lockout triggered unexpectedly | Adjust `LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_MINUTES` and clear the `auth_lockouts` table if necessary. |
+| Redis unavailable | Remove `REDIS_URL` (falls back to in-memory cache) or ensure the Redis instance is reachable. |
+| PDF preview fails | Confirm files are valid PDFs and accessible in `public/uploads/theses/{id}`; check server logs for Multer errors. |
+| Embargo job not running | Ensure `EMBARGO_CRON_SCHEDULE` is valid and the server imports `src/jobs/embargoJob.js` (done in `server.js`). |
+| CSRF token mismatch | Include `<%- include('partials/csrf') %>` within forms and clear stale cookies during development. |
+
+## Project Structure
 
 ```
 .
-├── docs/
-├── package.json
-├── prisma/
-├── public/
-├── src/
-├── views/
-└── server.js
+├── docs/                # Extended documentation
+├── prisma/              # Prisma schema & migrations
+├── public/              # Static assets (CSS, JS, uploads)
+├── src/                 # Application code (config, controllers, services, middleware)
+├── views/               # EJS templates
+├── server.js            # Entry point
+├── package.json         # Scripts and dependencies
+└── README.md            # This file
 ```
-
-Refer to the inline comments and placeholders throughout the codebase to extend the application with routes, controllers, services, and middleware as needed.
 
 ## License
 
-This project is licensed under the MIT License.
+This project is released under the [MIT License](LICENSE).

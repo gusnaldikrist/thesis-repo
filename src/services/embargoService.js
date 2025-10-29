@@ -32,6 +32,11 @@ const releaseFiles = async (client, fileIds = []) => {
   return { releasedCount: releasedFiles.length, releasedFiles };
 };
 
+/**
+ * Release all thesis files whose embargo date has passed.
+ * @returns {Promise<{releasedCount: number, releasedFiles: Array<{id: number, thesisId: number, fileType: string, embargoUntil: Date|null, embargoReason: string|null}>}>}
+ * Resolves with a summary of files transitioned to public access.
+ */
 export const releaseExpiredEmbargoes = async () => {
   const client = getClient();
 
@@ -71,6 +76,12 @@ export const releaseExpiredEmbargoes = async () => {
   }
 };
 
+/**
+ * Release a specific thesis file from embargo immediately.
+ * @param {number} fileId - Identifier of the thesis file to update.
+ * @returns {Promise<{released: boolean, file: {id: number, thesisId: number, fileType: string, embargoUntil: Date|null, embargoReason: string|null} | null}>}
+ * Indicates whether the file transitioned to public access.
+ */
 export const releaseEmbargoForFile = async (fileId) => {
   const client = getClient();
 
@@ -125,6 +136,10 @@ export const releaseEmbargoForFile = async (fileId) => {
   }
 };
 
+/**
+ * Retrieve the list of currently embargoed files with thesis context.
+ * @returns {Promise<Array<object>>} Array of embargoed file records enriched with thesis/faculty metadata.
+ */
 export const getEmbargoedFiles = async () => {
   const client = getClient();
 

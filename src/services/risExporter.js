@@ -93,6 +93,13 @@ const formatDateForRis = (value) => {
   return `${year}/${month}/${day}`;
 };
 
+/**
+ * Generate a RIS-formatted citation for a published thesis.
+ * @param {number} thesisId - Identifier of the thesis to export.
+ * @param {{ publicUrl?: string, baseUrl?: string, universityName?: string }} [options] - Overrides for generated links and metadata.
+ * @returns {Promise<string>} Resolves with the RIS document encoded as a UTF-8 string with BOM.
+ * @throws {Error & {code?: string}} Throws when input is invalid, the thesis is missing/not approved, or metadata fails validation.
+ */
 export const generateRIS = async (thesisId, options = {}) => {
   if (!thesisId) {
     const error = new Error('Thesis ID is required for RIS export.');

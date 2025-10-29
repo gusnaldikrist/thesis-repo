@@ -1,3 +1,9 @@
-# Documentation
+# Documentation Index
 
-This directory contains technical documentation for the Thesis Repository System. Add architecture diagrams, API references, and deployment guides here.
+- [User Manual](./user-manual.md)
+- [API Documentation](./api.md)
+- [Database Schema](./database.md)
+- [Deployment Guide](./deployment.md)
+- [Maintenance Guide](./maintenance.md)
+
+Refer to the root `README.md` for installation instructions and project overview.

@@ -110,6 +110,12 @@ const recordStatisticsEvent = async (client, payload) => {
   });
 };
 
+/**
+ * Record a thesis view event and increment aggregate counters.
+ * @param {number} thesisId - Thesis identifier.
+ * @param {import('express').Request} [req] - Incoming request used for IP/user-agent metadata.
+ * @returns {Promise<number|null>} The updated thesis view count or null when unavailable.
+ */
 export const logView = async (thesisId, req) => {
   if (!thesisId) {
     return null;
@@ -148,6 +154,13 @@ export const logView = async (thesisId, req) => {
   }
 };
 
+/**
+ * Record a view for a specific thesis file without incrementing download counts.
+ * @param {number} thesisId - Parent thesis identifier.
+ * @param {number} fileId - Thesis file identifier.
+ * @param {import('express').Request} [req] - Request metadata source.
+ * @returns {Promise<object|null>} Created statistics log entry or null when unavailable.
+ */
 export const logFileView = async (thesisId, fileId, req) => {
   if (!thesisId || !fileId || typeof prisma?.statisticsLog?.create !== 'function') {
     return null;
@@ -171,6 +184,13 @@ export const logFileView = async (thesisId, fileId, req) => {
   }
 };
 
+/**
+ * Record a thesis file download event and increment thesis/file counters.
+ * @param {number} thesisId - Thesis identifier.
+ * @param {number} fileId - Thesis file identifier.
+ * @param {import('express').Request} [req] - Request metadata source.
+ * @returns {Promise<{thesisDownloadCount: number|null, fileDownloadCount: number|null} | null>} Updated counts or null if persistence is unavailable.
+ */
 export const logDownload = async (thesisId, fileId, req) => {
   if (!thesisId || !fileId) {
     return null;
@@ -224,6 +244,12 @@ export const logDownload = async (thesisId, fileId, req) => {
   }
 };
 
+/**
+ * Record a metadata export event (e.g., RIS download).
+ * @param {number} thesisId - Thesis identifier.
+ * @param {import('express').Request} [req] - Request metadata source.
+ * @returns {Promise<object|null>} Created statistics log entry or null when persistence is unavailable.
+ */
 export const logMetadataExport = async (thesisId, req) => {
   if (!thesisId || typeof prisma?.statisticsLog?.create !== 'function') {
     return null;
@@ -246,6 +272,11 @@ export const logMetadataExport = async (thesisId, req) => {
   }
 };
 
+/**
+ * Retrieve aggregated view/download metrics for a single thesis and its files.
+ * @param {number} thesisId - Thesis identifier.
+ * @returns {Promise<{viewCount: number, downloadCount: number, files: Array<{id: number, fileType: string, label: string, filename: string, downloadCount: number}>}>}
+ */
 export const getThesisStats = async (thesisId) => {
   if (!thesisId || typeof prisma?.thesis?.findUnique !== 'function') {
     return {
@@ -365,6 +396,11 @@ const DEFAULT_GLOBAL_STATS = {
   recentEvents: []
 };
 
+/**
+ * Aggregate global repository statistics with optional cache bypass.
+ * @param {{forceRefresh?: boolean}} [options]
+ * @returns {Promise<object>} Dashboard-ready statistics including totals, timeline, and leaderboards.
+ */
 export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
   const now = Date.now();
 
