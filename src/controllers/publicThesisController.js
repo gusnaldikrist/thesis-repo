@@ -1,8 +1,13 @@
+import crypto from 'crypto';
+
 import prisma from '../config/database.js';
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
+
+const isTransactionUnavailable = (error) =>
+  typeof error?.message === 'string' && error.message.includes('$transaction is not a function');
 
 const formatDate = (value, options = {}) => {
   if (!value) {
@@ -28,6 +33,15 @@ const formatDate = (value, options = {}) => {
   }
 };
 
+const formatYear = (value) => {
+  if (!value) {
+    return null;
+  }
+
+  const year = Number(value);
+  return Number.isFinite(year) ? year : null;
+};
+
 const toPublicPath = (filePath) => {
   if (!filePath) {
     return '';
@@ -39,6 +53,64 @@ const toPublicPath = (filePath) => {
 
   return filePath.startsWith('/') ? filePath : `/${filePath}`;
 };
+
+const createSlug = (value) => {
+  if (!value) {
+    return '';
+  }
+
+  return String(value)
+    .normalize('NFKD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120);
+};
+
+const computeIpHash = (req) => {
+  const source =
+    req.ip ||
+    req.headers?.['x-forwarded-for'] ||
+    req.connection?.remoteAddress ||
+    req.socket?.remoteAddress ||
+    req.connection?.socket?.remoteAddress ||
+    '';
+
+  if (!source) {
+    return null;
+  }
+
+  try {
+    return crypto.createHash('sha256').update(String(source)).digest('hex');
+  } catch (error) {
+    return null;
+  }
+};
+
+const getUserAgent = (req) => {
+  if (typeof req.get === 'function') {
+    return req.get('user-agent') || null;
+  }
+
+  return req.headers?.['user-agent'] || null;
+};
+
+const getReferer = (req) => {
+  if (typeof req.get === 'function') {
+    return req.get('referer') || null;
+  }
+
+  return req.headers?.referer || null;
+};
+
+const safeNumber = (value, fallback = 0) => {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : fallback;
+};
+
+const sumDownloadCount = (files) =>
+  Array.isArray(files) ? files.reduce((total, file) => total + safeNumber(file?.downloadCount), 0) : 0;
 
 const buildPublicFile = (file) => {
   const definition = getThesisFileDefinition(file.fileType) || {};
@@ -83,13 +155,15 @@ const buildPublicFile = (file) => {
     };
   })();
 
+  const url = toPublicPath(file.filePath);
+
   return {
     id: file.id,
     fileType: file.fileType,
     label: definition.label || file.fileType,
     required: Boolean(definition.required),
     filename: file.filename,
-    size: file.fileSize || 0,
+    size: safeNumber(file.fileSize),
     sizeLabel: (() => {
       const bytes = Number(file.fileSize);
       if (!Number.isFinite(bytes) || bytes <= 0) {
@@ -112,31 +186,203 @@ const buildPublicFile = (file) => {
     embargoReason: file.embargoReason || null,
     publicAccess: accessMeta,
     publicDownloadAvailable: Boolean(accessMeta?.canDownload),
-    url: toPublicPath(file.filePath)
+    url,
+    downloadUrl: url
   };
 };
 
-const formatThesis = (thesis) => ({
-  id: thesis.id,
-  title: thesis.title,
-  titleEn: thesis.titleEn || null,
-  authorName: thesis.authorName || thesis.submitter?.name || null,
-  studentId: thesis.studentId || null,
-  departmentName: thesis.department?.name || null,
-  facultyName: thesis.department?.faculty?.name || null,
-  publishedAtLabel: formatDate(thesis.publishedAt),
-  abstractId: thesis.abstractId || null,
-  abstractEn: thesis.abstractEn || null,
-  keywords: String(thesis.keywords || '')
+const parseKeywords = (value) =>
+  String(value || '')
     .split(',')
     .map((keyword) => keyword.trim())
-    .filter(Boolean),
-  keywordsEn: String(thesis.keywordsEn || '')
-    .split(',')
-    .map((keyword) => keyword.trim())
-    .filter(Boolean),
-  files: Array.isArray(thesis.files) ? thesis.files.map(buildPublicFile) : []
-});
+    .filter(Boolean);
+
+const buildCommittee = (thesis) => {
+  const result = [];
+
+  if (thesis.advisor1) {
+    result.push({
+      role: 'Main Advisor',
+      roleId: 'advisor1',
+      name: thesis.advisor1.name,
+      department: thesis.advisor1.department?.name || null
+    });
+  }
+
+  if (thesis.advisor2) {
+    result.push({
+      role: 'Co-Advisor',
+      roleId: 'advisor2',
+      name: thesis.advisor2.name,
+      department: thesis.advisor2.department?.name || null
+    });
+  }
+
+  ['examiner1', 'examiner2', 'examiner3'].forEach((field, index) => {
+    if (thesis[field]) {
+      result.push({
+        role: `Examiner ${index + 1}`,
+        roleId: field,
+        name: thesis[field].name,
+        department: thesis[field].department?.name || null
+      });
+    }
+  });
+
+  return result;
+};
+
+const buildCitation = (thesis, canonicalUrl) => {
+  const author = thesis.authorName || 'Unknown Author';
+  const year = formatYear(thesis.graduationYear) || new Date().getFullYear();
+  const title = thesis.title || 'Untitled Thesis';
+  const faculty = thesis.department?.faculty?.name || 'University';
+
+  return `${author}. (${year}). ${title}. [Undergraduate thesis, ${faculty}]. ${canonicalUrl}`;
+};
+
+const buildRis = (thesis, canonicalUrl) => {
+  const lines = [
+    'TY  - THES',
+    `TI  - ${thesis.title || 'Untitled Thesis'}`,
+    thesis.authorName ? `AU  - ${thesis.authorName}` : null,
+    thesis.graduationYear ? `PY  - ${thesis.graduationYear}` : null,
+    thesis.department?.faculty?.name ? `PB  - ${thesis.department.faculty.name}` : null,
+    thesis.department?.name ? `CY  - ${thesis.department.name}` : null,
+    canonicalUrl ? `UR  - ${canonicalUrl}` : null,
+    thesis.abstractId ? `AB  - ${thesis.abstractId.replace(/\r?\n/g, ' ')}` : null,
+    'ER  - '
+  ].filter(Boolean);
+
+  return lines.join('\n');
+};
+
+const buildMeta = (thesis, canonicalUrl) => {
+  const descriptionSource = thesis.abstractId || thesis.abstractEn || thesis.title || '';
+  const description = descriptionSource ? descriptionSource.replace(/\s+/g, ' ').trim().slice(0, 180) : null;
+  const keywords = parseKeywords(thesis.keywords);
+
+  const openGraph = {
+    title: thesis.title,
+    description,
+    type: 'article',
+    url: canonicalUrl,
+    site_name: 'University Thesis Repository',
+    'article:published_time': thesis.publishedAt ? new Date(thesis.publishedAt).toISOString() : undefined,
+    'article:author': thesis.authorName || undefined
+  };
+
+  const twitter = {
+    card: 'summary_large_image',
+    title: thesis.title,
+    description
+  };
+
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'ScholarlyArticle',
+    name: thesis.title,
+    headline: thesis.title,
+    url: canonicalUrl,
+    inLanguage: ['id', thesis.abstractEn ? 'en' : null].filter(Boolean),
+    datePublished: thesis.publishedAt ? new Date(thesis.publishedAt).toISOString() : undefined,
+    author: thesis.authorName
+      ? {
+          '@type': 'Person',
+          name: thesis.authorName
+        }
+      : undefined,
+    keywords: keywords,
+    abstract: thesis.abstractId || undefined,
+    publisher: {
+      '@type': 'CollegeOrUniversity',
+      name: thesis.department?.faculty?.name || 'University'
+    }
+  };
+
+  return {
+    title: thesis.title,
+    description: description || undefined,
+    keywords,
+    canonical: canonicalUrl,
+    openGraph,
+    twitter,
+    structuredData: JSON.stringify(structuredData, null, 2)
+  };
+};
+
+const getBaseUrl = (req) => {
+  const host = (typeof req.get === 'function' && req.get('host')) || req.headers?.host || 'localhost:3000';
+  const protocol =
+    req.protocol ||
+    (typeof req.get === 'function' && req.get('x-forwarded-proto')) ||
+    req.headers?.['x-forwarded-proto'] ||
+    'http';
+
+  return `${protocol}://${host}`;
+};
+
+const buildShareLinks = (url, thesis) => {
+  const encodedUrl = encodeURIComponent(url);
+  const encodedTitle = encodeURIComponent(thesis.title || 'Thesis');
+  const whatsappText = encodeURIComponent(`${thesis.title} - ${url}`);
+
+  return {
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+    twitter: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
+    whatsapp: `https://wa.me/?text=${whatsappText}`,
+    email: `mailto:?subject=${encodedTitle}&body=${encodedUrl}`,
+    copy: url
+  };
+};
+
+const formatThesis = (thesis, options = {}) => {
+  const { baseUrl } = options;
+  const slug = createSlug(thesis.title) || thesis.id;
+  const canonicalUrl = baseUrl ? `${baseUrl}/thesis/${thesis.id}/${slug}` : `/thesis/${thesis.id}/${slug}`;
+
+  const files = Array.isArray(thesis.files) ? thesis.files.map(buildPublicFile) : [];
+  const keywords = parseKeywords(thesis.keywords).map((keyword) => ({
+    label: keyword,
+    href: `/search?q=${encodeURIComponent(keyword)}`
+  }));
+  const keywordsEn = parseKeywords(thesis.keywordsEn).map((keyword) => ({
+    label: keyword,
+    href: `/search?q=${encodeURIComponent(keyword)}`
+  }));
+
+  const committee = buildCommittee(thesis);
+  const downloadCount = sumDownloadCount(thesis.files);
+
+  return {
+    thesis: {
+      id: thesis.id,
+      slug,
+      title: thesis.title,
+      titleEn: thesis.titleEn || null,
+      authorName: thesis.authorName || thesis.submitter?.name || null,
+      studentId: thesis.studentId || null,
+      graduationYear: thesis.graduationYear || null,
+      departmentName: thesis.department?.name || null,
+      facultyName: thesis.department?.faculty?.name || null,
+      defenseDateLabel: formatDate(thesis.defenseDate),
+      publishedAtLabel: formatDate(thesis.publishedAt),
+      abstractId: thesis.abstractId || null,
+      abstractEn: thesis.abstractEn || null,
+      keywords,
+      keywordsEn,
+      files,
+      committee,
+      viewCount: safeNumber(thesis.viewCount),
+      downloadCount,
+      canonicalUrl,
+      shareLinks: buildShareLinks(canonicalUrl, thesis),
+      citation: buildCitation(thesis, canonicalUrl),
+      risContent: buildRis(thesis, canonicalUrl)
+    },
+    meta: buildMeta(thesis, canonicalUrl)
+  };
+};
 
 export const show = async (req, res, next) => {
   const thesisId = req.params?.id;
@@ -146,24 +392,24 @@ export const show = async (req, res, next) => {
   }
 
   try {
-    const [thesis, totalApproved] = await Promise.all([
-      prisma.thesis.findFirst({
-        where: {
-          id: thesisId,
-          status: 'APPROVED'
-        },
-        include: {
-          department: { include: { faculty: true } },
-          submitter: true,
-          files: {
-            orderBy: { sequenceOrder: 'asc' }
-          }
+    const thesis = await prisma.thesis.findFirst({
+      where: {
+        id: thesisId,
+        status: 'APPROVED'
+      },
+      include: {
+        department: { include: { faculty: true } },
+        submitter: true,
+        advisor1: { include: { department: true } },
+        advisor2: { include: { department: true } },
+        examiner1: { include: { department: true } },
+        examiner2: { include: { department: true } },
+        examiner3: { include: { department: true } },
+        files: {
+          orderBy: { sequenceOrder: 'asc' }
         }
-      }),
-      prisma.thesis.count({
-        where: { status: 'APPROVED' }
-      })
-    ]);
+      }
+    });
 
     if (!thesis) {
       return res.status(404).render('error', {
@@ -173,19 +419,84 @@ export const show = async (req, res, next) => {
       });
     }
 
-    const formatted = formatThesis(thesis);
+    const baseUrl = getBaseUrl(req);
+    const { thesis: formattedThesis, meta } = formatThesis(thesis, { baseUrl });
+
+    if (req.params?.slug && req.params.slug !== formattedThesis.slug) {
+      return res.redirect(301, `/thesis/${thesis.id}/${formattedThesis.slug}`);
+    }
+
     const render =
       typeof res.renderWithLayout === 'function' ? res.renderWithLayout.bind(res) : res.render.bind(res);
 
-    if (res.locals.publicStats) {
-      res.locals.publicStats.totalTheses = totalApproved;
-    } else {
-      res.locals.publicStats = { totalTheses: totalApproved };
+    try {
+      if (typeof prisma.$transaction === 'function') {
+        await prisma.$transaction(async (tx) => {
+          await tx.thesis.update({
+            where: { id: thesis.id },
+            data: { viewCount: { increment: 1 } }
+          });
+
+          await tx.statisticsLog.create({
+            data: {
+              thesisId: thesis.id,
+              eventType: 'VIEW',
+              ipHash: computeIpHash(req),
+              userAgent: getUserAgent(req),
+              referer: getReferer(req)
+            }
+          });
+        });
+      } else {
+        await prisma.thesis
+          .update({
+            where: { id: thesis.id },
+            data: { viewCount: { increment: 1 } }
+          })
+          .catch(() => {});
+
+        await prisma.statisticsLog
+          .create({
+            data: {
+              thesisId: thesis.id,
+              eventType: 'VIEW',
+              ipHash: computeIpHash(req),
+              userAgent: getUserAgent(req),
+              referer: getReferer(req)
+            }
+          })
+          .catch(() => {});
+      }
+
+      formattedThesis.viewCount += 1;
+    } catch (logError) {
+      if (!isPrismaUnavailable(logError) && !isTransactionUnavailable(logError)) {
+        // eslint-disable-next-line no-console
+        console.warn('Failed to record thesis view event', logError);
+      }
     }
 
-    return render('public/thesis/show', {
-      title: formatted.title,
-      thesis: formatted
+    try {
+      const totalApproved = await prisma.thesis.count({
+        where: { status: 'APPROVED' }
+      });
+
+      if (res.locals.publicStats) {
+        res.locals.publicStats.totalTheses = totalApproved;
+      } else {
+        res.locals.publicStats = { totalTheses: totalApproved };
+      }
+    } catch (countError) {
+      if (!isPrismaUnavailable(countError)) {
+        // eslint-disable-next-line no-console
+        console.warn('Failed to refresh public thesis count', countError);
+      }
+    }
+
+    return render('public/thesis-detail', {
+      title: formattedThesis.title,
+      thesis: formattedThesis,
+      meta
     });
   } catch (error) {
     if (isPrismaUnavailable(error)) {

@@ -4,10 +4,45 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-      <%= title ? `${title} | Thesis Repository` : 'Thesis Repository System' %>
-    </title>
-    <meta name="description" content="University thesis repository with advanced search and open access to scholarly works." />
+    <% const metaTitle = meta?.title || (title ? `${title} | Thesis Repository` : 'Thesis Repository System'); %>
+    <title><%= metaTitle %></title>
+    <% if (meta?.description) { %>
+      <meta name="description" content="<%= meta.description %>" />
+    <% } else { %>
+      <meta
+        name="description"
+        content="University thesis repository with advanced search and open access to scholarly works."
+      />
+    <% } %>
+    <% if (meta?.keywords && meta.keywords.length) { %>
+      <meta name="keywords" content="<%= meta.keywords.join(', ') %>" />
+    <% } %>
+    <% if (meta?.canonical) { %>
+      <link rel="canonical" href="<%= meta.canonical %>" />
+    <% } %>
+    <% if (meta?.openGraph) { %>
+      <% Object.entries(meta.openGraph).forEach(([property, value]) => { %>
+        <% if (Array.isArray(value)) { %>
+          <% value.forEach((item) => { %>
+            <meta property="og:<%= property %>" content="<%= item %>" />
+          <% }) %>
+        <% } else if (typeof value !== 'undefined' && value !== null) { %>
+          <meta property="og:<%= property %>" content="<%= value %>" />
+        <% } %>
+      <% }); %>
+    <% } %>
+    <% if (meta?.twitter) { %>
+      <% Object.entries(meta.twitter).forEach(([name, value]) => { %>
+        <% if (typeof value !== 'undefined' && value !== null) { %>
+          <meta name="twitter:<%= name %>" content="<%= value %>" />
+        <% } %>
+      <% }); %>
+    <% } %>
+    <% if (meta?.structuredData) { %>
+      <script type="application/ld+json">
+        <%= meta.structuredData %>
+      </script>
+    <% } %>
     <script src="https://cdn.tailwindcss.com"></script>
     <script
       defer
