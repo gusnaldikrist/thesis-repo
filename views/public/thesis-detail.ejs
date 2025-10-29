@@ -252,10 +252,11 @@
               type="button"
               class="inline-flex items-center gap-2 rounded-full border border-indigo-600 px-4 py-2 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50"
               data-export-ris
-              data-ris="<%= thesis.risContent.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/\n/g, '&#10;') %>"
+              data-export-url="<%= thesis.exportRisUrl %>"
+              data-export-name="<%= thesis.slug || thesis.id %>"
             >
               <i data-lucide="file-text" class="h-4 w-4" aria-hidden="true"></i>
-              Export RIS
+              Export Citation (RIS)
             </button>
           </div>
         </div>
@@ -558,6 +559,85 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
+    const ensureToastContainer = () => {
+      let container = document.querySelector('[data-toast-container]');
+      if (!container) {
+        container = document.createElement('div');
+        container.setAttribute('data-toast-container', '');
+        container.className = 'fixed top-5 right-5 z-[9999] space-y-2';
+        document.body.appendChild(container);
+      }
+      return container;
+    };
+
+    const showToast = (message, type = 'success') => {
+      const container = ensureToastContainer();
+      const toast = document.createElement('div');
+      const baseClasses =
+        'pointer-events-auto flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium shadow-lg transition';
+      const tone =
+        type === 'error'
+          ? 'bg-rose-500 text-white'
+          : type === 'info'
+          ? 'bg-indigo-500 text-white'
+          : 'bg-emerald-500 text-white';
+      toast.className = `${baseClasses} ${tone} opacity-0 translate-y-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => {
+          toast.remove();
+        }, 250);
+      }, 3200);
+    };
+
+    const setButtonLoading = (button, loading) => {
+      if (!button) {
+        return;
+      }
+
+      if (loading) {
+        if (!button.dataset.originalLabel) {
+          button.dataset.originalLabel = button.innerHTML;
+        }
+        button.disabled = true;
+        button.classList.add('opacity-70', 'cursor-wait');
+        button.innerHTML =
+          '<span class="flex items-center gap-2"><span class="inline-flex h-3 w-3 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600"></span>Downloading…</span>';
+      } else {
+        button.disabled = false;
+        button.classList.remove('opacity-70', 'cursor-wait');
+        if (button.dataset.originalLabel) {
+          button.innerHTML = button.dataset.originalLabel;
+          delete button.dataset.originalLabel;
+        }
+      }
+    };
+
+    const parseFilename = (header) => {
+      if (!header) {
+        return null;
+      }
+
+      const encodedMatch = /filename\*=UTF-8''([^;]+)/i.exec(header);
+      if (encodedMatch && encodedMatch[1]) {
+        try {
+          return decodeURIComponent(encodedMatch[1]);
+        } catch (error) {
+          return encodedMatch[1];
+        }
+      }
+
+      const quotedMatch = /filename="?([^";]+)"?/i.exec(header);
+      return quotedMatch && quotedMatch[1] ? quotedMatch[1] : null;
+    };
+
     const copyCitationBtn = document.querySelector('[data-copy-citation]');
     if (copyCitationBtn) {
       copyCitationBtn.addEventListener('click', async () => {
@@ -579,28 +659,63 @@
             }
           }, 2200);
         } catch (error) {
-          alert('Unable to copy citation. Please copy manually.');
+          showToast('Unable to copy citation. Please copy manually.', 'error');
         }
       });
     }
 
     const exportRisBtn = document.querySelector('[data-export-ris]');
     if (exportRisBtn) {
-      exportRisBtn.addEventListener('click', () => {
-        const risContent = exportRisBtn.getAttribute('data-ris')?.replace(/&#10;/g, '\n');
-        if (!risContent) {
-          alert('RIS content unavailable.');
+      exportRisBtn.addEventListener('click', async () => {
+        const exportUrl = exportRisBtn.getAttribute('data-export-url');
+        if (!exportUrl) {
+          showToast('RIS export is unavailable.', 'error');
           return;
         }
-        const blob = new Blob([risContent], { type: 'application/x-research-info-systems' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = '<%= `${thesis.slug || thesis.id}.ris` %>';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+
+        if (!window.fetch) {
+          window.location.href = exportUrl;
+          showToast('Citation download started');
+          return;
+        }
+
+        setButtonLoading(exportRisBtn, true);
+        try {
+          const response = await fetch(exportUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+          });
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || 'Download failed');
+          }
+
+          const blob = await response.blob();
+          const disposition = response.headers.get('content-disposition');
+          let filename = parseFilename(disposition);
+          if (!filename) {
+            const fallback = exportRisBtn.getAttribute('data-export-name') || 'thesis';
+            filename = `${fallback.replace(/[^a-z0-9-_]/gi, '_')}.ris`;
+          }
+
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1200);
+
+          showToast('Citation downloaded');
+        } catch (error) {
+          showToast('Unable to download citation. Please try again.', 'error');
+        } finally {
+          setButtonLoading(exportRisBtn, false);
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        }
       });
     }
 
@@ -623,7 +738,7 @@
             }
           }, 2200);
         } catch (error) {
-          alert('Unable to copy link.');
+          showToast('Unable to copy link.', 'error');
         }
       });
     }

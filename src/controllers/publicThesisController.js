@@ -4,6 +4,7 @@ import path from 'path';
 
 import prisma from '../config/database.js';
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
+import { generateRIS } from '../services/risExporter.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
@@ -263,22 +264,6 @@ const buildCitation = (thesis, canonicalUrl) => {
   return `${author}. (${year}). ${title}. [Undergraduate thesis, ${faculty}]. ${canonicalUrl}`;
 };
 
-const buildRis = (thesis, canonicalUrl) => {
-  const lines = [
-    'TY  - THES',
-    `TI  - ${thesis.title || 'Untitled Thesis'}`,
-    thesis.authorName ? `AU  - ${thesis.authorName}` : null,
-    thesis.graduationYear ? `PY  - ${thesis.graduationYear}` : null,
-    thesis.department?.faculty?.name ? `PB  - ${thesis.department.faculty.name}` : null,
-    thesis.department?.name ? `CY  - ${thesis.department.name}` : null,
-    canonicalUrl ? `UR  - ${canonicalUrl}` : null,
-    thesis.abstractId ? `AB  - ${thesis.abstractId.replace(/\r?\n/g, ' ')}` : null,
-    'ER  - '
-  ].filter(Boolean);
-
-  return lines.join('\n');
-};
-
 const buildMeta = (thesis, canonicalUrl) => {
   const descriptionSource = thesis.abstractId || thesis.abstractEn || thesis.title || '';
   const description = descriptionSource ? descriptionSource.replace(/\s+/g, ' ').trim().slice(0, 180) : null;
@@ -402,7 +387,7 @@ const formatThesis = (thesis, options = {}) => {
       canonicalUrl,
       shareLinks: buildShareLinks(canonicalUrl, thesis),
       citation: buildCitation(thesis, canonicalUrl),
-      risContent: buildRis(thesis, canonicalUrl)
+      exportRisUrl: `/thesis/${thesis.id}/export/ris`
     },
     meta: buildMeta(thesis, canonicalUrl)
   };
@@ -529,6 +514,72 @@ export const show = async (req, res, next) => {
         message: 'Database client is unavailable; thesis details cannot be loaded right now.',
         statusCode: 503
       });
+    }
+
+    return next(error);
+  }
+};
+
+export const exportRis = async (req, res, next) => {
+  const thesisId = req.params?.id;
+
+  if (!thesisId) {
+    return res.status(404).send('Thesis not found');
+  }
+
+  try {
+    const baseUrl = getBaseUrl(req);
+    const risContent = await generateRIS(thesisId, {
+      baseUrl,
+      universityName: process.env.UNIVERSITY_NAME
+    });
+
+    if (!risContent) {
+      return res.status(503).send('RIS export is currently unavailable.');
+    }
+
+    const buffer = Buffer.from(risContent, 'utf8');
+    const filename = `thesis_${thesisId}.ris`;
+
+    res.set({
+      'Content-Type': 'application/x-research-info-systems; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Length': buffer.length
+    });
+
+    res.send(buffer);
+
+    Promise.resolve(
+      prisma.statisticsLog.create({
+        data: {
+          thesisId,
+          eventType: 'METADATA_EXPORT',
+          ipHash: computeIpHash(req),
+          userAgent: getUserAgent(req),
+          referer: getReferer(req)
+        }
+      })
+    ).catch((logError) => {
+      if (!isPrismaUnavailable(logError)) {
+        // eslint-disable-next-line no-console
+        console.warn('Failed to log RIS export event', logError);
+      }
+    });
+
+    return null;
+  } catch (error) {
+    if (error.code === 'NOT_FOUND') {
+      return res.status(404).send('Thesis not found');
+    }
+
+    if (error.code === 'INVALID_METADATA') {
+      return res.status(422).send(error.message || 'Required thesis metadata is incomplete.');
+    }
+
+    if (error.code === 'SERVICE_UNAVAILABLE' || isPrismaUnavailable(error)) {
+      return res
+        .status(503)
+        .send('Database client is unavailable; RIS export cannot be generated at this time.');
     }
 
     return next(error);
@@ -694,5 +745,6 @@ export const preview = async (req, res, next) => {
 
 export default {
   show,
-  preview
+  preview,
+  exportRis
 };
