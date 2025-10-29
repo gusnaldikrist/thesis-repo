@@ -146,19 +146,24 @@ export const show = async (req, res, next) => {
   }
 
   try {
-    const thesis = await prisma.thesis.findFirst({
-      where: {
-        id: thesisId,
-        status: 'APPROVED'
-      },
-      include: {
-        department: { include: { faculty: true } },
-        submitter: true,
-        files: {
-          orderBy: { sequenceOrder: 'asc' }
+    const [thesis, totalApproved] = await Promise.all([
+      prisma.thesis.findFirst({
+        where: {
+          id: thesisId,
+          status: 'APPROVED'
+        },
+        include: {
+          department: { include: { faculty: true } },
+          submitter: true,
+          files: {
+            orderBy: { sequenceOrder: 'asc' }
+          }
         }
-      }
-    });
+      }),
+      prisma.thesis.count({
+        where: { status: 'APPROVED' }
+      })
+    ]);
 
     if (!thesis) {
       return res.status(404).render('error', {
@@ -171,6 +176,12 @@ export const show = async (req, res, next) => {
     const formatted = formatThesis(thesis);
     const render =
       typeof res.renderWithLayout === 'function' ? res.renderWithLayout.bind(res) : res.render.bind(res);
+
+    if (res.locals.publicStats) {
+      res.locals.publicStats.totalTheses = totalApproved;
+    } else {
+      res.locals.publicStats = { totalTheses: totalApproved };
+    }
 
     return render('public/thesis/show', {
       title: formatted.title,

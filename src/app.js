@@ -61,6 +61,11 @@ app.use((req, res, next) => {
   if (typeof res.locals.pendingReviewCount !== 'number') {
     res.locals.pendingReviewCount = 0;
   }
+  if (!res.locals.publicStats) {
+    res.locals.publicStats = {
+      totalTheses: 0
+    };
+  }
   if (req.session) {
     delete req.session.flash;
   }
@@ -77,17 +82,6 @@ app.use('/', studentRoutes);
 app.use('/', uploadRoutes);
 app.use('/', dashboardRoutes);
 app.use('/', publicRoutes);
-
-// Placeholder route
-app.get('/', (req, res, next) => {
-  if (typeof res.renderWithLayout !== 'function') {
-    return next(new Error('Layout middleware not initialized'));
-  }
-
-  return res.renderWithLayout('public/index', {
-    title: 'Thesis Repository System'
-  });
-});
 
 // Health check route
 app.get('/health', (req, res) => {

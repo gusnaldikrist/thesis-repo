@@ -1,70 +1,201 @@
-<section class="space-y-12">
-  <div class="rounded-3xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-8 py-16 text-white shadow-xl">
-    <div class="mx-auto flex max-w-3xl flex-col items-start gap-6">
-      <p class="text-sm font-semibold uppercase tracking-[0.3em] text-white/80">University Thesis Repository</p>
-      <h1 class="text-4xl font-bold leading-tight sm:text-5xl">
-        Discover, manage, and publish scholarly works with confidence.
-      </h1>
-      <p class="text-lg text-white/90">
-        A centralized platform that streamlines submissions, approvals, and access to academic theses across faculties and
-        departments.
-      </p>
-      <div class="flex flex-wrap gap-3">
-        <a
-          href="/browse"
-          class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-indigo-600 shadow transition hover:-translate-y-0.5 hover:bg-white/90"
-        >
-          Browse Theses
-        </a>
-        <a
-          href="/login"
-          class="inline-flex items-center gap-2 rounded-full border border-white/70 px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white/10"
-        >
-          Sign In
-        </a>
+<% const quickStats = stats || {}; %>
+<section class="space-y-16">
+  <div class="overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 px-8 py-16 text-white shadow-xl">
+    <div class="mx-auto flex max-w-3xl flex-col gap-8">
+      <div class="space-y-4">
+        <p class="text-sm font-semibold uppercase tracking-[0.35em] text-white/70">University Thesis Repository</p>
+        <h1 class="text-4xl font-bold leading-tight sm:text-5xl">Discover groundbreaking research across every faculty.</h1>
+        <p class="text-lg text-white/80">
+          Explore approved theses, monitor trending research, and dive into scholarly works through a modern discovery experience.
+        </p>
       </div>
+      <form action="/search" method="get" class="relative">
+        <label for="homepage-search" class="sr-only">Search theses by title, abstract, or keywords</label>
+        <input
+          id="homepage-search"
+          type="search"
+          name="q"
+          placeholder="Search theses by title, abstract, or keywords..."
+          class="w-full rounded-2xl border border-white/40 bg-white/10 py-4 pl-14 pr-4 text-base text-white placeholder:text-white/70 backdrop-blur transition focus:border-white focus:bg-white/20 focus:outline-none"
+        />
+        <span class="pointer-events-none absolute left-6 top-1/2 -translate-y-1/2 text-white/70">
+          <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
+        </span>
+        <button
+          type="submit"
+          class="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-indigo-600 shadow-md transition hover:-translate-y-1 hover:bg-slate-50"
+        >
+          <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+          Search
+        </button>
+      </form>
+      <dl class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl bg-white/10 p-4 text-sm shadow-inner">
+          <dt class="text-white/70">Total Theses</dt>
+          <dd class="mt-1 text-2xl font-semibold"><%= quickStats.totalThesesLabel || '0' %></dd>
+        </div>
+        <div class="rounded-2xl bg-white/10 p-4 text-sm shadow-inner">
+          <dt class="text-white/70">Total Downloads</dt>
+          <dd class="mt-1 text-2xl font-semibold"><%= quickStats.totalDownloadsLabel || '0' %></dd>
+        </div>
+        <div class="rounded-2xl bg-white/10 p-4 text-sm shadow-inner">
+          <dt class="text-white/70">Faculties</dt>
+          <dd class="mt-1 text-2xl font-semibold"><%= quickStats.facultyCountLabel || '0' %></dd>
+        </div>
+      </dl>
     </div>
   </div>
 
-  <div class="grid gap-8 md:grid-cols-3">
-    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-      <div class="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-6 w-6">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6l4 2" />
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.5"
-            d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
+  <% if (offline) { %>
+    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-700">
+      <p class="font-medium">Offline mode</p>
+      <p class="mt-1 text-sm">Live statistics are unavailable because the database client is not installed in this environment.</p>
+    </div>
+  <% } %>
+
+  <section class="grid gap-12 lg:grid-cols-2">
+    <div class="space-y-6">
+      <div class="flex items-center justify-between gap-4">
+        <h2 class="text-2xl font-semibold text-slate-900">Browse by Faculty</h2>
+        <a href="/browse/faculties" class="text-sm font-medium text-indigo-600 transition hover:text-indigo-700">View all</a>
       </div>
-      <h2 class="mt-6 text-xl font-semibold text-slate-900">Streamlined Workflow</h2>
-      <p class="mt-3 text-sm text-slate-600">
-        Coordinate submissions, reviews, and publication decisions in a single interface optimized for academic workflows.
-      </p>
-    </article>
-    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-      <div class="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-        </svg>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <% if (faculties && faculties.length) { %>
+          <% faculties.slice(0, 6).forEach((faculty) => { %>
+            <a
+              href="<%= faculty.href %>"
+              class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg"
+            >
+              <div class="absolute -top-10 right-0 h-24 w-24 rounded-full bg-indigo-100 opacity-40 blur-2xl"></div>
+              <p class="text-sm font-semibold text-indigo-600"><%= faculty.code || 'Faculty' %></p>
+              <h3 class="mt-2 text-lg font-semibold text-slate-900"><%= faculty.name %></h3>
+              <p class="mt-3 text-sm text-slate-500">
+                <%= faculty.thesisCountLabel %> theses · <%= faculty.departmentCount %> departments
+              </p>
+              <span class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600">
+                Explore
+                <i data-lucide="arrow-up-right" class="h-4 w-4" aria-hidden="true"></i>
+              </span>
+            </a>
+          <% }) %>
+        <% } else { %>
+          <div class="col-span-full rounded-2xl border border-dashed border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+            Faculty data will appear once theses are published.
+          </div>
+        <% } %>
       </div>
-      <h2 class="mt-6 text-xl font-semibold text-slate-900">Quality Assurance</h2>
-      <p class="mt-3 text-sm text-slate-600">
-        Assign advisors and examiners, track feedback, and ensure published theses meet institutional standards.
-      </p>
-    </article>
-    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-      <div class="flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 text-sky-600">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 5.25h16.5m-16.5 4.5h16.5m-16.5 4.5H12m-8.25 4.5H12" />
-        </svg>
+    </div>
+    <div class="space-y-6">
+      <div class="flex items-center justify-between gap-4">
+        <h2 class="text-2xl font-semibold text-slate-900">Browse by Year</h2>
+        <a href="/browse/years" class="text-sm font-medium text-indigo-600 transition hover:text-indigo-700">Full timeline</a>
       </div>
-      <h2 class="mt-6 text-xl font-semibold text-slate-900">Powerful Discovery</h2>
-      <p class="mt-3 text-sm text-slate-600">
-        Advanced filtering, statistics, and engagement tracking help surface impactful research from every faculty.
-      </p>
-    </article>
-  </div>
+      <ol class="relative space-y-4 border-l border-slate-200 pl-6">
+        <% if (browseYears && browseYears.length) { %>
+          <% browseYears.forEach((yearItem, index) => { %>
+            <li class="relative">
+              <span class="absolute -left-3 top-1.5 inline-flex h-2.5 w-2.5 rounded-full bg-indigo-500"></span>
+              <div class="flex items-center justify-between gap-4 rounded-xl bg-white p-4 shadow-sm">
+                <p class="text-lg font-semibold text-slate-900"><%= yearItem.year %></p>
+                <p class="text-sm font-medium text-slate-500"><%= yearItem.thesisCountLabel %> theses</p>
+              </div>
+            </li>
+          <% }) %>
+        <% } else { %>
+          <li class="text-sm text-slate-500">Graduation year statistics will appear as submissions are approved.</li>
+        <% } %>
+      </ol>
+      <a
+        href="/browse/advisors"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 transition hover:text-indigo-700"
+      >
+        Browse by Advisor
+        <i data-lucide="user-search" class="h-4 w-4" aria-hidden="true"></i>
+      </a>
+    </div>
+  </section>
+
+  <section class="space-y-10">
+    <div class="flex items-center justify-between gap-4">
+      <h2 class="text-2xl font-semibold text-slate-900">Recent Additions</h2>
+      <a href="/browse/recent" class="text-sm font-medium text-indigo-600 transition hover:text-indigo-700">View more</a>
+    </div>
+    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <% if (recentTheses && recentTheses.length) { %>
+        <% recentTheses.forEach((thesis) => { %>
+          <article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg">
+            <div class="relative h-44 w-full overflow-hidden bg-slate-100">
+              <img src="<%= thesis.coverImage %>" alt="<%= thesis.title %> cover" class="h-full w-full object-cover" />
+            </div>
+            <div class="flex flex-1 flex-col gap-4 p-6">
+              <div class="space-y-2">
+                <p class="text-xs font-semibold uppercase tracking-wide text-indigo-500">Published <%= thesis.year %></p>
+                <h3 class="text-lg font-semibold text-slate-900 line-clamp-2"><%= thesis.title %></h3>
+                <p class="text-sm text-slate-500">by <%= thesis.author %></p>
+              </div>
+              <div class="mt-auto flex items-center justify-between text-sm text-slate-500">
+                <span class="inline-flex items-center gap-1">
+                  <i data-lucide="eye" class="h-4 w-4 text-indigo-500" aria-hidden="true"></i>
+                  <%= thesis.viewCountLabel %>
+                </span>
+                <a
+                  href="<%= thesis.detailUrl %>"
+                  class="inline-flex items-center gap-2 font-semibold text-indigo-600 transition group-hover:text-indigo-700"
+                >
+                  View Details
+                  <i data-lucide="arrow-up-right" class="h-4 w-4" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      <% } else { %>
+        <div class="col-span-full rounded-3xl border border-dashed border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+          Newly approved theses will appear here once available.
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="space-y-10">
+    <div class="flex items-center justify-between gap-4">
+      <h2 class="text-2xl font-semibold text-slate-900">Most Viewed</h2>
+      <a href="/browse/popular" class="text-sm font-medium text-indigo-600 transition hover:text-indigo-700">See all</a>
+    </div>
+    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <% if (mostViewedTheses && mostViewedTheses.length) { %>
+        <% mostViewedTheses.forEach((thesis) => { %>
+          <article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg">
+            <div class="relative h-44 w-full overflow-hidden bg-slate-100">
+              <img src="<%= thesis.coverImage %>" alt="<%= thesis.title %> cover" class="h-full w-full object-cover" />
+            </div>
+            <div class="flex flex-1 flex-col gap-4 p-6">
+              <div class="space-y-2">
+                <p class="text-xs font-semibold uppercase tracking-wide text-indigo-500">Views</p>
+                <h3 class="text-lg font-semibold text-slate-900 line-clamp-2"><%= thesis.title %></h3>
+                <p class="text-sm text-slate-500">by <%= thesis.author %></p>
+              </div>
+              <div class="mt-auto flex items-center justify-between text-sm text-slate-500">
+                <span class="inline-flex items-center gap-1">
+                  <i data-lucide="flame" class="h-4 w-4 text-orange-500" aria-hidden="true"></i>
+                  <%= thesis.viewCountLabel %> views
+                </span>
+                <a
+                  href="<%= thesis.detailUrl %>"
+                  class="inline-flex items-center gap-2 font-semibold text-indigo-600 transition group-hover:text-indigo-700"
+                >
+                  View Details
+                  <i data-lucide="arrow-up-right" class="h-4 w-4" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      <% } else { %>
+        <div class="col-span-full rounded-3xl border border-dashed border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+          Engagement insights will appear here once theses accumulate views.
+        </div>
+      <% } %>
+    </div>
+  </section>
 </section>
