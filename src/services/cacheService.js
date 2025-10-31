@@ -95,16 +95,19 @@ const getRedisClient = async () => {
 export const getCache = async (key) => {
   if (!key) return null;
 
-  try {
-    const client = await getRedisClient();
-    if (client) {
-      const value = await client.get(key);
-      if (value) {
-        return JSON.parse(value);
+  // Skip Redis if REDIS_URL not set
+  if (process.env.REDIS_URL) {
+    try {
+      const client = await getRedisClient();
+      if (client) {
+        const value = await client.get(key);
+        if (value) {
+          return JSON.parse(value);
+        }
       }
+    } catch (error) {
+      logger.warn?.('Failed to read from Redis cache', { message: error?.message });
     }
-  } catch (error) {
-    logger.warn?.('Failed to read from Redis cache', { message: error?.message });
   }
 
   const entry = memoryStore.get(key);
@@ -125,13 +128,16 @@ export const setCache = async (key, value, ttlSeconds = DEFAULT_TTL_SECONDS) => 
 
   memoryStore.set(key, createMemoryEntry(value, ttl));
 
-  try {
-    const client = await getRedisClient();
-    if (client) {
-      await client.setEx(key, ttl, JSON.stringify(value));
+  // Skip Redis if REDIS_URL not set
+  if (process.env.REDIS_URL) {
+    try {
+      const client = await getRedisClient();
+      if (client) {
+        await client.setEx(key, ttl, JSON.stringify(value));
+      }
+    } catch (error) {
+      logger.warn?.('Failed to write to Redis cache', { message: error?.message });
     }
-  } catch (error) {
-    logger.warn?.('Failed to write to Redis cache', { message: error?.message });
   }
 };
 

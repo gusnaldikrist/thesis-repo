@@ -276,11 +276,14 @@ const buildDepartmentResult = (thesis) => {
 };
 
 export const index = async (req, res, next) => {
+  console.log('🏠 Homepage accessed');
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
   const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
   const cacheKey = buildCacheKey('public', 'home', locale);
+  console.log('🔑 Cache key:', cacheKey);
 
   try {
+    console.log('📊 Fetching data from database...');
     const cachedPayload = await getRemoteCache(cacheKey);
     if (cachedPayload) {
       if (res.locals.publicStats) {
@@ -324,13 +327,13 @@ export const index = async (req, res, next) => {
         }
       }),
       prisma.thesis.groupBy({
-        by: ['departmentId'],
-        where: {
-          status: 'APPROVED',
-          departmentId: { not: null }
-        },
-        _count: { _all: true }
-      }),
+  by: ['departmentId'],
+  where: {
+    status: 'APPROVED'
+    // HAPUS: departmentId: { not: null }
+  },
+  _count: { _all: true }
+}),
       prisma.thesis.findMany({
         where: { status: 'APPROVED' },
         include: {
@@ -379,17 +382,17 @@ export const index = async (req, res, next) => {
         take: 6
       }),
       prisma.thesis.groupBy({
-        by: ['graduationYear'],
-        where: {
-          status: 'APPROVED',
-          graduationYear: { not: null }
-        },
-        _count: { _all: true },
-        orderBy: {
-          graduationYear: 'desc'
-        },
-        take: 6
-      })
+  by: ['graduationYear'],
+  where: {
+    status: 'APPROVED'
+    // HAPUS: graduationYear: { not: null }
+  },
+  _count: { _all: true },
+  orderBy: {
+    graduationYear: 'desc'
+  },
+  take: 6
+})
     ]);
 
     const departmentCountMap = mapDepartmentCounts(departmentGroups);
@@ -415,7 +418,9 @@ export const index = async (req, res, next) => {
       faculties,
       browseYears,
       recentTheses,
-      mostViewedTheses
+      mostViewedTheses,
+      offline: false,
+      meta: {}
     };
 
     if (res.locals.publicStats) {
@@ -700,6 +705,8 @@ export const departmentDetail = async (req, res, next) => {
   const selectedYear = parseYearFilter(req.query.year);
   const sort = normalizeSort(req.query.sort);
   const PAGE_SIZE = 12;
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const cacheKey = buildCacheKey('public', 'department', departmentId, locale, selectedYear ?? 'all', sort, initialPage);
 
   const buildOrderBy = () => {
     if (sort === 'title_asc') {

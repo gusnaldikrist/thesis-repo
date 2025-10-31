@@ -53,14 +53,7 @@ if (helmet) {
     frameAncestors: ["'none'"],
     imgSrc: ["'self'", 'data:', 'https:'],
     objectSrc: ["'none'"],
-    scriptSrc: [
-      "'self'",
-      "'unsafe-inline'",
-      'https://cdn.tailwindcss.com',
-      'https://cdnjs.cloudflare.com',
-      'https://cdn.jsdelivr.net',
-      'https://unpkg.com'
-    ],
+    scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdn.tailwindcss.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net", "https://unpkg.com"],
     styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdn.jsdelivr.net', 'https://unpkg.com'],
     workerSrc: ["'self'", 'blob:', 'https://cdnjs.cloudflare.com']
   };
