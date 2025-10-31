@@ -3,6 +3,7 @@ import { requireAdmin } from '../middleware/role.js';
 import adminContext from '../middleware/adminContext.js';
 import { dashboard } from '../controllers/adminController.js';
 import { index as thesisIndex } from '../controllers/adminThesisController.js';
+import { index as settingsIndex } from '../controllers/settingsController.js';
 import {
   index as facultyIndex,
   create as facultyCreate,
@@ -57,6 +58,7 @@ router.use('/admin', requireAdmin, adminContext);
 
 router.get('/admin/dashboard', dashboard);
 router.get('/admin/theses', thesisIndex);
+router.get('/admin/settings', settingsIndex);
 router.get('/admin/faculties', facultyIndex);
 router.get('/admin/faculties/create', facultyCreate);
 router.post('/admin/faculties', facultyStore);
