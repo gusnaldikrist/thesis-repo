@@ -53,8 +53,9 @@
         <% faculties.forEach((faculty) => { %>
           <% const departmentTokens = JSON.stringify((faculty.departments || []).map((department) => [department.name, department.nameEn, department.code])); %>
           <div
-            x-data="{ open: true }"
-            x-show="search.trim() === '' || <%- departmentTokens %>.some(tokens => tokens.some(value => value && value.toLowerCase().includes(search.toLowerCase())))"
+            x-data="{ open: true, tokens: JSON.parse($el.dataset.tokens || '[]') }"
+            data-tokens="<%= departmentTokens %>"
+            x-show="search.trim() === '' || tokens.some(group => group.some(value => value && value.toLowerCase().includes(search.toLowerCase())))"
             x-cloak
           >
             <button

@@ -69,6 +69,10 @@
     </div>
   </div>
 
+  <script type="application/json" id="dashboard-chart-data">
+    <%- JSON.stringify(chart) %>
+  </script>
+
   <div class="grid gap-6 xl:grid-cols-2">
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <div class="flex items-center justify-between">
@@ -176,23 +180,37 @@
   integrity="sha384-JHtF+xr3aMc2SGIN1qfNFrAtoMDPrensUxh7cYIowSeU6gslZAmkJikzcL3PItMy"
   crossorigin="anonymous"
 ></script>
-<script>
-  (() => {
-    const ctx = document.getElementById('thesis-status-chart');
-    if (ctx && window.Chart) {
-      new window.Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: <%- JSON.stringify(chart.labels) %>,
-          datasets: [
-            {
-              label: 'Theses',
-              data: <%- JSON.stringify(chart.values) %>,
-              backgroundColor: ['#CBD5F5', '#FCA5A5', '#86EFAC', '#FCD34D'],
-              borderRadius: 12,
-              borderSkipped: false
-            }
-          ]
+  <script>
+    (() => {
+      const chartSource = document.getElementById('dashboard-chart-data');
+      let chartConfig = null;
+
+      if (chartSource) {
+        try {
+          chartConfig = JSON.parse(chartSource.textContent || 'null');
+        } catch (error) {
+          console.error('Failed to parse dashboard chart data', error);
+        }
+      }
+
+      const chartLabels = Array.isArray(chartConfig && chartConfig.labels) ? chartConfig.labels : [];
+      const chartValues = Array.isArray(chartConfig && chartConfig.values) ? chartConfig.values : [];
+
+      const ctx = document.getElementById('thesis-status-chart');
+      if (ctx && window.Chart) {
+        new window.Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: chartLabels,
+            datasets: [
+              {
+                label: 'Theses',
+                data: chartValues,
+                backgroundColor: ['#CBD5F5', '#FCA5A5', '#86EFAC', '#FCD34D'],
+                borderRadius: 12,
+                borderSkipped: false
+              }
+            ]
         },
         options: {
           responsive: true,
