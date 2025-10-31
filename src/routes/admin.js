@@ -2,7 +2,12 @@ import { Router } from '../utils/http.js';
 import { requireAdmin } from '../middleware/role.js';
 import adminContext from '../middleware/adminContext.js';
 import { dashboard } from '../controllers/adminController.js';
-import { index as thesisIndex } from '../controllers/adminThesisController.js';
+import {
+  index as thesisIndex,
+  create as thesisCreate,
+  store as thesisStore,
+  files as thesisFiles
+} from '../controllers/adminThesisController.js';
 import { index as settingsIndex } from '../controllers/settingsController.js';
 import {
   index as facultyIndex,
@@ -57,6 +62,9 @@ const router = Router();
 router.use('/admin', requireAdmin, adminContext);
 
 router.get('/admin/dashboard', dashboard);
+router.get('/admin/theses/create', thesisCreate);
+router.post('/admin/theses', thesisStore);
+router.get('/admin/theses/:id/files', thesisFiles);
 router.get('/admin/theses', thesisIndex);
 router.get('/admin/settings', settingsIndex);
 router.get('/admin/faculties', facultyIndex);

@@ -65,6 +65,9 @@ X-CSRF-Token: <token>
 | `POST /admin/review/:id/reject` | Rejects a thesis permanently. Body: `{ "notes": "..." }`. | Admin |
 | `POST /admin/review/:thesisId/files/:fileId/embargo` | Updates embargo settings for a file. Body: `{ accessLevel, embargoUntil?, embargoReason? }`. | Admin |
 | `GET /admin/review/:thesisId/download/:fileId` | Streams a thesis file for review (counts as download). | Admin |
+| `GET /admin/theses/create` | Render form to create a new thesis on behalf of a student. | Admin |
+| `POST /admin/theses` | Persist the thesis metadata submitted from the admin form. | Admin |
+| `GET /admin/theses/:id/files` | Manage (upload/replace/delete) thesis files from the admin dashboard. | Admin |
 
 ### Embargo Management
 

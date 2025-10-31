@@ -1,0 +1,237 @@
+<section class="space-y-8">
+  <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold text-slate-900">Add New Thesis</h1>
+        <p class="mt-1 text-sm text-slate-600">
+          Create a thesis record on behalf of a student and populate the essential metadata. After saving, you can upload
+          the required PDF documents directly from the file management view.
+        </p>
+      </div>
+      <a
+        href="/admin/theses"
+        class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-500 transition hover:border-indigo-200 hover:text-indigo-600"
+      >
+        <i data-lucide="arrow-left" class="h-4 w-4"></i>
+        Back to listing
+      </a>
+    </div>
+  </div>
+
+  <% if (Object.keys(validationErrors || {}).length) { %>
+    <div class="rounded-2xl border border-rose-200 bg-rose-50 px-6 py-4 text-sm text-rose-700 shadow-sm">
+      <div class="flex items-start gap-3">
+        <i data-lucide="x-circle" class="mt-0.5 h-4 w-4"></i>
+        <div>
+          <p class="font-semibold">Please correct the highlighted fields below.</p>
+          <ul class="mt-2 list-disc space-y-1 pl-5 text-xs">
+            <% Object.entries(validationErrors).forEach(([key, message]) => { %>
+              <li><%= message %></li>
+            <% }) %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <form method="POST" action="/admin/theses" class="space-y-8">
+    <%- include('../../partials/csrf') %>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">Thesis Details</h2>
+        <div class="mt-4 space-y-4 text-sm">
+          <div>
+            <label for="title" class="mb-1 block font-medium text-slate-700">Title (ID)</label>
+            <input
+              id="title"
+              name="title"
+              value="<%= formData.title %>"
+              required
+              class="w-full rounded-lg border <%= validationErrors.title ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:outline-none focus:ring"
+              placeholder="Judul skripsi dalam Bahasa Indonesia"
+            />
+          </div>
+          <div>
+            <label for="titleEn" class="mb-1 block font-medium text-slate-700">Title (EN)</label>
+            <input
+              id="titleEn"
+              name="titleEn"
+              value="<%= formData.titleEn %>"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-200 focus:outline-none"
+              placeholder="Optional translated title"
+            />
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="authorName" class="mb-1 block font-medium text-slate-700">Author name</label>
+              <input
+                id="authorName"
+                name="authorName"
+                value="<%= formData.authorName %>"
+                required
+                class="w-full rounded-lg border <%= validationErrors.authorName ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:outline-none focus:ring"
+                placeholder="Nama mahasiswa"
+              />
+            </div>
+            <div>
+              <label for="studentId" class="mb-1 block font-medium text-slate-700">Student ID / NIM</label>
+              <input
+                id="studentId"
+                name="studentId"
+                value="<%= formData.studentId %>"
+                required
+                class="w-full rounded-lg border <%= validationErrors.studentId ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:outline-none focus:ring"
+                placeholder="190234567"
+              />
+            </div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="departmentId" class="mb-1 block font-medium text-slate-700">Department</label>
+              <select
+                id="departmentId"
+                name="departmentId"
+                class="w-full rounded-lg border <%= validationErrors.departmentId ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:outline-none focus:ring"
+                required
+              >
+                <option value="">Select department</option>
+                <% faculties.forEach((faculty) => { %>
+                  <optgroup label="<%= faculty.name %>">
+                    <% faculty.departments.forEach((department) => { %>
+                      <option value="<%= department.id %>" <%= formData.departmentId === department.id ? 'selected' : '' %>>
+                        <%= department.name %>
+                      </option>
+                    <% }) %>
+                  </optgroup>
+                <% }) %>
+              </select>
+            </div>
+            <div>
+              <label for="submitterId" class="mb-1 block font-medium text-slate-700">Student account</label>
+              <select
+                id="submitterId"
+                name="submitterId"
+                class="w-full rounded-lg border <%= validationErrors.submitterId ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:outline-none focus:ring"
+                required
+              >
+                <option value="">Select student account</option>
+                <% students.forEach((student) => { %>
+                  <option value="<%= student.id %>" <%= formData.submitterId === student.id ? 'selected' : '' %>>
+                    <%= student.name || student.username %> (<%= student.username %>)
+                  </option>
+                <% }) %>
+              </select>
+              <p class="mt-1 text-xs text-slate-500">
+                Need to create a student account first? Go to
+                <a href="/admin/users" class="font-semibold text-indigo-600 underline decoration-dotted">User Management</a>.
+              </p>
+            </div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="status" class="mb-1 block font-medium text-slate-700">Initial status</label>
+              <select
+                id="status"
+                name="status"
+                class="w-full rounded-lg border <%= validationErrors.status ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:outline-none focus:ring"
+              >
+                <% statuses.forEach((status) => { %>
+                  <option value="<%= status.value %>" <%= formData.status === status.value ? 'selected' : '' %>>
+                    <%= status.label %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+            <div>
+              <label for="graduationYear" class="mb-1 block font-medium text-slate-700">Graduation year</label>
+              <input
+                id="graduationYear"
+                name="graduationYear"
+                type="number"
+                min="1900"
+                max="2100"
+                value="<%= formData.graduationYear %>"
+                class="w-full rounded-lg border <%= validationErrors.graduationYear ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:outline-none focus:ring"
+                placeholder="e.g. 2025"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">Optional Metadata</h2>
+        <div class="mt-4 space-y-4 text-sm">
+          <div>
+            <label for="abstractId" class="mb-1 block font-medium text-slate-700">Abstract (ID)</label>
+            <textarea
+              id="abstractId"
+              name="abstractId"
+              rows="3"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-200 focus:outline-none"
+              placeholder="Abstrak Bahasa Indonesia"
+            ><%= formData.abstractId %></textarea>
+          </div>
+          <div>
+            <label for="abstractEn" class="mb-1 block font-medium text-slate-700">Abstract (EN)</label>
+            <textarea
+              id="abstractEn"
+              name="abstractEn"
+              rows="3"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-200 focus:outline-none"
+              placeholder="English abstract"
+            ><%= formData.abstractEn %></textarea>
+          </div>
+          <div>
+            <label for="keywords" class="mb-1 block font-medium text-slate-700">Keywords (ID)</label>
+            <input
+              id="keywords"
+              name="keywords"
+              value="<%= formData.keywords %>"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-200 focus:outline-none"
+              placeholder="Pisahkan dengan koma"
+            />
+          </div>
+          <div>
+            <label for="keywordsEn" class="mb-1 block font-medium text-slate-700">Keywords (EN)</label>
+            <input
+              id="keywordsEn"
+              name="keywordsEn"
+              value="<%= formData.keywordsEn %>"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-200 focus:outline-none"
+              placeholder="Comma separated keywords"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-slate-900">Next steps</h2>
+          <p class="mt-1 text-sm text-slate-600">
+            After saving, you'll be redirected to the file manager for this thesis to upload the required PDF documents.
+            Uploading is available for both administrators and the assigned student.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          >
+            <i data-lucide="save" class="h-4 w-4"></i>
+            Save &amp; manage files
+          </button>
+          <a
+            href="/admin/theses"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-200"
+          >
+            Cancel
+          </a>
+        </div>
+      </div>
+    </div>
+  </form>
+</section>

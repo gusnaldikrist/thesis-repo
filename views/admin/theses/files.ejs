@@ -1,0 +1,331 @@
+<section class="space-y-8" x-data="manageThesisFiles('<%= thesis.id %>')" x-init="init()">
+  <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold text-slate-900">Manage Thesis Files</h1>
+        <p class="mt-1 text-sm text-slate-600">
+          Upload or replace the PDF documents associated with this thesis. Required documents must be present before
+          the thesis can be considered complete.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+        <a
+          href="/admin/theses"
+          class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 font-semibold transition hover:border-indigo-200 hover:text-indigo-600"
+        >
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+          Back to listing
+        </a>
+        <a
+          href="/admin/review/<%= thesis.id %>"
+          class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 font-semibold transition hover:border-indigo-200 hover:text-indigo-600"
+        >
+          <i data-lucide="search" class="h-4 w-4"></i>
+          Open review page
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-3">
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
+      <h2 class="text-lg font-semibold text-slate-900">Thesis summary</h2>
+      <dl class="mt-4 grid gap-4 text-sm text-slate-600 sm:grid-cols-2">
+        <div class="flex flex-col rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+          <dt class="text-xs uppercase tracking-wide text-slate-500">Title</dt>
+          <dd class="mt-1 font-semibold text-slate-900"><%= thesis.title %></dd>
+        </div>
+        <div class="flex flex-col rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+          <dt class="text-xs uppercase tracking-wide text-slate-500">Status</dt>
+          <dd class="mt-1 inline-flex items-center gap-2 text-sm font-semibold">
+            <span class="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-slate-600"><%= thesis.statusLabel %></span>
+          </dd>
+        </div>
+        <div class="flex flex-col rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+          <dt class="text-xs uppercase tracking-wide text-slate-500">Author</dt>
+          <dd class="mt-1 font-semibold text-slate-900"><%= thesis.authorName %></dd>
+          <dd class="text-xs text-slate-500">NIM: <%= thesis.studentId %></dd>
+        </div>
+        <div class="flex flex-col rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+          <dt class="text-xs uppercase tracking-wide text-slate-500">Department &amp; faculty</dt>
+          <dd class="mt-1 font-semibold text-slate-900"><%= thesis.department %></dd>
+          <dd class="text-xs text-slate-500"><%= thesis.faculty %></dd>
+        </div>
+        <div class="flex flex-col rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+          <dt class="text-xs uppercase tracking-wide text-slate-500">Submitter account</dt>
+          <dd class="mt-1 font-semibold text-slate-900"><%= thesis.submitter %></dd>
+          <% if (thesis.submitterEmail) { %>
+            <dd class="text-xs text-slate-500"><%= thesis.submitterEmail %></dd>
+          <% } %>
+        </div>
+      </dl>
+    </div>
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">Upload guidelines</h2>
+      <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
+        <li>PDF only. Maximum file size varies per document and is shown below.</li>
+        <li>Uploading a new file replaces the previous version automatically.</li>
+        <li>Use the delete action to remove an uploaded file if necessary.</li>
+        <li>Students can also manage their files from the student portal.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="space-y-4" data-feedback></div>
+
+  <div class="grid gap-6 lg:grid-cols-2" id="file-manager-grid">
+    <% fileDefinitions.forEach((definition) => { %>
+      <div
+        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+        data-file-card
+        data-file-type="<%= definition.type %>"
+        data-max-size="<%= definition.maxSize %>"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-semibold text-slate-900"><%= definition.label %></h3>
+            <p class="text-xs text-slate-500">
+              <%= definition.required ? 'Required document' : 'Optional document' %> • Max size:
+              <%= (definition.maxSize / (1024 * 1024)).toFixed(0) %>MB
+            </p>
+          </div>
+          <span
+            class="rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wide <%= definition.required ? 'border border-rose-400/40 bg-rose-500/20 text-rose-600' : 'border border-slate-200 bg-slate-100 text-slate-500' %>"
+          >
+            <%= definition.type %>
+          </span>
+        </div>
+
+        <div class="mt-4 space-y-3 text-sm text-slate-600">
+          <div data-file-empty <%= definition.current ? 'hidden' : '' %>>
+            <p class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-center text-xs text-slate-500">
+              No file uploaded yet.
+            </p>
+          </div>
+
+          <div data-file-info <%= definition.current ? '' : 'hidden' %> class="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+            <p class="font-medium text-slate-800" data-file-name>
+              <%= definition.current ? (definition.current.originalFilename || definition.current.filename) : '' %>
+            </p>
+            <p class="text-xs text-slate-500">
+              Size: <span data-file-size><%= definition.current ? (definition.current.fileSize / (1024 * 1024)).toFixed(2) + ' MB' : '—' %></span>
+            </p>
+            <p class="text-xs text-slate-500">
+              Updated: <span data-file-updated><%= definition.current ? new Date(definition.current.updatedAt).toLocaleString('id-ID') : '—' %></span>
+            </p>
+          </div>
+
+          <form
+            class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm"
+            data-upload-form
+            data-file-type="<%= definition.type %>"
+          >
+            <input type="hidden" name="fileType" value="<%= definition.type %>" />
+            <input type="hidden" name="thesisId" value="<%= thesis.id %>" />
+            <label class="block text-xs font-medium text-slate-600">Upload PDF</label>
+            <input
+              type="file"
+              name="file"
+              accept="application/pdf"
+              class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:ring-indigo-200 focus:outline-none"
+              required
+            />
+            <button
+              type="submit"
+              class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            >
+              <i data-lucide="upload" class="h-4 w-4"></i>
+              Upload / Replace
+            </button>
+            <p class="text-xs text-slate-500" data-upload-status></p>
+          </form>
+
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 rounded-lg border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-500 transition hover:bg-rose-500/20 focus:outline-none focus:ring-2 focus:ring-rose-300"
+            data-delete-button
+            data-file-type="<%= definition.type %>"
+            data-filename="<%= definition.current ? definition.current.filename : '' %>"
+            <%= definition.current ? '' : 'hidden' %>
+          >
+            <i data-lucide="trash-2" class="h-4 w-4"></i>
+            Remove file
+          </button>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<script>
+  function manageThesisFiles(thesisId) {
+    return {
+      thesisId,
+      init() {
+        this.bindUploadForms();
+        this.bindDeleteButtons();
+      },
+      bindUploadForms() {
+        const forms = document.querySelectorAll('[data-upload-form]');
+        forms.forEach((form) => {
+          form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            await this.handleUpload(form);
+          });
+        });
+      },
+      bindDeleteButtons() {
+        const buttons = document.querySelectorAll('[data-delete-button]');
+        buttons.forEach((button) => {
+          button.addEventListener('click', async () => {
+            await this.handleDelete(button);
+          });
+        });
+      },
+      async handleUpload(form) {
+        const fileInput = form.querySelector('input[type="file"]');
+        if (!fileInput?.files?.length) {
+          this.showFeedback('Please choose a PDF file before uploading.', 'warning');
+          return;
+        }
+
+        const fileType = form.dataset.fileType;
+        const card = form.closest('[data-file-card]');
+        const statusLine = form.querySelector('[data-upload-status]');
+        statusLine.textContent = 'Uploading…';
+
+        const formData = new FormData();
+        formData.append('fileType', fileType);
+        formData.append('thesisId', this.thesisId);
+        formData.append('file', fileInput.files[0]);
+
+        try {
+          const response = await fetch('/upload/thesis-file', {
+            method: 'POST',
+            headers: {
+              'CSRF-Token': window.getCsrfToken?.() || ''
+            },
+            body: formData
+          });
+
+          const result = await response.json();
+          if (!response.ok || !result?.success) {
+            throw new Error(result?.message || 'Upload failed.');
+          }
+
+          this.updateCard(card, result.file || result);
+          fileInput.value = '';
+          statusLine.textContent = '';
+          this.showFeedback('File uploaded successfully.', 'success');
+        } catch (error) {
+          console.error(error);
+          statusLine.textContent = '';
+          this.showFeedback(error.message || 'Failed to upload file.', 'error');
+        }
+      },
+      async handleDelete(button) {
+        const fileType = button.dataset.fileType;
+        const filename = button.dataset.filename;
+        if (!filename) {
+          return;
+        }
+
+        const card = button.closest('[data-file-card]');
+        try {
+          const response = await fetch(`/upload/thesis-file/${encodeURIComponent(filename)}?thesisId=${encodeURIComponent(this.thesisId)}`, {
+            method: 'DELETE',
+            headers: {
+              'CSRF-Token': window.getCsrfToken?.() || ''
+            }
+          });
+          const result = await response.json();
+          if (!response.ok || !result?.success) {
+            throw new Error(result?.message || 'Failed to delete file.');
+          }
+
+          this.clearCard(card);
+          this.showFeedback('File removed successfully.', 'success');
+        } catch (error) {
+          console.error(error);
+          this.showFeedback(error.message || 'Failed to delete file.', 'error');
+        }
+      },
+      updateCard(card, fileData) {
+        const infoBlock = card.querySelector('[data-file-info]');
+        const emptyBlock = card.querySelector('[data-file-empty]');
+        const deleteButton = card.querySelector('[data-delete-button]');
+        const nameSpan = card.querySelector('[data-file-name]');
+        const sizeSpan = card.querySelector('[data-file-size]');
+        const updatedSpan = card.querySelector('[data-file-updated]');
+
+        if (emptyBlock) {
+          emptyBlock.hidden = true;
+        }
+
+        if (infoBlock) {
+          infoBlock.hidden = false;
+          if (nameSpan) {
+            nameSpan.textContent = fileData.originalFilename || fileData.filename || 'Uploaded file';
+          }
+          if (sizeSpan && fileData.fileSize != null) {
+            sizeSpan.textContent = this.formatFileSize(fileData.fileSize);
+          }
+          if (updatedSpan) {
+            updatedSpan.textContent = new Date().toLocaleString('id-ID');
+          }
+        }
+
+        if (deleteButton) {
+          deleteButton.hidden = false;
+          deleteButton.dataset.filename = fileData.filename;
+        }
+      },
+      clearCard(card) {
+        const infoBlock = card.querySelector('[data-file-info]');
+        const emptyBlock = card.querySelector('[data-file-empty]');
+        const deleteButton = card.querySelector('[data-delete-button]');
+
+        if (infoBlock) {
+          infoBlock.hidden = true;
+        }
+        if (emptyBlock) {
+          emptyBlock.hidden = false;
+        }
+        if (deleteButton) {
+          deleteButton.hidden = true;
+          deleteButton.dataset.filename = '';
+        }
+      },
+      formatFileSize(bytes) {
+        if (!bytes) {
+          return '0 MB';
+        }
+        if (bytes < 1024) {
+          return `${bytes} B`;
+        }
+        if (bytes < 1024 * 1024) {
+          return `${(bytes / 1024).toFixed(1)} KB`;
+        }
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      },
+      showFeedback(message, type) {
+        const container = document.querySelector('[data-feedback]');
+        if (!container) {
+          return;
+        }
+        const colors = {
+          success: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600',
+          error: 'border-rose-500/40 bg-rose-500/10 text-rose-600',
+          warning: 'border-amber-500/40 bg-amber-500/10 text-amber-600'
+        };
+        const wrapper = document.createElement('div');
+        wrapper.className = `rounded-xl border px-4 py-3 text-sm ${colors[type] || colors.success}`;
+        wrapper.textContent = message;
+        container.prepend(wrapper);
+        setTimeout(() => {
+          wrapper.remove();
+        }, 5000);
+      }
+    };
+  }
+</script>

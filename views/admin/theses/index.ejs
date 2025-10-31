@@ -6,7 +6,14 @@
         Browse submitted theses across all statuses. Use the filters to narrow down by status or keywords.
       </p>
     </div>
-    <div class="flex items-center gap-4">
+    <div class="flex flex-wrap items-center gap-4">
+      <a
+        href="/admin/theses/create"
+        class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/70"
+      >
+        <i data-lucide="plus" class="h-4 w-4"></i>
+        Add thesis
+      </a>
       <div class="rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-3 text-right">
         <p class="text-xs uppercase tracking-wide text-indigo-200/80">Total Theses</p>
         <p class="mt-1 text-3xl font-bold text-indigo-300"><%= totalTheses %></p>
@@ -150,7 +157,14 @@
                 </span>
               </td>
               <td class="px-6 py-4 align-top text-right">
-                <div class="flex justify-end gap-2">
+                <div class="flex flex-wrap justify-end gap-2">
+                  <a
+                    href="/admin/theses/<%= thesis.id %>/files"
+                    class="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:border-indigo-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
+                  >
+                    <i data-lucide="upload" class="h-4 w-4"></i>
+                    Manage files
+                  </a>
                   <a
                     href="/admin/review/<%= thesis.id %>"
                     class="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:border-indigo-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-400/40"

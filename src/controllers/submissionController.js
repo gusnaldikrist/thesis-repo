@@ -599,6 +599,12 @@ export const deleteFile = async (req, res) => {
         return res.status(404).json({ success: false, message: 'Draft not found.' });
       }
       sessionKey = userId;
+      if (thesis.status !== 'DRAFT') {
+        return res.status(423).json({
+          success: false,
+          message: 'Submission is locked because it has already been submitted.'
+        });
+      }
     }
 
     const existing = thesis.files?.find((file) => file.filename === sanitizedFilename);
