@@ -55,16 +55,39 @@
           <div
             x-data="{
               open: true,
-              tokens: JSON.parse($el.dataset.tokens || '[]'),
+              tokens: (() => {
+                try {
+                  return JSON.parse($el.dataset.tokens || '[]');
+                } catch (error) {
+                  console.error('Failed to parse faculty tokens', error);
+                  return [];
+                }
+              })(),
               matches(search) {
                 const normalized = (search || '').toLowerCase().trim();
                 if (!normalized) {
                   return true;
                 }
-                return this.tokens.some((group) =>
-                  Array.isArray(group) &&
-                  group.some((value) => typeof value === 'string' && value.toLowerCase().includes(normalized))
-                );
+                return (Array.isArray(this.tokens) ? this.tokens : [])
+                  .flat()
+                  .some((value) => typeof value === 'string' && value.toLowerCase().includes(normalized));
+              },
+              rowMatches(search, rawValues) {
+                const normalized = (search || '').toLowerCase().trim();
+                if (!normalized) {
+                  return true;
+                }
+                let values = [];
+                if (typeof rawValues === 'string') {
+                  try {
+                    values = JSON.parse(rawValues);
+                  } catch (error) {
+                    console.error('Failed to parse department tokens', error);
+                  }
+                } else if (Array.isArray(rawValues)) {
+                  values = rawValues;
+                }
+                return values.some((value) => typeof value === 'string' && value.toLowerCase().includes(normalized));
               }
             }"
             data-tokens='<%- departmentTokens %>'
@@ -130,7 +153,8 @@
                         <% const searchValues = JSON.stringify([department.name || '', department.nameEn || '', department.code || '']); %>
                         <tr
                           class="transition hover:bg-slate-800/70"
-                          x-show="search.trim() === '' || <%- searchValues %>.some(value => value && value.toLowerCase().includes(search.toLowerCase()))"
+                          x-show="rowMatches(search, $el.dataset.values)"
+                          data-values='<%- searchValues %>'
                           x-cloak
                         >
                           <td class="whitespace-nowrap px-6 py-4">
