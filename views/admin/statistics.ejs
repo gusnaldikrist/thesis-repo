@@ -8,6 +8,10 @@
   const recentEvents = Array.isArray(stats?.recentEvents) ? stats.recentEvents : [];
   const numberFormatter = new Intl.NumberFormat('id-ID');
   const filters = typeof locals.filters === 'object' ? locals.filters : {};
+  const hasTimelineData =
+    (timeline.views || []).some((value) => Number(value) > 0) || (timeline.downloads || []).some((value) => Number(value) > 0);
+  const hasFacultyData = facultyDistribution.some((item) => Number(item?.thesisCount) > 0);
+  const hasYearData = yearDistribution.some((item) => Number(item?.thesisCount) > 0);
 %>
 <section class="space-y-10">
   <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -100,7 +104,14 @@
           </div>
         </div>
         <div class="mt-6 h-72">
-          <canvas id="stats-timeline-chart"></canvas>
+          <% if (hasTimelineData) { %>
+            <canvas id="stats-timeline-chart"></canvas>
+          <% } else { %>
+            <div class="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">
+              <i data-lucide="chart-no-axes-combined" class="mb-2 h-6 w-6 text-slate-400"></i>
+              <p>No view or download activity recorded for the selected period.</p>
+            </div>
+          <% } %>
         </div>
       </div>
     </div>
@@ -111,7 +122,14 @@
           <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Top faculties</span>
         </div>
         <div class="mt-6 h-60">
-          <canvas id="stats-faculty-chart"></canvas>
+          <% if (hasFacultyData) { %>
+            <canvas id="stats-faculty-chart"></canvas>
+          <% } else { %>
+            <div class="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">
+              <i data-lucide="building-2" class="mb-2 h-6 w-6 text-slate-400"></i>
+              <p>No approved theses per faculty yet.</p>
+            </div>
+          <% } %>
         </div>
       </div>
       <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -120,7 +138,14 @@
           <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Last 5 years</span>
         </div>
         <div class="mt-6 h-60">
-          <canvas id="stats-year-chart"></canvas>
+          <% if (hasYearData) { %>
+            <canvas id="stats-year-chart"></canvas>
+          <% } else { %>
+            <div class="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">
+              <i data-lucide="calendar" class="mb-2 h-6 w-6 text-slate-400"></i>
+              <p>No graduation year statistics found for the last five years.</p>
+            </div>
+          <% } %>
         </div>
       </div>
     </div>
@@ -373,7 +398,7 @@
     const facultyEl = document.getElementById('stats-faculty-chart');
     const yearEl = document.getElementById('stats-year-chart');
 
-    if (timelineEl && window.Chart) {
+    if (timelineEl && window.Chart && <%= hasTimelineData ? 'true' : 'false' %>) {
       new window.Chart(timelineEl, {
         type: 'line',
         data: {
@@ -423,7 +448,7 @@
       });
     }
 
-    if (facultyEl && window.Chart) {
+    if (facultyEl && window.Chart && <%= hasFacultyData ? 'true' : 'false' %>) {
       const labels = <%- JSON.stringify(facultyDistribution.map((item) => item.facultyName)) %>;
       const data = <%- JSON.stringify(facultyDistribution.map((item) => item.thesisCount)) %>;
       new window.Chart(facultyEl, {
@@ -457,7 +482,7 @@
       });
     }
 
-    if (yearEl && window.Chart) {
+    if (yearEl && window.Chart && <%= hasYearData ? 'true' : 'false' %>) {
       const labels = <%- JSON.stringify(yearDistribution.map((item) => item.year)) %>;
       const data = <%- JSON.stringify(yearDistribution.map((item) => item.thesisCount)) %>;
       new window.Chart(yearEl, {
