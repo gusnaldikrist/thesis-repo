@@ -436,7 +436,6 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
       monthlyLogs,
       timelineLogs,
       departmentGroups,
-      departments,
       yearGroups,
       topViewed,
       topDownloaded,
@@ -462,23 +461,6 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
         by: ['departmentId'],
         where: { status: 'APPROVED' },
         _count: { _all: true }
-      }),
-      prisma.department.findMany({
-        where: {
-          id: {
-            in: departmentGroups.map((group) => group.departmentId)
-          }
-        },
-        select: {
-          id: true,
-          name: true,
-          faculty: {
-            select: {
-              id: true,
-              name: true
-            }
-          }
-        }
       }),
       prisma.thesis.groupBy({
         by: ['graduationYear'],
@@ -554,6 +536,26 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
         }
       })
     ]);
+
+    const departmentIds = Array.from(
+      new Set(departmentGroups.map((group) => group.departmentId).filter(Boolean))
+    );
+
+    const departments = departmentIds.length
+      ? await prisma.department.findMany({
+          where: { id: { in: departmentIds } },
+          select: {
+            id: true,
+            name: true,
+            faculty: {
+              select: {
+                id: true,
+                name: true
+              }
+            }
+          }
+        })
+      : [];
 
     const totals = {
       totalTheses: safeNumber(totalTheses),
