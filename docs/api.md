@@ -53,8 +53,8 @@ X-CSRF-Token: <token>
 
 | Method & Path | Description | Auth |
 | --- | --- | --- |
-| `POST /upload/thesis-file` | Uploads a single PDF for the current draft. Form-data fields: `fileType`, `file`. Returns file metadata (`filename`, `size`, `checksum`, `tempPath`). | Student |
-| `DELETE /upload/thesis-file/:filename` | Removes a previously uploaded draft file from temporary storage. | Student |
+| `POST /upload/thesis-file` | Uploads a single PDF for the current draft. Form-data fields: `fileType`, `file`. Admins may supply `thesisId` in the request body to upload on behalf of a student. Returns file metadata (`filename`, `size`, `checksum`, `tempPath`). | Student, Admin |
+| `DELETE /upload/thesis-file/:filename` | Removes a previously uploaded draft file from temporary storage. Admins must include `thesisId` as a query parameter to target a specific thesis. | Student, Admin |
 
 ### Review Workflow (Admin)
 

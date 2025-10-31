@@ -1,6 +1,6 @@
 import { Router } from '../utils/http.js';
 import upload from '../config/multer.js';
-import { requireStudent } from '../middleware/role.js';
+import { requireAny } from '../middleware/role.js';
 import { deleteFile as deleteThesisFile, uploadFile as uploadThesisFile } from '../controllers/submissionController.js';
 
 const router = Router();
@@ -25,7 +25,7 @@ const handleUpload = (req, res, next) => {
   });
 };
 
-router.post('/upload/thesis-file', requireStudent, handleUpload, uploadThesisFile);
-router.delete('/upload/thesis-file/:filename', requireStudent, deleteThesisFile);
+router.post('/upload/thesis-file', requireAny, handleUpload, uploadThesisFile);
+router.delete('/upload/thesis-file/:filename', requireAny, deleteThesisFile);
 
 export default router;

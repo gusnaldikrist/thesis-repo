@@ -59,8 +59,13 @@ const buildFileRequirements = () =>
     sequence: definition.sequence
   }));
 
-const getUploadSession = (req) => {
-  if (!req.session || !req.user?.id) {
+const getUploadSession = (req, contextKey) => {
+  if (!req.session) {
+    return null;
+  }
+
+  const keySource = contextKey ?? req.user?.id;
+  if (!keySource) {
     return null;
   }
 
@@ -68,7 +73,7 @@ const getUploadSession = (req) => {
     req.session.thesisUploads = {};
   }
 
-  const key = String(req.user.id);
+  const key = String(keySource);
   if (!req.session.thesisUploads[key]) {
     req.session.thesisUploads[key] = { files: {} };
   }
@@ -91,8 +96,8 @@ const buildValidationErrorMap = (details = []) => {
   return map;
 };
 
-const registerSessionUpload = (req, fileType, payload) => {
-  const sessionState = getUploadSession(req);
+const registerSessionUpload = (req, fileType, payload, contextKey) => {
+  const sessionState = getUploadSession(req, contextKey);
   if (!sessionState) {
     return;
   }
@@ -110,8 +115,8 @@ const registerSessionUpload = (req, fileType, payload) => {
   sessionState.totalSize = currentTotal;
 };
 
-const removeSessionUpload = (req, identifier) => {
-  const sessionState = getUploadSession(req);
+const removeSessionUpload = (req, identifier, contextKey) => {
+  const sessionState = getUploadSession(req, contextKey);
   if (!sessionState) {
     return;
   }
@@ -346,6 +351,12 @@ const findStudentThesis = (studentId) =>
     include: { files: true }
   });
 
+const findThesisById = (thesisId) =>
+  prisma.thesis.findUnique({
+    where: { id: thesisId },
+    include: { files: true, submitter: true }
+  });
+
 const ensureFileOnDisk = async (absolutePath) => {
   try {
     await fs.promises.access(absolutePath, fs.constants.F_OK);
@@ -379,8 +390,9 @@ const moveFileToPermanentStorage = async (file, thesisId) => {
 };
 
 export const uploadFile = async (req, res) => {
-  const studentId = req.user?.id;
-  if (!studentId) {
+  const userId = req.user?.id;
+  const userRole = req.user?.role;
+  if (!userId) {
     if (req.file?.path) {
       await deletePhysicalFile(req.file.path).catch(() => {});
     }
@@ -425,24 +437,51 @@ export const uploadFile = async (req, res) => {
   }
 
   try {
-    const thesis = await findStudentThesis(studentId);
-    if (!thesis) {
-      await deletePhysicalFile(req.file.path).catch(() => {});
-      return res.status(409).json({
-        success: false,
-        message: 'Please complete the earlier steps and save your draft before uploading files.'
-      });
+    let thesis;
+    let sessionKey;
+
+    if (userRole === 'ADMIN') {
+      const thesisId = String(req.body?.thesisId || '').trim();
+      if (!thesisId) {
+        await deletePhysicalFile(req.file.path).catch(() => {});
+        return res.status(400).json({
+          success: false,
+          message: 'Target thesis ID is required for admin uploads.'
+        });
+      }
+
+      thesis = await findThesisById(thesisId);
+      if (!thesis) {
+        await deletePhysicalFile(req.file.path).catch(() => {});
+        return res.status(404).json({
+          success: false,
+          message: 'Target thesis could not be found.'
+        });
+      }
+
+      sessionKey = `${userId}:${thesis.id}`;
+    } else {
+      thesis = await findStudentThesis(userId);
+      if (!thesis) {
+        await deletePhysicalFile(req.file.path).catch(() => {});
+        return res.status(409).json({
+          success: false,
+          message: 'Please complete the earlier steps and save your draft before uploading files.'
+        });
+      }
+
+      if (thesis.status !== 'DRAFT') {
+        await deletePhysicalFile(req.file.path).catch(() => {});
+        return res.status(423).json({
+          success: false,
+          message: 'Submission is locked because it has already been submitted.'
+        });
+      }
+
+      sessionKey = userId;
     }
 
-    if (thesis.status !== 'DRAFT') {
-      await deletePhysicalFile(req.file.path).catch(() => {});
-      return res.status(423).json({
-        success: false,
-        message: 'Submission is locked because it has already been submitted.'
-      });
-    }
-
-    const sessionState = getUploadSession(req);
+    const sessionState = getUploadSession(req, sessionKey);
     const totalSize = sessionState
       ? calculateTotalUploadSize(sessionState.files || {}) - (sessionState.files?.[fileType]?.size || 0) + fileSize
       : fileSize;
@@ -496,7 +535,7 @@ export const uploadFile = async (req, res) => {
       checksum: storedFile.checksum,
       mimeType: storedFile.mimeType,
       tempPath: normalizedPath
-    });
+    }, sessionKey);
 
     return res.json({
       success: true,
@@ -527,8 +566,9 @@ export const uploadFile = async (req, res) => {
 };
 
 export const deleteFile = async (req, res) => {
-  const studentId = req.user?.id;
-  if (!studentId) {
+  const userId = req.user?.id;
+  const userRole = req.user?.role;
+  if (!userId) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -540,9 +580,25 @@ export const deleteFile = async (req, res) => {
   const sanitizedFilename = rawFilename.replace(/[^a-zA-Z0-9_.-]+/g, '-');
 
   try {
-    const thesis = await findStudentThesis(studentId);
-    if (!thesis) {
-      return res.status(404).json({ success: false, message: 'Draft not found.' });
+    let thesis;
+    let sessionKey;
+
+    if (userRole === 'ADMIN') {
+      const thesisId = String(req.query?.thesisId || req.body?.thesisId || '').trim();
+      if (!thesisId) {
+        return res.status(400).json({ success: false, message: 'Target thesis ID is required.' });
+      }
+      thesis = await findThesisById(thesisId);
+      if (!thesis) {
+        return res.status(404).json({ success: false, message: 'Thesis not found.' });
+      }
+      sessionKey = `${userId}:${thesis.id}`;
+    } else {
+      thesis = await findStudentThesis(userId);
+      if (!thesis) {
+        return res.status(404).json({ success: false, message: 'Draft not found.' });
+      }
+      sessionKey = userId;
     }
 
     const existing = thesis.files?.find((file) => file.filename === sanitizedFilename);
@@ -551,7 +607,7 @@ export const deleteFile = async (req, res) => {
     }
 
     await prisma.thesisFile.delete({ where: { id: existing.id } });
-    removeSessionUpload(req, sanitizedFilename);
+    removeSessionUpload(req, sanitizedFilename, sessionKey);
     await deletePhysicalFile(path.resolve(existing.filePath)).catch(() => {});
 
     return res.json({ success: true });
