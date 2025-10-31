@@ -1,0 +1,178 @@
+<section class="space-y-8">
+  <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-3xl font-semibold text-white">Thesis Management</h1>
+      <p class="mt-1 text-sm text-slate-400">
+        Browse submitted theses across all statuses. Use the filters to narrow down by status or keywords.
+      </p>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-3 text-right">
+        <p class="text-xs uppercase tracking-wide text-indigo-200/80">Total Theses</p>
+        <p class="mt-1 text-3xl font-bold text-indigo-300"><%= totalTheses %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-lg shadow-slate-950/40">
+    <form method="get" class="grid gap-4 lg:grid-cols-[minmax(0,220px)_1fr_auto]">
+      <div>
+        <label for="status" class="mb-2 block text-sm font-medium text-slate-200">Status</label>
+        <div class="relative">
+          <select
+            id="status"
+            name="status"
+            class="w-full appearance-none rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-sm text-slate-100 shadow-inner shadow-slate-950 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          >
+            <option value="">All statuses</option>
+            <% (statusOptions || []).forEach((option) => { %>
+              <option value="<%= option.status %>" <%= filterStatus === option.status ? 'selected' : '' %>>
+                <%= option.label %> (<%= option.count %>)
+              </option>
+            <% }); %>
+          </select>
+          <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+        </div>
+      </div>
+
+      <div>
+        <label for="search" class="mb-2 block text-sm font-medium text-slate-200">Search</label>
+        <div class="relative">
+          <input
+            id="search"
+            name="search"
+            type="search"
+            value="<%= searchTerm %>"
+            placeholder="Search by title, student name, or student ID…"
+            class="w-full rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-sm text-slate-100 shadow-inner shadow-slate-950 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          />
+          <i data-lucide="search" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+        </div>
+      </div>
+
+      <div class="flex items-end gap-3">
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/70"
+        >
+          <i data-lucide="search" class="h-4 w-4"></i>
+          Apply
+        </button>
+        <% if (filterStatus || searchTerm) { %>
+          <a
+            href="/admin/theses"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-indigo-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
+          >
+            <i data-lucide="x" class="h-4 w-4"></i>
+            Reset
+          </a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-950/40">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-800 text-left text-sm text-slate-200" data-sortable-table>
+        <thead class="bg-slate-900/80 text-xs uppercase tracking-wide text-slate-400">
+          <tr>
+            <th scope="col" class="px-6 py-3 font-semibold" data-sort-key="submittedAt">Submitted</th>
+            <th scope="col" class="px-6 py-3 font-semibold">Student</th>
+            <th scope="col" class="px-6 py-3 font-semibold">Title</th>
+            <th scope="col" class="px-6 py-3 font-semibold">Department</th>
+            <th scope="col" class="px-6 py-3 font-semibold text-center">Status</th>
+            <th scope="col" class="px-6 py-3 font-semibold text-center">Views</th>
+            <th scope="col" class="px-6 py-3 font-semibold text-center">Downloads</th>
+            <th scope="col" class="px-6 py-3 font-semibold text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/60 bg-slate-900/40">
+          <% if ((theses || []).length === 0) { %>
+            <tr>
+              <td colspan="8" class="px-6 py-16 text-center text-sm text-slate-400">
+                <div class="flex flex-col items-center gap-3">
+                  <i data-lucide="book-x" class="h-10 w-10 text-slate-600"></i>
+                  <p>No theses match your filters.</p>
+                  <p class="text-xs text-slate-500">Adjust the status filter or clear the search term to see more results.</p>
+                </div>
+              </td>
+            </tr>
+          <% } %>
+          <% (theses || []).forEach((thesis) => { %>
+            <tr class="hover:bg-slate-900/80 transition-colors">
+              <td class="px-6 py-4 align-top text-sm text-slate-300" data-sort-value="<%= thesis.submittedAt || '' %>">
+                <div class="font-medium text-slate-100"><%= thesis.submittedAtLabel %></div>
+                <div class="text-xs text-slate-500">Updated <%= thesis.updatedAtLabel %></div>
+              </td>
+              <td class="px-6 py-4 align-top">
+                <div class="font-medium text-slate-100"><%= thesis.authorName %></div>
+                <p class="text-xs text-slate-500">Student ID: <%= thesis.studentId %></p>
+                <p class="mt-1 text-xs text-slate-500">
+                  Submitter: <%= thesis.submitterName %>
+                  <% if (thesis.submitterEmail) { %>
+                    <span class="text-slate-600">( <%= thesis.submitterEmail %> )</span>
+                  <% } %>
+                </p>
+              </td>
+              <td class="px-6 py-4 align-top">
+                <p class="font-semibold text-white" title="<%= thesis.title %>">
+                  <span class="block max-w-xs overflow-hidden text-ellipsis break-words"><%= thesis.title %></span>
+                </p>
+              </td>
+              <td class="px-6 py-4 align-top text-sm">
+                <div class="font-medium text-slate-100"><%= thesis.departmentName %></div>
+                <% if (thesis.facultyName) { %>
+                  <p class="text-xs text-slate-500"><%= thesis.facultyName %></p>
+                <% } %>
+              </td>
+              <td class="px-6 py-4 align-top text-center">
+                <span
+                  class="inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-semibold
+                    <%= thesis.status === 'APPROVED'
+                      ? 'bg-emerald-100/20 text-emerald-300'
+                      : thesis.status === 'PENDING'
+                      ? 'bg-amber-100/20 text-amber-300'
+                      : thesis.status === 'REJECTED'
+                      ? 'bg-rose-100/20 text-rose-300'
+                      : 'bg-slate-800/80 text-slate-300' %>"
+                >
+                  <%= thesis.statusLabel %>
+                </span>
+              </td>
+              <td class="px-6 py-4 align-top text-center text-sm">
+                <span class="inline-flex min-w-[3rem] items-center justify-center rounded-full bg-slate-800/80 px-3 py-1 text-xs font-semibold text-slate-200">
+                  <%= thesis.viewCount %>
+                </span>
+              </td>
+              <td class="px-6 py-4 align-top text-center text-sm">
+                <span class="inline-flex min-w-[3rem] items-center justify-center rounded-full bg-slate-800/80 px-3 py-1 text-xs font-semibold text-slate-200">
+                  <%= thesis.downloadCount %>
+                </span>
+              </td>
+              <td class="px-6 py-4 align-top text-right">
+                <div class="flex justify-end gap-2">
+                  <a
+                    href="/admin/review/<%= thesis.id %>"
+                    class="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:border-indigo-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
+                  >
+                    <i data-lucide="eye" class="h-4 w-4"></i>
+                    View
+                  </a>
+                  <a
+                    href="/thesis/<%= thesis.id %>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:border-indigo-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
+                  >
+                    <i data-lucide="external-link" class="h-4 w-4"></i>
+                    Public
+                  </a>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
