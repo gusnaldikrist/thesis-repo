@@ -56,6 +56,14 @@
             x-data="{
               open: true,
               tokens: JSON.parse($el.dataset.tokens || '[]'),
+              parseTokens(raw) {
+                if (!raw) return [];
+                try {
+                  return typeof raw === 'string' ? JSON.parse(raw) : Array.isArray(raw) ? raw : [];
+                } catch {
+                  return [];
+                }
+              },
               matches(search) {
                 const normalized = (search || '').toLowerCase().trim();
                 if (!normalized) {
@@ -65,6 +73,14 @@
                   Array.isArray(group) &&
                   group.some((value) => typeof value === 'string' && value.toLowerCase().includes(normalized))
                 );
+              },
+              matchesRow(search, rawValues) {
+                const normalized = (search || '').toLowerCase().trim();
+                if (!normalized) {
+                  return true;
+                }
+                const values = this.parseTokens(rawValues);
+                return values.some((value) => typeof value === 'string' && value.toLowerCase().includes(normalized));
               }
             }"
             data-tokens='<%- departmentTokens %>'
@@ -130,7 +146,8 @@
                         <% const searchValues = JSON.stringify([department.name || '', department.nameEn || '', department.code || '']); %>
                         <tr
                           class="transition hover:bg-slate-800/70"
-                          x-show="search.trim() === '' || <%- searchValues %>.some(value => value && value.toLowerCase().includes(search.toLowerCase()))"
+                          x-show="matchesRow(search, $el.dataset.values)"
+                          data-values='<%- searchValues %>'
                           x-cloak
                         >
                           <td class="whitespace-nowrap px-6 py-4">
