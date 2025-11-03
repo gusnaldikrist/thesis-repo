@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import prisma from '../config/database.js';
-import { getThesisFileDefinition, THESIS_FILE_DEFINITIONS } from '../constants/thesisFiles.js';
+import { THESIS_FILE_DEFINITIONS } from '../constants/thesisFiles.js';
 import { sanitizeBasename } from '../utils/fileHandler.js';
 import { logDownload } from '../services/statsService.js';
 
@@ -115,7 +115,7 @@ const formatContributor = (lecturer, role) =>
 const formatThesisFiles = (files = []) =>
   files
     .map((file) => {
-      const definition = getThesisFileDefinition(file.fileType) || {};
+      const label = file.label || file.originalFilename || file.filename || 'Document';
       const embargoUntilLabel = file.embargoUntil ? formatDate(file.embargoUntil) : null;
       const embargoUntilIso = toIsoDate(file.embargoUntil);
       const embargoActive =
@@ -167,9 +167,9 @@ const formatThesisFiles = (files = []) =>
 
       return {
         id: file.id,
-        fileType: file.fileType,
-        label: definition.label || file.fileType,
-        required: Boolean(definition.required),
+        label,
+        isExternal: Boolean(file.isExternal),
+        externalUrl: file.externalUrl || null,
         filename: file.filename,
         originalFilename: file.originalFilename,
         size: file.fileSize,
@@ -183,14 +183,14 @@ const formatThesisFiles = (files = []) =>
         embargoReason: file.embargoReason || null,
         downloadCount: file.downloadCount || 0,
         checksum: file.checksum || null,
-        sequence: file.sequenceOrder || definition.sequence || 0,
+        sequence: file.sequenceOrder || 0,
         url: publicPath,
-        downloadUrl: `/admin/review/${file.thesisId}/download/${file.id}`,
+        downloadUrl: !file.isExternal ? `/admin/review/${file.thesisId}/download/${file.id}` : null,
         publicAccess,
-        publicDownloadAvailable: Boolean(publicAccess?.canDownload)
+        publicDownloadAvailable: !file.isExternal && Boolean(publicAccess?.canDownload)
       };
     })
-    .sort((a, b) => a.sequence - b.sequence);
+    .sort((a, b) => (a.sequence || 0) - (b.sequence || 0));
 
 const sanitizeEmbargoReason = (value) => {
   if (typeof value !== 'string') {

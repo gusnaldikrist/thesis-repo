@@ -87,7 +87,7 @@ const mapEmbargoRecord = (record) => {
     department: record.thesis?.department?.name || null,
     faculty: record.thesis?.department?.faculty?.name || null,
     fileType: record.fileType,
-    fileLabel: definition.label || record.fileType,
+    fileLabel: record.label || definition.label || record.fileType,
     embargoUntil,
     embargoUntilLabel: embargoUntil ? formatDate(embargoUntil) : 'Not specified',
     daysRemaining,

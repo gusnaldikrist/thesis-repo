@@ -26,6 +26,6 @@ const handleUpload = (req, res, next) => {
 };
 
 router.post('/upload/thesis-file', requireAny, handleUpload, uploadThesisFile);
-router.delete('/upload/thesis-file/:filename', requireAny, deleteThesisFile);
+router.delete('/upload/thesis-file/:id', requireAny, deleteThesisFile);
 
 export default router;

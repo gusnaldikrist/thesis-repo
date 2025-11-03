@@ -4,7 +4,9 @@ const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
 
 const EMBARGO_STATUS = 'EMBARGOED';
+const RESTRICTED_STATUS = 'RESTRICTED';
 const PUBLIC_STATUS = 'PUBLIC';
+const EMBARGO_ELIGIBLE_STATUSES = Object.freeze([EMBARGO_STATUS, RESTRICTED_STATUS]);
 
 const getClient = () => prisma;
 
@@ -15,7 +17,11 @@ const releaseFiles = async (client, fileIds = []) => {
 
   await client.thesisFile.updateMany({
     where: { id: { in: fileIds } },
-    data: { accessLevel: PUBLIC_STATUS }
+    data: {
+      accessLevel: PUBLIC_STATUS,
+      embargoUntil: null,
+      embargoReason: null
+    }
   });
 
   const releasedFiles = await client.thesisFile.findMany({
@@ -49,8 +55,8 @@ export const releaseExpiredEmbargoes = async () => {
   const performRelease = async (tx) => {
     const dueFiles = await tx.thesisFile.findMany({
       where: {
-        accessLevel: EMBARGO_STATUS,
-        embargoUntil: { lte: now }
+        accessLevel: { in: EMBARGO_ELIGIBLE_STATUSES },
+        embargoUntil: { lte: now, not: null }
       },
       select: {
         id: true
@@ -98,13 +104,17 @@ export const releaseEmbargoForFile = async (fileId) => {
       }
     });
 
-    if (!file || file.accessLevel !== EMBARGO_STATUS) {
+    if (!file || !EMBARGO_ELIGIBLE_STATUSES.includes(file.accessLevel)) {
       return { released: false, file: null };
     }
 
     await tx.thesisFile.update({
       where: { id: fileId },
-      data: { accessLevel: PUBLIC_STATUS }
+      data: {
+        accessLevel: PUBLIC_STATUS,
+        embargoUntil: null,
+        embargoReason: null
+      }
     });
 
     const releasedFile = await tx.thesisFile.findUnique({
@@ -149,7 +159,7 @@ export const getEmbargoedFiles = async () => {
 
   try {
     return await client.thesisFile.findMany({
-      where: { accessLevel: EMBARGO_STATUS },
+      where: { accessLevel: { in: EMBARGO_ELIGIBLE_STATUSES } },
       include: {
         thesis: {
           select: {

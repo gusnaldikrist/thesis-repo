@@ -6,7 +6,11 @@ import {
   index as thesisIndex,
   create as thesisCreate,
   store as thesisStore,
-  files as thesisFiles
+  edit as thesisEdit,
+  update as thesisUpdate,
+  destroy as thesisDestroy,
+  files as thesisFiles,
+  publish as thesisPublish
 } from '../controllers/adminThesisController.js';
 import { index as settingsIndex } from '../controllers/settingsController.js';
 import {
@@ -63,8 +67,12 @@ router.use('/admin', requireAdmin, adminContext);
 
 router.get('/admin/dashboard', dashboard);
 router.get('/admin/theses/create', thesisCreate);
+router.get('/admin/theses/:id/edit', thesisEdit);
 router.post('/admin/theses', thesisStore);
+router.put('/admin/theses/:id', thesisUpdate);
+router.delete('/admin/theses/:id', thesisDestroy);
 router.get('/admin/theses/:id/files', thesisFiles);
+router.post('/admin/theses/:id/publish', thesisPublish);
 router.get('/admin/theses', thesisIndex);
 router.get('/admin/settings', settingsIndex);
 router.get('/admin/faculties', facultyIndex);

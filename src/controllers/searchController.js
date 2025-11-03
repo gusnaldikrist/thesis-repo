@@ -1,6 +1,7 @@
 import prisma from '../config/database.js';
 import { optionalImport } from '../utils/moduleLoader.js';
 import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache } from '../services/cacheService.js';
+import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 
 const PAGE_SIZE = 20;
 const DEFAULT_SORT = 'relevance';
@@ -12,6 +13,12 @@ const SORT_SELECT_OPTIONS = [
   { value: 'title', label: 'Title A-Z' },
   { value: 'views', label: 'Most Viewed' },
 ];
+
+const METHOD_OPTIONS = RESEARCH_METHODS.map((method) => ({
+  value: method.value,
+  label: method.label,
+}));
+const METHOD_VALUE_SET = new Set(METHOD_OPTIONS.map((method) => method.value));
 
 let prismaNamespace = null;
 try {
@@ -200,6 +207,9 @@ const decorateResults = (rows, terms) =>
     const resolvedTitle = item.title ?? item.title_en ?? item.titleEn ?? '';
     const departmentName = item.departmentName ?? item.department_name ?? item.department?.name ?? null;
     const facultyName = item.facultyName ?? item.faculty_name ?? item.department?.faculty?.name ?? null;
+    const methodValue =
+      item.researchMethod ?? item.research_method ?? item.researchmethod ?? null;
+    const methodLabel = methodValue ? RESEARCH_METHOD_LABELS[methodValue] || methodValue : null;
 
     return {
       id: item.id,
@@ -215,6 +225,8 @@ const decorateResults = (rows, terms) =>
       downloadCountLabel: formatNumber(item.downloadCount ?? item.download_count ?? 0),
       detailUrl: `/theses/${item.id}`,
       publishedLabel: formatDate(item.publishedAt ?? item.published_at ?? null),
+      researchMethod: methodValue,
+      researchMethodLabel: methodLabel,
     };
   });
 
@@ -234,7 +246,7 @@ const buildPagination = (currentPage, totalPages) => {
   return pages;
 };
 
-const buildActiveFilters = (faculties, facultyIds, departmentIds, year) => {
+const buildActiveFilters = (faculties, facultyIds, departmentIds, year, methods = []) => {
   const active = [];
   const facultyMap = new Map();
   const departmentMap = new Map();
@@ -263,6 +275,12 @@ const buildActiveFilters = (faculties, facultyIds, departmentIds, year) => {
     active.push({ type: 'year', id: String(year), label: `Graduation Year ${year}` });
   }
 
+  methods.forEach((value) => {
+    if (METHOD_VALUE_SET.has(value)) {
+      active.push({ type: 'method', id: value, label: `Method: ${RESEARCH_METHOD_LABELS[value] || value}` });
+    }
+  });
+
   return active;
 };
 
@@ -285,7 +303,7 @@ const normalizeYears = (groups) =>
     }))
     .sort((a, b) => b.year - a.year);
 
-const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, sort, page }) => {
+const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, methods = [], sort, page }) => {
   if (!prismaSql || !prismaJoin) return null;
   if (!shouldUsePostgres()) return null;
 
@@ -302,6 +320,11 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, sort,
   if (departmentIds.length) {
     const departmentList = prismaJoin(departmentIds.map((id) => prismaSql`${id}`));
     conditions.push(prismaSql`d.id IN (${departmentList})`);
+  }
+
+  if (methods.length) {
+    const methodList = prismaJoin(methods.map((value) => prismaSql`${value}`));
+    conditions.push(prismaSql`t.research_method IN (${methodList})`);
   }
 
   if (year !== null) {
@@ -341,6 +364,7 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, sort,
       t.author_name,
       t.student_id,
       t.graduation_year,
+      t.research_method,
       t.published_at,
       t.abstract_id,
       t.keywords,
@@ -368,6 +392,7 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, sort,
     results: rows.map((row) => ({
       ...row,
       graduationYear: row.graduation_year,
+      researchMethod: row.research_method,
       publishedAt: row.published_at,
       abstractId: row.abstract_id,
       departmentName: row.department_name,
@@ -378,7 +403,7 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, sort,
   };
 };
 
-const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, sort, page }) => {
+const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, methods = [], sort, page }) => {
   const filters = {
     status: 'APPROVED',
   };
@@ -392,6 +417,10 @@ const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, sort, p
 
   if (departmentIds.length) {
     filters.departmentId = departmentIds.length === 1 ? departmentIds[0] : { in: departmentIds };
+  }
+
+  if (methods.length) {
+    filters.researchMethod = methods.length === 1 ? methods[0] : { in: methods };
   }
 
   if (year !== null) {
@@ -461,6 +490,7 @@ const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, sort, p
       authorName: thesis.authorName,
       studentId: thesis.studentId,
       graduationYear: thesis.graduationYear,
+      researchMethod: thesis.researchMethod,
       publishedAt: thesis.publishedAt,
       abstractId: thesis.abstractId,
       keywords: thesis.keywords,
@@ -480,6 +510,13 @@ const search = async (req, res, next) => {
   const sort = parseSort(req.query.sort);
   const facultyIds = ensureArrayParam(req.query.faculty);
   const departmentIds = ensureArrayParam(req.query.department);
+  const methodFilters = Array.from(
+    new Set(
+      ensureArrayParam(req.query.method)
+        .map((value) => String(value).toUpperCase())
+        .filter((value) => METHOD_VALUE_SET.has(value))
+    )
+  );
   const year = parseYear(req.query.year);
   const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
   const cacheKey = buildCacheKey(
@@ -488,6 +525,7 @@ const search = async (req, res, next) => {
     query || 'all',
     facultyIds.length ? [...facultyIds].sort().join('-') : 'all-faculties',
     departmentIds.length ? [...departmentIds].sort().join('-') : 'all-departments',
+    methodFilters.length ? [...methodFilters].sort().join('-') : 'all-methods',
     year ?? 'all-years',
     sort,
     page
@@ -496,7 +534,8 @@ const search = async (req, res, next) => {
   res.locals.searchQuery = query;
 
   const terms = buildSearchTerms(query);
-  const filtersApplied = facultyIds.length > 0 || departmentIds.length > 0 || year !== null;
+  const filtersApplied =
+    facultyIds.length > 0 || departmentIds.length > 0 || year !== null || methodFilters.length > 0;
   const shouldSearch = Boolean(query) || filtersApplied;
 
   try {
@@ -536,7 +575,15 @@ const search = async (req, res, next) => {
     if (shouldSearch) {
       if (query) {
         try {
-          const postgresResult = await runPostgresSearch({ query, facultyIds, departmentIds, year, sort, page });
+          const postgresResult = await runPostgresSearch({
+            query,
+            facultyIds,
+            departmentIds,
+            year,
+            methods: methodFilters,
+            sort,
+            page,
+          });
           if (postgresResult) {
             searchResult = postgresResult;
             usedPostgres = true;
@@ -552,7 +599,15 @@ const search = async (req, res, next) => {
       }
 
       if (!usedPostgres) {
-        const prismaResult = await runPrismaSearch({ query, facultyIds, departmentIds, year, sort, page });
+        const prismaResult = await runPrismaSearch({
+          query,
+          facultyIds,
+          departmentIds,
+          year,
+          methods: methodFilters,
+          sort,
+          page,
+        });
         searchResult = prismaResult;
       }
     }
@@ -562,7 +617,7 @@ const search = async (req, res, next) => {
     const pagination = buildPagination(page, totalPages);
     const start = searchResult.totalCount ? (page - 1) * PAGE_SIZE + 1 : 0;
     const end = searchResult.totalCount ? Math.min(page * PAGE_SIZE, searchResult.totalCount) : 0;
-    const activeFilters = buildActiveFilters(faculties, facultyIds, departmentIds, year);
+    const activeFilters = buildActiveFilters(faculties, facultyIds, departmentIds, year, methodFilters);
 
     const payload = {
       title: query ? `Search: ${query}` : 'Search Theses',
@@ -571,6 +626,7 @@ const search = async (req, res, next) => {
       sortOptions: SORT_SELECT_OPTIONS,
       faculties,
       years,
+      methodOptions: METHOD_OPTIONS,
       results: decorated,
       totalCount: searchResult.totalCount,
       page,
@@ -585,6 +641,7 @@ const search = async (req, res, next) => {
       usedPostgres,
       facultyIds,
       departmentIds,
+      selectedMethods: methodFilters,
       year,
     };
 
@@ -600,6 +657,7 @@ const search = async (req, res, next) => {
         sortOptions: SORT_SELECT_OPTIONS,
         faculties: [],
         years: [],
+        methodOptions: METHOD_OPTIONS,
         results: [],
         totalCount: 0,
         page,
@@ -614,6 +672,7 @@ const search = async (req, res, next) => {
         offline: true,
         facultyIds,
         departmentIds,
+        selectedMethods: methodFilters,
         year,
       });
     }

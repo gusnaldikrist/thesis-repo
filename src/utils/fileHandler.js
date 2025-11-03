@@ -6,18 +6,6 @@ import { tempUploadDir } from '../config/multer.js';
 
 const PDF_SIGNATURE = Buffer.from('%PDF');
 
-const FINAL_FILE_NAMES = {
-  COVER: 'cover.pdf',
-  CHAPTER_1: 'chapter_1.pdf',
-  CHAPTER_2: 'chapter_2.pdf',
-  CHAPTER_3: 'chapter_3.pdf',
-  CHAPTER_4: 'chapter_4.pdf',
-  CHAPTER_5: 'chapter_5.pdf',
-  BIBLIOGRAPHY: 'bibliography.pdf',
-  APPENDIX: 'appendix.pdf',
-  OTHER: 'other.pdf'
-};
-
 export const sanitizeBasename = (value, fallback = 'file.pdf') => {
   if (!value) {
     return fallback;
@@ -78,7 +66,7 @@ const ensureDirectory = async (dir) => {
   await fs.promises.mkdir(dir, { recursive: true, mode: 0o750 });
 };
 
-export const moveFileToStorage = async (tempPath, thesisId, fileType) => {
+export const moveFileToStorage = async (tempPath, thesisId, targetName) => {
   if (!tempPath) {
     throw new Error('Missing source path.');
   }
@@ -106,8 +94,12 @@ export const moveFileToStorage = async (tempPath, thesisId, fileType) => {
   const finalDir = path.resolve('public', 'uploads', 'theses', String(thesisId));
   await ensureDirectory(finalDir);
 
-  const finalName = FINAL_FILE_NAMES[fileType] || `${fileType?.toLowerCase() || 'file'}.pdf`;
-  const destination = path.join(finalDir, sanitizeBasename(finalName, `${fileType || 'file'}.pdf`));
+  const fallbackName = `thesis-${thesisId}-${Date.now()}.pdf`;
+  const finalName = sanitizeBasename(
+    targetName?.toLowerCase().endsWith('.pdf') ? targetName : `${targetName || fallbackName}.pdf`,
+    fallbackName
+  );
+  const destination = path.join(finalDir, finalName);
 
   await deleteFile(destination).catch(() => {});
   await fs.promises.rename(safeTempPath, destination);

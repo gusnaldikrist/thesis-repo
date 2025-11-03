@@ -12,21 +12,25 @@ const definitions = [
 
 export const THESIS_FILE_DEFINITIONS = Object.freeze(definitions.map((definition) => ({ ...definition })));
 
-export const THESIS_FILE_DEFINITION_MAP = THESIS_FILE_DEFINITIONS.reduce((acc, definition) => {
-  acc[definition.type] = definition;
-  return acc;
+export const THESIS_FILE_DEFINITION_MAP = THESIS_FILE_DEFINITIONS.reduce((accumulator, definition) => {
+  accumulator[definition.type] = definition;
+  return accumulator;
 }, {});
 
-export const MAX_TOTAL_UPLOAD_SIZE = THESIS_FILE_DEFINITIONS.reduce(
-  (total, definition) => total + (definition.maxSize || 0),
-  0
-);
-
 export const getThesisFileDefinition = (type) => THESIS_FILE_DEFINITION_MAP[type] || null;
+
+export const MAX_FILE_SIZE = 50 * 1024 * 1024;
+export const MAX_TOTAL_UPLOAD_SIZE = 200 * 1024 * 1024;
+export const ALLOWED_MIME_TYPES = Object.freeze(['application/pdf']);
+
+export const isSupportedMimeType = (mimeType) => ALLOWED_MIME_TYPES.includes(mimeType);
 
 export default {
   THESIS_FILE_DEFINITIONS,
   THESIS_FILE_DEFINITION_MAP,
+  getThesisFileDefinition,
+  MAX_FILE_SIZE,
   MAX_TOTAL_UPLOAD_SIZE,
-  getThesisFileDefinition
+  ALLOWED_MIME_TYPES,
+  isSupportedMimeType
 };

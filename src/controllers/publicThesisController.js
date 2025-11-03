@@ -3,6 +3,7 @@ import path from 'path';
 
 import prisma from '../config/database.js';
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
+import { RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 import { generateRIS } from '../services/risExporter.js';
 import {
   logView,
@@ -143,8 +144,9 @@ const buildPublicFile = (file, options = {}) => {
   const embargoActive =
     file.accessLevel === 'EMBARGOED' && embargoUntilDate ? embargoUntilDate > new Date() : false;
 
+  const normalizedLevel = (file.accessLevel || 'PUBLIC').toUpperCase();
   const accessMeta = (() => {
-    if (file.accessLevel === 'PUBLIC') {
+    if (normalizedLevel === 'PUBLIC') {
       return {
         status: 'PUBLIC',
         label: 'Open Access',
@@ -153,7 +155,7 @@ const buildPublicFile = (file, options = {}) => {
       };
     }
 
-    if (file.accessLevel === 'EMBARGOED') {
+    if (normalizedLevel === 'EMBARGOED') {
       if (embargoActive) {
         return {
           status: 'EMBARGOED_ACTIVE',
@@ -180,16 +182,16 @@ const buildPublicFile = (file, options = {}) => {
   })();
 
   const url = toPublicPath(file.filePath);
-  const adminOverrideDownload = isAdmin && file.accessLevel === 'RESTRICTED';
+  const adminOverrideDownload = isAdmin && normalizedLevel === 'RESTRICTED';
   const previewAllowed =
     accessMeta.status === 'PUBLIC' ||
     accessMeta.status === 'EMBARGOED_EXPIRED' ||
-    (file.accessLevel === 'RESTRICTED' && adminOverrideDownload);
+    (normalizedLevel === 'RESTRICTED' && adminOverrideDownload);
 
   return {
     id: file.id,
     fileType: file.fileType,
-    label: definition.label || file.fileType,
+    label: file.label || definition.label || file.fileType,
     required: Boolean(definition.required),
     filename: file.filename,
     size: safeNumber(file.fileSize),
@@ -210,10 +212,11 @@ const buildPublicFile = (file, options = {}) => {
 
       return `${size.toFixed(size >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
     })(),
-    accessLevel: file.accessLevel,
+    accessLevel: normalizedLevel,
     embargoUntil: embargoUntilLabel,
     embargoUntilRaw: embargoUntilDate ? embargoUntilDate.toISOString() : null,
     embargoReason: file.embargoReason || null,
+    embargoUntilLabel: embargoUntilLabel,
     downloadCount: safeNumber(file.downloadCount),
     publicAccess: accessMeta,
     publicDownloadAvailable: Boolean(accessMeta?.canDownload || adminOverrideDownload),
@@ -396,6 +399,10 @@ const formatThesis = (thesis, options = {}) => {
       graduationYear: thesis.graduationYear || null,
       departmentName: thesis.department?.name || null,
       facultyName: thesis.department?.faculty?.name || null,
+      researchMethod: thesis.researchMethod || null,
+      researchMethodLabel: thesis.researchMethod
+        ? RESEARCH_METHOD_LABELS[thesis.researchMethod] || thesis.researchMethod
+        : null,
       defenseDateLabel: formatDate(thesis.defenseDate),
       publishedAtLabel: formatDate(thesis.publishedAt),
       abstractId: thesis.abstractId || null,

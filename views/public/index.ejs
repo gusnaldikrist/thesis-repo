@@ -112,6 +112,32 @@
         Browse by Advisor
         <i data-lucide="user-search" class="h-4 w-4" aria-hidden="true"></i>
       </a>
+      <div class="mt-6 space-y-4">
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="text-lg font-semibold text-slate-900">Research Methods</h3>
+          <a href="/browse/methods" class="text-sm font-medium text-indigo-600 transition hover:text-indigo-700">View all</a>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <% if (methodHighlights && methodHighlights.length) { %>
+            <% methodHighlights.forEach((method) => { %>
+              <a
+                href="/search?method=<%= method.value %>"
+                class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 transition hover:-translate-y-0.5 hover:border-indigo-200 hover:text-indigo-700"
+              >
+                <span class="font-medium"><%= method.label %></span>
+                <span class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+                  <i data-lucide="flask-conical" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                  <span><%= method.count.toLocaleString('en-US') %></span>
+                </span>
+              </a>
+            <% }); %>
+          <% } else { %>
+            <div class="col-span-full rounded-2xl border border-dashed border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+              Research methods will appear once submissions are classified.
+            </div>
+          <% } %>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -132,6 +158,27 @@
                 <p class="text-xs font-semibold uppercase tracking-wide text-indigo-500">Published <%= thesis.year %></p>
                 <h3 class="text-lg font-semibold text-slate-900 line-clamp-2"><%= thesis.title %></h3>
                 <p class="text-sm text-slate-500">by <%= thesis.author %></p>
+                <% 
+                  const cardAccess = (thesis.primaryAccessLevel || '').toUpperCase();
+                  let accessBadgeClass = 'bg-emerald-50 text-emerald-600';
+                  let accessIcon = 'unlock';
+                  if (cardAccess === 'RESTRICTED') {
+                    accessBadgeClass = 'bg-amber-100 text-amber-700';
+                    accessIcon = 'lock';
+                  } else if (cardAccess === 'PARTIAL') {
+                    accessBadgeClass = 'bg-indigo-100 text-indigo-700';
+                    accessIcon = 'shield-alert';
+                  }
+                %>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide <%= accessBadgeClass %>">
+                    <i data-lucide="<%= accessIcon %>" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                    <%= thesis.primaryAccessLabel %>
+                  </span>
+                  <% if (thesis.embargoUntilLabel) { %>
+                    <span class="text-xs font-medium text-slate-500">Embargo until <%= thesis.embargoUntilLabel %></span>
+                  <% } %>
+                </div>
               </div>
               <div class="mt-auto flex items-center justify-between text-sm text-slate-500">
                 <span class="inline-flex items-center gap-1">
@@ -174,6 +221,27 @@
                 <p class="text-xs font-semibold uppercase tracking-wide text-indigo-500">Views</p>
                 <h3 class="text-lg font-semibold text-slate-900 line-clamp-2"><%= thesis.title %></h3>
                 <p class="text-sm text-slate-500">by <%= thesis.author %></p>
+                <% 
+                  const popularAccess = (thesis.primaryAccessLevel || '').toUpperCase();
+                  let popularBadgeClass = 'bg-emerald-50 text-emerald-600';
+                  let popularBadgeIcon = 'unlock';
+                  if (popularAccess === 'RESTRICTED') {
+                    popularBadgeClass = 'bg-amber-100 text-amber-700';
+                    popularBadgeIcon = 'lock';
+                  } else if (popularAccess === 'PARTIAL') {
+                    popularBadgeClass = 'bg-indigo-100 text-indigo-700';
+                    popularBadgeIcon = 'shield-alert';
+                  }
+                %>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide <%= popularBadgeClass %>">
+                    <i data-lucide="<%= popularBadgeIcon %>" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                    <%= thesis.primaryAccessLabel %>
+                  </span>
+                  <% if (thesis.embargoUntilLabel) { %>
+                    <span class="text-xs font-medium text-slate-500">Embargo until <%= thesis.embargoUntilLabel %></span>
+                  <% } %>
+                </div>
               </div>
               <div class="mt-auto flex items-center justify-between text-sm text-slate-500">
                 <span class="inline-flex items-center gap-1">

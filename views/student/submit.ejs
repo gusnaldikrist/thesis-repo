@@ -27,6 +27,7 @@
     graduationYears: <%- JSON.stringify(graduationYears) %>,
     lecturers: <%- JSON.stringify(lecturers) %>,
     fileRequirements: <%- JSON.stringify(fileRequirements) %>,
+    researchMethods: <%- JSON.stringify(researchMethods) %>,
     locked: <%= submissionLocked ? 'true' : 'false' %>
   })"
   x-init="init()"
@@ -216,18 +217,38 @@
           </div>
         </div>
 
-        <div>
-          <label for="defenseDate" class="text-sm font-medium text-slate-700">Defense Date (optional)</label>
-          <input
-            type="date"
-            id="defenseDate"
-            name="defenseDate"
-            x-model="form.defenseDate"
-            @blur="validateField('defenseDate')"
-            :disabled="locked"
-            class="mt-2 w-full rounded-xl border px-4 py-3 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-          />
-          <p class="mt-2 text-xs text-rose-500" x-show="errors.defenseDate" x-text="errors.defenseDate"></p>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div>
+            <label for="defenseDate" class="text-sm font-medium text-slate-700">Defense Date (optional)</label>
+            <input
+              type="date"
+              id="defenseDate"
+              name="defenseDate"
+              x-model="form.defenseDate"
+              @blur="validateField('defenseDate')"
+              :disabled="locked"
+              class="mt-2 w-full rounded-xl border px-4 py-3 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            />
+            <p class="mt-2 text-xs text-rose-500" x-show="errors.defenseDate" x-text="errors.defenseDate"></p>
+          </div>
+          <div>
+            <label for="researchMethod" class="text-sm font-medium text-slate-700">Research Method</label>
+            <select
+              id="researchMethod"
+              name="researchMethod"
+              x-model="form.researchMethod"
+              @change="validateField('researchMethod')"
+              :disabled="locked"
+              class="mt-2 w-full rounded-xl border px-4 py-3 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              required
+            >
+              <option value="">Select method</option>
+              <template x-for="method in researchMethods" :key="method.value">
+                <option :value="method.value" x-text="method.label"></option>
+              </template>
+            </select>
+            <p class="mt-2 text-xs text-rose-500" x-show="errors.researchMethod" x-text="errors.researchMethod"></p>
+          </div>
         </div>
       </section>
 
@@ -422,87 +443,207 @@
         </template>
       </section>
 
-      <!-- Step 4 -->
+            <!-- Step 4 -->
       <section x-show="currentStep === 4" x-transition class="mt-6 space-y-6">
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm text-slate-600">
-          Upload your thesis documents as PDF files. Required documents must be uploaded before submission.
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900">Documents &amp; Links</h2>
+              <p class="text-sm text-slate-600">
+                Tambahkan file PDF atau tautan eksternal sesuai kebutuhan. Anda bebas menentukan struktur dokumen.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+              @click="openFileForm('create')"
+              :disabled="locked"
+            >
+              <i data-lucide="plus" class="h-4 w-4"></i>
+              Tambah Dokumen
+            </button>
+          </div>
+
+          <p class="mt-2 text-xs font-semibold text-rose-600" x-show="errors.files" x-text="errors.files"></p>
+          <template x-if="fileFeedback">
+            <div
+              class="mt-4 rounded-2xl border px-4 py-3 text-sm"
+              :class="fileFeedback.type === 'error'
+                ? 'border-rose-200 bg-rose-50 text-rose-600'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-700'"
+            >
+              <p x-text="fileFeedback.message"></p>
+            </div>
+          </template>
+
+          <template x-if="!files.length">
+            <p class="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+              Belum ada dokumen. Gunakan tombol <span class="font-semibold">Tambah Dokumen</span> untuk mengunggah PDF atau menambahkan tautan.
+            </p>
+          </template>
+
+          <div class="mt-4 grid gap-4 lg:grid-cols-2" x-show="files.length">
+            <template x-for="file in files" :key="file.id">
+              <article class="flex h-full flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm">
+                <div class="space-y-2">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <p class="text-sm font-semibold text-slate-900" x-text="file.label"></p>
+                      <p class="text-xs text-slate-500" x-text="file.isExternal ? 'External link' : 'PDF document'"></p>
+                    </div>
+                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                      #<span x-text="file.sequenceOrder || 0"></span>
+                    </span>
+                  </div>
+                  <template x-if="file.isExternal">
+                    <a
+                      :href="file.externalUrl"
+                      target="_blank"
+                      rel="noopener"
+                      class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                    >
+                      <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+                      <span x-text="file.externalUrl"></span>
+                    </a>
+                  </template>
+                  <template x-if="!file.isExternal && file.hasFile">
+                    <p class="text-xs text-slate-500">
+                      <span x-text="formatFilesize(file.fileSize)"></span>
+                      · Diperbarui <span x-text="formatTimestamp(file.uploadedAt)"></span>
+                    </p>
+                  </template>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <template x-if="file.isExternal">
+                    <a
+                      :href="file.externalUrl"
+                      target="_blank"
+                      rel="noopener"
+                      class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:border-indigo-200 hover:text-indigo-600"
+                    >
+                      <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+                      Buka Tautan
+                    </a>
+                  </template>
+                  <template x-if="!file.isExternal && file.hasFile">
+                    <a
+                      :href="file.url"
+                      target="_blank"
+                      rel="noopener"
+                      class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:border-indigo-200 hover:text-indigo-600"
+                    >
+                      <i data-lucide="download" class="h-3.5 w-3.5"></i>
+                      Unduh / Pratinjau
+                    </a>
+                  </template>
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:border-indigo-200 hover:text-indigo-600"
+                    @click="openFileForm('edit', file)"
+                    :disabled="locked"
+                  >
+                    <i data-lucide="edit-3" class="h-3.5 w-3.5"></i>
+                    Ubah
+                  </button>
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-2 rounded-lg border border-rose-300 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                    @click="confirmDeleteFile(file)"
+                    :disabled="locked"
+                  >
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                    Hapus
+                  </button>
+                </div>
+              </article>
+            </template>
+          </div>
         </div>
-        <template x-for="requirement in fileRequirements" :key="requirement.type">
-          <div class="rounded-2xl border border-slate-200 bg-white/70 p-4 shadow-sm">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm" x-show="fileForm.open">
+          <form x-ref="fileFormElement" class="space-y-4" @submit.prevent="submitFileForm">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-slate-900" x-text="fileForm.mode === 'create' ? 'Tambah Dokumen' : 'Ubah Dokumen'"></h3>
+              <button type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-700" @click="closeFileForm">Batal</button>
+            </div>
+            <div>
+              <label class="text-sm font-medium text-slate-700">Nama Dokumen</label>
+              <input
+                type="text"
+                class="mt-2 w-full rounded-xl border px-4 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                x-model="fileForm.label"
+                required
+              />
+            </div>
+            <div>
+              <label class="text-sm font-medium text-slate-700">Sumber</label>
+              <div class="mt-2 flex gap-4 text-sm text-slate-600">
+                <label class="inline-flex items-center gap-2">
+                  <input type="radio" value="FILE" x-model="fileForm.sourceType" />
+                  <span>Upload PDF</span>
+                </label>
+                <label class="inline-flex items-center gap-2">
+                  <input type="radio" value="LINK" x-model="fileForm.sourceType" />
+                  <span>Tautan eksternal</span>
+                </label>
+              </div>
+            </div>
+            <template x-if="fileForm.sourceType === 'FILE'">
               <div>
-                <p class="text-sm font-semibold text-slate-700" x-text="requirement.label"></p>
-                <p class="text-xs text-slate-500">
-                  PDF only · Max <span x-text="formatFileSize(requirement.maxSize)"></span>
+                <label class="text-sm font-medium text-slate-700">File PDF</label>
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  class="mt-2 w-full rounded-xl border px-4 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  @change="handleFileSelection($event)"
+                  :required="fileForm.mode === 'create'"
+                />
+                <p class="mt-1 text-xs text-slate-500">
+                  Maksimal <span x-text="formatFilesize(fileConfig.maxFileSize)"></span>. Untuk dokumen non-PDF, gunakan tautan.
+                </p>
+                <p class="mt-1 text-xs text-slate-500" x-show="fileForm.fileName">
+                  Dipilih: <span x-text="fileForm.fileName"></span>
                 </p>
               </div>
-              <span
-                class="inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-semibold"
-                :class="requirement.required ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'"
-              >
-                <span x-text="requirement.required ? 'Required' : 'Optional'"></span>
-              </span>
-            </div>
-            <div
-              class="mt-4 flex flex-col gap-4"
-              :data-type="requirement.type"
-              data-dropzone
-              :class="locked ? 'pointer-events-none opacity-70' : ''"
-            >
-              <div
-                class="flex min-h-[140px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-center text-sm text-slate-500 transition hover:border-indigo-400 hover:text-indigo-600"
-              >
-                <p class="font-medium">Drag &amp; drop your file here</p>
-                <p class="text-xs text-slate-400">or click to browse</p>
+            </template>
+            <template x-if="fileForm.sourceType === 'LINK'">
+              <div>
+                <label class="text-sm font-medium text-slate-700">URL</label>
+                <input
+                  type="url"
+                  placeholder="https://drive.google.com/..."
+                  class="mt-2 w-full rounded-xl border px-4 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  x-model="fileForm.externalUrl"
+                  required
+                />
               </div>
-              <template x-if="uploadStates[requirement.type]?.uploading">
-                <div>
-                  <div class="h-2 rounded-full bg-slate-200">
-                    <div
-                      class="h-2 rounded-full bg-indigo-500 transition-all"
-                      :style="`width: ${uploadStates[requirement.type].progress}%`"
-                    ></div>
-                  </div>
-                  <p class="mt-1 text-xs text-slate-500" x-text="`Uploading… ${uploadStates[requirement.type].progress}%`"></p>
-                </div>
-              </template>
-              <template x-if="uploadedFiles[requirement.type]">
-                <div class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-                  <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p class="font-semibold text-slate-700" x-text="uploadedFiles[requirement.type].originalFilename"></p>
-                      <p class="text-xs text-slate-500">
-                        Size: <span x-text="formatFileSize(uploadedFiles[requirement.type].fileSize)"></span>
-                      </p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                      <a
-                        class="text-xs font-medium text-indigo-600 hover:text-indigo-500"
-                        :href="uploadedFiles[requirement.type].url"
-                        target="_blank"
-                        rel="noopener"
-                      >
-                        Preview
-                      </a>
-                      <button
-                        type="button"
-                        class="text-xs font-semibold text-rose-600 hover:text-rose-500"
-                        @click="removeUploadedFile(requirement.type)"
-                        :disabled="locked || uploadStates[requirement.type]?.uploading"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </template>
-              <p class="text-xs text-rose-500" x-show="fileErrors[requirement.type]" x-text="fileErrors[requirement.type]"></p>
+            </template>
+            <div class="flex items-center justify-between">
+              <p class="text-xs text-slate-500">
+                Total tersimpan: <span x-text="formatFilesize(totalFileSize)"></span> /
+                <span x-text="formatFilesize(fileConfig.maxTotalSize)"></span>
+              </p>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:border-indigo-200 hover:text-indigo-600"
+                  @click="closeFileForm"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+                >
+                  <i data-lucide="save" class="h-4 w-4"></i>
+                  <span x-text="fileForm.mode === 'create' ? 'Simpan' : 'Perbarui'"></span>
+                </button>
+              </div>
             </div>
-          </div>
-        </template>
+          </form>
+        </div>
       </section>
-
-      <!-- Step 5 -->
+<!-- Step 5 -->
       <section x-show="currentStep === 5" x-transition class="mt-6 space-y-6">
         <div class="grid gap-6 lg:grid-cols-3">
           <div class="rounded-2xl border border-slate-200 bg-white/80 p-6 shadow-sm">
@@ -641,6 +782,10 @@
                 <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Defense Date</dt>
                 <dd class="mt-1 text-sm text-slate-800" x-text="form.defenseDate ? formatDisplayDate(form.defenseDate) : '—'"></dd>
               </div>
+              <div>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Research Method</dt>
+                <dd class="mt-1 text-sm text-slate-800" x-text="getResearchMethodLabel(form.researchMethod)"></dd>
+              </div>
             </dl>
           </div>
 
@@ -712,7 +857,7 @@
 
           <div class="rounded-2xl border border-slate-200 bg-white/80 p-6 shadow-sm">
             <div class="flex items-center justify-between gap-3">
-              <h3 class="text-lg font-semibold text-slate-800">Uploaded Files</h3>
+              <h3 class="text-lg font-semibold text-slate-800">Documents &amp; Links</h3>
               <button
                 type="button"
                 class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
@@ -721,75 +866,47 @@
                 Edit
               </button>
             </div>
-            <div class="mt-4 overflow-hidden rounded-xl border border-slate-200">
-              <table class="min-w-full divide-y divide-slate-200 text-sm">
-                <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  <tr>
-                    <th class="px-4 py-3 text-left">File Type</th>
-                    <th class="px-4 py-3 text-left">Filename</th>
-                    <th class="px-4 py-3 text-left">Size</th>
-                    <th class="px-4 py-3 text-left">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-200 bg-white text-slate-700">
-                  <template x-for="item in reviewFiles" :key="item.type">
-                    <tr>
-                      <td class="px-4 py-3 align-top">
-                        <div class="flex flex-col gap-1">
-                          <span class="font-semibold" x-text="item.label"></span>
-                          <span
-                            class="inline-flex w-min items-center rounded-full px-2 py-0.5 text-[10px] font-semibold"
-                            :class="item.required ? 'bg-rose-100 text-rose-600' : 'bg-slate-100 text-slate-500'"
-                          >
-                            <span x-text="item.required ? 'Required' : 'Optional'"></span>
-                          </span>
-                        </div>
-                      </td>
-                      <td class="px-4 py-3 align-top">
-                        <template x-if="item.file">
-                          <div class="flex flex-col">
-                            <span class="font-medium text-slate-800" x-text="item.file.originalFilename || item.file.filename"></span>
-                            <a
-                              :href="item.file.url"
-                              target="_blank"
-                              rel="noopener"
-                              class="text-xs text-indigo-600 hover:text-indigo-500"
-                            >
-                              Preview
-                            </a>
-                          </div>
-                        </template>
-                        <template x-if="!item.file">
-                          <span class="text-xs text-slate-400">Not uploaded</span>
-                        </template>
-                      </td>
-                      <td class="px-4 py-3 align-top">
-                        <span x-text="item.file ? formatFileSize(item.file.fileSize) : '—'"></span>
-                      </td>
-                      <td class="px-4 py-3 align-top">
-                        <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold" :class="item.file ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-600'">
-                          <svg x-show="item.file" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                            <path
-                              fill-rule="evenodd"
-                              d="M16.707 5.293a1 1 0 00-1.414 0L8 12.586 4.707 9.293a1 1 0 00-1.414 1.414l4 4a1 1 0 001.414 0l8-8a1 1 0 000-1.414z"
-                              clip-rule="evenodd"
-                            />
-                          </svg>
-                          <svg x-show="!item.file" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                            <path
-                              fill-rule="evenodd"
-                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3-9a1 1 0 00-1-1H8a1 1 0 100 2h4a1 1 0 001-1z"
-                              clip-rule="evenodd"
-                            />
-                          </svg>
-                          <span x-text="item.file ? 'Uploaded' : 'Missing'"></span>
-                        </div>
-                      </td>
-                    </tr>
-                  </template>
-                </tbody>
-              </table>
+            <div class="mt-4 space-y-3" x-show="reviewFiles.length">
+              <template x-for="item in reviewFiles" :key="item.id">
+                <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm">
+                  <div>
+                    <p class="font-semibold text-slate-800" x-text="item.label"></p>
+                    <p class="text-xs text-slate-500" x-text="item.isExternal ? 'External link' : 'PDF document'"></p>
+                    <template x-if="item.isExternal">
+                      <a
+                        :href="item.externalUrl"
+                        target="_blank"
+                        rel="noopener"
+                        class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                      >
+                        <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+                        <span x-text="item.externalUrl"></span>
+                      </a>
+                    </template>
+                  </div>
+                  <div class="text-right text-xs text-slate-500">
+                    <template x-if="!item.isExternal && item.hasFile">
+                      <div>
+                        <p x-text="item.originalFilename || item.filename || 'PDF document'"></p>
+                        <p>
+                          <span x-text="formatFilesize(item.fileSize)"></span>
+                          · Diperbarui <span x-text="formatTimestamp(item.uploadedAt)"></span>
+                        </p>
+                      </div>
+                    </template>
+                    <template x-if="item.isExternal">
+                      <p class="text-slate-500">Tautan siap diakses</p>
+                    </template>
+                    <template x-if="!item.isExternal && !item.hasFile">
+                      <p class="italic text-rose-500">Belum ada file</p>
+                    </template>
+                  </div>
+                </div>
+              </template>
             </div>
+            <p class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-center text-xs text-slate-500" x-show="!reviewFiles.length">
+              Belum ada dokumen atau tautan yang ditambahkan.
+            </p>
           </div>
         </div>
       </section>
@@ -849,7 +966,6 @@
   </form>
 </div>
 
-<script src="https://unpkg.com/dropzone@5/dist/min/dropzone.min.js"></script>
 <script>
   function submissionWizard(config) {
     return {
@@ -863,6 +979,7 @@
         departmentId: '',
         graduationYear: '',
         defenseDate: '',
+        researchMethod: '',
         abstractId: '',
         abstractEn: '',
         keywords: '',
@@ -874,12 +991,20 @@
         examiner3Id: ''
       },
       lecturers: config.lecturers || [],
-      fileRequirements: config.fileRequirements || [],
-      uploadedFiles: {},
-      uploadStates: {},
-      fileErrors: {},
-      dropzones: {},
-      initializedDropzones: false,
+      researchMethods: config.researchMethods || [],
+      files: Array.isArray(config.draft?.files) ? [...config.draft.files] : [],
+      fileConfig: config.fileConfig || { maxFileSize: 50 * 1024 * 1024, maxTotalSize: 200 * 1024 * 1024 },
+      fileForm: {
+        open: false,
+        mode: 'create',
+        id: null,
+        label: '',
+        sourceType: 'FILE',
+        externalUrl: '',
+        file: null,
+        fileName: ''
+      },
+      fileFeedback: null,
       errors: {},
       saving: false,
       finalizing: false,
@@ -892,6 +1017,7 @@
       graduationYears: config.graduationYears || [],
       departmentMap: {},
       lecturerMap: {},
+      researchMethodMap: {},
       assignmentRoles: [
         { key: 'advisor1Id', label: 'Main Advisor (Pembimbing Utama)' },
         { key: 'advisor2Id', label: 'Co-Advisor (Pembimbing Pendamping)' },
@@ -956,9 +1082,9 @@
           },
           {
             id: 4,
-            label: 'Required files uploaded',
-            description: 'All mandatory thesis documents are uploaded as PDF files.',
-            ok: this.validateStep(4, { silent: true })
+            label: 'Documents attached',
+            description: 'At least one document or link has been provided.',
+            ok: this.files.length > 0
           }
         ];
       },
@@ -966,27 +1092,202 @@
         return this.submissionChecklist.every((item) => item.ok);
       },
       get reviewFiles() {
-        return this.fileRequirements.map((requirement) => ({
-          ...requirement,
-          file: this.uploadedFiles[requirement.type] || null
-        }));
+        return [...this.files].sort((a, b) => (a.sequenceOrder || 0) - (b.sequenceOrder || 0));
       },
-      formatFileSize(bytes) {
-        if (!bytes || Number.isNaN(Number(bytes))) {
-          return '0 MB';
+      formatFilesize(bytes) {
+        const value = Number(bytes) || 0;
+        if (value < 1024) {
+          return `${value} B`;
         }
-        if (bytes < 1024) {
-          return `${bytes} B`;
+        if (value < 1024 * 1024) {
+          return `${(value / 1024).toFixed(1)} KB`;
         }
-        if (bytes < 1024 * 1024) {
-          return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(value / (1024 * 1024)).toFixed(1)} MB`;
+      },
+      get totalFileSize() {
+        return this.files.reduce((total, file) => total + (file.isExternal ? 0 : (file.fileSize || 0)), 0);
+      },
+      formatTimestamp(value) {
+        if (!value) {
+          return '—';
         }
-        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        try {
+          return new Date(value).toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch (error) {
+          return '—';
+        }
+      },
+      openFileForm(mode = 'create', file = null) {
+        if (this.locked) {
+          return;
+        }
+        const isEdit = mode === 'edit' && file;
+        this.fileForm = {
+          open: true,
+          mode,
+          id: isEdit ? file.id : null,
+          label: isEdit ? file.label : '',
+          sourceType: isEdit ? (file.isExternal ? 'LINK' : 'FILE') : 'FILE',
+          externalUrl: isEdit ? file.externalUrl || '' : '',
+          file: null,
+          fileName: ''
+        };
+        this.fileFeedback = null;
+        this.errors = { ...this.errors, files: undefined };
+        this.$nextTick(() => {
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        });
+      },
+      closeFileForm() {
+        this.resetFileForm();
+      },
+      resetFileForm() {
+        this.fileForm = {
+          open: false,
+          mode: 'create',
+          id: null,
+          label: '',
+          sourceType: 'FILE',
+          externalUrl: '',
+          file: null,
+          fileName: ''
+        };
+      },
+      handleFileSelection(event) {
+        const file = event?.target?.files?.[0];
+        this.fileForm.file = file || null;
+        this.fileForm.fileName = file ? file.name : '';
+      },
+      async submitFileForm() {
+        if (this.locked) {
+          return;
+        }
+        if (!this.fileForm.label.trim()) {
+          this.fileFeedback = { type: 'error', message: 'Nama dokumen wajib diisi.' };
+          return;
+        }
+        if (this.fileForm.sourceType === 'LINK' && !this.fileForm.externalUrl.trim()) {
+          this.fileFeedback = { type: 'error', message: 'URL tautan wajib diisi.' };
+          return;
+        }
+        if (this.fileForm.sourceType === 'FILE' && this.fileForm.mode === 'create' && !this.fileForm.file) {
+          this.fileFeedback = { type: 'error', message: 'Pilih file PDF untuk diunggah.' };
+          return;
+        }
+
+        try {
+          const formData = new FormData(this.$refs.fileFormElement);
+          formData.set('label', this.fileForm.label.trim());
+          formData.set('sourceType', this.fileForm.sourceType);
+          if (this.fileForm.mode === 'edit' && this.fileForm.id) {
+            formData.set('fileId', this.fileForm.id);
+          }
+          if (this.fileForm.sourceType === 'LINK') {
+            formData.set('externalUrl', this.fileForm.externalUrl.trim());
+          }
+          if (this.fileForm.sourceType === 'FILE') {
+            formData.delete('file');
+            if (this.fileForm.file) {
+              formData.append('file', this.fileForm.file);
+            }
+          }
+
+          const response = await fetch('/upload/thesis-file', {
+            method: 'POST',
+            headers: this.buildHeaders({ Accept: 'application/json' }),
+            body: formData
+          });
+
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || !payload?.success) {
+            const message = payload?.message || 'Gagal menyimpan dokumen.';
+            this.fileFeedback = { type: 'error', message };
+            if (payload?.errors?.label) {
+              this.fileFeedback.message = payload.errors.label;
+            }
+            return;
+          }
+
+          if (payload.file) {
+            this.upsertFile(payload.file);
+          }
+          this.fileFeedback = {
+            type: 'success',
+            message: this.fileForm.mode === 'edit' ? 'Dokumen berhasil diperbarui.' : 'Dokumen berhasil ditambahkan.'
+          };
+          this.closeFileForm();
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        } catch (error) {
+          console.error('Failed to save document', error);
+          this.fileFeedback = { type: 'error', message: 'Gagal menyimpan dokumen.' };
+        }
+      },
+      upsertFile(file) {
+        if (!file) {
+          return;
+        }
+        const sanitized = {
+          ...file,
+          fileSize: file.fileSize || 0,
+          sequenceOrder: file.sequenceOrder || 0
+        };
+        const existingIndex = this.files.findIndex((entry) => entry.id === sanitized.id);
+        if (existingIndex >= 0) {
+          this.files.splice(existingIndex, 1, sanitized);
+        } else {
+          this.files.push(sanitized);
+        }
+        this.files.sort((a, b) => (a.sequenceOrder || 0) - (b.sequenceOrder || 0));
+      },
+      async confirmDeleteFile(file) {
+        if (this.locked) {
+          return;
+        }
+        if (!file) {
+          return;
+        }
+        const confirmed = window.confirm(`Hapus "${file.label}"?`);
+        if (!confirmed) {
+          return;
+        }
+        await this.deleteFile(file);
+      },
+      async deleteFile(file) {
+        try {
+          const response = await fetch(`/upload/thesis-file/${encodeURIComponent(file.id)}`, {
+            method: 'DELETE',
+            headers: this.buildHeaders({ Accept: 'application/json' })
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || !payload?.success) {
+            const message = payload?.message || 'Gagal menghapus dokumen.';
+            this.fileFeedback = { type: 'error', message };
+            return;
+          }
+
+          this.files = this.files.filter((entry) => entry.id !== file.id);
+          this.fileFeedback = { type: 'success', message: 'Dokumen berhasil dihapus.' };
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        } catch (error) {
+          console.error('Failed to delete document', error);
+          this.fileFeedback = { type: 'error', message: 'Gagal menghapus dokumen.' };
+        }
       },
       init() {
         this.buildLookupMaps();
         this.applyDraft(config.draft || {});
-        this.decorateUploadedFiles();
         this.loadDraft();
         if (!this.locked) {
           this.autoSaveTimer = setInterval(() => {
@@ -1016,6 +1317,12 @@
           lecturerMap[lecturer.id] = lecturer;
         });
         this.lecturerMap = lecturerMap;
+
+        const methodMap = {};
+        (this.researchMethods || []).forEach((method) => {
+          methodMap[method.value] = method.label;
+        });
+        this.researchMethodMap = methodMap;
       },
       decorateFile(type, file) {
         if (!file) {
@@ -1066,6 +1373,12 @@
         }
         return this.departmentMap[id]?.name || '—';
       },
+      getResearchMethodLabel(value) {
+        if (!value) {
+          return '—';
+        }
+        return this.researchMethodMap[value] || '—';
+      },
       getLecturerLabel(id) {
         if (!id) {
           return 'Not assigned';
@@ -1080,7 +1393,7 @@
         if (!draft) {
           return;
         }
-        const { files = {}, ...payload } = draft;
+        const { files = [], ...payload } = draft;
         this.form = {
           ...this.form,
           ...payload,
@@ -1091,6 +1404,7 @@
           departmentId: payload.departmentId || '',
           graduationYear: payload.graduationYear || '',
           defenseDate: payload.defenseDate || '',
+          researchMethod: payload.researchMethod || '',
           abstractId: payload.abstractId || '',
           abstractEn: payload.abstractEn || '',
           keywords: payload.keywords || '',
@@ -1101,8 +1415,12 @@
           examiner2Id: payload.examiner2Id || '',
           examiner3Id: payload.examiner3Id || ''
         };
-        this.uploadedFiles = { ...files };
-        this.decorateUploadedFiles();
+        this.files = Array.isArray(files)
+          ? [...files].sort((a, b) => (a.sequenceOrder || 0) - (b.sequenceOrder || 0))
+          : [];
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
       },
       async loadDraft() {
         try {
@@ -1115,7 +1433,9 @@
           const payload = await response.json();
           if (payload?.data) {
             this.applyDraft(payload.data);
-            this.decorateUploadedFiles();
+            if (window.lucide && typeof window.lucide.createIcons === "function") {
+              window.lucide.createIcons();
+            }
           }
           if (payload?.submissionLocked) {
             this.locked = true;
@@ -1138,7 +1458,6 @@
       },
       validateStep(step, { silent = false, focusedField = null } = {}) {
         const localErrors = { ...this.errors };
-        const localFileErrors = { ...this.fileErrors };
         let stepHasErrors = false;
         const registerError = (field, message) => {
           localErrors[field] = message;
@@ -1149,7 +1468,7 @@
         };
 
         if (step === 1) {
-          ['title', 'titleEn', 'studentId', 'departmentId', 'graduationYear', 'defenseDate'].forEach((field) =>
+          ['title', 'titleEn', 'studentId', 'departmentId', 'graduationYear', 'defenseDate', 'researchMethod'].forEach((field) =>
             clearError(field)
           );
 
@@ -1185,6 +1504,12 @@
             clearError('graduationYear');
           }
 
+          if (!this.form.researchMethod) {
+            registerError('researchMethod', 'Research method is required.');
+          } else {
+            clearError('researchMethod');
+          }
+
           if (this.form.defenseDate) {
             const date = new Date(this.form.defenseDate);
             if (Number.isNaN(date.getTime())) {
@@ -1201,22 +1526,18 @@
           ['abstractId', 'abstractEn', 'keywords'].forEach((field) => clearError(field));
 
           const abstractIdLength = this.form.abstractId ? this.form.abstractId.trim().length : 0;
-          if (!abstractIdLength) {
-            registerError('abstractId', 'Indonesian abstract is required.');
-          } else if (abstractIdLength < 500) {
+          if (abstractIdLength && abstractIdLength < 500) {
             registerError('abstractId', 'Minimum 500 characters.');
-          } else if (abstractIdLength > 2000) {
+          } else if (abstractIdLength && abstractIdLength > 2000) {
             registerError('abstractId', 'Maximum 2000 characters.');
           } else {
             clearError('abstractId');
           }
 
           const abstractEnLength = this.form.abstractEn ? this.form.abstractEn.trim().length : 0;
-          if (!abstractEnLength) {
-            registerError('abstractEn', 'English abstract is required.');
-          } else if (abstractEnLength < 500) {
+          if (abstractEnLength && abstractEnLength < 500) {
             registerError('abstractEn', 'Minimum 500 characters.');
-          } else if (abstractEnLength > 2000) {
+          } else if (abstractEnLength && abstractEnLength > 2000) {
             registerError('abstractEn', 'Maximum 2000 characters.');
           } else {
             clearError('abstractEn');
@@ -1255,23 +1576,15 @@
         }
 
         if (step === 4) {
-          this.fileRequirements.forEach((requirement) => {
-            if (requirement.required && !this.uploadedFiles[requirement.type]) {
-              localFileErrors[requirement.type] = `${requirement.label} is required.`;
-              stepHasErrors = true;
-            } else {
-              delete localFileErrors[requirement.type];
-            }
-          });
+          if (!this.files.length) {
+            registerError('files', 'Tambahkan setidaknya satu dokumen atau tautan.');
+          } else {
+            delete localErrors.files;
+          }
         }
 
         if (!silent) {
           this.errors = localErrors;
-          this.fileErrors = localFileErrors;
-        }
-
-        if (step === 4 && silent) {
-          this.fileErrors = localFileErrors;
         }
 
         return !stepHasErrors;
@@ -1282,7 +1595,8 @@
         }
 
         const stage = this.currentStep;
-        if (!this.validateStep(stage, { silent: isAuto })) {
+        const stageToValidate = stage === 4 ? 3 : stage;
+        if (!this.validateStep(stageToValidate, { silent: isAuto })) {
           if (!isAuto) {
             this.errors = { ...this.errors };
           }
@@ -1331,9 +1645,6 @@
         if (this.currentStep >= 3 && !this.validateStep(3, { silent: true })) {
           return;
         }
-        if (this.currentStep >= 4 && !this.validateStep(4, { silent: true })) {
-          return;
-        }
         await this.saveDraft(true);
       },
       async nextStep() {
@@ -1346,136 +1657,11 @@
         await this.saveDraft();
         if (this.currentStep < this.steps.length) {
           this.currentStep += 1;
-          if (this.currentStep === 4) {
-            this.$nextTick(() => this.initDropzones());
-          }
         }
       },
       previousStep() {
         if (this.currentStep > 1) {
           this.currentStep -= 1;
-        }
-      },
-      initDropzones() {
-        if (this.initializedDropzones || this.locked) {
-          return;
-        }
-        if (typeof Dropzone === 'undefined') {
-          console.warn('Dropzone library is unavailable.');
-          return;
-        }
-        Dropzone.autoDiscover = false;
-        const containers = this.$root.querySelectorAll('[data-dropzone]');
-        containers.forEach((element) => {
-          const type = element.getAttribute('data-type');
-          if (!type || this.dropzones[type]) {
-            return;
-          }
-          const requirement = this.fileRequirements.find((item) => item.type === type);
-          if (!requirement) {
-            return;
-          }
-          const maxSizeMb = requirement.maxSize ? requirement.maxSize / (1024 * 1024) : undefined;
-          const dz = new Dropzone(element, {
-            url: '/upload/thesis-file',
-            paramName: 'file',
-            method: 'post',
-            maxFiles: 1,
-            acceptedFiles: 'application/pdf',
-            headers: this.buildHeaders({ Accept: 'application/json' }),
-            maxFilesize: maxSizeMb,
-            clickable: true,
-            createImageThumbnails: false,
-            autoProcessQueue: true,
-            params: () => ({ fileType: type }),
-            previewTemplate: '<div></div>'
-          });
-
-          dz.on('sending', (file, xhr) => {
-            this.uploadStates[type] = { uploading: true, progress: 0 };
-            this.fileErrors[type] = null;
-            if (xhr && typeof xhr.setRequestHeader === 'function') {
-              const token = this.csrfToken();
-              if (token) {
-                xhr.setRequestHeader('X-CSRF-Token', token);
-              }
-            }
-          });
-
-          dz.on('uploadprogress', (file, progress) => {
-            this.uploadStates[type] = { uploading: true, progress: Math.round(progress) };
-          });
-
-          dz.on('success', (file, response) => {
-            if (response?.success && response.file) {
-              const decorated = this.decorateFile(type, response.file);
-              if (decorated) {
-                this.uploadedFiles = { ...this.uploadedFiles, [type]: decorated };
-              }
-              this.fileErrors = { ...this.fileErrors, [type]: null };
-              this.uploadStates[type] = { uploading: false, progress: 100 };
-              setTimeout(() => {
-                this.uploadStates[type] = { uploading: false, progress: 0 };
-              }, 600);
-            } else {
-              this.fileErrors = {
-                ...this.fileErrors,
-                [type]: (response && response.message) || 'Failed to upload file.'
-              };
-              this.uploadStates[type] = { uploading: false, progress: 0 };
-            }
-            dz.removeFile(file);
-          });
-
-          dz.on('error', (file, message) => {
-            const errorMessage = typeof message === 'string' ? message : message?.message || 'Upload failed.';
-            this.fileErrors = { ...this.fileErrors, [type]: errorMessage };
-            this.uploadStates[type] = { uploading: false, progress: 0 };
-            dz.removeFile(file);
-          });
-
-          dz.on('maxfilesexceeded', (file) => {
-            dz.removeFile(file);
-          });
-
-          this.dropzones[type] = dz;
-        });
-        this.initializedDropzones = true;
-      },
-      async removeUploadedFile(type) {
-        if (!this.uploadedFiles[type]) {
-          return;
-        }
-        try {
-          const filename = this.uploadedFiles[type]?.filename;
-          if (!filename) {
-            return;
-          }
-          const response = await fetch(`/upload/thesis-file/${encodeURIComponent(filename)}`, {
-            method: 'DELETE',
-            headers: this.buildHeaders({ Accept: 'application/json' })
-          });
-          if (!response.ok) {
-            const payload = await response.json().catch(() => ({}));
-            this.fileErrors = {
-              ...this.fileErrors,
-              [type]: payload?.message || 'Failed to remove file.'
-            };
-            return;
-          }
-          const updatedFiles = { ...this.uploadedFiles };
-          delete updatedFiles[type];
-          this.uploadedFiles = updatedFiles;
-          this.fileErrors = { ...this.fileErrors, [type]: null };
-          if (this.dropzones[type]) {
-            this.dropzones[type].removeAllFiles(true);
-          }
-        } catch (error) {
-          console.error('Failed to remove file', error);
-          this.fileErrors = {
-            ...this.fileErrors,
-            [type]: 'Failed to remove file.'
-          };
         }
       },
       editStep(step) {
@@ -1487,9 +1673,6 @@
           return;
         }
         this.currentStep = targetStep;
-        if (this.currentStep === 4) {
-          this.$nextTick(() => this.initDropzones());
-        }
       },
       validateBeforeSubmit() {
         let firstInvalidStep = null;
@@ -1551,9 +1734,6 @@
           if (!response.ok || !payload?.success) {
             if (payload?.errors) {
               this.errors = { ...this.errors, ...payload.errors };
-            }
-            if (payload?.fileErrors) {
-              this.fileErrors = { ...this.fileErrors, ...payload.fileErrors };
             }
             if (payload?.redirectStep) {
               this.editStep(payload.redirectStep);

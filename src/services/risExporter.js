@@ -1,4 +1,5 @@
 import prisma from '../config/database.js';
+import { RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
@@ -207,6 +208,13 @@ export const generateRIS = async (thesisId, options = {}) => {
     keywords.forEach((keyword) => {
       risLines.push(`KW  - ${keyword}`);
     });
+
+    if (thesis.researchMethod) {
+      const methodLabel = sanitize(RESEARCH_METHOD_LABELS[thesis.researchMethod] || thesis.researchMethod);
+      if (methodLabel) {
+        risLines.push(`KW  - Method: ${methodLabel}`);
+      }
+    }
 
     if (publisherParts) {
       risLines.push(`PB  - ${publisherParts}`);

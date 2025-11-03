@@ -1,5 +1,6 @@
 import prisma from '../config/database.js';
 import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache } from '../services/cacheService.js';
+import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
@@ -13,6 +14,7 @@ const REMOTE_YEAR_DETAIL_TTL = 5 * 60;
 const caches = {
   faculties: { data: null, expiresAt: 0 },
   years: { data: null, expiresAt: 0 },
+  methods: { data: null, expiresAt: 0 },
   facultyDetails: new Map(),
   yearDetails: new Map()
 };
@@ -31,6 +33,21 @@ const setCachedValue = (entry, data) => {
   entry.expiresAt = Date.now() + CACHE_TTL_MS;
 };
 
+const mapMethodCounts = (groups = []) => {
+  const countMap = new Map();
+  groups.forEach((group) => {
+    const value = group.researchMethod ?? group.research_method;
+    if (!value) return;
+    const count = Number(group?._count?._all ?? group.count ?? 0);
+    countMap.set(value, count);
+  });
+
+  return RESEARCH_METHODS.map((method) => ({
+    value: method.value,
+    label: method.label,
+    count: countMap.get(method.value) ?? 0
+  })).sort((a, b) => b.count - a.count);
+};
 const getCachedDetail = (map, key) => {
   if (!map || !map.has(key)) return null;
   const entry = map.get(key);
@@ -181,9 +198,36 @@ const buildFacultyBreakdown = (departments, departmentCountMap) => {
 };
 
 const buildThesisCard = (thesis) => {
-  const coverFile = Array.isArray(thesis.files) ? thesis.files.find((file) => file.fileType === 'COVER') : null;
+  const files = Array.isArray(thesis.files) ? thesis.files : [];
+  const coverFile = files.find((file) => file.fileType === 'COVER' && file.filePath);
   const coverImage = coverFile?.filePath ? toPublicPath(coverFile.filePath) : '/images/placeholder-cover.svg';
   const authorName = thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || 'Unknown Student';
+
+  const accessLevels = files.map((file) => (file.accessLevel || 'PUBLIC').toUpperCase());
+  const hasPublicFile = accessLevels.includes('PUBLIC');
+  const hasRestrictedFile = accessLevels.includes('RESTRICTED');
+
+  let primaryAccessLevel = 'PUBLIC';
+  let primaryAccessLabel = 'Open Access';
+  if (hasRestrictedFile && hasPublicFile) {
+    primaryAccessLevel = 'PARTIAL';
+    primaryAccessLabel = 'Partial Access (Some Restricted)';
+  } else if (hasRestrictedFile && !hasPublicFile) {
+    primaryAccessLevel = 'RESTRICTED';
+    primaryAccessLabel = 'Restricted Staff Only';
+  }
+
+  let embargoUntilLabel = null;
+  if (hasRestrictedFile) {
+    const embargoDates = files
+      .filter((file) => (file.accessLevel || '').toUpperCase() === 'RESTRICTED' && file.embargoUntil)
+      .map((file) => new Date(file.embargoUntil))
+      .filter((date) => Number.isFinite(date.getTime()));
+    if (embargoDates.length) {
+      const earliest = embargoDates.reduce((min, date) => (date < min ? date : min));
+      embargoUntilLabel = formatDate(earliest);
+    }
+  }
 
   return {
     id: thesis.id,
@@ -196,7 +240,11 @@ const buildThesisCard = (thesis) => {
     viewCountLabel: formatNumber(thesis.viewCount),
     downloadCount: safeNumber(thesis.downloadCount),
     detailUrl: `/theses/${thesis.id}`,
-    coverImage
+    coverImage,
+    primaryAccessLevel,
+    primaryAccessLabel,
+    hasRestricted: hasRestrictedFile,
+    embargoUntilLabel
   };
 };
 
@@ -302,6 +350,7 @@ export const index = async (req, res, next) => {
       departmentGroups,
       recentThesesRaw,
       mostViewedRaw,
+      methodGroups,
       yearGroups
     ] = await Promise.all([
       prisma.thesis.count({
@@ -327,13 +376,12 @@ export const index = async (req, res, next) => {
         }
       }),
       prisma.thesis.groupBy({
-  by: ['departmentId'],
-  where: {
-    status: 'APPROVED'
-    // HAPUS: departmentId: { not: null }
-  },
-  _count: { _all: true }
-}),
+        by: ['departmentId'],
+        where: {
+          status: 'APPROVED'
+        },
+        _count: { _all: true }
+      }),
       prisma.thesis.findMany({
         where: { status: 'APPROVED' },
         include: {
@@ -349,7 +397,16 @@ export const index = async (req, res, next) => {
             }
           },
           files: {
-            where: { fileType: 'COVER' },
+            select: {
+              id: true,
+              fileType: true,
+              filePath: true,
+              isExternal: true,
+              accessLevel: true,
+              embargoUntil: true,
+              embargoReason: true,
+              sequenceOrder: true
+            },
             orderBy: { sequenceOrder: 'asc' }
           }
         },
@@ -371,7 +428,16 @@ export const index = async (req, res, next) => {
             }
           },
           files: {
-            where: { fileType: 'COVER' },
+            select: {
+              id: true,
+              fileType: true,
+              filePath: true,
+              isExternal: true,
+              accessLevel: true,
+              embargoUntil: true,
+              embargoReason: true,
+              sequenceOrder: true
+            },
             orderBy: { sequenceOrder: 'asc' }
           }
         },
@@ -382,17 +448,24 @@ export const index = async (req, res, next) => {
         take: 6
       }),
       prisma.thesis.groupBy({
-  by: ['graduationYear'],
-  where: {
-    status: 'APPROVED'
-    // HAPUS: graduationYear: { not: null }
-  },
-  _count: { _all: true },
-  orderBy: {
-    graduationYear: 'desc'
-  },
-  take: 6
-})
+        by: ['researchMethod'],
+        where: {
+          status: 'APPROVED',
+          researchMethod: { not: null }
+        },
+        _count: { _all: true }
+      }),
+      prisma.thesis.groupBy({
+        by: ['graduationYear'],
+        where: {
+          status: 'APPROVED'
+        },
+        _count: { _all: true },
+        orderBy: {
+          graduationYear: 'desc'
+        },
+        take: 6
+      })
     ]);
 
     const departmentCountMap = mapDepartmentCounts(departmentGroups);
@@ -401,6 +474,9 @@ export const index = async (req, res, next) => {
     const browseYears = buildYearTimeline(yearGroups);
     const recentTheses = recentThesesRaw.map(buildThesisCard);
     const mostViewedTheses = mostViewedRaw.map(buildThesisCard);
+    const methodCounts = mapMethodCounts(methodGroups);
+    setCachedValue(caches.methods, methodCounts);
+    const methodHighlights = methodCounts.slice(0, 4);
     const totalDownloads = safeNumber(downloadAggregate?._sum?.downloadCount);
 
     const stats = {
@@ -417,6 +493,7 @@ export const index = async (req, res, next) => {
       stats,
       faculties,
       browseYears,
+      methodHighlights,
       recentTheses,
       mostViewedTheses,
       offline: false,
@@ -454,6 +531,7 @@ export const index = async (req, res, next) => {
         stats,
         faculties: [],
         browseYears: [],
+        methodHighlights: [],
         recentTheses: [],
         mostViewedTheses: [],
         offline: true
@@ -567,6 +645,55 @@ export const browseYears = async (req, res, next) => {
       return layoutRenderer('public/browse-years', {
         title: 'Browse by Year',
         years: [],
+        offline: true
+      });
+    }
+
+    return next(error);
+  }
+};
+
+export const browseMethods = async (req, res, next) => {
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const cacheKey = buildCacheKey('public', 'methods', locale);
+
+  try {
+    const cachedPayload = await getRemoteCache(cacheKey);
+    if (cachedPayload) {
+      return layoutRenderer('public/browse-methods', cachedPayload);
+    }
+
+    let methods = getCachedValue(caches.methods);
+
+    if (!methods) {
+      const methodGroups = await prisma.thesis.groupBy({
+        by: ['researchMethod'],
+        where: {
+          status: 'APPROVED',
+          researchMethod: { not: null }
+        },
+        _count: { _all: true }
+      });
+
+      methods = mapMethodCounts(methodGroups);
+      setCachedValue(caches.methods, methods);
+    }
+
+    const payload = {
+      title: 'Browse by Research Method',
+      methods,
+      offline: false
+    };
+
+    await setRemoteCache(cacheKey, payload, REMOTE_COLLECTION_TTL);
+
+    return layoutRenderer('public/browse-methods', payload);
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return layoutRenderer('public/browse-methods', {
+        title: 'Browse by Research Method',
+        methods: [],
         offline: true
       });
     }
@@ -1159,6 +1286,7 @@ export const yearDetail = async (req, res, next) => {
 export default {
   index,
   browseFaculties,
+  browseMethods,
   browseYears,
   facultyDetail,
   departmentDetail,

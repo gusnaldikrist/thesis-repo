@@ -43,6 +43,13 @@ enum StatisticEventType {
   METADATA_EXPORT
 }
 
+enum ResearchMethod {
+  QUALITATIVE
+  QUANTITATIVE
+  MIX_METHOD
+  OTHER
+}
+
 model Faculty {
   id          String       @id @default(cuid())
   name        String
@@ -120,6 +127,7 @@ model Thesis {
   submitter      User         @relation("Submitter", fields: [submitterId], references: [id])
   submitterId    String
   status         ThesisStatus @default(DRAFT)
+  researchMethod ResearchMethod?
   submittedAt    DateTime     @default(now())
   reviewedAt     DateTime?
   reviewer       User?        @relation("Reviewer", fields: [reviewedById], references: [id])
@@ -156,6 +164,7 @@ model Thesis {
   @@index([departmentId])
   @@index([submitterId])
   @@index([reviewedById])
+  @@index([researchMethod])
   @@index([advisor1Id])
   @@index([advisor2Id])
   @@index([examiner1Id])
@@ -172,17 +181,20 @@ model ThesisFile {
   thesis            Thesis          @relation(fields: [thesisId], references: [id])
   thesisId          String
   fileType          ThesisFileType
-  filename          String
-  originalFilename  String
-  filePath          String
-  fileSize          Int
-  mimeType          String
+  label             String          @default("Document")
+  filename          String?
+  originalFilename  String?
+  filePath          String?
+  fileSize          Int?
+  mimeType          String?
   checksum          String?
   accessLevel       FileAccessLevel @default(PUBLIC)
   embargoUntil      DateTime?
   embargoReason     String?
   downloadCount     Int             @default(0)
   sequenceOrder     Int             @default(0)
+  externalUrl       String?
+  isExternal        Boolean         @default(false)
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
   statisticsLogs    StatisticsLog[] @relation("FileStatistics")

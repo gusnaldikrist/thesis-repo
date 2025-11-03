@@ -1,0 +1,9 @@
+-- AlterTable
+ALTER TABLE "thesis_files" ADD COLUMN     "externalUrl" TEXT,
+ADD COLUMN     "isExternal" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "label" TEXT NOT NULL DEFAULT 'Document',
+ALTER COLUMN "filename" DROP NOT NULL,
+ALTER COLUMN "originalFilename" DROP NOT NULL,
+ALTER COLUMN "filePath" DROP NOT NULL,
+ALTER COLUMN "fileSize" DROP NOT NULL,
+ALTER COLUMN "mimeType" DROP NOT NULL;
