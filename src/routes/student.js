@@ -6,6 +6,7 @@ import { createValidationMiddleware, thesisSubmissionSchema } from '../utils/val
 
 const router = Router();
 
+router.get('/student', requireStudent, (req, res) => res.redirect('/student/dashboard'));
 router.get('/student/dashboard', requireStudent, studentController.dashboard);
 router.get('/student/submit', requireStudent, submissionController.create);
 router.get('/student/submit/draft', requireStudent, submissionController.getDraft);

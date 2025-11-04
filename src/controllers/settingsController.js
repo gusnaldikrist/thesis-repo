@@ -54,11 +54,11 @@ const buildCommonPayload = async (req, extra = {}) => {
     mapUrl: contact.mapUrl
   };
 
-const baseAboutForm = {
-  heading: about.heading,
-  content: about.content,
-  servicesRaw: Array.isArray(about.services) ? about.services.join('\n') : ''
-};
+  const baseAboutForm = {
+    heading: about.heading,
+    content: about.content,
+    servicesRaw: Array.isArray(about.services) ? about.services.join('\n') : ''
+  };
 
   return {
     branding,

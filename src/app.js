@@ -16,6 +16,7 @@ import errorHandler from './middleware/errorHandler.js';
 import sanitizeMiddleware from './middleware/sanitize.js';
 import { generalRateLimiter } from './middleware/rateLimit.js';
 import { getBrandingSettings } from './services/brandingService.js';
+import { getContactSettings } from './services/contactService.js';
 
 const sessionModule = await optionalDefaultImport('express-session', () => import('./utils/stubs/expressSession.js'));
 const helmetModule = await optionalDefaultImport('helmet', () => import('./utils/stubs/helmet.js'));
@@ -160,6 +161,13 @@ app.use(async (req, res, next) => {
   } catch (error) {
     res.locals.branding = res.locals.branding || null;
   }
+
+  try {
+    res.locals.globalContact = await getContactSettings();
+  } catch (error) {
+    res.locals.globalContact = res.locals.globalContact || null;
+  }
+
   next();
 });
 

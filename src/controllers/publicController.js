@@ -132,25 +132,15 @@ const formatNumber = (value) => {
 const formatDate = (value) => {
   if (!value) return null;
   try {
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'short',
+    const formatted = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: '2-digit',
       year: 'numeric'
     }).format(new Date(value));
+    return formatted.replace(',', '');
   } catch (error) {
     return null;
   }
-};
-
-const toPublicPath = (filePath) => {
-  if (!filePath) {
-    return '';
-  }
-
-  if (filePath.startsWith('public')) {
-    return `/${filePath.replace(/^public\/?/, '')}`;
-  }
-
-  return filePath.startsWith('/') ? filePath : `/${filePath}`;
 };
 
 const mapDepartmentCounts = (groups) => {
@@ -250,36 +240,10 @@ const buildFacultyBreakdown = (departments, departmentCountMap) => {
 };
 
 const buildThesisCard = (thesis) => {
-  const files = Array.isArray(thesis.files) ? thesis.files : [];
-  const coverFile = files.find((file) => file.fileType === 'COVER' && file.filePath);
-  const coverImage = coverFile?.filePath ? toPublicPath(coverFile.filePath) : '/images/placeholder-cover.svg';
   const authorName = thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || 'Unknown Student';
-
-  const accessLevels = files.map((file) => (file.accessLevel || 'PUBLIC').toUpperCase());
-  const hasPublicFile = accessLevels.includes('PUBLIC');
-  const hasRestrictedFile = accessLevels.includes('RESTRICTED');
-
-  let primaryAccessLevel = 'PUBLIC';
-  let primaryAccessLabel = 'Open Access';
-  if (hasRestrictedFile && hasPublicFile) {
-    primaryAccessLevel = 'PARTIAL';
-    primaryAccessLabel = 'Partial Access (Some Restricted)';
-  } else if (hasRestrictedFile && !hasPublicFile) {
-    primaryAccessLevel = 'RESTRICTED';
-    primaryAccessLabel = 'Restricted Staff Only';
-  }
-
-  let embargoUntilLabel = null;
-  if (hasRestrictedFile) {
-    const embargoDates = files
-      .filter((file) => (file.accessLevel || '').toUpperCase() === 'RESTRICTED' && file.embargoUntil)
-      .map((file) => new Date(file.embargoUntil))
-      .filter((date) => Number.isFinite(date.getTime()));
-    if (embargoDates.length) {
-      const earliest = embargoDates.reduce((min, date) => (date < min ? date : min));
-      embargoUntilLabel = formatDate(earliest);
-    }
-  }
+  const supervisors = [thesis.advisor1?.name, thesis.advisor2?.name].filter(Boolean);
+  const supervisorLabel = supervisors.length ? supervisors.join(' & ') : 'Belum ditentukan';
+  const summary = truncateText(thesis.abstractId || thesis.abstractEn, 180);
 
   return {
     id: thesis.id,
@@ -291,12 +255,10 @@ const buildThesisCard = (thesis) => {
     viewCount: safeNumber(thesis.viewCount),
     viewCountLabel: formatNumber(thesis.viewCount),
     downloadCount: safeNumber(thesis.downloadCount),
+    downloadCountLabel: formatNumber(thesis.downloadCount),
     detailUrl: `/theses/${thesis.id}`,
-    coverImage,
-    primaryAccessLevel,
-    primaryAccessLabel,
-    hasRestricted: hasRestrictedFile,
-    embargoUntilLabel
+    summary,
+    supervisorLabel
   };
 };
 
@@ -460,6 +422,16 @@ export const index = async (req, res, next) => {
               name: true
             }
           },
+          advisor1: {
+            select: {
+              name: true
+            }
+          },
+          advisor2: {
+            select: {
+              name: true
+            }
+          },
           files: {
             select: {
               id: true,
@@ -487,6 +459,16 @@ export const index = async (req, res, next) => {
             }
           },
           department: {
+            select: {
+              name: true
+            }
+          },
+          advisor1: {
+            select: {
+              name: true
+            }
+          },
+          advisor2: {
             select: {
               name: true
             }
