@@ -1,6 +1,8 @@
 import prisma from '../config/database.js';
 import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache } from '../services/cacheService.js';
 import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
+import { getContactSettings } from '../services/contactService.js';
+import { getAboutSettings } from '../services/aboutService.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
@@ -17,6 +19,56 @@ const caches = {
   methods: { data: null, expiresAt: 0 },
   facultyDetails: new Map(),
   yearDetails: new Map()
+};
+
+export const browseIndex = (req, res) => res.redirect('/browse/faculties');
+
+export const contactPage = async (req, res, next) => {
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+
+  try {
+    const contact = await getContactSettings();
+
+    return layoutRenderer('public/contact', {
+      title: 'Contact',
+      contact,
+      offline: false
+    });
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return layoutRenderer('public/contact', {
+        title: 'Contact',
+        contact: null,
+        offline: true
+      });
+    }
+
+    return next(error);
+  }
+};
+
+export const aboutPage = async (req, res, next) => {
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+
+  try {
+    const about = await getAboutSettings();
+
+    return layoutRenderer('public/about', {
+      title: 'About',
+      about,
+      offline: false
+    });
+  } catch (error) {
+    if (isPrismaUnavailable(error)) {
+      return layoutRenderer('public/about', {
+        title: 'About',
+        about: null,
+        offline: true
+      });
+    }
+
+    return next(error);
+  }
 };
 
 const getCachedValue = (entry) => {
@@ -271,8 +323,20 @@ const parsePositiveInt = (value, fallback) => {
 };
 
 const parseIdentifier = (value) => {
-  const parsed = Number.parseInt(value, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  if (value === undefined || value === null) {
+    return null;
+  }
+
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+
+  return null;
 };
 
 const parseYearFilter = (value) => {
@@ -550,7 +614,10 @@ export const browseFaculties = async (req, res, next) => {
   try {
     const cachedPayload = await getRemoteCache(cacheKey);
     if (cachedPayload) {
-      return layoutRenderer('public/browse-faculties', cachedPayload);
+      return layoutRenderer('public/browse-faculties', {
+        offline: false,
+        ...cachedPayload
+      });
     }
 
     let faculties = getCachedValue(caches.faculties);
@@ -571,8 +638,7 @@ export const browseFaculties = async (req, res, next) => {
         prisma.thesis.groupBy({
           by: ['departmentId'],
           where: {
-            status: 'APPROVED',
-            departmentId: { not: null }
+            status: 'APPROVED'
           },
           _count: { _all: true }
         })
@@ -585,7 +651,8 @@ export const browseFaculties = async (req, res, next) => {
 
     const payload = {
       title: 'Browse by Faculty',
-      faculties
+      faculties,
+      offline: false
     };
 
     await setRemoteCache(cacheKey, payload, REMOTE_COLLECTION_TTL);
@@ -612,7 +679,10 @@ export const browseYears = async (req, res, next) => {
   try {
     const cachedPayload = await getRemoteCache(cacheKey);
     if (cachedPayload) {
-      return layoutRenderer('public/browse-years', cachedPayload);
+      return layoutRenderer('public/browse-years', {
+        offline: false,
+        ...cachedPayload
+      });
     }
 
     let years = getCachedValue(caches.years);
@@ -634,7 +704,8 @@ export const browseYears = async (req, res, next) => {
 
     const payload = {
       title: 'Browse by Year',
-      years
+      years,
+      offline: false
     };
 
     await setRemoteCache(cacheKey, payload, REMOTE_COLLECTION_TTL);
@@ -792,7 +863,8 @@ export const facultyDetail = async (req, res, next) => {
       title: `${facultyData.faculty.name} Faculty`,
       faculty: facultyData.faculty,
       departments: facultyData.departments,
-      breadcrumbs
+      breadcrumbs,
+      offline: false
     };
 
     await setRemoteCache(cacheKey, payload, REMOTE_DETAIL_TTL);
@@ -989,7 +1061,8 @@ export const departmentDetail = async (req, res, next) => {
       from,
       to,
       baseUrl: `/browse/departments/${departmentId}`,
-      paginationQuery
+      paginationQuery,
+      offline: false
     };
 
     await setRemoteCache(cacheKey, payload, REMOTE_YEAR_DETAIL_TTL);
@@ -1105,8 +1178,7 @@ export const yearDetail = async (req, res, next) => {
         prisma.thesis.groupBy({
           by: ['departmentId'],
           where: {
-            ...baseWhere,
-            departmentId: { not: null }
+            ...baseWhere
           },
           _count: { _all: true }
         }),
@@ -1115,7 +1187,7 @@ export const yearDetail = async (req, res, next) => {
 
       const departmentIdsAll = departmentGroupsAll
         .map((group) => group.departmentId)
-        .filter((id) => typeof id === 'number');
+        .filter((id) => typeof id === 'string' && id.trim().length > 0);
 
       const departmentsAll = departmentIdsAll.length
         ? await prisma.department.findMany({
@@ -1237,7 +1309,8 @@ export const yearDetail = async (req, res, next) => {
       from,
       to,
       baseUrl: `/browse/years/${targetYear}`,
-      paginationQuery
+      paginationQuery,
+      offline: false
     };
 
     await setRemoteCache(cacheKey, payload, REMOTE_YEAR_DETAIL_TTL);
@@ -1284,10 +1357,13 @@ export const yearDetail = async (req, res, next) => {
 };
 
 export default {
+  browseIndex,
   index,
   browseFaculties,
   browseMethods,
   browseYears,
+  contactPage,
+  aboutPage,
   facultyDetail,
   departmentDetail,
   yearDetail

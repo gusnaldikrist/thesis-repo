@@ -1,3 +1,5 @@
+import fs from 'fs';
+
 import { Router } from '../utils/http.js';
 import { requireAdmin } from '../middleware/role.js';
 import adminContext from '../middleware/adminContext.js';
@@ -12,7 +14,13 @@ import {
   files as thesisFiles,
   publish as thesisPublish
 } from '../controllers/adminThesisController.js';
-import { index as settingsIndex } from '../controllers/settingsController.js';
+import {
+  index as settingsIndex,
+  updateBranding as settingsUpdateBranding,
+  uploadBrandingLogo as settingsUploadBrandingLogo,
+  updateContact as settingsUpdateContact,
+  updateAbout as settingsUpdateAbout
+} from '../controllers/settingsController.js';
 import {
   index as facultyIndex,
   create as facultyCreate,
@@ -75,6 +83,27 @@ router.get('/admin/theses/:id/files', thesisFiles);
 router.post('/admin/theses/:id/publish', thesisPublish);
 router.get('/admin/theses', thesisIndex);
 router.get('/admin/settings', settingsIndex);
+router.post('/admin/settings/branding', (req, res, next) => {
+  settingsUploadBrandingLogo(req, res, (error) => {
+    if (error) {
+      if (req?.session) {
+        req.session.flash = {
+          error: error.message || 'Failed to upload logo. Only PNG, JPG, or SVG files up to 5 MB are allowed.'
+        };
+      }
+
+      if (req.file?.path) {
+        fs.promises.unlink(req.file.path).catch(() => {});
+      }
+
+      return res.redirect('/admin/settings');
+    }
+
+    return settingsUpdateBranding(req, res, next);
+  });
+});
+router.post('/admin/settings/contact', settingsUpdateContact);
+router.post('/admin/settings/about', settingsUpdateAbout);
 router.get('/admin/faculties', facultyIndex);
 router.get('/admin/faculties/create', facultyCreate);
 router.post('/admin/faculties', facultyStore);

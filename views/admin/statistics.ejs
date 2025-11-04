@@ -1,17 +1,18 @@
 <%
   const totals = stats?.totals || {};
-  const timeline = stats?.timeline || { labels: [], views: [], downloads: [] };
   const facultyDistribution = Array.isArray(stats?.facultyDistribution) ? stats.facultyDistribution : [];
-  const yearDistribution = Array.isArray(stats?.yearDistribution) ? stats.yearDistribution : [];
+  const departmentDistribution = Array.isArray(stats?.departmentDistribution) ? stats.departmentDistribution : [];
+  const methodDistribution = Array.isArray(stats?.methodDistribution) ? stats.methodDistribution : [];
   const topViewed = Array.isArray(stats?.topViewed) ? stats.topViewed : [];
   const topDownloaded = Array.isArray(stats?.topDownloaded) ? stats.topDownloaded : [];
+  const topKeywords = Array.isArray(stats?.topKeywords) ? stats.topKeywords : [];
   const recentEvents = Array.isArray(stats?.recentEvents) ? stats.recentEvents : [];
   const numberFormatter = new Intl.NumberFormat('id-ID');
   const filters = typeof locals.filters === 'object' ? locals.filters : {};
-  const hasTimelineData =
-    (timeline.views || []).some((value) => Number(value) > 0) || (timeline.downloads || []).some((value) => Number(value) > 0);
+  const hasSummaryData = Number(totals.totalViews || 0) > 0 || Number(totals.totalDownloads || 0) > 0;
   const hasFacultyData = facultyDistribution.some((item) => Number(item?.thesisCount) > 0);
-  const hasYearData = yearDistribution.some((item) => Number(item?.thesisCount) > 0);
+  const hasDepartmentData = departmentDistribution.some((item) => Number(item?.thesisCount) > 0);
+  const hasMethodData = methodDistribution.some((item) => Number(item?.thesisCount) > 0);
 %>
 <section class="space-y-10">
   <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -19,7 +20,7 @@
       <p class="text-sm font-semibold uppercase tracking-[0.25em] text-indigo-400">Analytics</p>
       <h1 class="mt-2 text-3xl font-bold text-slate-900">Repository Statistics</h1>
       <p class="mt-2 max-w-2xl text-sm text-slate-600">
-        Monitor repository engagement, identify popular theses, and review access trends across faculties and years.
+        Discover repository engagement, identify popular theses, and monitor contributions by faculty, program, and research method.
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-3">
@@ -30,30 +31,13 @@
         <i data-lucide="refresh-ccw" class="h-4 w-4"></i>
         Refresh data
       </a>
-      <form
-        action="/admin/statistics/export"
-        method="get"
-        class="flex flex-wrap items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs text-slate-600 shadow-sm"
+      <a
+        href="#advanced-export"
+        class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600"
       >
-        <input type="hidden" name="format" value="csv" />
-        <span class="font-semibold text-slate-500">Quick export</span>
-        <button
-          type="submit"
-          class="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-3 py-1 font-semibold text-white transition hover:bg-indigo-500"
-        >
-          <i data-lucide="download" class="h-3 w-3"></i>
-          CSV
-        </button>
-        <button
-          type="submit"
-          name="format"
-          value="json"
-          class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1 font-semibold text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600"
-        >
-          <i data-lucide="code" class="h-3 w-3"></i>
-          JSON
-        </button>
-      </form>
+        <i data-lucide="filter" class="h-4 w-4"></i>
+        Advanced export filters
+      </a>
     </div>
   </header>
 
@@ -94,98 +78,145 @@
     </div>
   </div>
 
-  <div class="grid gap-6 lg:grid-cols-5">
-    <div class="lg:col-span-3">
-      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-xl font-semibold text-slate-900">Views &amp; Downloads</h2>
-            <p class="mt-1 text-sm text-slate-600">Daily totals over the last 30 days.</p>
-          </div>
+  <div class="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-900">Overall Engagement</h2>
+          <p class="mt-1 text-sm text-slate-600">Total repository-wide views and downloads.</p>
         </div>
+      </div>
+      <% if (hasSummaryData) { %>
         <div class="mt-6 h-72">
-          <% if (hasTimelineData) { %>
-            <canvas id="stats-timeline-chart"></canvas>
-          <% } else { %>
-            <div class="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">
-              <i data-lucide="chart-no-axes-combined" class="mb-2 h-6 w-6 text-slate-400"></i>
-              <p>No view or download activity recorded for the selected period.</p>
-            </div>
-          <% } %>
+          <canvas id="stats-summary-chart"></canvas>
         </div>
-      </div>
+      <% } else { %>
+        <div class="mt-6 flex h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-center">
+          <i data-lucide="chart-bar" class="mb-2 h-6 w-6 text-slate-400"></i>
+          <p class="text-sm text-slate-500">Engagement metrics will appear once theses receive views or downloads.</p>
+        </div>
+      <% } %>
     </div>
-    <div class="space-y-6 lg:col-span-2">
-      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="flex items-center justify-between">
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex items-start justify-between gap-3">
+        <div>
           <h2 class="text-xl font-semibold text-slate-900">Theses by Faculty</h2>
-          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Top faculties</span>
-        </div>
-        <div class="mt-6 h-60">
-          <% if (hasFacultyData) { %>
-            <canvas id="stats-faculty-chart"></canvas>
-          <% } else { %>
-            <div class="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">
-              <i data-lucide="building-2" class="mb-2 h-6 w-6 text-slate-400"></i>
-              <p>No approved theses per faculty yet.</p>
-            </div>
-          <% } %>
+          <p class="mt-1 text-sm text-slate-600">Distribution of approved theses.</p>
         </div>
       </div>
-      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xl font-semibold text-slate-900">Graduation Year Mix</h2>
-          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Last 5 years</span>
+      <% if (hasFacultyData) { %>
+        <div class="mt-6 h-72">
+          <canvas id="stats-faculty-chart"></canvas>
         </div>
-        <div class="mt-6 h-60">
-          <% if (hasYearData) { %>
-            <canvas id="stats-year-chart"></canvas>
-          <% } else { %>
-            <div class="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">
-              <i data-lucide="calendar" class="mb-2 h-6 w-6 text-slate-400"></i>
-              <p>No graduation year statistics found for the last five years.</p>
-            </div>
-          <% } %>
+      <% } else { %>
+        <div class="mt-6 flex h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-center">
+          <i data-lucide="layout-list" class="mb-2 h-6 w-6 text-slate-400"></i>
+          <p class="text-sm text-slate-500">Publish theses to populate the faculty breakdown.</p>
+        </div>
+      <% } %>
+    </div>
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-900">Theses by Research Method</h2>
+          <p class="mt-1 text-sm text-slate-600">Distribution across declared research methods.</p>
         </div>
       </div>
+      <% if (hasMethodData) { %>
+        <div class="mt-6 h-72">
+          <canvas id="stats-method-chart"></canvas>
+        </div>
+      <% } else { %>
+        <div class="mt-6 flex h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-center">
+          <i data-lucide="circle-slashed" class="mb-2 h-6 w-6 text-slate-400"></i>
+          <p class="text-sm text-slate-500">Assign research methods to theses to see this chart.</p>
+        </div>
+      <% } %>
     </div>
   </div>
 
   <div class="grid gap-6 xl:grid-cols-2">
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-slate-900">Top Viewed Theses</h2>
-        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Top 10</span>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-900">Theses by Program</h2>
+          <p class="mt-1 text-sm text-slate-600">Top programs based on approved theses.</p>
+        </div>
+      </div>
+      <% if (hasDepartmentData) { %>
+        <div class="mt-6 h-72">
+          <canvas id="stats-department-chart"></canvas>
+        </div>
+      <% } else { %>
+        <div class="mt-6 flex h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-center">
+          <i data-lucide="rows" class="mb-2 h-6 w-6 text-slate-400"></i>
+          <p class="text-sm text-slate-500">Link theses to departments to visualise program distribution.</p>
+        </div>
+      <% } %>
+    </div>
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-900">Top Keywords</h2>
+          <p class="mt-1 text-sm text-slate-600">Most common keywords across approved theses.</p>
+        </div>
+      </div>
+      <% if (topKeywords.length) { %>
+        <ul class="mt-6 space-y-3">
+          <% topKeywords.forEach((item, index) => { %>
+            <li class="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+              <span class="flex items-center gap-3">
+                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white"><%= index + 1 %></span>
+                <span class="font-medium text-slate-900"><%= item.keyword %></span>
+              </span>
+              <span class="text-xs font-semibold uppercase tracking-wide text-slate-500"><%= item.count %> entries</span>
+            </li>
+          <% }); %>
+        </ul>
+      <% } else { %>
+        <div class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-12 text-center">
+          <i data-lucide="tags" class="mb-2 h-6 w-6 text-slate-400"></i>
+          <p class="text-sm text-slate-500">Add keywords to theses to see trending terms.</p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="grid gap-6 xl:grid-cols-2">
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-900">Top Viewed Theses</h2>
+          <p class="mt-1 text-sm text-slate-600">Top 5 theses by view count.</p>
+        </div>
       </div>
       <div class="mt-6 overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200 text-sm">
           <thead>
             <tr class="text-left text-xs uppercase tracking-wider text-slate-500">
               <th class="px-4 py-3">Title</th>
-              <th class="px-4 py-3">Faculty</th>
-              <th class="px-4 py-3">Year</th>
+              <th class="px-4 py-3">Author</th>
+              <th class="px-4 py-3">Program</th>
               <th class="px-4 py-3 text-right">Views</th>
-              <th class="px-4 py-3 text-right">Downloads</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
             <% if (topViewed.length === 0) { %>
               <tr>
-                <td colspan="5" class="px-4 py-6 text-center text-slate-500">No statistics available.</td>
+                <td colspan="4" class="px-4 py-6 text-center text-slate-500">No statistics available.</td>
               </tr>
             <% } %>
             <% topViewed.forEach((item) => { %>
               <tr class="hover:bg-slate-50">
                 <td class="px-4 py-3 font-medium text-slate-900"><%= item.title %></td>
+                <td class="px-4 py-3 text-slate-600"><%= item.author %></td>
                 <td class="px-4 py-3 text-slate-600">
                   <div class="flex flex-col">
-                    <span><%= item.faculty %></span>
-                    <span class="text-xs text-slate-400"><%= item.department %></span>
+                    <span class="font-medium text-slate-900"><%= item.department %></span>
+                    <span class="text-xs text-slate-400"><%= item.faculty %></span>
                   </div>
                 </td>
-                <td class="px-4 py-3 text-slate-600"><%= item.year || '—' %></td>
                 <td class="px-4 py-3 text-right font-semibold text-slate-900"><%= numberFormatter.format(item.viewCount || 0) %></td>
-                <td class="px-4 py-3 text-right text-slate-600"><%= numberFormatter.format(item.downloadCount || 0) %></td>
               </tr>
             <% }); %>
           </tbody>
@@ -194,39 +225,39 @@
     </div>
 
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-slate-900">Top Downloaded Theses</h2>
-        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Top 10</span>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-900">Top Downloaded Theses</h2>
+          <p class="mt-1 text-sm text-slate-600">Top 5 theses by download count.</p>
+        </div>
       </div>
       <div class="mt-6 overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200 text-sm">
           <thead>
             <tr class="text-left text-xs uppercase tracking-wider text-slate-500">
               <th class="px-4 py-3">Title</th>
-              <th class="px-4 py-3">Faculty</th>
-              <th class="px-4 py-3">Year</th>
+              <th class="px-4 py-3">Author</th>
+              <th class="px-4 py-3">Program</th>
               <th class="px-4 py-3 text-right">Downloads</th>
-              <th class="px-4 py-3 text-right">Views</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
             <% if (topDownloaded.length === 0) { %>
               <tr>
-                <td colspan="5" class="px-4 py-6 text-center text-slate-500">No statistics available.</td>
+                <td colspan="4" class="px-4 py-6 text-center text-slate-500">No statistics available.</td>
               </tr>
             <% } %>
             <% topDownloaded.forEach((item) => { %>
               <tr class="hover:bg-slate-50">
                 <td class="px-4 py-3 font-medium text-slate-900"><%= item.title %></td>
+                <td class="px-4 py-3 text-slate-600"><%= item.author %></td>
                 <td class="px-4 py-3 text-slate-600">
                   <div class="flex flex-col">
-                    <span><%= item.faculty %></span>
-                    <span class="text-xs text-slate-400"><%= item.department %></span>
+                    <span class="font-medium text-slate-900"><%= item.department %></span>
+                    <span class="text-xs text-slate-400"><%= item.faculty %></span>
                   </div>
                 </td>
-                <td class="px-4 py-3 text-slate-600"><%= item.year || '—' %></td>
                 <td class="px-4 py-3 text-right font-semibold text-slate-900"><%= numberFormatter.format(item.downloadCount || 0) %></td>
-                <td class="px-4 py-3 text-right text-slate-600"><%= numberFormatter.format(item.viewCount || 0) %></td>
               </tr>
             <% }); %>
           </tbody>
@@ -235,67 +266,86 @@
     </div>
   </div>
 
-  <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+  <div id="advanced-export" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex items-start justify-between gap-3">
       <div>
         <h2 class="text-xl font-semibold text-slate-900">Recent Activity</h2>
-        <p class="mt-1 text-sm text-slate-600">Latest 50 view, download, and metadata export events.</p>
+        <p class="mt-1 text-sm text-slate-600">
+          Filter and export thesis metadata. CSV export includes full thesis metadata (excluding keywords) plus summary
+          tables grouped by year, method, faculty, and program.
+        </p>
       </div>
       <form action="/admin/statistics/export" method="get" class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
         <div class="flex flex-col">
-          <label for="export-start" class="font-semibold text-slate-500">Start date</label>
+          <label for="export-start-year" class="font-semibold text-slate-500">Start year</label>
           <input
-            type="date"
-            id="export-start"
-            name="start"
-            value="<%= filters.start || '' %>"
-            class="mt-1 rounded-md border border-slate-200 px-3 py-1 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            type="number"
+            id="export-start-year"
+            name="startYear"
+            value="<%= filters.startYear || '' %>"
+            placeholder="YYYY"
+            min="1900"
+            class="mt-1 w-24 rounded-md border border-slate-200 px-3 py-1 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           />
         </div>
         <div class="flex flex-col">
-          <label for="export-end" class="font-semibold text-slate-500">End date</label>
+          <label for="export-end-year" class="font-semibold text-slate-500">End year</label>
           <input
-            type="date"
-            id="export-end"
-            name="end"
-            value="<%= filters.end || '' %>"
-            class="mt-1 rounded-md border border-slate-200 px-3 py-1 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            type="number"
+            id="export-end-year"
+            name="endYear"
+            value="<%= filters.endYear || '' %>"
+            placeholder="YYYY"
+            min="1900"
+            class="mt-1 w-24 rounded-md border border-slate-200 px-3 py-1 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           />
         </div>
         <div class="flex flex-col">
-          <label for="export-type" class="font-semibold text-slate-500">Event</label>
+          <label for="export-faculty" class="font-semibold text-slate-500">Faculty</label>
           <select
-            id="export-type"
-            name="type"
-            class="mt-1 rounded-md border border-slate-200 px-3 py-1 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            id="export-faculty"
+            name="facultyId"
+            data-linked-department="export-department"
+            class="mt-1 min-w-[160px] rounded-md border border-slate-200 px-3 py-1 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           >
-            <option value="" <%= !filters.type ? 'selected' : '' %>>All</option>
-            <option value="VIEW" <%= filters.type === 'VIEW' ? 'selected' : '' %>>Views</option>
-            <option value="DOWNLOAD" <%= filters.type === 'DOWNLOAD' ? 'selected' : '' %>>Downloads</option>
-            <option value="METADATA_EXPORT" <%= filters.type === 'METADATA_EXPORT' ? 'selected' : '' %>>Metadata exports</option>
+            <option value="">All faculties</option>
+            <% faculties.forEach((faculty) => { %>
+              <option value="<%= faculty.id %>" <%= filters.facultyId === faculty.id ? 'selected' : '' %>><%= faculty.name %></option>
+            <% }) %>
           </select>
         </div>
         <div class="flex flex-col">
-          <label for="export-faculty" class="font-semibold text-slate-500">Faculty ID</label>
-          <input
-            type="text"
-            id="export-faculty"
-            name="faculty"
-            value="<%= filters.facultyId || '' %>"
-            placeholder="Optional"
-            class="mt-1 rounded-md border border-slate-200 px-3 py-1 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-          />
+          <label for="export-department" class="font-semibold text-slate-500">Program</label>
+          <select
+            id="export-department"
+            name="departmentId"
+            data-linked-department-target
+            class="mt-1 min-w-[180px] rounded-md border border-slate-200 px-3 py-1 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          >
+            <option value="">All programs</option>
+            <% departments.forEach((department) => { %>
+              <option
+                value="<%= department.id %>"
+                data-faculty-id="<%= department.faculty?.id || '' %>"
+                <%= filters.departmentId === department.id ? 'selected' : '' %>
+              >
+                <%= department.name %> — <%= department.faculty?.name || 'Unassigned' %>
+              </option>
+            <% }) %>
+          </select>
         </div>
         <div class="flex flex-col">
-          <label for="export-department" class="font-semibold text-slate-500">Department ID</label>
-          <input
-            type="text"
-            id="export-department"
-            name="department"
-            value="<%= filters.departmentId || '' %>"
-            placeholder="Optional"
-            class="mt-1 rounded-md border border-slate-200 px-3 py-1 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-          />
+          <label for="export-method" class="font-semibold text-slate-500">Research method</label>
+          <select
+            id="export-method"
+            name="method"
+            class="mt-1 min-w-[160px] rounded-md border border-slate-200 px-3 py-1 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          >
+            <option value="">All methods</option>
+            <% researchMethods.forEach((method) => { %>
+              <option value="<%= method.value %>" <%= filters.method === method.value ? 'selected' : '' %>><%= method.label %></option>
+            <% }) %>
+          </select>
         </div>
         <div class="flex flex-col">
           <label for="export-format" class="font-semibold text-slate-500">Format</label>
@@ -304,39 +354,39 @@
             name="format"
             class="mt-1 rounded-md border border-slate-200 px-3 py-1 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           >
-            <option value="csv" <%= (filters.format || 'csv') === 'csv' ? 'selected' : '' %>>CSV</option>
-            <option value="json" <%= filters.format === 'json' ? 'selected' : '' %>>JSON</option>
+            <option value="csv">CSV</option>
+            <option value="json">JSON</option>
           </select>
         </div>
         <button
           type="submit"
-          class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 font-semibold text-white transition hover:bg-slate-800"
+          class="mt-5 inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-1 font-semibold text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600"
         >
-          <i data-lucide="download" class="h-4 w-4"></i>
-          Export report
+          Export filtered
         </button>
       </form>
     </div>
     <div class="mt-6 overflow-x-auto">
       <table class="min-w-full divide-y divide-slate-200 text-sm">
-        <thead>
-          <tr class="text-left text-xs uppercase tracking-wider text-slate-500">
-            <th class="px-4 py-3">Timestamp</th>
-            <th class="px-4 py-3">Event</th>
-            <th class="px-4 py-3">Thesis</th>
-            <th class="px-4 py-3">IP Hash</th>
-            <th class="px-4 py-3">File</th>
+        <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+          <tr>
+            <th class="px-4 py-3 text-left">Timestamp</th>
+            <th class="px-4 py-3 text-left">Event</th>
+            <th class="px-4 py-3 text-left">Thesis</th>
+            <th class="px-4 py-3 text-left">IP Hash</th>
+            <th class="px-4 py-3 text-left">File</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody class="divide-y divide-slate-100 bg-white">
           <% if (recentEvents.length === 0) { %>
-            <tr>
-              <td colspan="5" class="px-4 py-6 text-center text-slate-500">No recent activity recorded.</td>
-            </tr>
-          <% } %>
+          <tr>
+            <td colspan="5" class="px-4 py-6 text-center text-slate-500">No recent activity recorded.</td>
+          </tr>
+          <% } else { %>
           <% recentEvents.forEach((event) => { %>
-            <tr class="hover:bg-slate-50">
-              <td class="px-4 py-3 text-slate-600">
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 text-slate-600">
+              <time datetime="<%= event.createdAt ? new Date(event.createdAt).toISOString() : '' %>">
                 <%= event.createdAt
                   ? new Date(event.createdAt).toLocaleString('id-ID', {
                       day: '2-digit',
@@ -346,41 +396,34 @@
                       minute: '2-digit'
                     })
                   : '—' %>
-              </td>
-              <td class="px-4 py-3">
-                <span
-                  class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold <%= event.eventType === 'DOWNLOAD'
-                    ? 'bg-indigo-100 text-indigo-700'
-                    : event.eventType === 'VIEW'
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : 'bg-sky-100 text-sky-700' %>"
-                >
-                  <i data-lucide="<%= event.eventType === 'DOWNLOAD' ? 'arrow-down-to-line' : event.eventType === 'VIEW' ? 'eye' : 'file-text' %>" class="h-3 w-3"></i>
-                  <%= event.eventType.replace('_', ' ') %>
+              </time>
+            </td>
+            <td class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <%= event.eventType.replace('_', ' ') %>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex flex-col">
+                <span class="font-medium text-slate-900"><%= event.thesisTitle %></span>
+                <span class="text-xs text-slate-400">
+                  <%= event.authorName %>
+                  <% if (event.graduationYear) { %>
+                    · <%= event.graduationYear %>
+                  <% } %>
                 </span>
-              </td>
-              <td class="px-4 py-3">
-                <div class="flex flex-col">
-                  <span class="font-medium text-slate-900"><%= event.thesisTitle %></span>
-                  <span class="text-xs text-slate-400">
-                    <%= event.authorName %>
-                    <% if (event.graduationYear) { %>
-                      · <%= event.graduationYear %>
-                    <% } %>
-                  </span>
-                </div>
-              </td>
-              <td class="px-4 py-3 text-slate-600 text-xs"><%= event.ipHash || '—' %></td>
-              <td class="px-4 py-3 text-slate-600">
-                <% if (event.fileType) { %>
-                  <span class="text-xs font-semibold uppercase text-slate-500"><%= event.fileType %></span>
-                  <div class="text-xs text-slate-400"><%= event.filename || '—' %></div>
-                <% } else { %>
-                  <span class="text-xs text-slate-400">—</span>
-                <% } %>
-              </td>
-            </tr>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-slate-600 text-xs"><%= event.ipHash || '—' %></td>
+            <td class="px-4 py-3 text-slate-600">
+              <% if (event.fileType) { %>
+                <span class="text-xs font-semibold uppercase text-slate-500"><%= event.fileType %></span>
+                <div class="text-xs text-slate-400"><%= event.filename || '—' %></div>
+              <% } else { %>
+                <span class="text-xs text-slate-400">—</span>
+              <% } %>
+            </td>
+          </tr>
           <% }); %>
+          <% } %>
         </tbody>
       </table>
     </div>
@@ -389,59 +432,45 @@
 
 <script
   src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
-  integrity="sha384-JHtF+xr3aMc2SGIN1qfNFrAtoMDPrensUxh7cYIowSeU6gslZAmkJikzcL3PItMy"
+  integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4"
   crossorigin="anonymous"
 ></script>
 <script>
   (() => {
-    const timelineEl = document.getElementById('stats-timeline-chart');
+    const summaryEl = document.getElementById('stats-summary-chart');
     const facultyEl = document.getElementById('stats-faculty-chart');
-    const yearEl = document.getElementById('stats-year-chart');
+    const departmentEl = document.getElementById('stats-department-chart');
+    const methodEl = document.getElementById('stats-method-chart');
 
-    if (timelineEl && window.Chart && <%= hasTimelineData ? 'true' : 'false' %>) {
-      new window.Chart(timelineEl, {
-        type: 'line',
+    if (summaryEl && window.Chart && <%= hasSummaryData ? 'true' : 'false' %>) {
+      new window.Chart(summaryEl, {
+        type: 'bar',
         data: {
-          labels: <%- JSON.stringify(timeline.labels || []) %>,
+          labels: ['Views', 'Downloads'],
           datasets: [
             {
-              label: 'Views',
-              data: <%- JSON.stringify(timeline.views || []) %>,
-              borderColor: '#4f46e5',
-              backgroundColor: 'rgba(79, 70, 229, 0.1)',
-              tension: 0.3,
-              fill: true,
-              pointRadius: 0
-            },
-            {
-              label: 'Downloads',
-              data: <%- JSON.stringify(timeline.downloads || []) %>,
-              borderColor: '#0ea5e9',
-              backgroundColor: 'rgba(14, 165, 233, 0.1)',
-              tension: 0.3,
-              fill: true,
-              pointRadius: 0
+              label: 'Total',
+              data: [<%= Number(totals.totalViews || 0) %>, <%= Number(totals.totalDownloads || 0) %>],
+              backgroundColor: ['#4f46e5', '#0ea5e9'],
+              borderRadius: 12,
+              borderSkipped: false
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { display: true }
-          },
+          plugins: { legend: { display: false } },
           scales: {
+            x: { grid: { display: false } },
             y: {
               beginAtZero: true,
               ticks: {
                 callback(value) {
-                  return value.toLocaleString('id-ID');
+                  return Number(value).toLocaleString('id-ID');
                 }
               },
               grid: { color: 'rgba(148, 163, 184, 0.2)' }
-            },
-            x: {
-              grid: { display: false }
             }
           }
         }
@@ -482,17 +511,56 @@
       });
     }
 
-    if (yearEl && window.Chart && <%= hasYearData ? 'true' : 'false' %>) {
-      const labels = <%- JSON.stringify(yearDistribution.map((item) => item.year)) %>;
-      const data = <%- JSON.stringify(yearDistribution.map((item) => item.thesisCount)) %>;
-      new window.Chart(yearEl, {
+    if (departmentEl && window.Chart && <%= hasDepartmentData ? 'true' : 'false' %>) {
+      const labels = <%- JSON.stringify(departmentDistribution.map((item) => `${item.departmentName} (${item.facultyName})`)) %>;
+      const data = <%- JSON.stringify(departmentDistribution.map((item) => item.thesisCount)) %>;
+      new window.Chart(departmentEl, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              data,
+              backgroundColor: '#22c55e',
+              borderRadius: 10,
+              borderSkipped: false
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: {
+                callback(value) {
+                  return Number(value).toLocaleString('id-ID');
+                }
+              },
+              grid: { color: 'rgba(148, 163, 184, 0.2)' }
+            },
+            y: { grid: { display: false } }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    if (methodEl && window.Chart && <%= hasMethodData ? 'true' : 'false' %>) {
+      const labels = <%- JSON.stringify(methodDistribution.map((item) => item.label)) %>;
+      const data = <%- JSON.stringify(methodDistribution.map((item) => item.thesisCount)) %>;
+      new window.Chart(methodEl, {
         type: 'doughnut',
         data: {
           labels,
           datasets: [
             {
               data,
-              backgroundColor: ['#c7d2fe', '#a5b4fc', '#818cf8', '#6366f1', '#4f46e5']
+              backgroundColor: ['#c7d2fe', '#a5b4fc', '#818cf8', '#6366f1', '#4f46e5', '#3730a3']
             }
           ]
         },

@@ -7,6 +7,9 @@ import { downloadRateLimiter } from '../middleware/rateLimit.js';
 const router = Router();
 
 router.get('/', publicController.index);
+router.get('/contact', publicController.contactPage);
+router.get('/about', publicController.aboutPage);
+router.get('/browse', publicController.browseIndex);
 router.get('/browse/faculties', publicController.browseFaculties);
 router.get('/browse/faculties/:id', publicController.facultyDetail);
 router.get('/browse/departments/:id', publicController.departmentDetail);

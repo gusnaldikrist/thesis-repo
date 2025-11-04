@@ -2,6 +2,7 @@ import crypto from 'crypto';
 
 import prisma from '../config/database.js';
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
+import { RESEARCH_METHODS } from '../constants/researchMethods.js';
 import {
   buildCacheKey,
   getCache as getRemoteCache,
@@ -390,10 +391,84 @@ const DEFAULT_GLOBAL_STATS = {
     downloads: []
   },
   facultyDistribution: [],
+  departmentDistribution: [],
+  methodDistribution: [],
   yearDistribution: [],
   topViewed: [],
   topDownloaded: [],
+  topKeywords: [],
   recentEvents: []
+};
+
+const buildDepartmentDistribution = (departmentGroups, departments) => {
+  if (!Array.isArray(departments) || !departments.length) {
+    return [];
+  }
+
+  const countLookup = departmentGroups.reduce((acc, group) => {
+    const id = group.departmentId;
+    if (id) {
+      acc[id] = safeNumber(group._count?._all);
+    }
+    return acc;
+  }, {});
+
+  return departments
+    .map((department) => ({
+      departmentId: department.id,
+      departmentName: department.name,
+      facultyName: department.faculty?.name || 'Unassigned',
+      thesisCount: countLookup[department.id] ?? 0
+    }))
+    .filter((entry) => entry.thesisCount > 0)
+    .sort((a, b) => b.thesisCount - a.thesisCount);
+};
+
+const buildMethodDistribution = (methodGroups) => {
+  if (!Array.isArray(methodGroups) || !methodGroups.length) {
+    return [];
+  }
+
+  const methodLookup = methodGroups.reduce((acc, group) => {
+    if (group.researchMethod) {
+      acc[group.researchMethod] = safeNumber(group._count?._all);
+    }
+    return acc;
+  }, {});
+
+  return RESEARCH_METHODS.map((method) => ({
+    value: method.value,
+    label: method.label,
+    thesisCount: methodLookup[method.value] ?? 0
+  })).filter((entry) => entry.thesisCount > 0);
+};
+
+const buildKeywordCloud = (keywordRecords, top = 10) => {
+  if (!Array.isArray(keywordRecords) || !keywordRecords.length) {
+    return [];
+  }
+
+  const counter = new Map();
+
+  keywordRecords.forEach((record) => {
+    const combined = [record.keywords, record.keywordsEn]
+      .map((value) => (value ? String(value) : ''))
+      .join(',');
+
+    combined
+      .split(',')
+      .map((keyword) => keyword.trim())
+      .filter(Boolean)
+      .forEach((keyword) => {
+        const normalized = keyword.toLowerCase();
+        counter.set(normalized, (counter.get(normalized) || 0) + 1);
+      });
+  });
+
+  return Array.from(counter.entries())
+    .map(([keyword, count]) => ({ keyword, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, top);
 };
 
 /**
@@ -437,6 +512,8 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
       timelineLogs,
       departmentGroups,
       yearGroups,
+      methodGroups,
+      keywordRecords,
       topViewed,
       topDownloaded,
       recentEvents
@@ -470,13 +547,34 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
         },
         _count: { _all: true }
       }),
+      prisma.thesis.groupBy({
+        by: ['researchMethod'],
+        where: {
+          status: 'APPROVED',
+          researchMethod: { not: null }
+        },
+        _count: { _all: true }
+      }),
+      prisma.thesis.findMany({
+        where: {
+          status: 'APPROVED',
+          OR: [
+            { keywords: { not: null } },
+            { keywordsEn: { not: null } }
+          ]
+        },
+        select: {
+          keywords: true,
+          keywordsEn: true
+        }
+      }),
       prisma.thesis.findMany({
         where: { status: 'APPROVED' },
         orderBy: [
           { viewCount: 'desc' },
           { downloadCount: 'desc' }
         ],
-        take: 10,
+        take: 5,
         select: {
           id: true,
           title: true,
@@ -498,7 +596,7 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
           { downloadCount: 'desc' },
           { viewCount: 'desc' }
         ],
-        take: 10,
+        take: 5,
         select: {
           id: true,
           title: true,
@@ -583,7 +681,10 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
     });
 
     const facultyDistribution = buildFacultyDistribution(departmentGroups, departments);
+    const departmentDistribution = buildDepartmentDistribution(departmentGroups, departments);
     const yearDistribution = buildYearDistribution(yearGroups);
+    const methodDistribution = buildMethodDistribution(methodGroups);
+    const topKeywords = buildKeywordCloud(keywordRecords);
 
     const topViewedFormatted = topViewed.map((item) => ({
       id: item.id,
@@ -628,9 +729,12 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
         downloads: buckets.map((bucket) => bucket.downloads)
       },
       facultyDistribution,
+      departmentDistribution,
+      methodDistribution,
       yearDistribution,
       topViewed: topViewedFormatted,
       topDownloaded: topDownloadedFormatted,
+      topKeywords,
       recentEvents: recentEventsFormatted
     };
 

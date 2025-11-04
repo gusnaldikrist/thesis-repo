@@ -1,0 +1,73 @@
+<%
+  const contactInfo = contact || {};
+  const hasMapUrl = typeof contactInfo.mapUrl === 'string' && /^https?:\/\//.test(contactInfo.mapUrl.trim());
+  const mapUrlSafe = hasMapUrl ? contactInfo.mapUrl.trim() : '';
+%>
+<div class="space-y-10">
+  <header class="rounded-3xl bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 p-8 text-white shadow-xl">
+    <div class="space-y-3">
+      <p class="text-sm uppercase tracking-[0.35em] text-white/70">Stay in touch</p>
+      <h1 class="text-3xl font-bold sm:text-4xl"><%= contactInfo.heading || 'Contact the Repository Team' %></h1>
+      <p class="max-w-3xl text-sm text-white/80"><%= contactInfo.subheading || 'Reach out to the library team for repository support, research assistance, or student services.' %></p>
+    </div>
+  </header>
+
+  <% if (offline) { %>
+    <div class="rounded-3xl border border-amber-200 bg-amber-50 p-6 text-amber-700">
+      <div class="flex items-start gap-3">
+        <i data-lucide="alert-triangle" class="mt-1 h-5 w-5" aria-hidden="true"></i>
+        <div>
+          <p class="font-semibold">Offline mode</p>
+          <p class="text-sm">Contact information is temporarily unavailable because the database connection is offline.</p>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <section class="space-y-6">
+    <div class="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-xl font-semibold text-slate-900">Visit the library</h2>
+      <div class="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+        <i data-lucide="map-pin" class="mt-1 h-4 w-4 text-slate-400" aria-hidden="true"></i>
+        <p class="whitespace-pre-line"><%= contactInfo.address || 'Address information not available.' %></p>
+      </div>
+      <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+        <i data-lucide="phone" class="h-4 w-4 text-slate-400" aria-hidden="true"></i>
+        <span><%= contactInfo.phone || '—' %></span>
+      </div>
+      <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+        <i data-lucide="mail" class="h-4 w-4 text-slate-400" aria-hidden="true"></i>
+        <% if (contactInfo.email) { %>
+          <a href="mailto:<%= contactInfo.email %>" class="text-indigo-600 underline decoration-dotted underline-offset-4"><%= contactInfo.email %></a>
+        <% } else { %>
+          <span>—</span>
+        <% } %>
+      </div>
+      <div class="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+        <i data-lucide="clock" class="mt-1 h-4 w-4 text-slate-400" aria-hidden="true"></i>
+        <p class="whitespace-pre-line"><%= contactInfo.hours || 'Operating hours not available.' %></p>
+      </div>
+    </div>
+  </section>
+
+  <% if (hasMapUrl) { %>
+    <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <iframe
+        src="<%= mapUrlSafe %>"
+        class="h-80 w-full"
+        style="border:0;"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </section>
+  <% } %>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  });
+</script>

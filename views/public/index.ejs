@@ -1,12 +1,27 @@
 <% const quickStats = stats || {}; %>
+<% const defaultBranding = {
+  universityName: 'University Thesis Repository',
+  motto: 'Discover groundbreaking research across every faculty.',
+  heroSubheading:
+    'Explore approved theses, monitor trending research, and dive into scholarly works through a modern discovery experience.'
+}; %>
+<% const heroUniversityName = (branding && typeof branding.universityName === 'string' && branding.universityName.trim())
+  ? branding.universityName.trim()
+  : defaultBranding.universityName; %>
+<% const heroMotto = (branding && typeof branding.motto === 'string' && branding.motto.trim())
+  ? branding.motto.trim()
+  : defaultBranding.motto; %>
+<% const heroSubheadingValue = (branding && typeof branding.heroSubheading === 'string' && branding.heroSubheading.trim())
+  ? branding.heroSubheading.trim()
+  : defaultBranding.heroSubheading; %>
 <section class="space-y-16 pb-6">
   <div class="overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 px-6 py-14 text-white shadow-xl sm:px-8 sm:py-16">
     <div class="mx-auto flex max-w-3xl flex-col gap-8">
       <div class="space-y-4">
-        <p class="text-sm font-semibold uppercase tracking-[0.35em] text-white/70">University Thesis Repository</p>
-        <h1 class="text-4xl font-bold leading-tight sm:text-5xl">Discover groundbreaking research across every faculty.</h1>
+        <p class="text-sm font-semibold uppercase tracking-[0.35em] text-white/70"><%= heroUniversityName %></p>
+        <h1 class="text-4xl font-bold leading-tight sm:text-5xl"><%= heroMotto %></h1>
         <p class="text-lg text-white/80">
-          Explore approved theses, monitor trending research, and dive into scholarly works through a modern discovery experience.
+          <%= heroSubheadingValue %>
         </p>
       </div>
       <form action="/search" method="get" class="relative">
@@ -106,11 +121,11 @@
         <% } %>
       </ol>
       <a
-        href="/browse/advisors"
+        href="/browse/methods"
         class="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 transition hover:text-indigo-700"
       >
-        Browse by Advisor
-        <i data-lucide="user-search" class="h-4 w-4" aria-hidden="true"></i>
+        <%= typeof t === 'function' ? t('navigation.browse_method', 'Browse by Method') : 'Browse by Method' %>
+        <i data-lucide="flask-conical" class="h-4 w-4" aria-hidden="true"></i>
       </a>
       <div class="mt-6 space-y-4">
         <div class="flex items-center justify-between gap-4">

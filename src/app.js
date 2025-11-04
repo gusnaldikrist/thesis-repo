@@ -15,6 +15,7 @@ import methodOverride from './middleware/methodOverride.js';
 import errorHandler from './middleware/errorHandler.js';
 import sanitizeMiddleware from './middleware/sanitize.js';
 import { generalRateLimiter } from './middleware/rateLimit.js';
+import { getBrandingSettings } from './services/brandingService.js';
 
 const sessionModule = await optionalDefaultImport('express-session', () => import('./utils/stubs/expressSession.js'));
 const helmetModule = await optionalDefaultImport('helmet', () => import('./utils/stubs/helmet.js'));
@@ -46,7 +47,7 @@ if (helmet) {
   const contentSecurityPolicyDirectives = {
     defaultSrc: ["'self'"],
     baseUri: ["'self'"],
-    childSrc: ["'self'", 'blob:'],
+    childSrc: ["'self'", 'blob:', 'https://www.google.com', 'https://maps.google.com'],
     connectSrc: ["'self'"],
     fontSrc: ["'self'", 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'data:'],
     formAction: ["'self'"],
@@ -152,6 +153,15 @@ app.use(json());
 app.use(urlencoded({ extended: true }));
 
 app.use(sanitizeMiddleware());
+
+app.use(async (req, res, next) => {
+  try {
+    res.locals.branding = await getBrandingSettings();
+  } catch (error) {
+    res.locals.branding = res.locals.branding || null;
+  }
+  next();
+});
 
 // Method override to support PUT and DELETE via forms
 app.use(methodOverride());

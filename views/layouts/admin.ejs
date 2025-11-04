@@ -162,6 +162,58 @@
           showOverlay();
         });
       });
+
+      (function () {
+        const bindLinkedSelects = () => {
+          const facultySelects = document.querySelectorAll('[data-linked-department]');
+          facultySelects.forEach((facultySelect) => {
+            const targetId = facultySelect.getAttribute('data-linked-department');
+            if (!targetId) return;
+
+            const departmentSelect = document.getElementById(targetId);
+            if (!departmentSelect) return;
+
+            const options = Array.from(departmentSelect.options);
+
+            const applyFilter = (resetValue = false) => {
+              const facultyId = facultySelect.value;
+              let hasVisibleSelection = false;
+
+              options.forEach((option) => {
+                if (!option.value) {
+                  option.hidden = false;
+                  return;
+                }
+
+                const optionFaculty = option.getAttribute('data-faculty-id') || '';
+                const match = !facultyId || optionFaculty === facultyId;
+                option.hidden = !match;
+
+                if (match && option.value === departmentSelect.value) {
+                  hasVisibleSelection = true;
+                }
+              });
+
+              if (!hasVisibleSelection) {
+                departmentSelect.value = '';
+              }
+            };
+
+            facultySelect.addEventListener('change', () => {
+              applyFilter(true);
+            });
+
+            // Ensure options reflect initial state on load
+            applyFilter(false);
+          });
+        };
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', bindLinkedSelects);
+        } else {
+          bindLinkedSelects();
+        }
+      })();
     </script>
   </body>
 </html>

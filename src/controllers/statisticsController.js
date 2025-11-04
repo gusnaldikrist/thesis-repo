@@ -1,9 +1,10 @@
+import prisma from '../config/database.js';
 import {
   getGlobalStats,
-  fetchEventsForExport,
   isPrismaUnavailable,
   createEmptyGlobalStats
 } from '../services/statsService.js';
+import { RESEARCH_METHODS, normalizeResearchMethod } from '../constants/researchMethods.js';
 
 const ADMIN_BREADCRUMBS = [
   { label: 'Dashboard', href: '/admin/dashboard' },
@@ -39,42 +40,6 @@ const normalizeBoolean = (value) => {
   return false;
 };
 
-const normalizeEventType = (value) => {
-  if (!value) {
-    return undefined;
-  }
-
-  const upper = String(value).toUpperCase();
-  return ['VIEW', 'DOWNLOAD', 'METADATA_EXPORT'].includes(upper) ? upper : undefined;
-};
-
-const parseDate = (value) => {
-  if (!value) {
-    return null;
-  }
-
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-};
-
-const formatEventRecord = (event) => ({
-  timestamp: event.createdAt ? new Date(event.createdAt).toISOString() : null,
-  eventType: event.eventType,
-  thesisId: event.thesisId,
-  thesisTitle: event.thesis?.title || 'Unknown thesis',
-  author: event.thesis?.authorName || '—',
-  graduationYear: event.thesis?.graduationYear || null,
-  faculty: event.thesis?.department?.faculty?.name || '—',
-  facultyId: event.thesis?.department?.faculty?.id || null,
-  department: event.thesis?.department?.name || '—',
-  departmentId: event.thesis?.department?.id || null,
-  fileType: event.file?.fileType || null,
-  filename: event.file?.filename || null,
-  ipHash: event.ipHash || '—',
-  referer: event.referer || '',
-  userAgent: event.userAgent || ''
-});
-
 const escapeCsv = (value) => {
   if (value == null) {
     return '';
@@ -93,8 +58,43 @@ export const index = async (req, res, next) => {
   let warningMessage = null;
   let stats = createEmptyGlobalStats();
 
+  let faculties = [];
+  let departments = [];
+
   try {
     stats = await getGlobalStats({ forceRefresh });
+
+    faculties = await prisma.faculty.findMany({
+      where: { isActive: true },
+      orderBy: { name: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        departments: {
+          where: { isActive: true },
+          orderBy: { name: 'asc' },
+          select: {
+            id: true,
+            name: true
+          }
+        }
+      }
+    });
+
+    departments = await prisma.department.findMany({
+      where: { isActive: true },
+      orderBy: { name: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        faculty: {
+          select: {
+            id: true,
+            name: true
+          }
+        }
+      }
+    });
   } catch (error) {
     if (!isPrismaUnavailable(error)) {
       return next(error);
@@ -109,13 +109,15 @@ export const index = async (req, res, next) => {
     {
       stats,
       warningMessage,
+      faculties,
+      departments,
+      researchMethods: RESEARCH_METHODS,
       filters: {
-        format: req.query?.format || 'csv',
-        start: req.query?.start || '',
-        end: req.query?.end || '',
-        type: req.query?.type || '',
-        facultyId: req.query?.faculty || '',
-        departmentId: req.query?.department || ''
+        startYear: req.query?.startYear || '',
+        endYear: req.query?.endYear || '',
+        facultyId: req.query?.facultyId || '',
+        departmentId: req.query?.departmentId || '',
+        method: req.query?.method || ''
       }
     }
   );
@@ -127,25 +129,206 @@ export const exportReport = async (req, res, next) => {
     return respondWithJsonError(res, 400, 'Unsupported export format. Use csv or json.');
   }
 
-  const startDate = parseDate(req.query?.start);
-  const endDate = parseDate(req.query?.end);
-
-  if (startDate && endDate && startDate > endDate) {
-    return respondWithJsonError(res, 400, 'Start date must be before end date.');
-  }
-
-  const filters = {
-    eventType: normalizeEventType(req.query?.type),
-    startDate,
-    endDate,
-    facultyId: req.query?.faculty || undefined,
-    departmentId: req.query?.department || undefined
+  const parseYear = (value) => {
+    if (value == null || value === '') {
+      return null;
+    }
+    const numeric = Number.parseInt(String(value), 10);
+    return Number.isFinite(numeric) ? numeric : null;
   };
 
-  let events;
+  const startYear = parseYear(req.query?.startYear);
+  const endYear = parseYear(req.query?.endYear);
+  if (startYear && endYear && startYear > endYear) {
+    return respondWithJsonError(res, 400, 'Start year must be before or equal to end year.');
+  }
+
+  const facultyId = typeof req.query?.facultyId === 'string' && req.query.facultyId.trim() ? req.query.facultyId.trim() : null;
+  const departmentId =
+    typeof req.query?.departmentId === 'string' && req.query.departmentId.trim() ? req.query.departmentId.trim() : null;
+  const method = normalizeResearchMethod(req.query?.method);
+
+  const where = {
+    status: 'APPROVED',
+    ...(startYear || endYear
+      ? {
+          graduationYear: {
+            ...(startYear ? { gte: startYear } : {}),
+            ...(endYear ? { lte: endYear } : {})
+          }
+        }
+      : {}),
+    ...(method ? { researchMethod: method } : {}),
+    ...(departmentId ? { departmentId } : {}),
+    ...(facultyId
+      ? {
+          department: {
+            is: {
+              facultyId
+            }
+          }
+        }
+      : {})
+  };
 
   try {
-    events = await fetchEventsForExport(filters);
+    const theses = await prisma.thesis.findMany({
+      where,
+      orderBy: [
+        { graduationYear: 'desc' },
+        { title: 'asc' }
+      ],
+      select: {
+        id: true,
+        title: true,
+        titleEn: true,
+        status: true,
+        authorName: true,
+        studentId: true,
+        graduationYear: true,
+        defenseDate: true,
+        researchMethod: true,
+        viewCount: true,
+        downloadCount: true,
+        createdAt: true,
+        submittedAt: true,
+        publishedAt: true,
+        updatedAt: true,
+        abstractId: true,
+        abstractEn: true,
+        department: {
+          select: {
+            id: true,
+            name: true,
+            code: true,
+            faculty: {
+              select: {
+                id: true,
+                name: true,
+                code: true
+              }
+            }
+          }
+        },
+        advisor1: { select: { name: true } },
+        advisor2: { select: { name: true } },
+        examiner1: { select: { name: true } },
+        examiner2: { select: { name: true } },
+        examiner3: { select: { name: true } },
+        submitter: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            email: true
+          }
+        }
+      }
+    });
+
+    const methodLabel = (value) => {
+      const match = RESEARCH_METHODS.find((item) => item.value === value);
+      return match ? match.label : value || 'Unspecified';
+    };
+
+    const summarize = (items, getter) => {
+      const counts = new Map();
+      items.forEach((item) => {
+        const key = getter(item) ?? 'Unspecified';
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      return Array.from(counts.entries())
+        .map(([group, count]) => ({ group, count }))
+        .sort((a, b) => b.count - a.count);
+    };
+
+    const byYear = summarize(theses, (item) => item.graduationYear || 'Unspecified');
+    const byMethod = summarize(theses, (item) => methodLabel(item.researchMethod));
+    const byFaculty = summarize(theses, (item) => item.department?.faculty?.name || 'Unassigned');
+    const byDepartment = summarize(theses, (item) => item.department?.name || 'Unassigned');
+
+    const mapThesis = (item) => ({
+      title: item.title,
+      author: item.authorName,
+      studentId: item.studentId,
+      faculty: item.department?.faculty?.name || null,
+      department: item.department?.name || null,
+      graduationYear: item.graduationYear,
+      researchMethod: item.researchMethod,
+      researchMethodLabel: methodLabel(item.researchMethod),
+      advisor1: item.advisor1?.name || null,
+      advisor2: item.advisor2?.name || null
+    });
+
+    if (format === 'json') {
+      return res.json({
+        success: true,
+        filters: {
+          startYear,
+          endYear,
+          facultyId,
+          departmentId,
+          method
+        },
+        total: theses.length,
+        theses: theses.map(mapThesis),
+        summary: {
+          byYear,
+          byMethod,
+          byFaculty,
+          byDepartment
+        }
+      });
+    }
+
+    const headers = [
+      'title',
+      'author',
+      'student_id',
+      'faculty',
+      'department',
+      'graduation_year',
+      'research_method',
+      'research_method_label',
+      'advisor_1',
+      'advisor_2'
+    ];
+
+    const rows = [headers.join(',')];
+    theses.forEach((item) => {
+      const row = mapThesis(item);
+      rows.push(
+        [
+          escapeCsv(row.title),
+          escapeCsv(row.author),
+          escapeCsv(row.studentId),
+          escapeCsv(row.faculty || ''),
+          escapeCsv(row.department || ''),
+          escapeCsv(row.graduationYear ?? ''),
+          escapeCsv(row.researchMethod || ''),
+          escapeCsv(row.researchMethodLabel || ''),
+          escapeCsv(row.advisor1 || ''),
+          escapeCsv(row.advisor2 || '')
+        ].join(',')
+      );
+    });
+
+    rows.push('', 'summary_category,summary_group,count');
+    const appendSummary = (category, data) => {
+      data.forEach((entry) => {
+        rows.push([escapeCsv(category), escapeCsv(entry.group), escapeCsv(entry.count)].join(','));
+      });
+    };
+
+    appendSummary('Graduation Year', byYear);
+    appendSummary('Research Method', byMethod);
+    appendSummary('Faculty', byFaculty);
+    appendSummary('Department', byDepartment);
+
+    const csvContent = `\ufeff${rows.join('\n')}`;
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="thesis_statistics_${Date.now()}.csv"`);
+    return res.send(csvContent);
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       return respondWithJsonError(res, 503, 'Statistics service is unavailable.');
@@ -153,61 +336,6 @@ export const exportReport = async (req, res, next) => {
 
     return next(error);
   }
-
-  const records = events.map(formatEventRecord);
-
-  if (format === 'json') {
-    res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="statistics_${Date.now()}.json"`);
-    return res.json({ success: true, count: records.length, data: records });
-  }
-
-  const headers = [
-    'timestamp',
-    'event_type',
-    'thesis_id',
-    'thesis_title',
-    'author',
-    'graduation_year',
-    'faculty',
-    'faculty_id',
-    'department',
-    'department_id',
-    'file_type',
-    'file_name',
-    'ip_hash',
-    'referer',
-    'user_agent'
-  ];
-
-  const csvRows = [headers.join(',')];
-  records.forEach((record) => {
-    csvRows.push(
-      [
-        escapeCsv(record.timestamp),
-        escapeCsv(record.eventType),
-        escapeCsv(record.thesisId),
-        escapeCsv(record.thesisTitle),
-        escapeCsv(record.author),
-        escapeCsv(record.graduationYear),
-        escapeCsv(record.faculty),
-        escapeCsv(record.facultyId),
-        escapeCsv(record.department),
-        escapeCsv(record.departmentId),
-        escapeCsv(record.fileType),
-        escapeCsv(record.filename),
-        escapeCsv(record.ipHash),
-        escapeCsv(record.referer),
-        escapeCsv(record.userAgent)
-      ].join(',')
-    );
-  });
-
-  const csvContent = `\ufeff${csvRows.join('\n')}`;
-  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', `attachment; filename="statistics_${Date.now()}.csv"`);
-  res.send(csvContent);
-  return null;
 };
 
 export default {

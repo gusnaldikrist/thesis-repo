@@ -71,6 +71,9 @@ const parseYear = (value) => {
 const trimQuery = (value) => (typeof value === 'string' ? value.trim() : '');
 
 const shouldUsePostgres = () => {
+  if (process.env.SEARCH_ENABLE_TSEARCH !== 'true') {
+    return false;
+  }
   const provider = process.env.DATABASE_PROVIDER?.toLowerCase();
   if (provider) {
     if (provider.includes('postgres')) return true;
@@ -307,7 +310,23 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, metho
   if (!prismaSql || !prismaJoin) return null;
   if (!shouldUsePostgres()) return null;
 
-  const vector = prismaSql`to_tsvector('indonesian', coalesce(t.title, '') || ' ' || coalesce(t.abstract_id, '') || ' ' || coalesce(t.keywords, ''))`;
+  const vector = prismaSql`to_tsvector(
+    'indonesian',
+    coalesce(t.title, '') || ' ' ||
+    coalesce(t.title_en, '') || ' ' ||
+    coalesce(t.abstract_id, '') || ' ' ||
+    coalesce(t.abstract_en, '') || ' ' ||
+    coalesce(t.keywords, '') || ' ' ||
+    coalesce(t.keywords_en, '') || ' ' ||
+    coalesce(t.author_name, '') || ' ' ||
+    coalesce(d.name, '') || ' ' ||
+    coalesce(f.name, '') || ' ' ||
+    coalesce(a1.name, '') || ' ' ||
+    coalesce(a2.name, '') || ' ' ||
+    coalesce(e1.name, '') || ' ' ||
+    coalesce(e2.name, '') || ' ' ||
+    coalesce(e3.name, '')
+  )`;
   const tsQuery = prismaSql`plainto_tsquery('indonesian', ${query})`;
 
   const conditions = [prismaSql`t.status = 'APPROVED'`, prismaSql`${vector} @@ ${tsQuery}`];
@@ -378,29 +397,46 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, metho
     FROM theses t
     LEFT JOIN departments d ON d.id = t.department_id
     LEFT JOIN faculties f ON f.id = d.faculty_id
+    LEFT JOIN lecturers a1 ON a1.id = t.advisor1_id
+    LEFT JOIN lecturers a2 ON a2.id = t.advisor2_id
+    LEFT JOIN lecturers e1 ON e1.id = t.examiner1_id
+    LEFT JOIN lecturers e2 ON e2.id = t.examiner2_id
+    LEFT JOIN lecturers e3 ON e3.id = t.examiner3_id
     ${whereClause}
     ${orderClause}
     LIMIT ${limit}
     OFFSET ${offset}
   `;
 
-  const rows = await prisma.$queryRaw(querySql);
-  const totalCount = rows.length ? Number(rows[0]?.total_count ?? rows.length) : 0;
+  try {
+    const rows = await prisma.$queryRaw(querySql);
+    const totalCount = rows.length ? Number(rows[0]?.total_count ?? rows.length) : 0;
 
-  return {
-    totalCount,
-    results: rows.map((row) => ({
-      ...row,
-      graduationYear: row.graduation_year,
-      researchMethod: row.research_method,
-      publishedAt: row.published_at,
-      abstractId: row.abstract_id,
-      departmentName: row.department_name,
-      facultyName: row.faculty_name,
-      viewCount: Number(row.view_count ?? 0),
-      downloadCount: Number(row.download_count ?? 0),
-    })),
-  };
+    return {
+      totalCount,
+      results: rows.map((row) => ({
+        ...row,
+        graduationYear: row.graduation_year,
+        researchMethod: row.research_method,
+        publishedAt: row.published_at,
+        abstractId: row.abstract_id,
+        departmentName: row.department_name,
+        facultyName: row.faculty_name,
+        viewCount: Number(row.view_count ?? 0),
+        downloadCount: Number(row.download_count ?? 0),
+      })),
+    };
+  } catch (error) {
+    if (process.env.DEBUG_POSTGRES_SEARCH === 'true') {
+      // eslint-disable-next-line no-console
+      console.warn('[search] raw SQL error context:', {
+        sql: querySql?.sql,
+        params: querySql?.values,
+        message: error?.message,
+      });
+    }
+    throw error;
+  }
 };
 
 const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, methods = [], sort, page }) => {
@@ -428,10 +464,24 @@ const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, methods
   }
 
   if (query) {
+    const textMatch = { contains: query, mode: 'insensitive' };
     filters.OR = [
-      { title: { contains: query, mode: 'insensitive' } },
-      { abstractId: { contains: query, mode: 'insensitive' } },
-      { keywords: { contains: query, mode: 'insensitive' } },
+      { title: textMatch },
+      { titleEn: textMatch },
+      { abstractId: textMatch },
+      { abstractEn: textMatch },
+      { keywords: textMatch },
+      { keywordsEn: textMatch },
+      { authorName: textMatch },
+      { studentId: textMatch },
+      { advisor1: { is: { name: textMatch } } },
+      { advisor2: { is: { name: textMatch } } },
+      { examiner1: { is: { name: textMatch } } },
+      { examiner2: { is: { name: textMatch } } },
+      { examiner3: { is: { name: textMatch } } },
+      { department: { is: { name: textMatch } } },
+      { department: { is: { faculty: { is: { name: textMatch } } } } },
+      { submitter: { is: { name: textMatch } } },
     ];
   }
 
