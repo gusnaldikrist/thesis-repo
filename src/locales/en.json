@@ -3,7 +3,6 @@
     "name": "University Thesis Repository",
     "tagline": "Empowering academic discovery",
     "shortName": "Thesis Repository",
-    "studentName": "Student Portal | Thesis Repository",
     "adminName": "Admin Panel | Thesis Repository",
     "searchPlaceholder": "Search theses...",
     "searchLabel": "Search theses",
@@ -17,8 +16,7 @@
       "terms": "Terms of Use",
       "privacy": "Privacy Policy",
       "stats": "{{count}} theses archived",
-      "copyright": "© {{year}} University Thesis Repository. All rights reserved.",
-      "studentFooter": "Student access"
+      "copyright": "© {{year}} University Thesis Repository. All rights reserved."
     },
     "contact": {
       "email": "library@university.edu",
@@ -76,8 +74,7 @@
       "departments": "Departments",
       "lecturers": "Lecturers",
       "user_management": "User Management",
-      "students": "Students",
-      "admins": "Admins",
+      "users": "Users",
       "thesis_management": "Thesis Management",
       "review_queue": "Review Queue",
       "embargo_monitor": "Embargo Monitor",
@@ -94,18 +91,6 @@
       "signed_in_as": "Signed in as",
       "profile_settings": "Profile & Settings",
       "notifications": "Pending review notifications"
-    }
-  },
-  "student": {
-    "portal": {
-      "title": "Student Portal",
-      "name": "Student Portal | Thesis Repository",
-      "nav": {
-        "my_thesis": "My Thesis",
-        "submit_new": "Submit New",
-        "logout": "Logout"
-      },
-      "footer": "Student access"
     }
   },
   "auth": {

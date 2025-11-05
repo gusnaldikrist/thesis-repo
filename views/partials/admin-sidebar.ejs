@@ -13,8 +13,7 @@
     return false;
   };
   const userSectionActive = path.startsWith('/admin/users');
-  const studentActive = userSectionActive && !url.includes('role=ADMIN');
-  const adminActive = userSectionActive && url.includes('role=ADMIN');
+  const adminActive = userSectionActive;
   const embargoActive = path.startsWith('/admin/embargo');
   const iconClass = (active) => (active ? 'text-white' : 'text-slate-400 group-hover:text-white');
 %>
@@ -71,18 +70,11 @@
       <div class="space-y-1">
         <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-500"><%= translate('admin.sidebar.user_management', 'User Management') %></p>
         <a
-          href="/admin/users?role=STUDENT"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= studentActive ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
-        >
-          <i data-lucide="user" class="h-4 w-4 <%= iconClass(studentActive) %>"></i>
-          <span class="group-hover:text-white <%= studentActive ? 'text-white font-semibold' : 'text-slate-300' %>"><%= translate('admin.sidebar.students', 'Students') %></span>
-        </a>
-        <a
-          href="/admin/users?role=ADMIN"
+          href="/admin/users"
           class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= adminActive ? 'bg-indigo-500/20 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' %>"
         >
-          <i data-lucide="shield" class="h-4 w-4 <%= iconClass(adminActive) %>"></i>
-          <span class="group-hover:text-white <%= adminActive ? 'text-white font-semibold' : 'text-slate-300' %>"><%= translate('admin.sidebar.admins', 'Admins') %></span>
+          <i data-lucide="users" class="h-4 w-4 <%= iconClass(adminActive) %>"></i>
+          <span class="group-hover:text-white <%= adminActive ? 'text-white font-semibold' : 'text-slate-300' %>"><%= translate('admin.sidebar.users', 'Users') %></span>
         </a>
       </div>
 

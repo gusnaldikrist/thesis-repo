@@ -3,7 +3,6 @@
     "name": "Repository Skripsi Universitas",
     "tagline": "Mendukung penemuan akademik",
     "shortName": "Repository Skripsi",
-    "studentName": "Portal Mahasiswa | Repository Skripsi",
     "adminName": "Panel Admin | Repository Skripsi",
     "searchPlaceholder": "Cari skripsi...",
     "searchLabel": "Cari skripsi",
@@ -17,8 +16,7 @@
       "terms": "Syarat Penggunaan",
       "privacy": "Kebijakan Privasi",
       "stats": "{{count}} skripsi tersimpan",
-      "copyright": "© {{year}} Repository Skripsi Universitas. Seluruh hak cipta.",
-      "studentFooter": "Akses mahasiswa"
+      "copyright": "© {{year}} Repository Skripsi Universitas. Seluruh hak cipta."
     },
     "contact": {
       "email": "library@university.edu",
@@ -76,8 +74,7 @@
       "departments": "Departemen",
       "lecturers": "Dosen",
       "user_management": "Kelola Pengguna",
-      "students": "Mahasiswa",
-      "admins": "Admin",
+      "users": "Pengguna",
       "thesis_management": "Kelola Skripsi",
       "review_queue": "Antrian Review",
       "embargo_monitor": "Monitor Embargo",
@@ -94,18 +91,6 @@
       "signed_in_as": "Masuk sebagai",
       "profile_settings": "Profil & Pengaturan",
       "notifications": "Notifikasi review menunggu"
-    }
-  },
-  "student": {
-    "portal": {
-      "title": "Portal Mahasiswa",
-      "name": "Portal Mahasiswa | Repository Skripsi",
-      "nav": {
-        "my_thesis": "Skripsi Saya",
-        "submit_new": "Kirim Baru",
-        "logout": "Keluar"
-      },
-      "footer": "Akses mahasiswa"
     }
   },
   "auth": {

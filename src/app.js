@@ -6,7 +6,6 @@ import i18n from './config/i18n.js';
 import passport from './config/passport.js';
 import authRoutes from './routes/auth.js';
 import adminRoutes from './routes/admin.js';
-import studentRoutes from './routes/student.js';
 import uploadRoutes from './routes/upload.js';
 import dashboardRoutes from './routes/dashboard.js';
 import publicRoutes from './routes/public.js';
@@ -385,7 +384,6 @@ app.get('/favicon.ico', (req, res) => res.status(204).end());
 // Routes
 app.use('/', authRoutes);
 app.use('/', adminRoutes);
-app.use('/', studentRoutes);
 app.use('/', uploadRoutes);
 app.use('/', dashboardRoutes);
 app.use('/', publicRoutes);

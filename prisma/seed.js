@@ -219,11 +219,11 @@ async function main() {
   for (let i = 1; i <= 5; i += 1) {
     const student = await prisma.user.create({
       data: {
-        username: `student${i}`,
+        username: `user${i}`,
         password: studentPassword,
-        role: UserRole.STUDENT,
-        name: `Student ${i}`,
-        email: `student${i}@university.edu`,
+        role: UserRole.ADMIN,
+        name: `User ${i}`,
+        email: `user${i}@university.edu`,
       },
     });
     studentUsers.push(student);
