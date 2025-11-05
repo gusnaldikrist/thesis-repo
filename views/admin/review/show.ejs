@@ -47,7 +47,7 @@
 %>
 <section
   class="space-y-8"
-  x-data="reviewDetail(<%- JSON.stringify(reviewDetailConfig) %>)"
+  x-data="reviewDetail(<%= JSON.stringify(reviewDetailConfig) %>)"
   x-init="init()"
   @keydown.window.escape="handleEscape($event)"
 >
@@ -537,7 +537,7 @@
 
       <div
         class="rounded-2xl border border-slate-800/60 bg-slate-950/60 p-6 shadow-lg shadow-slate-950/40"
-        x-data="reviewActions(<%- JSON.stringify(reviewActionConfig) %>)"
+        x-data="reviewActions(<%= JSON.stringify(reviewActionConfig) %>)"
         x-init="init()"
         @keydown.window.escape="closeModals()"
       >

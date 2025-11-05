@@ -5,7 +5,7 @@ import { loginRateLimiter } from '../middleware/rateLimit.js';
 const router = Router();
 
 const redirectByRole = (role) => {
-  if (role === 'ADMIN') {
+  if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
     return '/admin/dashboard';
   }
   if (role === 'STUDENT') {

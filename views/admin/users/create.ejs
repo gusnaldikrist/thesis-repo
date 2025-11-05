@@ -1,4 +1,14 @@
 <% const initialData = formData || {}; %>
+<% const initialErrors = validationErrors || {}; %>
+<% const roleOptions = Array.isArray(availableRoles) && availableRoles.length > 0 ? availableRoles : [{ value: 'STUDENT', label: 'Student' }]; %>
+<% const selectedRoleOption = roleOptions.find((option) => option.value === activeRole) || roleOptions[0]; %>
+<% const hasMultipleRoles = roleOptions.length > 1; %>
+<% const initialPayload = encodeURIComponent(JSON.stringify(initialData)); %>
+<% const validationPayload = encodeURIComponent(JSON.stringify(initialErrors)); %>
+<% const roleOptionsPayload = encodeURIComponent(JSON.stringify(roleOptions)); %>
+<% const descriptionText = hasMultipleRoles
+  ? 'Choose the account type and provide the details below. You can auto-generate a secure password or provide one manually.'
+  : `Fill out the details below to create a new ${String(selectedRoleOption?.label || 'Student').toLowerCase()} account. You can auto-generate a secure password or provide one manually.`; %>
 <section class="space-y-6">
   <style>
     [x-cloak] {
@@ -13,17 +23,75 @@
     </nav>
     <h1 class="text-2xl font-semibold text-white"><%= pageTitle %></h1>
     <p class="text-sm text-slate-300">
-      Fill out the details below to create a new student account. You can auto-generate a secure password or provide one manually.
+      <%= descriptionText %>
     </p>
   </div>
 
   <div
     class="rounded-xl border border-slate-800 bg-slate-900 p-6 shadow"
-    x-data="userForm(<%- JSON.stringify(initialData) %>, <%- JSON.stringify(validationErrors || {}) %>)"
+    x-data="userForm(
+      (() => {
+        try {
+          return JSON.parse(decodeURIComponent($el.dataset.initial || '%7B%7D'));
+        } catch (error) {
+          console.warn('Failed to parse initial form data', error);
+          return {};
+        }
+      })(),
+      (() => {
+        try {
+          return JSON.parse(decodeURIComponent($el.dataset.validation || '%7B%7D'));
+        } catch (error) {
+          console.warn('Failed to parse validation errors', error);
+          return {};
+        }
+      })(),
+      (() => {
+        try {
+          return JSON.parse(decodeURIComponent($el.dataset.roles || '%5B%5D'));
+        } catch (error) {
+          console.warn('Failed to parse available roles', error);
+          return [];
+        }
+      })()
+    )"
+    data-initial="<%= initialPayload %>"
+    data-validation="<%= validationPayload %>"
+    data-roles="<%= roleOptionsPayload %>"
   >
     <form method="POST" action="<%= formAction %>" class="space-y-6" @submit="handleSubmit($event)">
       <%- include('../../partials/csrf') %>
       <div class="grid gap-6 lg:grid-cols-2">
+        <div class="lg:col-span-2">
+          <p class="text-sm font-medium text-slate-200">Account Type</p>
+          <% if (hasMultipleRoles) { %>
+            <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <% roleOptions.forEach((option) => { %>
+                <% const fieldId = `role-${option.value.toLowerCase()}`; %>
+                <label
+                  for="<%= fieldId %>"
+                  class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-200 transition hover:border-indigo-400 hover:text-white"
+                  :class="{ 'border-indigo-400 bg-indigo-500/10 text-white': form.role === '<%= option.value %>' }"
+                >
+                  <input
+                    type="radio"
+                    id="<%= fieldId %>"
+                    name="role"
+                    value="<%= option.value %>"
+                    class="h-4 w-4 border-slate-600 text-indigo-500 focus:ring-indigo-400"
+                    x-model="form.role"
+                    @change="handleRoleChange()"
+                  />
+                  <span><%= option.label %></span>
+                </label>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <input type="hidden" name="role" value="<%= roleOptions[0].value %>" x-model="form.role" />
+            <p class="mt-2 text-sm text-slate-300"><%= roleOptions[0].label %> account</p>
+          <% } %>
+          <p x-show="errors.role" x-text="errors.role" class="mt-1 text-xs font-medium text-rose-400"></p>
+        </div>
         <div class="lg:col-span-1">
           <label for="username" class="flex items-center gap-2 text-sm font-medium text-slate-200">
             Username
@@ -158,7 +226,7 @@
           :class="{ 'cursor-not-allowed opacity-70': loading }"
           :disabled="loading"
         >
-          <span x-show="!loading"><%= submitLabel %></span>
+          <span x-show="!loading"><%= submitLabel || 'Create Student Account' %></span>
           <span x-cloak x-show="loading" class="flex items-center gap-2">
             <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -177,100 +245,124 @@
     const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 
-    Alpine.data('userForm', (initial = {}, initialErrors = {}) => ({
-      form: {
-        username: (initial.username || '').trim(),
-        name: initial.name || '',
-        email: initial.email || '',
-        passwordMode: initial.passwordMode === 'manual' ? 'manual' : 'auto',
-        password: ''
-      },
-      errors: { ...initialErrors },
-      loading: false,
-      showPassword: false,
-      get isManual() {
-        return this.form.passwordMode === 'manual';
-      },
-      get strength() {
-        const password = this.form.password || '';
-        let score = 0;
-        if (password.length >= 8) score += 1;
-        if (password.length >= 12) score += 1;
-        if (/[A-Z]/.test(password)) score += 1;
-        if (/[a-z]/.test(password)) score += 1;
-        if (/[0-9]/.test(password)) score += 1;
-        if (/[^A-Za-z0-9]/.test(password)) score += 1;
-        if (!password) score = 0;
+    Alpine.data('userForm', (initial = {}, initialErrors = {}, roleOptions = []) => {
+      const normalizedRoles =
+        Array.isArray(roleOptions) && roleOptions.length > 0 ? roleOptions : [{ value: 'STUDENT', label: 'Student' }];
+      const defaultRoleValue = normalizedRoles[0]?.value || 'STUDENT';
+      const initialRoleRaw = typeof initial.role === 'string' ? initial.role.toUpperCase() : defaultRoleValue;
+      const resolvedInitialRole = normalizedRoles.some((option) => option.value === initialRoleRaw)
+        ? initialRoleRaw
+        : defaultRoleValue;
 
-        if (score >= 5) {
-          return { label: 'Strong', percent: 100, barClass: 'bg-emerald-500', textClass: 'text-emerald-400' };
-        }
-        if (score >= 3) {
-          return { label: 'Moderate', percent: 66, barClass: 'bg-amber-500', textClass: 'text-amber-400' };
-        }
-        if (score > 0) {
-          return { label: 'Weak', percent: 33, barClass: 'bg-rose-500', textClass: 'text-rose-400' };
-        }
-        return { label: 'No password', percent: 0, barClass: 'bg-slate-700', textClass: 'text-slate-400' };
-      },
-      handleUsernameInput(event) {
-        if (event && event.target) {
-          this.form.username = event.target.value.toLowerCase();
-        }
-        if (this.errors.username) {
-          this.errors.username = '';
-        }
-      },
-      validate() {
-        const errors = {};
-        const username = (this.form.username || '').trim().toLowerCase();
-        const email = (this.form.email || '').trim();
+      return {
+        roles: normalizedRoles,
+        form: {
+          username: (initial.username || '').trim(),
+          name: initial.name || '',
+          email: initial.email || '',
+          passwordMode: initial.passwordMode === 'manual' ? 'manual' : 'auto',
+          password: '',
+          role: resolvedInitialRole
+        },
+        errors: { ...initialErrors },
+        loading: false,
+        showPassword: false,
+        get isManual() {
+          return this.form.passwordMode === 'manual';
+        },
+        get strength() {
+          const password = this.form.password || '';
+          let score = 0;
+          if (password.length >= 8) score += 1;
+          if (password.length >= 12) score += 1;
+          if (/[A-Z]/.test(password)) score += 1;
+          if (/[a-z]/.test(password)) score += 1;
+          if (/[0-9]/.test(password)) score += 1;
+          if (/[^A-Za-z0-9]/.test(password)) score += 1;
+          if (!password) score = 0;
 
-        if (!username) {
-          errors.username = 'Username is required.';
-        } else if (username.length < 3) {
-          errors.username = 'Username must be at least 3 characters.';
-        } else if (username.length > 32) {
-          errors.username = 'Username must be 32 characters or fewer.';
-        } else if (/\s/.test(username)) {
-          errors.username = 'Username cannot contain spaces.';
-        } else if (!USERNAME_REGEX.test(username)) {
-          errors.username = 'Username may only contain letters, numbers, periods, hyphens, and underscores.';
-        }
-
-        if (email && !EMAIL_REGEX.test(email)) {
-          errors.email = 'Please provide a valid email address.';
-        }
-
-        if (this.isManual) {
-          if (!this.form.password) {
-            errors.password = 'Password is required when using manual mode.';
-          } else if (this.form.password.length < 8) {
-            errors.password = 'Password must be at least 8 characters long.';
+          if (score >= 5) {
+            return { label: 'Strong', percent: 100, barClass: 'bg-emerald-500', textClass: 'text-emerald-400' };
           }
-        }
+          if (score >= 3) {
+            return { label: 'Moderate', percent: 66, barClass: 'bg-amber-500', textClass: 'text-amber-400' };
+          }
+          if (score > 0) {
+            return { label: 'Weak', percent: 33, barClass: 'bg-rose-500', textClass: 'text-rose-400' };
+          }
+          return { label: 'No password', percent: 0, barClass: 'bg-slate-700', textClass: 'text-slate-400' };
+        },
+        handleUsernameInput(event) {
+          if (event && event.target) {
+            this.form.username = event.target.value.toLowerCase();
+          }
+          if (this.errors.username) {
+            this.errors.username = '';
+          }
+        },
+        handleRoleChange() {
+          if (this.errors.role) {
+            this.errors.role = '';
+          }
+        },
+        validate() {
+          const errors = {};
+          const username = (this.form.username || '').trim().toLowerCase();
+          const email = (this.form.email || '').trim();
 
-        this.errors = errors;
-        return Object.keys(errors).length === 0;
-      },
-      handleSubmit(event) {
-        if (!this.validate()) {
-          event.preventDefault();
-          if (this.errors.username && this.$refs.usernameInput) {
-            this.$refs.usernameInput.focus();
+          if (!username) {
+            errors.username = 'Username is required.';
+          } else if (username.length < 3) {
+            errors.username = 'Username must be at least 3 characters.';
+          } else if (username.length > 32) {
+            errors.username = 'Username must be 32 characters or fewer.';
+          } else if (/\s/.test(username)) {
+            errors.username = 'Username cannot contain spaces.';
+          } else if (!USERNAME_REGEX.test(username)) {
+            errors.username = 'Username may only contain letters, numbers, periods, hyphens, and underscores.';
+          }
+
+          if (email && !EMAIL_REGEX.test(email)) {
+            errors.email = 'Please provide a valid email address.';
+          }
+
+          if (!this.roles.some((role) => role.value === this.form.role)) {
+            errors.role = 'Select a valid account type.';
+          }
+
+          if (this.isManual) {
+            if (!this.form.password) {
+              errors.password = 'Password is required when using manual mode.';
+            } else if (this.form.password.length < 8) {
+              errors.password = 'Password must be at least 8 characters long.';
+            }
+          }
+
+          this.errors = errors;
+          return Object.keys(errors).length === 0;
+        },
+        handleSubmit(event) {
+          if (!this.validate()) {
+            event.preventDefault();
+            if (this.errors.username && this.$refs.usernameInput) {
+              this.$refs.usernameInput.focus();
+              return;
+            }
+            if (this.errors.password && this.$refs.passwordInput) {
+              this.$refs.passwordInput.focus();
+            }
             return;
           }
-          if (this.errors.password && this.$refs.passwordInput) {
-            this.$refs.passwordInput.focus();
+          this.form.username = (this.form.username || '').trim().toLowerCase();
+          if (this.form.email) {
+            this.form.email = this.form.email.trim();
           }
-          return;
+          if (this.form.role) {
+            this.form.role = this.form.role.toUpperCase();
+          }
+          this.loading = true;
         }
-        this.form.username = (this.form.username || '').trim().toLowerCase();
-        if (this.form.email) {
-          this.form.email = this.form.email.trim();
-        }
-        this.loading = true;
-      }
-    }));
+      };
+    });
   });
 </script>

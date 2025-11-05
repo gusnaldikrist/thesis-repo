@@ -27,6 +27,9 @@
         };
       </script>
     <% } %>
+    <script>
+      document.documentElement.classList.add('js-enabled');
+    </script>
   </head>
   <body class="min-h-full bg-slate-950 text-slate-100 antialiased">
     <% const resolvedTitle = pageTitle || title || (typeof t === 'function' ? t('navigation.dashboard', 'Dashboard') : 'Dashboard'); %>
@@ -87,6 +90,10 @@
 
       document.addEventListener('DOMContentLoaded', () => {
         initLucide();
+        const credentialsFallback = document.getElementById('generated-credentials-fallback');
+        if (credentialsFallback && typeof window.Alpine === 'object') {
+          credentialsFallback.remove();
+        }
 
         let lucideRefreshPending = false;
         const scheduleLucideRefresh = () => {

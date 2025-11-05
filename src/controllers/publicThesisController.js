@@ -137,7 +137,7 @@ const renderErrorResponse = (res, { statusCode = 403, title, message }) => {
 
 const buildPublicFile = (file, options = {}) => {
   const { thesisId, currentUser } = options;
-  const isAdmin = currentUser?.role === 'ADMIN';
+  const isAdmin = currentUser?.role === 'ADMIN' || currentUser?.role === 'SUPER_ADMIN';
   const definition = getThesisFileDefinition(file.fileType) || {};
   const embargoUntilDate = file.embargoUntil ? new Date(file.embargoUntil) : null;
   const embargoUntilLabel = embargoUntilDate ? formatDate(embargoUntilDate) : null;
@@ -742,7 +742,7 @@ export const download = async (req, res, next) => {
       });
     }
 
-    const isAdmin = req.user?.role === 'ADMIN';
+    const isAdmin = req.user?.role === 'ADMIN' || req.user?.role === 'SUPER_ADMIN';
     const embargoUntilDate = file.embargoUntil ? new Date(file.embargoUntil) : null;
     const embargoActive =
       file.accessLevel === 'EMBARGOED' && embargoUntilDate ? embargoUntilDate > new Date() : false;

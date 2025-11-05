@@ -9,12 +9,26 @@ const isPrismaUnavailable = (error) => typeof error?.message === 'string' && err
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
+const ROLE_LABELS = {
+  SUPER_ADMIN: 'Super Admin',
+  ADMIN: 'Administrator',
+  STUDENT: 'Student'
+};
+
+const normalizeRoleInput = (value, fallback = 'STUDENT') => {
+  if (typeof value !== 'string') {
+    return fallback;
+  }
+  const normalized = value.trim().toUpperCase();
+  return ROLE_LABELS[normalized] ? normalized : fallback;
+};
 
 const buildFormState = (source = {}) => ({
   username: typeof source.username === 'string' ? source.username : '',
   name: typeof source.name === 'string' ? source.name : '',
   email: typeof source.email === 'string' ? source.email : '',
-  passwordMode: typeof source.passwordMode === 'string' ? source.passwordMode : 'auto'
+  passwordMode: typeof source.passwordMode === 'string' ? source.passwordMode : 'auto',
+  role: normalizeRoleInput(source.role)
 });
 
 const persistFormState = (req, data) => {
@@ -152,7 +166,7 @@ const serializeUser = (user) => ({
   username: user.username,
   name: user.name || '',
   role: user.role,
-  roleLabel: user.role === 'ADMIN' ? 'Administrator' : 'Student',
+  roleLabel: ROLE_LABELS[user.role] || user.role,
   isActive: Boolean(user.isActive),
   statusLabel: user.isActive ? 'Active' : 'Inactive',
   lastLogin: user.lastLogin ? user.lastLogin.toISOString() : null,
@@ -171,33 +185,50 @@ const ensureUniqueUsername = async (username) => {
 };
 
 export const index = async (req, res, next) => {
-  const allowedFilters = ['ALL', 'ADMIN', 'STUDENT'];
+  const currentUserRole = req.user?.role || 'ADMIN';
+  const isSuperAdmin = currentUserRole === 'SUPER_ADMIN';
+  const visibleFilters = isSuperAdmin ? ['ALL', 'SUPER_ADMIN', 'ADMIN', 'STUDENT'] : ['ALL', 'ADMIN', 'STUDENT'];
   const requestedFilter = typeof req?.query?.role === 'string' ? req.query.role.toUpperCase() : 'ALL';
-  const activeFilter = allowedFilters.includes(requestedFilter) ? requestedFilter : 'ALL';
+  const activeFilter = visibleFilters.includes(requestedFilter) ? requestedFilter : 'ALL';
   const redirectPath = safeRedirect(req.originalUrl || '/admin/users');
+  const filterLabels = {
+    ALL: 'All Users',
+    SUPER_ADMIN: 'Super Admins',
+    ADMIN: 'Admins',
+    STUDENT: 'Students'
+  };
 
   try {
-    const users = await prisma.user.findMany({
+    let users = await prisma.user.findMany({
       orderBy: [{ role: 'asc' }, { username: 'asc' }]
     });
+
+    if (!isSuperAdmin) {
+      users = users.filter((user) => user.role !== 'SUPER_ADMIN');
+    }
+
     const serialized = users.map(serializeUser);
     const counts = {
       ALL: serialized.length,
+      SUPER_ADMIN: serialized.filter((user) => user.role === 'SUPER_ADMIN').length,
       ADMIN: serialized.filter((user) => user.role === 'ADMIN').length,
       STUDENT: serialized.filter((user) => user.role === 'STUDENT').length
     };
-    const filteredUsers = activeFilter === 'ALL' ? serialized : serialized.filter((user) => user.role === activeFilter);
+    const filteredUsers =
+      activeFilter === 'ALL' ? serialized : serialized.filter((user) => user.role === activeFilter);
 
     return renderWithLayout(res, 'admin/users/index', {
       title: 'User Management',
       users: filteredUsers,
       activeFilter,
-      filterTabs: [
-        { key: 'ALL', label: 'All Users', count: counts.ALL },
-        { key: 'ADMIN', label: 'Admins', count: counts.ADMIN },
-        { key: 'STUDENT', label: 'Students', count: counts.STUDENT }
-      ],
+      filterTabs: visibleFilters.map((key) => ({
+        key,
+        label: filterLabels[key],
+        count: counts[key] ?? 0
+      })),
       currentPath: redirectPath,
+      isSuperAdmin,
+      currentUserRole,
       credentials: consumeGeneratedCredentials(req)
     });
   } catch (error) {
@@ -207,12 +238,14 @@ export const index = async (req, res, next) => {
         title: 'User Management',
         users: [],
         activeFilter,
-        filterTabs: [
-          { key: 'ALL', label: 'All Users', count: 0 },
-          { key: 'ADMIN', label: 'Admins', count: 0 },
-          { key: 'STUDENT', label: 'Students', count: 0 }
-        ],
+        filterTabs: visibleFilters.map((key) => ({
+          key,
+          label: filterLabels[key],
+          count: 0
+        })),
         currentPath: redirectPath,
+        isSuperAdmin,
+        currentUserRole,
         credentials: consumeGeneratedCredentials(req)
       });
     }
@@ -221,15 +254,30 @@ export const index = async (req, res, next) => {
 };
 
 export const create = async (req, res) => {
-  const formData = consumeFormState(req);
+  const currentUserRole = req.user?.role || 'ADMIN';
+  const isSuperAdmin = currentUserRole === 'SUPER_ADMIN';
+  const availableRoles = isSuperAdmin ? ['STUDENT', 'ADMIN'] : ['STUDENT'];
+  const requestedRole = typeof req?.query?.role === 'string' ? req.query.role.toUpperCase() : null;
+  const defaultRole = availableRoles.includes(requestedRole) ? requestedRole : availableRoles[0];
+
+  const formData = consumeFormState(req, { role: defaultRole });
   const validationErrors = consumeValidationErrors(req);
+  const activeRole = availableRoles.includes(formData.role) ? formData.role : availableRoles[0];
+  const pageTitle = isSuperAdmin ? 'Create User Account' : 'Create Student Account';
+  const submitLabel = activeRole === 'ADMIN' ? 'Create Admin Account' : 'Create Student Account';
 
   return renderWithLayout(res, 'admin/users/create', {
-    title: 'Create Student Account',
-    pageTitle: 'Create Student Account',
+    title: pageTitle,
+    pageTitle,
     breadcrumbs: [...USER_BREADCRUMBS, { label: 'Create', href: '/admin/users/create' }],
     formAction: '/admin/users',
-    submitLabel: 'Create Student Account',
+    submitLabel,
+    availableRoles: availableRoles.map((role) => ({
+      value: role,
+      label: ROLE_LABELS[role]
+    })),
+    isSuperAdmin,
+    activeRole,
     formData,
     validationErrors
   });
@@ -242,6 +290,10 @@ export const store = async (req, res, next) => {
   const email = normalizeEmail(formData.email);
   const passwordMode = formData.passwordMode === 'manual' ? 'manual' : 'auto';
   const manualPassword = sanitize(req?.body?.password);
+  const currentUserRole = req.user?.role || 'ADMIN';
+  const isSuperAdmin = currentUserRole === 'SUPER_ADMIN';
+  const allowedRoles = isSuperAdmin ? ['STUDENT', 'ADMIN'] : ['STUDENT'];
+  const requestedRole = normalizeRoleInput(req?.body?.role, allowedRoles[0]);
 
   const errors = {};
 
@@ -269,8 +321,12 @@ export const store = async (req, res, next) => {
     }
   }
 
+  if (!allowedRoles.includes(requestedRole)) {
+    errors.role = 'You do not have permission to create that type of account.';
+  }
+
   if (Object.keys(errors).length > 0) {
-    persistFormState(req, { ...formData, username, name, email, passwordMode });
+    persistFormState(req, { ...formData, username, name, email, passwordMode, role: requestedRole });
     persistValidationErrors(req, errors);
     applyFlash(req, 'error', 'Please correct the highlighted errors before continuing.');
     return res.redirect('/admin/users/create');
@@ -280,7 +336,7 @@ export const store = async (req, res, next) => {
     const usernameExists = await ensureUniqueUsername(username);
     if (usernameExists) {
       errors.username = 'This username is already taken. Please choose another.';
-      persistFormState(req, { ...formData, username, name, email, passwordMode });
+      persistFormState(req, { ...formData, username, name, email, passwordMode, role: requestedRole });
       persistValidationErrors(req, errors);
       applyFlash(req, 'error', 'The username is already in use. Please try a different value.');
       return res.redirect('/admin/users/create');
@@ -288,20 +344,31 @@ export const store = async (req, res, next) => {
 
     const plainPassword = passwordMode === 'manual' ? manualPassword : generatePassword(12);
     const hashedPassword = await bcrypt.hash(plainPassword, 10);
+    const targetRole = allowedRoles.includes(requestedRole) ? requestedRole : allowedRoles[0];
 
     const createdUser = await prisma.user.create({
       data: {
         username,
         password: hashedPassword,
-        role: 'STUDENT',
+        role: targetRole,
         name: name || username,
         email,
         isActive: true
       }
     });
 
-    storeGeneratedCredentials(req, { username: createdUser.username, password: plainPassword });
-    applyFlash(req, 'success', 'Student account created successfully. Share the credentials securely with the student.');
+    storeGeneratedCredentials(req, {
+      username: createdUser.username,
+      password: plainPassword,
+      role: targetRole,
+      roleLabel: successRoleLabel
+    });
+    const successRoleLabel = ROLE_LABELS[targetRole] || 'User';
+    applyFlash(
+      req,
+      'success',
+      `${successRoleLabel} account created successfully. Share the credentials securely with the user.`
+    );
 
     return res.redirect('/admin/users');
   } catch (error) {
@@ -309,9 +376,9 @@ export const store = async (req, res, next) => {
       applyFlash(
         req,
         'error',
-        'Database client is unavailable; cannot create a student account in this environment.'
+        'Database client is unavailable; cannot create a user account in this environment.'
       );
-      persistFormState(req, { ...formData, username, name, email, passwordMode });
+      persistFormState(req, { ...formData, username, name, email, passwordMode, role: requestedRole });
       return res.redirect('/admin/users/create');
     }
     return next(error);
@@ -321,6 +388,8 @@ export const store = async (req, res, next) => {
 export const resetPassword = async (req, res, next) => {
   const userId = req.params?.id;
   const redirectTo = safeRedirect(req.body?.redirectTo);
+  const currentUserRole = req.user?.role || 'ADMIN';
+  const isSuperAdmin = currentUserRole === 'SUPER_ADMIN';
 
   try {
     const user = await prisma.user.findUnique({
@@ -332,8 +401,13 @@ export const resetPassword = async (req, res, next) => {
       return res.redirect(redirectTo);
     }
 
-    if (user.role !== 'STUDENT') {
-      applyFlash(req, 'error', 'Password resets are only available for student accounts.');
+    if (user.role !== 'STUDENT' && !isSuperAdmin) {
+      applyFlash(req, 'error', 'Only super admins can reset administrator passwords.');
+      return res.redirect(redirectTo);
+    }
+
+    if (user.role === 'SUPER_ADMIN' && !isSuperAdmin) {
+      applyFlash(req, 'error', 'You do not have permission to reset this password.');
       return res.redirect(redirectTo);
     }
 
@@ -345,8 +419,14 @@ export const resetPassword = async (req, res, next) => {
       data: { password: hashedPassword }
     });
 
-    storeGeneratedCredentials(req, { username: user.username, password: newPassword });
-    applyFlash(req, 'success', 'Password reset successfully. Provide the new password to the student.');
+    storeGeneratedCredentials(req, {
+      username: user.username,
+      password: newPassword,
+      role: user.role,
+      roleLabel
+    });
+    const roleLabel = ROLE_LABELS[user.role] || 'User';
+    applyFlash(req, 'success', `${roleLabel} password reset successfully. Provide the new password to the user.`);
 
     return res.redirect(redirectTo);
   } catch (error) {
@@ -361,6 +441,8 @@ export const resetPassword = async (req, res, next) => {
 export const toggleStatus = async (req, res, next) => {
   const userId = req.params?.id;
   const redirectTo = safeRedirect(req.body?.redirectTo);
+  const currentUserRole = req.user?.role || 'ADMIN';
+  const isSuperAdmin = currentUserRole === 'SUPER_ADMIN';
 
   try {
     const user = await prisma.user.findUnique({
@@ -372,6 +454,16 @@ export const toggleStatus = async (req, res, next) => {
       return res.redirect(redirectTo);
     }
 
+    if (user.role === 'SUPER_ADMIN') {
+      applyFlash(req, 'error', 'Super admin accounts cannot be deactivated from this page.');
+      return res.redirect(redirectTo);
+    }
+
+    if (user.role === 'ADMIN' && !isSuperAdmin) {
+      applyFlash(req, 'error', 'Only super admins can change administrator status.');
+      return res.redirect(redirectTo);
+    }
+
     const updated = await prisma.user.update({
       where: { id: userId },
       data: { isActive: !user.isActive }
@@ -380,7 +472,9 @@ export const toggleStatus = async (req, res, next) => {
     applyFlash(
       req,
       'success',
-      updated.isActive ? 'User account activated successfully.' : 'User account deactivated successfully.'
+      updated.isActive
+        ? `${ROLE_LABELS[user.role] || 'User'} account activated successfully.`
+        : `${ROLE_LABELS[user.role] || 'User'} account deactivated successfully.`
     );
 
     return res.redirect(redirectTo);

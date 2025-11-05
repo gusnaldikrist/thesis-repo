@@ -20,7 +20,7 @@
 
   <div
     class="rounded-xl border border-slate-800 bg-slate-900 p-6 shadow"
-    x-data="departmentForm(<%- JSON.stringify(formData || {}) %>, <%- JSON.stringify({ faculties, hasFaculties }) %>)"
+    x-data="departmentForm(<%= JSON.stringify(formData || {}) %>, <%= JSON.stringify({ faculties, hasFaculties }) %>)"
     x-on:submit="handleSubmit($event)"
   >
     <% if (!hasFaculties) { %>

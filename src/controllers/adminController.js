@@ -1,7 +1,7 @@
 import prisma from '../config/database.js';
 
 const THESIS_STATUSES = ['DRAFT', 'PENDING', 'APPROVED', 'REJECTED'];
-const USER_ROLES = ['ADMIN', 'STUDENT'];
+const USER_ROLES = ['SUPER_ADMIN', 'ADMIN', 'STUDENT'];
 
 const createCountMap = (items, keyField) => {
   return items.reduce((acc, item) => {

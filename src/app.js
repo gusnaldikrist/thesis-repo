@@ -379,6 +379,9 @@ app.use((req, res, next) => {
 // Layout helper middleware
 app.use(layoutMiddleware());
 
+// Favicon (avoid noisy 404 logs when no icon is configured)
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
 // Routes
 app.use('/', authRoutes);
 app.use('/', adminRoutes);

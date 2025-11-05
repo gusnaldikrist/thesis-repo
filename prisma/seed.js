@@ -195,6 +195,16 @@ async function main() {
   const adminPassword = await bcrypt.hash('admin123', 10);
   const studentPassword = await bcrypt.hash('student123', 10);
 
+  await prisma.user.create({
+    data: {
+      username: 'superadmin',
+      password: adminPassword,
+      role: UserRole.SUPER_ADMIN,
+      name: 'Super Administrator',
+      email: 'superadmin@university.edu',
+    },
+  });
+
   const adminUser = await prisma.user.create({
     data: {
       username: 'admin',

@@ -35,6 +35,7 @@ export function requireRole(allowedRoles = []) {
   };
 }
 
-export const requireAdmin = requireRole(['ADMIN']);
+export const requireSuperAdmin = requireRole(['SUPER_ADMIN']);
+export const requireAdmin = requireRole(['ADMIN', 'SUPER_ADMIN']);
 export const requireStudent = requireRole(['STUDENT']);
-export const requireAny = requireRole(['ADMIN', 'STUDENT']);
+export const requireAny = requireRole(['SUPER_ADMIN', 'ADMIN', 'STUDENT']);

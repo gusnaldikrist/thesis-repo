@@ -294,7 +294,7 @@
             <%= thesis.files.length %> files
           </span>
         </div>
-        <% const isAdmin = currentUser && currentUser.role === 'ADMIN'; %>
+        <% const isAdmin = currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'SUPER_ADMIN'); %>
         <% if (thesis.files && thesis.files.length) { %>
           <div class="space-y-4">
             <% thesis.files.forEach((file) => { %>

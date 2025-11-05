@@ -4,7 +4,9 @@ import { requireAny } from '../middleware/role.js';
 const router = Router();
 
 router.get('/dashboard', requireAny, (req, res) => {
-  const destination = req.user?.role === 'ADMIN' ? '/admin/dashboard' : '/student/dashboard';
+  const role = req.user?.role;
+  const isAdmin = role === 'ADMIN' || role === 'SUPER_ADMIN';
+  const destination = isAdmin ? '/admin/dashboard' : '/student/dashboard';
 
   return res.redirect(destination);
 });
