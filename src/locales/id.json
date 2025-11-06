@@ -134,5 +134,53 @@
       "server": "500 Kesalahan Server",
       "generic": "Kesalahan"
     }
+  },
+  "thesis": {
+    "detail": {
+      "status": {
+        "approved": "DISETUJUI & DIPUBLIKASIKAN",
+        "restricted": "Terbatas"
+      },
+      "sections": {
+        "abstract": "Abstrak",
+        "keywords": "Kata Kunci",
+        "files": "File Skripsi",
+        "quickActions": "Aksi Cepat",
+        "committee": "Komite Akademik"
+      },
+      "stats": {
+        "views": "Dilihat",
+        "downloads": "Unduhan",
+        "files": "File"
+      },
+      "abstractLanguage": {
+        "id": "ID",
+        "en": "EN"
+      },
+      "buttons": {
+        "exportRis": "Ekspor RIS",
+        "copyCitation": "Salin Sitasi",
+        "copyLink": "Salin Tautan",
+        "report": "Laporkan"
+      },
+      "messages": {
+        "abstractNotAvailable": "Abstrak tidak tersedia.",
+        "keywordsNotAvailable": "Tidak ada kata kunci",
+        "committeeNotAvailable": "Informasi komite tidak tersedia",
+        "filesNotAvailable": "Tidak ada file tersedia",
+        "allFilesRestricted": "Semua file dibatasi hingga {{date}}",
+        "citationCopied": "Sitasi berhasil disalin",
+        "citationCopyFailed": "Tidak dapat menyalin sitasi. Silakan salin secara manual.",
+        "citationDownloaded": "Sitasi berhasil diunduh",
+        "citationDownloadFailed": "Tidak dapat mengunduh sitasi. Silakan coba lagi.",
+        "linkCopied": "Tautan berhasil disalin",
+        "linkCopyFailed": "Tidak dapat menyalin tautan.",
+        "risUnavailable": "Ekspor RIS tidak tersedia."
+      },
+      "fileInfo": {
+        "count": "{{count}} file",
+        "fileType": "PDF"
+      }
+    }
   }
 }

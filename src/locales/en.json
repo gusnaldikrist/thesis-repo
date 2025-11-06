@@ -134,5 +134,53 @@
       "server": "500 Server Error",
       "generic": "Error"
     }
+  },
+  "thesis": {
+    "detail": {
+      "status": {
+        "approved": "APPROVED & PUBLISHED",
+        "restricted": "Restricted"
+      },
+      "sections": {
+        "abstract": "Abstract",
+        "keywords": "Keywords",
+        "files": "Thesis Files",
+        "quickActions": "Quick Actions",
+        "committee": "Academic Committee"
+      },
+      "stats": {
+        "views": "Views",
+        "downloads": "Downloads",
+        "files": "Files"
+      },
+      "abstractLanguage": {
+        "id": "ID",
+        "en": "EN"
+      },
+      "buttons": {
+        "exportRis": "Export RIS",
+        "copyCitation": "Copy Citation",
+        "copyLink": "Copy Link",
+        "report": "Report"
+      },
+      "messages": {
+        "abstractNotAvailable": "Abstract is not available.",
+        "keywordsNotAvailable": "No keywords available",
+        "committeeNotAvailable": "Committee information is not available",
+        "filesNotAvailable": "No files available",
+        "allFilesRestricted": "All files are restricted until {{date}}",
+        "citationCopied": "Citation copied successfully",
+        "citationCopyFailed": "Unable to copy citation. Please copy manually.",
+        "citationDownloaded": "Citation downloaded successfully",
+        "citationDownloadFailed": "Unable to download citation. Please try again.",
+        "linkCopied": "Link copied successfully",
+        "linkCopyFailed": "Unable to copy link.",
+        "risUnavailable": "RIS export is unavailable."
+      },
+      "fileInfo": {
+        "count": "{{count}} files",
+        "fileType": "PDF"
+      }
+    }
   }
 }

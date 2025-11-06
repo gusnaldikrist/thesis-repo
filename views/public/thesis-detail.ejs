@@ -33,7 +33,7 @@
             <div class="flex-1">
                 <div class="flex items-center gap-3 mb-4">
                     <span class="status-badge px-3 py-1 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-xs font-bold rounded-full">
-                        ✓ APPROVED & PUBLISHED
+                        ✓ <%= t('thesis.detail.status.approved') %>
                     </span>
                     <span class="text-xs text-gray-500">ID: <%= thesis.id.substring(0, 11).toUpperCase() %></span>
                 </div>
@@ -68,15 +68,15 @@
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div class="text-center p-3 bg-blue-50 rounded-xl">
                 <p class="text-2xl font-bold text-blue-600"><%= viewCount %></p>
-                <p class="text-xs text-gray-600">Views</p>
+                <p class="text-xs text-gray-600"><%= t('thesis.detail.stats.views') %></p>
             </div>
             <div class="text-center p-3 bg-green-50 rounded-xl">
                 <p class="text-2xl font-bold text-green-600"><%= downloadCount %></p>
-                <p class="text-xs text-gray-600">Downloads</p>
+                <p class="text-xs text-gray-600"><%= t('thesis.detail.stats.downloads') %></p>
             </div>
             <div class="text-center p-3 bg-purple-50 rounded-xl">
                 <p class="text-2xl font-bold text-purple-600"><%= fileCount %></p>
-                <p class="text-xs text-gray-600">Files</p>
+                <p class="text-xs text-gray-600"><%= t('thesis.detail.stats.files') %></p>
             </div>
         </div>
     </div>
@@ -88,11 +88,11 @@
             <!-- Abstract Card -->
             <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-xl font-bold text-gray-900" id="abstract-label">📄 Abstract</h2>
+                    <h2 class="text-xl font-bold text-gray-900">📄 <%= t('thesis.detail.sections.abstract') %></h2>
                     <% if (abstractEn) { %>
                     <div class="flex gap-2">
-                        <button class="px-3 py-1 bg-gray-900 text-white text-sm rounded-lg" data-abstract-lang="id">ID</button>
-                        <button class="px-3 py-1 bg-gray-200 text-gray-700 text-sm rounded-lg hover:bg-gray-300" data-abstract-lang="en">EN</button>
+                        <button class="px-3 py-1 bg-gray-900 text-white text-sm rounded-lg" data-abstract-lang="id"><%= t('thesis.detail.abstractLanguage.id') %></button>
+                        <button class="px-3 py-1 bg-gray-200 text-gray-700 text-sm rounded-lg hover:bg-gray-300" data-abstract-lang="en"><%= t('thesis.detail.abstractLanguage.en') %></button>
                     </div>
                     <% } %>
                 </div>
@@ -107,14 +107,14 @@
                     </div>
                     <% } %>
                     <% } else { %>
-                    <p class="text-gray-700 leading-relaxed" id="abstract-empty-label">Abstract is not available.</p>
+                    <p class="text-gray-700 leading-relaxed"><%= t('thesis.detail.messages.abstractNotAvailable') %></p>
                     <% } %>
                 </div>
             </div>
 
             <!-- Keywords Card -->
             <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
-                <h2 class="text-xl font-bold text-gray-900 mb-4" data-label-id="Keywords" data-label-en="Keywords" id="keywords-label">🏷️ Keywords</h2>
+                <h2 class="text-xl font-bold text-gray-900 mb-4">🏷️ <%= t('thesis.detail.sections.keywords') %></h2>
                 <div class="flex flex-wrap gap-2">
                     <% if (keywords.length > 0) { %>
                     <% keywords.forEach(keyword => { %>
@@ -131,8 +131,8 @@
                     <% }) %>
                     <% } %>
                     <% if (keywords.length === 0 && keywordsEn.length === 0) { %>
-                    <span class="px-4 py-2 bg-gray-100 text-gray-500 rounded-full text-sm font-medium" id="keywords-empty-label">
-                        No keywords available
+                    <span class="px-4 py-2 bg-gray-100 text-gray-500 rounded-full text-sm font-medium">
+                        <%= t('thesis.detail.messages.keywordsNotAvailable') %>
                     </span>
                     <% } %>
                 </div>
@@ -141,9 +141,9 @@
             <!-- Files Card -->
             <div class="bg-white rounded-2xl shadow-lg p-6">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-xl font-bold text-gray-900">📁 Thesis Files</h2>
+                    <h2 class="text-xl font-bold text-gray-900">📁 <%= t('thesis.detail.sections.files') %></h2>
                     <div class="flex items-center gap-2">
-                        <span class="text-xs text-gray-500"><%= fileCount %> files</span>
+                        <span class="text-xs text-gray-500"><%= fileCount %> <%= t('thesis.detail.stats.files') %></span>
                         <% 
                         let hasRestricted = false;
                         files.forEach(file => {
@@ -154,7 +154,7 @@
                         if (hasRestricted) { 
                         %>
                         <span class="restricted-badge px-2 py-1 text-xs text-white rounded-full">
-                            🔒 Restricted
+                            🔒 <%= t('thesis.detail.status.restricted') %>
                         </span>
                         <% } %>
                     </div>
@@ -215,7 +215,7 @@
                     <% }) %>
                     <% } else { %>
                     <div class="border border-gray-200 rounded-xl p-4 text-center">
-                        <p class="text-sm text-gray-500">No files available</p>
+                        <p class="text-sm text-gray-500"><%= t('thesis.detail.messages.filesNotAvailable') %></p>
                     </div>
                     <% } %>
                 </div>
@@ -226,7 +226,7 @@
         <div class="space-y-6">
             <!-- Quick Actions Card -->
             <div class="bg-white rounded-2xl shadow-lg p-6">
-                <h2 class="text-xl font-bold text-gray-900 mb-4">⚡ Quick Actions</h2>
+                <h2 class="text-xl font-bold text-gray-900 mb-4">⚡ <%= t('thesis.detail.sections.quickActions') %></h2>
                 <div class="grid grid-cols-2 gap-3">
                     <button
                       type="button"
@@ -238,7 +238,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                         </svg>
-                        Export RIS
+                        <%= t('thesis.detail.buttons.exportRis') %>
                     </button>
                     <button
                       type="button"
@@ -249,7 +249,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                         </svg>
-                        Copy Citation
+                        <%= t('thesis.detail.buttons.copyCitation') %>
                     </button>
                     <button
                       type="button"
@@ -260,20 +260,20 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
                         </svg>
-                        Copy Link
+                        <%= t('thesis.detail.buttons.copyLink') %>
                     </button>
                     <a href="/contact?subject=<%= encodeURIComponent(`Report issue for thesis ${thesis.id}`) %>" class="px-3 py-2 border border-red-300 text-red-600 rounded-xl hover:bg-red-50 transition-colors text-sm font-medium flex items-center justify-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
-                        Report
+                        <%= t('thesis.detail.buttons.report') %>
                     </a>
                 </div>
             </div>
 
             <!-- Committee Card -->
             <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
-                <h2 class="text-xl font-bold text-gray-900 mb-4" data-label-id="Academic Committee" data-label-en="Academic Committee" id="committee-label">👥 Academic Committee</h2>
+                <h2 class="text-xl font-bold text-gray-900 mb-4">👥 <%= t('thesis.detail.sections.committee') %></h2>
                 <div class="space-y-3">
                     <% if (committee.length > 0) { %>
                     <% committee.forEach(member => { %>
@@ -288,7 +288,7 @@
                     </div>
                     <% }) %>
                     <% } else { %>
-                    <p class="text-gray-600 text-center py-4" id="committee-empty-label">Committee information is not available</p>
+                    <p class="text-gray-600 text-center py-4"><%= t('thesis.detail.messages.committeeNotAvailable') %></p>
                     <% } %>
                 </div>
             </div>
@@ -492,79 +492,6 @@
           });
         }
 
-        // Function to get URL parameter
-        function getUrlParameter(name) {
-            const urlParams = new URLSearchParams(window.location.search);
-            return urlParams.get(name);
-        }
-
-        // Function to update language based on URL parameter
-        function updateLanguageDisplay() {
-            const currentLang = getUrlParameter('lang') || 'id'; // Default to 'id' if no lang parameter
-            
-            // Define language translations
-            const translations = {
-                id: {
-                    'Abstract': 'Abstrak',
-                    'Keywords': 'Kata Kunci',
-                    'Academic Committee': 'Komite Akademik',
-                    'No keywords available': 'Tidak ada kata kunci',
-                    'Committee information is not available': 'Informasi komite tidak tersedia',
-                    'Abstract is not available.': 'Abstrak tidak tersedia.'
-                },
-                en: {
-                    'Abstract': 'Abstract',
-                    'Keywords': 'Keywords',
-                    'Academic Committee': 'Academic Committee',
-                    'No keywords available': 'No keywords available',
-                    'Committee information is not available': 'Committee information is not available',
-                    'Abstract is not available.': 'Abstract is not available.'
-                }
-            };
-            
-            // Update labels based on current language
-            const abstractLabel = document.getElementById('abstract-label');
-            if (abstractLabel) {
-                const hasIcon = abstractLabel.textContent.includes('📄');
-                const newText = translations[currentLang]['Abstract'];
-                abstractLabel.textContent = hasIcon ? '📄 ' + newText : newText;
-            }
-            
-            const abstractEmptyLabel = document.getElementById('abstract-empty-label');
-            if (abstractEmptyLabel) {
-                abstractEmptyLabel.textContent = translations[currentLang]['Abstract is not available.'];
-            }
-            
-            const keywordsLabel = document.getElementById('keywords-label');
-            if (keywordsLabel) {
-                const hasIcon = keywordsLabel.textContent.includes('🏷️');
-                const newText = translations[currentLang]['Keywords'];
-                keywordsLabel.textContent = hasIcon ? '🏷️ ' + newText : newText;
-            }
-            
-            const committeeLabel = document.getElementById('committee-label');
-            if (committeeLabel) {
-                const hasIcon = committeeLabel.textContent.includes('👥');
-                const newText = translations[currentLang]['Academic Committee'];
-                committeeLabel.textContent = hasIcon ? '👥 ' + newText : newText;
-            }
-            
-            const keywordsEmptyLabel = document.getElementById('keywords-empty-label');
-            if (keywordsEmptyLabel) {
-                keywordsEmptyLabel.textContent = translations[currentLang]['No keywords available'];
-            }
-            
-            const committeeEmptyLabel = document.getElementById('committee-empty-label');
-            if (committeeEmptyLabel) {
-                committeeEmptyLabel.textContent = translations[currentLang]['Committee information is not available'];
-            }
-        }
-
-        // Initial language setup when page loads
-        document.addEventListener('DOMContentLoaded', function() {
-            updateLanguageDisplay();
-        });
-
         // Toggle abstract languages only (not the UI labels)
         const idAbstractButton = document.querySelector('button[data-abstract-lang="id"]');
         const enAbstractButton = document.querySelector('button[data-abstract-lang="en"]');
@@ -606,27 +533,5 @@
                 idAbstractButton.classList.remove('bg-gray-900', 'text-white');
             });
         }
-        
-        // Listen for URL changes (if user changes language via global dropdown)
-        window.addEventListener('popstate', function(event) {
-            updateLanguageDisplay();
-        });
-        
-        // Check URL on initial load to set the correct abstract language display
-        document.addEventListener('DOMContentLoaded', function() {
-            const currentLang = getUrlParameter('lang') || 'id';
-            updateLanguageDisplay();
-            
-            // Initially show the correct abstract based on language if available
-            const idAbstract = document.querySelector('.abstract-content-id');
-            const enAbstract = document.querySelector('.abstract-content-en');
-            if (currentLang === 'en' && enAbstract) {
-                enAbstract.classList.remove('hidden');
-                if (idAbstract) idAbstract.classList.add('hidden');
-            } else {
-                if (idAbstract) idAbstract.classList.remove('hidden');
-                if (enAbstract) enAbstract.classList.add('hidden');
-            }
-        });
     });
 </script>
