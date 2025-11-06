@@ -137,16 +137,43 @@
   },
   "thesis": {
     "detail": {
+      "label": "Skripsi",
       "status": {
         "approved": "DISETUJUI & DIPUBLIKASIKAN",
         "restricted": "Terbatas"
+      },
+      "citation": {
+        "title": "Cara Mengutip",
+        "subtitle": "Gunakan format ini untuk referensi akademik",
+        "copyCitation": "Salin Sitasi",
+        "exportRIS": "Ekspor RIS"
       },
       "sections": {
         "abstract": "Abstrak",
         "keywords": "Kata Kunci",
         "files": "File Skripsi",
         "quickActions": "Aksi Cepat",
-        "committee": "Komite Akademik"
+        "committee": "Dosen Terkait",
+        "thesisDetails": "Detail Skripsi"
+      },
+      "metadata": {
+        "department": "Departemen",
+        "year": "Tahun",
+        "published": "Dipublikasikan",
+        "views": "Dilihat",
+        "downloads": "Unduhan"
+      },
+      "files": {
+        "mixedAccess": "Akses Campuran",
+        "restricted": "Terbatas",
+        "publicAccess": "Akses Publik",
+        "public": "Publik",
+        "pdfLabel": "PDF",
+        "download": "Unduh",
+        "requestAccess": "Minta Akses",
+        "contact": "Kontak",
+        "library": "Perpustakaan",
+        "restrictedNotice": "Beberapa file dibatasi. Hubungi perpustakaan untuk akses ke bab yang dibatasi."
       },
       "stats": {
         "views": "Dilihat",

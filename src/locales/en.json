@@ -137,16 +137,43 @@
   },
   "thesis": {
     "detail": {
+      "label": "Thesis",
       "status": {
         "approved": "APPROVED & PUBLISHED",
         "restricted": "Restricted"
+      },
+      "citation": {
+        "title": "How to Cite",
+        "subtitle": "Use this format for academic references",
+        "copyCitation": "Copy Citation",
+        "exportRIS": "Export RIS"
       },
       "sections": {
         "abstract": "Abstract",
         "keywords": "Keywords",
         "files": "Thesis Files",
         "quickActions": "Quick Actions",
-        "committee": "Academic Committee"
+        "committee": "Academic Committee",
+        "thesisDetails": "Thesis Details"
+      },
+      "metadata": {
+        "department": "Department",
+        "year": "Year",
+        "published": "Published",
+        "views": "Views",
+        "downloads": "Downloads"
+      },
+      "files": {
+        "mixedAccess": "Mixed Access",
+        "restricted": "Restricted",
+        "publicAccess": "Public Access",
+        "public": "Public",
+        "pdfLabel": "PDF",
+        "download": "Download",
+        "requestAccess": "Request Access",
+        "contact": "Contact",
+        "library": "Library",
+        "restrictedNotice": "Some files are restricted. Contact library for access to restricted chapters."
       },
       "stats": {
         "views": "Views",
