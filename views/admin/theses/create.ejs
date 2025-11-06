@@ -7,7 +7,7 @@
     : 'Create a thesis record on behalf of a student and populate the essential metadata. After saving, you can upload the required PDFs from the file management view.';
   const formActionUrl = formAction || '/admin/theses';
   const formHttpMethod = formMethod || 'POST';
-  const methodOverrideValue = formMethodOverride || (isEdit ? 'PUT' : null);
+  const methodOverrideValue = typeof formMethodOverride !== 'undefined' ? formMethodOverride : (isEdit ? 'PUT' : null);
   const submitLabel = isEdit ? 'Save changes' : 'Save & manage files';
   const helperText = isEdit
     ? 'After saving you will remain on this page. Use the actions above to open the file manager if additional uploads are required.'
