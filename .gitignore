@@ -35,3 +35,6 @@ prisma/*.db
 .vscode
 .idea
 *.swp
+
+# Gemini/Claude settings
+.claude/
