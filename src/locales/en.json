@@ -135,6 +135,33 @@
       "generic": "Error"
     }
   },
+  "homepage": {
+    "hero": {
+      "searchPlaceholder": "Search by title, abstract, or keywords...",
+      "searchButton": "Search"
+    },
+    "stats": {
+      "totalTheses": "Total Theses",
+      "totalDownloads": "Total Downloads",
+      "faculties": "Faculties"
+    },
+    "sections": {
+      "recentAdditions": "Recent Additions",
+      "mostViewed": "Most Viewed",
+      "viewMore": "View more"
+    },
+    "thesis": {
+      "by": "By",
+      "supervisor": "Supervisors",
+      "viewDetail": "View Details",
+      "notAvailable": "Program not available"
+    },
+    "messages": {
+      "noTheses": "No theses to display in this section.",
+      "noRecentTheses": "Newly approved theses will appear here once available.",
+      "noViewedTheses": "Engagement insights will appear here once theses accumulate views."
+    }
+  },
   "thesis": {
     "detail": {
       "label": "Thesis",

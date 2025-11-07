@@ -135,6 +135,33 @@
       "generic": "Kesalahan"
     }
   },
+  "homepage": {
+    "hero": {
+      "searchPlaceholder": "Cari berdasarkan judul, abstrak, atau kata kunci...",
+      "searchButton": "Cari"
+    },
+    "stats": {
+      "totalTheses": "Total Skripsi",
+      "totalDownloads": "Total Unduhan",
+      "faculties": "Fakultas"
+    },
+    "sections": {
+      "recentAdditions": "Tambahan Terbaru",
+      "mostViewed": "Paling Banyak Dilihat",
+      "viewMore": "Lihat lebih banyak"
+    },
+    "thesis": {
+      "by": "Oleh",
+      "supervisor": "Dosen",
+      "viewDetail": "Lihat Detail",
+      "notAvailable": "Program tidak tersedia"
+    },
+    "messages": {
+      "noTheses": "Tidak ada skripsi untuk ditampilkan di bagian ini.",
+      "noRecentTheses": "Skripsi yang baru disetujui akan muncul di sini setelah tersedia.",
+      "noViewedTheses": "Wawasan keterlibatan akan muncul di sini setelah skripsi mengumpulkan tampilan."
+    }
+  },
   "thesis": {
     "detail": {
       "label": "Skripsi",
