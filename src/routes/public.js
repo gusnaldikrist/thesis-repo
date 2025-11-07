@@ -10,6 +10,8 @@ router.get('/', publicController.index);
 router.get('/contact', publicController.contactPage);
 router.get('/about', publicController.aboutPage);
 router.get('/browse', publicController.browseIndex);
+router.get('/browse/recent', publicController.browseRecent);
+router.get('/browse/popular', publicController.browsePopular);
 router.get('/browse/faculties', publicController.browseFaculties);
 router.get('/browse/faculties/:id', publicController.facultyDetail);
 router.get('/browse/departments/:id', publicController.departmentDetail);

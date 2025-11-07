@@ -23,6 +23,10 @@ const caches = {
 
 export const browseIndex = (req, res) => res.redirect('/browse/faculties');
 
+export const browseRecent = (req, res) => res.redirect('/search?sort=newest');
+
+export const browsePopular = (req, res) => res.redirect('/search?sort=views');
+
 export const contactPage = async (req, res, next) => {
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
 
@@ -1340,6 +1344,8 @@ export const yearDetail = async (req, res, next) => {
 
 export default {
   browseIndex,
+  browseRecent,
+  browsePopular,
   index,
   browseFaculties,
   browseMethods,
