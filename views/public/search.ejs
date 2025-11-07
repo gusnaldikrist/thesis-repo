@@ -295,7 +295,18 @@
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <% if (searchPerformed) { %>
             <p class="text-sm text-slate-600">
-              <%- typeof t === 'function' ? t('search.results.found', { count: totalCount }).replace('<strong>{{count}}</strong>', `<span class="font-semibold text-slate-900">${totalCount.toLocaleString('en-US')}</span>`).replace('{{plural}}', totalCount === 1 ? '' : 's') : `Found <span class="font-semibold text-slate-900">${totalCount.toLocaleString('en-US')}</span> result${totalCount === 1 ? '' : 's'}` %>.
+              <%
+                const countText = totalCount.toLocaleString('en-US');
+                const pluralText = totalCount === 1 ? '' : 's';
+                if (typeof t === 'function') {
+                  const translatedText = t('search.results.found', { count: totalCount });
+                  const withCount = translatedText.replace('{{count}}', countText).replace('<strong>{{count}}</strong>', `<span class="font-semibold text-slate-900">${countText}</span>`);
+                  const withPlural = withCount.replace('{{plural}}', pluralText);
+              %>
+                <%- withPlural %>
+              <% } else { %>
+                Found <span class="font-semibold text-slate-900"><%= countText %></span> result<%= pluralText %>
+              <% } %>
             </p>
           <% } else { %>
             <p class="text-sm text-slate-600">
