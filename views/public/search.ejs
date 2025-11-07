@@ -57,11 +57,49 @@
   body.filters-modal-open {
     overflow: hidden;
   }
+  [x-cloak] {
+    display: none !important;
+  }
 </style>
 
 <div
   class="space-y-10"
-  x-data="{ filtersModal: false }"
+  x-data="{
+    filtersModal: false,
+    selectedFaculties: <%= JSON.stringify(selectedFacultyIds) %>,
+    toggleFaculty(facultyId) {
+      const index = this.selectedFaculties.indexOf(facultyId);
+      if (index > -1) {
+        // Faculty is being unchecked, uncheck all its departments
+        this.selectedFaculties.splice(index, 1);
+        const departmentCheckboxes = document.querySelectorAll(`input[type='checkbox'][name='department'][data-faculty-id='${facultyId}']`);
+        departmentCheckboxes.forEach(checkbox => {
+          checkbox.checked = false;
+        });
+      } else {
+        this.selectedFaculties.push(facultyId);
+      }
+    },
+    isFacultySelected(facultyId) {
+      // Show all departments if no faculty selected, or show if faculty is selected
+      return this.selectedFaculties.length === 0 || this.selectedFaculties.includes(facultyId);
+    },
+    init() {
+      // Auto-check parent faculties for pre-checked departments from URL
+      const checkedDepts = document.querySelectorAll('input[name=department]:checked');
+      checkedDepts.forEach(dept => {
+        const facultyId = dept.dataset.facultyId;
+        if (facultyId && !this.selectedFaculties.includes(facultyId)) {
+          this.selectedFaculties.push(facultyId);
+          // Also check the faculty checkbox
+          const facultyCheckbox = document.querySelector('input[name=faculty][value=' + facultyId + ']');
+          if (facultyCheckbox) {
+            facultyCheckbox.checked = true;
+          }
+        }
+      });
+    }
+  }"
   x-effect="document.body.classList.toggle('filters-modal-open', filtersModal)"
   @keydown.escape.window="filtersModal = false"
 >
@@ -92,6 +130,7 @@
                     value="<%= faculty.id %>"
                     class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
                     <%= selectedFacultyIds.includes(faculty.id) ? 'checked' : '' %>
+                    @change="toggleFaculty('<%= faculty.id %>')"
                   />
                   <span class="leading-tight font-medium text-slate-700"><%= faculty.name %></span>
                 </label>
@@ -106,7 +145,7 @@
             </div>
             <div class="max-h-56 space-y-2 overflow-y-auto pr-1">
               <% faculties.forEach((faculty) => { %>
-                <div>
+                <div x-show="isFacultySelected('<%= faculty.id %>')">
                   <p class="px-2 text-xs font-semibold uppercase tracking-wide text-slate-400"><%= faculty.name %></p>
                   <div class="mt-1 space-y-1">
                     <% faculty.departments.forEach((department) => { %>
@@ -115,6 +154,7 @@
                           type="checkbox"
                           name="department"
                           value="<%= department.id %>"
+                          data-faculty-id="<%= faculty.id %>"
                           class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
                           <%= selectedDepartmentIds.includes(department.id) ? 'checked' : '' %>
                         />
@@ -194,6 +234,7 @@
             </button>
             <a
               href="<%= buildQueryString({ faculty: [], department: [], method: [], year: null, page: 1 }) %>"
+              @click="selectedFaculties = []"
               class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-800"
             >
               <i data-lucide="rotate-ccw" class="h-4 w-4" aria-hidden="true"></i>
@@ -262,7 +303,8 @@
             </p>
           <% } %>
           <div class="flex items-stretch gap-3">
-            <form action="/search" method="get" class="flex items-center gap-3">
+            <form action="/search" method="get" class="relative z-10 flex items-center gap-3">
+              <input type="hidden" name="lang" value="<%= currentLocale %>" />
               <input type="hidden" name="q" value="<%= query %>" />
               <% selectedFacultyIds.forEach((id) => { %>
                 <input type="hidden" name="faculty" value="<%= id %>" />
@@ -281,7 +323,7 @@
               <select
                 id="sort"
                 name="sort"
-                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                class="relative z-10 min-w-[160px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 onchange="this.form.submit()"
               >
                 <% sortOptions.forEach((option) => { %>
@@ -468,6 +510,7 @@
                   value="<%= faculty.id %>"
                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
                   <%= selectedFacultyIds.includes(faculty.id) ? 'checked' : '' %>
+                  @change="toggleFaculty('<%= faculty.id %>')"
                 />
                 <span class="leading-tight text-slate-700"><%= faculty.name %></span>
               </label>
@@ -478,7 +521,7 @@
           <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('search.filters.department', 'Department') : 'Department' %></h3>
           <div class="grid grid-cols-1 gap-2 space-y-2">
             <% faculties.forEach((faculty) => { %>
-              <div>
+              <div x-show="isFacultySelected('<%= faculty.id %>')">
                 <p class="px-1 text-xs font-semibold uppercase tracking-wide text-slate-400"><%= faculty.name %></p>
                 <div class="mt-1 grid grid-cols-1 gap-2">
                   <% faculty.departments.forEach((department) => { %>
@@ -487,6 +530,7 @@
                         type="checkbox"
                         name="department"
                         value="<%= department.id %>"
+                        data-faculty-id="<%= faculty.id %>"
                         class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
                         <%= selectedDepartmentIds.includes(department.id) ? 'checked' : '' %>
                       />
@@ -553,6 +597,7 @@
             </button>
             <a
               href="<%= buildQueryString({ faculty: [], department: [], method: [], year: null, page: 1 }) %>"
+              @click="selectedFaculties = []"
               class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-800"
             >
               <i data-lucide="rotate-ccw" class="h-4 w-4" aria-hidden="true"></i>
