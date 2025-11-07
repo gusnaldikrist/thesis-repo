@@ -270,5 +270,82 @@
       "addressNotAvailable": "Informasi alamat tidak tersedia.",
       "hoursNotAvailable": "Jam operasional tidak tersedia."
     }
+  },
+  "search": {
+    "title": "Cari Skripsi",
+    "header": {
+      "label": "Repositori Pencarian",
+      "resultsFor": "Hasil untuk \"{query}\"",
+      "filteredResults": "Hasil yang difilter",
+      "discoverWorks": "Temukan karya ilmiah",
+      "description": "Jelajahi skripsi yang telah disetujui dari berbagai fakultas dan departemen. Gunakan filter untuk menyempurnakan pencarian Anda dan temukan penelitian yang paling relevan.",
+      "searchPlaceholder": "Cari skripsi berdasarkan judul, abstrak, atau kata kunci...",
+      "searchLabel": "Cari skripsi",
+      "searchButton": "Cari"
+    },
+    "filters": {
+      "title": "Sempurnakan hasil",
+      "faculty": "Fakultas",
+      "department": "Departemen",
+      "graduationYear": "Tahun Kelulusan",
+      "researchMethod": "Metode Penelitian",
+      "allYears": "Semua tahun",
+      "applyFilters": "Terapkan filter",
+      "clearFilters": "Hapus filter",
+      "filtersButton": "Filter",
+      "closeFilters": "Tutup filter",
+      "count": {
+        "theses": "{{count}} skripsi"
+      }
+    },
+    "results": {
+      "found": "Ditemukan <strong>{{count}}</strong> hasil",
+      "foundWithQuery": "untuk \"{{query}}\"",
+      "foundWithFilters": "dengan filter saat ini",
+      "showing": "Menampilkan {{start}} – {{end}} dari {{total}} hasil",
+      "sortBy": "Urutkan berdasarkan",
+      "classOf": "Angkatan {{year}}",
+      "published": "Dipublikasikan {{date}}",
+      "method": "Metode: {{method}}",
+      "views": "{{count}} kali dilihat",
+      "downloads": "{{count}} unduhan",
+      "noAbstract": "Tidak ada pratinjau abstrak tersedia."
+    },
+    "sort": {
+      "relevance": "Relevansi",
+      "newest": "Terbaru Dahulu",
+      "oldest": "Terlama Dahulu",
+      "title": "Judul A-Z",
+      "views": "Paling Banyak Dilihat"
+    },
+    "emptyState": {
+      "noSearch": {
+        "title": "Mulai jelajahi repositori",
+        "description": "Masukkan kata kunci seperti topik penelitian, nama dosen, atau tahun kelulusan untuk menemukan skripsi yang Anda butuhkan."
+      },
+      "noResults": {
+        "title": "Tidak ada hasil ditemukan",
+        "titleWithQuery": "Tidak ada hasil ditemukan untuk \"{{query}}\"",
+        "description": "Coba kata kunci yang berbeda, periksa ejaan, atau perluas filter.",
+        "suggestions": "Saran:",
+        "suggestionItems": {
+          "keyword": "Cari berdasarkan kata kunci atau topik (misalnya, \"data mining\")",
+          "author": "Coba nama penulis atau nama dosen",
+          "faculty": "Jelajahi semua skripsi berdasarkan fakultas",
+          "method": "Jelajahi berdasarkan metode penelitian melalui filter metode"
+        }
+      }
+    },
+    "activeFilters": {
+      "faculty": "{{name}}",
+      "department": "{{name}} ({{faculty}})",
+      "year": "Tahun Kelulusan {{year}}",
+      "method": "Metode: {{method}}"
+    },
+    "pagination": {
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
+      "ariaLabel": "Halaman hasil pencarian"
+    }
   }
 }

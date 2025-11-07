@@ -6,13 +6,17 @@ import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchM
 const PAGE_SIZE = 20;
 const DEFAULT_SORT = 'relevance';
 const SORT_OPTIONS = new Set(['relevance', 'newest', 'oldest', 'title', 'views']);
-const SORT_SELECT_OPTIONS = [
-  { value: 'relevance', label: 'Relevance' },
-  { value: 'newest', label: 'Newest First' },
-  { value: 'oldest', label: 'Oldest First' },
-  { value: 'title', label: 'Title A-Z' },
-  { value: 'views', label: 'Most Viewed' },
-];
+
+const buildSortOptions = (t) => {
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback;
+  return [
+    { value: 'relevance', label: translate('search.sort.relevance', 'Relevance') },
+    { value: 'newest', label: translate('search.sort.newest', 'Newest First') },
+    { value: 'oldest', label: translate('search.sort.oldest', 'Oldest First') },
+    { value: 'title', label: translate('search.sort.title', 'Title A-Z') },
+    { value: 'views', label: translate('search.sort.views', 'Most Viewed') },
+  ];
+};
 
 const METHOD_OPTIONS = RESEARCH_METHODS.map((method) => ({
   value: method.value,
@@ -555,6 +559,7 @@ const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, methods
 
 const search = async (req, res, next) => {
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+  const t = typeof req.t === 'function' ? req.t.bind(req) : (key, fallback) => fallback || key;
   const query = trimQuery(req.query.q ?? '');
   const page = parsePage(req.query.page);
   const sort = parseSort(req.query.sort);
@@ -670,10 +675,10 @@ const search = async (req, res, next) => {
     const activeFilters = buildActiveFilters(faculties, facultyIds, departmentIds, year, methodFilters);
 
     const payload = {
-      title: query ? `Search: ${query}` : 'Search Theses',
+      title: query ? `${t('search.title', 'Search Theses')}: ${query}` : t('search.title', 'Search Theses'),
       query,
       sort,
-      sortOptions: SORT_SELECT_OPTIONS,
+      sortOptions: buildSortOptions(t),
       faculties,
       years,
       methodOptions: METHOD_OPTIONS,
@@ -701,10 +706,10 @@ const search = async (req, res, next) => {
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       return layoutRenderer('public/search', {
-        title: 'Search Theses',
+        title: t('search.title', 'Search Theses'),
         query,
         sort,
-        sortOptions: SORT_SELECT_OPTIONS,
+        sortOptions: buildSortOptions(t),
         faculties: [],
         years: [],
         methodOptions: METHOD_OPTIONS,

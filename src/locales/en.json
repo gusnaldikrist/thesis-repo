@@ -270,5 +270,82 @@
       "addressNotAvailable": "Address information not available.",
       "hoursNotAvailable": "Operating hours not available."
     }
+  },
+  "search": {
+    "title": "Search Theses",
+    "header": {
+      "label": "Search Repository",
+      "resultsFor": "Results for \"{query}\"",
+      "filteredResults": "Filtered results",
+      "discoverWorks": "Discover scholarly works",
+      "description": "Explore approved theses across faculties and departments. Use filters to refine your search and discover the most relevant research.",
+      "searchPlaceholder": "Search theses by title, abstract, or keywords...",
+      "searchLabel": "Search theses",
+      "searchButton": "Search"
+    },
+    "filters": {
+      "title": "Refine results",
+      "faculty": "Faculty",
+      "department": "Department",
+      "graduationYear": "Graduation Year",
+      "researchMethod": "Research Method",
+      "allYears": "All years",
+      "applyFilters": "Apply filters",
+      "clearFilters": "Clear filters",
+      "filtersButton": "Filters",
+      "closeFilters": "Close filters",
+      "count": {
+        "theses": "{{count}} theses"
+      }
+    },
+    "results": {
+      "found": "Found <strong>{{count}}</strong> result{{plural}}",
+      "foundWithQuery": "for \"{{query}}\"",
+      "foundWithFilters": "with current filters",
+      "showing": "Showing {{start}} – {{end}} of {{total}} results",
+      "sortBy": "Sort by",
+      "classOf": "Class of {{year}}",
+      "published": "Published {{date}}",
+      "method": "Method: {{method}}",
+      "views": "{{count}} views",
+      "downloads": "{{count}} downloads",
+      "noAbstract": "No abstract preview available."
+    },
+    "sort": {
+      "relevance": "Relevance",
+      "newest": "Newest First",
+      "oldest": "Oldest First",
+      "title": "Title A-Z",
+      "views": "Most Viewed"
+    },
+    "emptyState": {
+      "noSearch": {
+        "title": "Start exploring the repository",
+        "description": "Enter keywords such as research topics, advisor names, or graduation years to find the thesis you need."
+      },
+      "noResults": {
+        "title": "No results found",
+        "titleWithQuery": "No results found for \"{{query}}\"",
+        "description": "Try different keywords, check spelling, or broaden the filters.",
+        "suggestions": "Suggestions:",
+        "suggestionItems": {
+          "keyword": "Search by keyword or topic (e.g., \"data mining\")",
+          "author": "Try author names or advisor names",
+          "faculty": "Browse all theses by faculty",
+          "method": "Browse by research method via method filters"
+        }
+      }
+    },
+    "activeFilters": {
+      "faculty": "{{name}}",
+      "department": "{{name}} ({{faculty}})",
+      "year": "Graduation Year {{year}}",
+      "method": "Method: {{method}}"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "ariaLabel": "Search results pages"
+    }
   }
 }
