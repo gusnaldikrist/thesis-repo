@@ -303,8 +303,7 @@
             </p>
           <% } %>
           <div class="flex items-stretch gap-3">
-            <form action="/search" method="get" class="relative z-10 flex items-center gap-3">
-              <input type="hidden" name="lang" value="<%= currentLocale %>" />
+            <form action="/search" method="get" class="relative z-10 flex items-center gap-3" onsubmit="const urlParams = new URLSearchParams(window.location.search); const lang = urlParams.get('lang'); if (lang && !this.querySelector('input[name=lang]')) { const langInput = document.createElement('input'); langInput.type = 'hidden'; langInput.name = 'lang'; langInput.value = lang; this.appendChild(langInput); }">
               <input type="hidden" name="q" value="<%= query %>" />
               <% selectedFacultyIds.forEach((id) => { %>
                 <input type="hidden" name="faculty" value="<%= id %>" />
