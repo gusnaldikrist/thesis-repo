@@ -65,62 +65,9 @@
   x-effect="document.body.classList.toggle('filters-modal-open', filtersModal)"
   @keydown.escape.window="filtersModal = false"
 >
-  <section class="rounded-3xl bg-gradient-to-r from-indigo-500 via-indigo-600 to-indigo-700 p-8 text-white shadow-xl">
-    <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-      <div class="space-y-2">
-        <p class="text-sm uppercase tracking-widest text-indigo-200"><%= typeof t === 'function' ? t('search.header.label', 'Search Repository') : 'Search Repository' %></p>
-        <h1 class="text-3xl font-bold lg:text-4xl"><%= headingText %></h1>
-        <p class="max-w-3xl text-sm text-indigo-100">
-          <%= typeof t === 'function' ? t('search.header.description', 'Explore approved theses across faculties and departments. Use filters to refine your search and discover the most relevant research.') : 'Explore approved theses across faculties and departments. Use filters to refine your search and discover the most relevant research.' %>
-        </p>
-      </div>
-      <form action="/search" method="get" class="w-full max-w-xl rounded-2xl bg-white/10 p-3 backdrop-blur">
-        <% selectedFacultyIds.forEach((id) => { %>
-          <input type="hidden" name="faculty" value="<%= id %>" />
-        <% }); %>
-        <% selectedDepartmentIds.forEach((id) => { %>
-          <input type="hidden" name="department" value="<%= id %>" />
-        <% }); %>
-        <% selectedMethodValues.forEach((value) => { %>
-          <input type="hidden" name="method" value="<%= value %>" />
-        <% }); %>
-        <% if (selectedYear) { %>
-          <input type="hidden" name="year" value="<%= selectedYear %>" />
-        <% } %>
-        <% if (sort && sort !== 'relevance') { %>
-          <input type="hidden" name="sort" value="<%= sort %>" />
-        <% } %>
-        <input type="hidden" name="page" value="1" />
-        <div class="flex gap-3">
-          <div class="relative flex-1">
-            <label for="search-input" class="sr-only"><%= typeof t === 'function' ? t('search.header.searchLabel', 'Search theses') : 'Search theses' %></label>
-            <input
-              id="search-input"
-              type="search"
-              name="q"
-              value="<%= query %>"
-              placeholder="<%= typeof t === 'function' ? t('search.header.searchPlaceholder', 'Search theses by title, abstract, or keywords...') : 'Search theses by title, abstract, or keywords...' %>"
-              class="w-full rounded-xl border border-white/40 bg-white/20 py-3 pl-11 pr-4 text-base text-white placeholder:text-indigo-100/80 focus:border-white focus:outline-none focus:ring-2 focus:ring-white/60"
-            />
-            <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-indigo-100">
-              <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
-            </span>
-          </div>
-          <button
-            type="submit"
-            class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-indigo-600 shadow-sm transition hover:bg-indigo-100"
-          >
-            <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
-            <span><%= typeof t === 'function' ? t('search.header.searchButton', 'Search') : 'Search' %></span>
-          </button>
-        </div>
-      </form>
-    </div>
-  </section>
-
-  <div class="flex flex-col gap-8 lg:flex-row">
-    <aside class="hidden lg:block lg:w-72">
-      <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
+    <aside class="hidden lg:sticky lg:top-28 lg:block lg:w-72">
+      <div class="rounded-2xl border border-slate-200 bg-white">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <h2 class="text-sm font-semibold text-slate-700"><%= typeof t === 'function' ? t('search.filters.title', 'Refine results') : 'Refine results' %></h2>
         </div>
@@ -136,19 +83,17 @@
               <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('search.filters.faculty', 'Faculty') : 'Faculty' %></h3>
               <span class="text-xs text-slate-400"><%= faculties.length %></span>
             </div>
-            <div class="max-h-56 space-y-2 overflow-y-auto pr-1">
+            <div class="max-h-56 space-y-1 overflow-y-auto pr-1">
               <% faculties.forEach((faculty) => { %>
-                <label class="flex items-start gap-2 rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50">
+                <label class="flex items-start gap-3 rounded-lg p-3 text-sm text-slate-600 transition hover:bg-slate-100">
                   <input
                     type="checkbox"
                     name="faculty"
                     value="<%= faculty.id %>"
-                    class="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
                     <%= selectedFacultyIds.includes(faculty.id) ? 'checked' : '' %>
                   />
-                  <span class="leading-tight">
-                    <span class="font-medium text-slate-700"><%= faculty.name %></span>
-                  </span>
+                  <span class="leading-tight font-medium text-slate-700"><%= faculty.name %></span>
                 </label>
               <% }); %>
             </div>
@@ -165,12 +110,12 @@
                   <p class="px-2 text-xs font-semibold uppercase tracking-wide text-slate-400"><%= faculty.name %></p>
                   <div class="mt-1 space-y-1">
                     <% faculty.departments.forEach((department) => { %>
-                      <label class="flex items-start gap-2 rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50">
+                      <label class="flex items-start gap-3 rounded-lg p-3 text-sm text-slate-600 transition hover:bg-slate-100">
                         <input
                           type="checkbox"
                           name="department"
                           value="<%= department.id %>"
-                          class="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                          class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
                           <%= selectedDepartmentIds.includes(department.id) ? 'checked' : '' %>
                         />
                         <span class="leading-tight text-slate-600"><%= department.name %></span>
@@ -187,24 +132,24 @@
               <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('search.filters.graduationYear', 'Graduation Year') : 'Graduation Year' %></h3>
               <span class="text-xs text-slate-400"><%= years.length %></span>
             </div>
-            <div class="space-y-2">
-              <label class="flex items-center gap-2 text-sm text-slate-600">
+            <div class="space-y-1">
+              <label class="flex items-start gap-3 rounded-lg p-3 text-sm text-slate-600 transition hover:bg-slate-100">
                 <input
                   type="radio"
                   name="year"
                   value=""
-                  class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  class="mt-0.5 h-4 w-4 shrink-0 border-slate-300 text-indigo-600 focus:ring-indigo-600"
                   <%= !selectedYear ? 'checked' : '' %>
                 />
                 <span><%= typeof t === 'function' ? t('search.filters.allYears', 'All years') : 'All years' %></span>
               </label>
               <% years.forEach((option) => { %>
-                <label class="flex items-center gap-2 rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50">
+                <label class="flex items-start gap-3 rounded-lg p-3 text-sm text-slate-600 transition hover:bg-slate-100">
                   <input
                     type="radio"
                     name="year"
                     value="<%= option.year %>"
-                    class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    class="mt-0.5 h-4 w-4 shrink-0 border-slate-300 text-indigo-600 focus:ring-indigo-600"
                     <%= selectedYear === option.year ? 'checked' : '' %>
                   />
                   <span class="flex-1">
@@ -223,14 +168,14 @@
               <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('search.filters.researchMethod', 'Research Method') : 'Research Method' %></h3>
               <span class="text-xs text-slate-400"><%= methodOptionsList.length %></span>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-1">
               <% methodOptionsList.forEach((method) => { %>
-                <label class="flex items-start gap-2 rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50">
+                <label class="flex items-start gap-3 rounded-lg p-3 text-sm text-slate-600 transition hover:bg-slate-100">
                   <input
                     type="checkbox"
                     name="method"
                     value="<%= method.value %>"
-                    class="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
                     <%= selectedMethodValues.includes(method.value) ? 'checked' : '' %>
                   />
                   <span class="leading-tight text-slate-600"><%= method.label %></span>
@@ -242,14 +187,14 @@
           <div class="flex flex-col gap-3">
             <button
               type="submit"
-              class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+              class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
             >
               <i data-lucide="filter" class="h-4 w-4" aria-hidden="true"></i>
               <span><%= typeof t === 'function' ? t('search.filters.applyFilters', 'Apply filters') : 'Apply filters' %></span>
             </button>
             <a
               href="<%= buildQueryString({ faculty: [], department: [], method: [], year: null, page: 1 }) %>"
-              class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600"
+              class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-800"
             >
               <i data-lucide="rotate-ccw" class="h-4 w-4" aria-hidden="true"></i>
               <span><%= typeof t === 'function' ? t('search.filters.clearFilters', 'Clear filters') : 'Clear filters' %></span>
@@ -260,47 +205,9 @@
     </aside>
 
     <section class="flex-1 space-y-6">
-      <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between">
-        <div class="space-y-2">
-          <% if (searchPerformed) { %>
-            <p class="text-sm text-slate-500">
-              <%- typeof t === 'function' ? t('search.results.found', { count: totalCount }).replace('<strong>{{count}}</strong>', `<span class="font-semibold text-slate-900">${totalCount.toLocaleString('en-US')}</span>`).replace('{{plural}}', totalCount === 1 ? '' : 's') : `Found <span class="font-semibold text-slate-900">${totalCount.toLocaleString('en-US')}</span> result${totalCount === 1 ? '' : 's'}` %>
-              <% if (query) { %>
-                <%= typeof t === 'function' ? t('search.results.foundWithQuery', { query }).replace('{{query}}', query) : `for "${query}"` %>
-              <% } else if (activeFilters.length) { %>
-                <%= typeof t === 'function' ? t('search.results.foundWithFilters', 'with current filters') : 'with current filters' %>
-              <% } %>
-            </p>
-            <% if (totalCount > 0) { %>
-              <p class="text-xs text-slate-400">
-                <%= typeof t === 'function' ? t('search.results.showing', { start, end, total: totalCount }).replace('{{start}}', start).replace('{{end}}', end).replace('{{total}}', totalCount.toLocaleString('en-US')) : `Showing ${start} – ${end} of ${totalCount.toLocaleString('en-US')} results` %>
-              </p>
-            <% } %>
-          <% } else { %>
-            <p class="text-sm text-slate-500"><%= typeof t === 'function' ? t('search.emptyState.noSearch.description', 'Enter keywords such as research topics, advisor names, or graduation years to find the thesis you need.') : 'Use the search bar to start exploring the repository.' %></p>
-          <% } %>
-          <% if (activeFilters.length) { %>
-            <div class="mt-3 flex flex-wrap gap-2">
-              <% activeFilters.forEach((filter) => { %>
-                <span class="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
-                  <i data-lucide="tag" class="h-3.5 w-3.5" aria-hidden="true"></i>
-                  <span><%= filter.label %></span>
-                </span>
-              <% }); %>
-            </div>
-          <% } %>
-        </div>
-        <div class="flex flex-col items-stretch gap-3 md:flex-row md:items-center">
-          <button
-            type="button"
-            class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600 md:hidden"
-            @click="filtersModal = true"
-          >
-            <i data-lucide="sliders" class="h-4 w-4" aria-hidden="true"></i>
-            <span><%= typeof t === 'function' ? t('search.filters.filtersButton', 'Filters') : 'Filters' %></span>
-          </button>
-          <form action="/search" method="get" class="flex items-center gap-3 self-end md:self-auto">
-          <input type="hidden" name="q" value="<%= query %>" />
+      <div class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
+        <form action="/search" method="get" class="w-full">
+          <p class="mb-2 text-sm font-medium text-slate-700"><%= typeof t === 'function' ? t('search.header.label', 'Search Repository') : 'Search Repository' %></p>
           <% selectedFacultyIds.forEach((id) => { %>
             <input type="hidden" name="faculty" value="<%= id %>" />
           <% }); %>
@@ -313,21 +220,86 @@
           <% if (selectedYear) { %>
             <input type="hidden" name="year" value="<%= selectedYear %>" />
           <% } %>
+          <% if (sort && sort !== 'relevance') { %>
+            <input type="hidden" name="sort" value="<%= sort %>" />
+          <% } %>
           <input type="hidden" name="page" value="1" />
-            <label for="sort" class="text-sm font-medium text-slate-600"><%= typeof t === 'function' ? t('search.results.sortBy', 'Sort by') : 'Sort by' %></label>
-            <select
-              id="sort"
-              name="sort"
-              class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-              onchange="this.form.submit()"
+          <div class="flex gap-3">
+            <div class="relative flex-1">
+              <label for="search-input" class="sr-only"><%= typeof t === 'function' ? t('search.header.searchLabel', 'Search theses') : 'Search theses' %></label>
+              <input
+                id="search-input"
+                type="search"
+                name="q"
+                value="<%= query %>"
+                placeholder="<%= typeof t === 'function' ? t('search.header.searchPlaceholder', 'Search by title, abstract, or keywords...') : 'Search by title, abstract, or keywords...' %>"
+                class="w-full rounded-lg border border-slate-300 bg-white py-3 pl-11 pr-4 text-base text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
+              </span>
+            </div>
+            <button
+              type="submit"
+              class="hidden items-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 sm:inline-flex"
             >
-              <% sortOptions.forEach((option) => { %>
-                <option value="<%= option.value %>" <%= sort === option.value ? 'selected' : '' %>>
-                  <%= option.label %>
-                </option>
+              <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
+              <span><%= typeof t === 'function' ? t('search.header.searchButton', 'Search') : 'Search' %></span>
+            </button>
+          </div>
+        </form>
+
+        <hr class="border-slate-200" />
+
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <% if (searchPerformed) { %>
+            <p class="text-sm text-slate-600">
+              <%- typeof t === 'function' ? t('search.results.found', { count: totalCount }).replace('<strong>{{count}}</strong>', `<span class="font-semibold text-slate-900">${totalCount.toLocaleString('en-US')}</span>`).replace('{{plural}}', totalCount === 1 ? '' : 's') : `Found <span class="font-semibold text-slate-900">${totalCount.toLocaleString('en-US')}</span> result${totalCount === 1 ? '' : 's'}` %>.
+            </p>
+          <% } else { %>
+            <p class="text-sm text-slate-600">
+              <%= typeof t === 'function' ? t('search.emptyState.noSearch.description', 'Enter keywords such as research topics, advisor names, or graduation years to find the thesis you need.') : 'Enter keywords to find theses.' %>
+            </p>
+          <% } %>
+          <div class="flex items-stretch gap-3">
+            <form action="/search" method="get" class="flex items-center gap-3">
+              <input type="hidden" name="q" value="<%= query %>" />
+              <% selectedFacultyIds.forEach((id) => { %>
+                <input type="hidden" name="faculty" value="<%= id %>" />
               <% }); %>
-            </select>
-          </form>
+              <% selectedDepartmentIds.forEach((id) => { %>
+                <input type="hidden" name="department" value="<%= id %>" />
+              <% }); %>
+              <% selectedMethodValues.forEach((value) => { %>
+                <input type="hidden" name="method" value="<%= value %>" />
+              <% }); %>
+              <% if (selectedYear) { %>
+                <input type="hidden" name="year" value="<%= selectedYear %>" />
+              <% } %>
+              <input type="hidden" name="page" value="1" />
+              <label for="sort" class="shrink-0 text-sm font-medium text-slate-600"><%= typeof t === 'function' ? t('search.results.sortBy', 'Sort by') : 'Sort by' %></label>
+              <select
+                id="sort"
+                name="sort"
+                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                onchange="this.form.submit()"
+              >
+                <% sortOptions.forEach((option) => { %>
+                  <option value="<%= option.value %>" <%= sort === option.value ? 'selected' : '' %>>
+                    <%= option.label %>
+                  </option>
+                <% }); %>
+              </select>
+            </form>
+            <button
+              type="button"
+              class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-800 lg:hidden"
+              @click="filtersModal = true"
+            >
+              <i data-lucide="sliders" class="h-4 w-4" aria-hidden="true"></i>
+              <span class="hidden sm:inline"><%= typeof t === 'function' ? t('search.filters.filtersButton', 'Filters') : 'Filters' %></span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -363,10 +335,10 @@
       <% } else { %>
         <div class="space-y-4">
           <% results.forEach((result) => { %>
-            <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg sm:p-6">
+            <article class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-slate-300">
               <div class="flex flex-col gap-4 md:flex-row md:justify-between">
                 <div class="space-y-2">
-                  <h3 class="text-xl font-semibold text-slate-900">
+                  <h3 class="font-serif text-xl font-semibold text-slate-800">
                     <a href="<%= result.detailUrl %>" class="transition hover:text-indigo-600">
                       <%- result.highlightedTitle %>
                     </a>
@@ -379,35 +351,23 @@
                     <% if (result.departmentName) { %>
                       · <span><%= result.departmentName %></span>
                     <% } %>
-                    <% if (result.facultyName) { %>
-                      · <span><%= result.facultyName %></span>
-                    <% } %>
                     <% if (result.publishedLabel) { %>
                       · <span><%= typeof t === 'function' ? t('search.results.published', { date: result.publishedLabel }).replace('{{date}}', result.publishedLabel) : `Published ${result.publishedLabel}` %></span>
                     <% } %>
-                    <% if (result.researchMethodLabel) { %>
-                      · <span><%= typeof t === 'function' ? t('search.results.method', { method: result.researchMethodLabel }).replace('{{method}}', result.researchMethodLabel) : `Method: ${result.researchMethodLabel}` %></span>
-                    <% } %>
                   </p>
                 </div>
-                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 md:justify-end">
-                  <% if (result.researchMethodLabel) { %>
-                    <span class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-3 py-1 font-medium text-violet-700">
-                      <i data-lucide="flask-conical" class="h-3.5 w-3.5" aria-hidden="true"></i>
-                      <span><%= result.researchMethodLabel %></span>
-                    </span>
-                  <% } %>
-                  <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 font-medium text-indigo-700">
-                    <i data-lucide="eye" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                <div class="flex shrink-0 flex-wrap items-start gap-3 text-xs text-slate-600 md:justify-end">
+                  <span class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1 font-medium">
+                    <i data-lucide="eye" class="h-3.5 w-3.5 text-slate-400" aria-hidden="true"></i>
                     <span><%= typeof t === 'function' ? t('search.results.views', { count: result.viewCountLabel }).replace('{{count}}', result.viewCountLabel) : `${result.viewCountLabel} views` %></span>
                   </span>
-                  <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 font-medium text-emerald-700">
-                    <i data-lucide="download" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                  <span class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1 font-medium">
+                    <i data-lucide="download" class="h-3.5 w-3.5 text-slate-400" aria-hidden="true"></i>
                     <span><%= typeof t === 'function' ? t('search.results.downloads', { count: result.downloadCountLabel }).replace('{{count}}', result.downloadCountLabel) : `${result.downloadCountLabel} downloads` %></span>
                   </span>
                 </div>
               </div>
-              <div class="mt-3 text-sm leading-relaxed text-slate-600">
+              <div class="mt-4 text-sm leading-relaxed text-slate-600">
                 <% if (result.snippetHtml) { %>
                   <p><%- result.snippetHtml %></p>
                 <% } else { %>
@@ -419,7 +379,7 @@
               <% if (result.keywords && result.keywords.length) { %>
                 <div class="mt-4 flex flex-wrap gap-2">
                   <% result.keywords.forEach((keyword) => { %>
-                    <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                    <span class="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
                       <i data-lucide="hash" class="h-3.5 w-3.5 text-slate-400" aria-hidden="true"></i>
                       <span><%- keyword.highlighted %></span>
                     </span>
@@ -474,15 +434,17 @@
   <div
     x-cloak
     x-show="filtersModal"
-    class="fixed inset-0 z-50 flex flex-col justify-end md:hidden"
+    class="fixed inset-0 z-50 flex flex-col justify-end lg:hidden"
+    role="dialog"
+    aria-modal="true"
   >
-    <div class="absolute inset-0 bg-slate-900/60" @click="filtersModal = false"></div>
-    <div class="relative mt-auto max-h-[85vh] w-full rounded-t-3xl border-t border-slate-200 bg-white p-6 shadow-2xl">
+    <div class="absolute inset-0 bg-slate-900/60" @click="filtersModal = false" aria-hidden="true"></div>
+    <div class="relative mt-auto max-h-[85vh] w-full rounded-t-3xl border-t border-slate-200 bg-gray-50 p-6 shadow-2xl">
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-base font-semibold text-slate-800"><%= typeof t === 'function' ? t('search.filters.title', 'Refine results') : 'Refine results' %></h2>
         <button
           type="button"
-          class="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-indigo-200 hover:text-indigo-600"
+          class="rounded-full border border-slate-200 bg-white p-2 text-slate-500 transition hover:border-indigo-300 hover:text-indigo-600"
           @click="filtersModal = false"
         >
           <span class="sr-only"><%= typeof t === 'function' ? t('search.filters.closeFilters', 'Close filters') : 'Close filters' %></span>
@@ -499,12 +461,12 @@
           <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('search.filters.faculty', 'Faculty') : 'Faculty' %></h3>
           <div class="grid grid-cols-1 gap-2">
             <% faculties.forEach((faculty) => { %>
-              <label class="flex items-start gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50">
+              <label class="flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-600 transition hover:bg-slate-100">
                 <input
                   type="checkbox"
                   name="faculty"
                   value="<%= faculty.id %>"
-                  class="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
                   <%= selectedFacultyIds.includes(faculty.id) ? 'checked' : '' %>
                 />
                 <span class="leading-tight text-slate-700"><%= faculty.name %></span>
@@ -514,18 +476,18 @@
         </section>
         <section class="space-y-3">
           <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('search.filters.department', 'Department') : 'Department' %></h3>
-          <div class="grid grid-cols-1 gap-2">
+          <div class="grid grid-cols-1 gap-2 space-y-2">
             <% faculties.forEach((faculty) => { %>
               <div>
                 <p class="px-1 text-xs font-semibold uppercase tracking-wide text-slate-400"><%= faculty.name %></p>
                 <div class="mt-1 grid grid-cols-1 gap-2">
                   <% faculty.departments.forEach((department) => { %>
-                    <label class="flex items-start gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50">
+                    <label class="flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-600 transition hover:bg-slate-100">
                       <input
                         type="checkbox"
                         name="department"
                         value="<%= department.id %>"
-                        class="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
                         <%= selectedDepartmentIds.includes(department.id) ? 'checked' : '' %>
                       />
                       <span class="leading-tight"><%= department.name %></span>
@@ -539,23 +501,23 @@
         <section class="space-y-3">
           <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('search.filters.graduationYear', 'Graduation Year') : 'Graduation Year' %></h3>
           <div class="grid grid-cols-1 gap-2">
-            <label class="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50">
+            <label class="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-600 transition hover:bg-slate-100">
               <input
                 type="radio"
                 name="year"
                 value=""
-                class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                class="mt-0.5 h-4 w-4 shrink-0 border-slate-300 text-indigo-600 focus:ring-indigo-600"
                 <%= !selectedYear ? 'checked' : '' %>
               />
               <span><%= typeof t === 'function' ? t('search.filters.allYears', 'All years') : 'All years' %></span>
             </label>
             <% years.forEach((option) => { %>
-              <label class="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50">
+              <label class="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-600 transition hover:bg-slate-100">
                 <input
                   type="radio"
                   name="year"
                   value="<%= option.year %>"
-                  class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  class="mt-0.5 h-4 w-4 shrink-0 border-slate-300 text-indigo-600 focus:ring-indigo-600"
                   <%= selectedYear === option.year ? 'checked' : '' %>
                 />
                 <span class="flex-1"><span class="font-medium text-slate-700"><%= option.year %></span></span>
@@ -567,12 +529,12 @@
           <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('search.filters.researchMethod', 'Research Method') : 'Research Method' %></h3>
           <div class="grid grid-cols-1 gap-2">
             <% methodOptionsList.forEach((method) => { %>
-              <label class="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50">
+              <label class="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-600 transition hover:bg-slate-100">
                 <input
                   type="checkbox"
                   name="method"
                   value="<%= method.value %>"
-                  class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
                   <%= selectedMethodValues.includes(method.value) ? 'checked' : '' %>
                 />
                 <span class="flex-1"><span class="font-medium text-slate-700"><%= method.label %></span></span>
@@ -580,18 +542,18 @@
             <% }); %>
           </div>
         </section>
-        <div class="sticky bottom-0 bg-white pb-2" data-sticky-actions>
+        <div class="sticky bottom-0 bg-gray-50 pb-2" data-sticky-actions>
           <div class="flex flex-col gap-3">
             <button
               type="submit"
-              class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+              class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
             >
               <i data-lucide="filter" class="h-4 w-4" aria-hidden="true"></i>
               <span><%= typeof t === 'function' ? t('search.filters.applyFilters', 'Apply filters') : 'Apply filters' %></span>
             </button>
             <a
               href="<%= buildQueryString({ faculty: [], department: [], method: [], year: null, page: 1 }) %>"
-              class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600"
+              class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-800"
             >
               <i data-lucide="rotate-ccw" class="h-4 w-4" aria-hidden="true"></i>
               <span><%= typeof t === 'function' ? t('search.filters.clearFilters', 'Clear filters') : 'Clear filters' %></span>
