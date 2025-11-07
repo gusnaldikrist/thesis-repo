@@ -309,13 +309,7 @@
                 id="sort"
                 name="sort"
                 class="relative z-10 min-w-[160px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                onchange="
-                  const sortValue = this.value;
-                  const urlParams = new URLSearchParams(window.location.search);
-                  urlParams.set('sort', sortValue);
-                  urlParams.set('page', '1');
-                  window.location.href = '/search?' + urlParams.toString();
-                "
+                data-sort-select
               >
                 <% sortOptions.forEach((option) => { %>
                   <option value="<%= option.value %>" <%= sort === option.value ? 'selected' : '' %>>
@@ -602,9 +596,22 @@
 </div>
 
 <script>
-  document.addEventListener('alpine:init', () => {
+  document.addEventListener('DOMContentLoaded', () => {
+    // Initialize Lucide icons
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
+    }
+
+    // Handle sort dropdown change
+    const sortSelect = document.querySelector('[data-sort-select]');
+    if (sortSelect) {
+      sortSelect.addEventListener('change', function() {
+        const sortValue = this.value;
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('sort', sortValue);
+        urlParams.set('page', '1');
+        window.location.href = '/search?' + urlParams.toString();
+      });
     }
   });
 </script>
