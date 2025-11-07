@@ -256,15 +256,22 @@ export const index = async (req, res, next) => {
 export const create = async (req, res) => {
   const currentUserRole = req.user?.role || 'ADMIN';
   const isSuperAdmin = currentUserRole === 'SUPER_ADMIN';
-  const availableRoles = isSuperAdmin ? ['STUDENT', 'ADMIN'] : ['STUDENT'];
+
+  // Only super admin can create users (admin accounts only, no student accounts)
+  if (!isSuperAdmin) {
+    req.flash('error', 'Only super administrators can create user accounts.');
+    return res.redirect('/admin/users');
+  }
+
+  const availableRoles = ['ADMIN']; // Only ADMIN role available
   const requestedRole = typeof req?.query?.role === 'string' ? req.query.role.toUpperCase() : null;
   const defaultRole = availableRoles.includes(requestedRole) ? requestedRole : availableRoles[0];
 
   const formData = consumeFormState(req, { role: defaultRole });
   const validationErrors = consumeValidationErrors(req);
   const activeRole = availableRoles.includes(formData.role) ? formData.role : availableRoles[0];
-  const pageTitle = isSuperAdmin ? 'Create User Account' : 'Create Student Account';
-  const submitLabel = activeRole === 'ADMIN' ? 'Create Admin Account' : 'Create Student Account';
+  const pageTitle = 'Create Admin Account';
+  const submitLabel = 'Create Admin Account';
 
   return renderWithLayout(res, 'admin/users/create', {
     title: pageTitle,
@@ -292,7 +299,14 @@ export const store = async (req, res, next) => {
   const manualPassword = sanitize(req?.body?.password);
   const currentUserRole = req.user?.role || 'ADMIN';
   const isSuperAdmin = currentUserRole === 'SUPER_ADMIN';
-  const allowedRoles = isSuperAdmin ? ['STUDENT', 'ADMIN'] : ['STUDENT'];
+
+  // Only super admin can create users (admin accounts only)
+  if (!isSuperAdmin) {
+    req.flash('error', 'Only super administrators can create user accounts.');
+    return res.redirect('/admin/users');
+  }
+
+  const allowedRoles = ['ADMIN']; // Only ADMIN role available
   const requestedRole = normalizeRoleInput(req?.body?.role, allowedRoles[0]);
 
   const errors = {};

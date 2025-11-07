@@ -1,7 +1,6 @@
 <% const hasUsers = Array.isArray(users) && users.length > 0; %>
 <% const viewerRole = typeof currentUserRole === 'string' ? currentUserRole : currentUser?.role || 'ADMIN'; %>
 <% const viewerIsSuperAdmin = viewerRole === 'SUPER_ADMIN'; %>
-<% const showCreateStudentButton = activeFilter !== 'ADMIN' && activeFilter !== 'SUPER_ADMIN'; %>
 <% const showCreateAdminButton = viewerIsSuperAdmin; %>
 <section class="space-y-6">
   <style>
@@ -13,18 +12,10 @@
     <div>
       <h1 class="text-2xl font-semibold text-white">User Management</h1>
       <p class="mt-1 text-sm text-slate-300">
-        Review super admin, administrator, and student accounts, reset passwords, and manage account activity.
+        Review super admin and administrator accounts, reset passwords, and manage account activity.
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <% if (showCreateStudentButton) { %>
-        <a
-          href="/admin/users/create?role=STUDENT"
-          class="inline-flex items-center justify-center rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-offset-2 focus:ring-offset-slate-900"
-        >
-          + Create Student Account
-        </a>
-      <% } %>
       <% if (showCreateAdminButton) { %>
         <a
           href="/admin/users/create?role=ADMIN"
@@ -37,8 +28,8 @@
   </div>
 
   <% if (credentials) { %>
-    <% const credentialRole = typeof credentials.role === 'string' ? credentials.role.toUpperCase() : 'STUDENT'; %>
-    <% const credentialRoleLabel = credentials.roleLabel || (credentialRole === 'SUPER_ADMIN' ? 'Super Admin' : credentialRole === 'ADMIN' ? 'Admin' : 'Student'); %>
+    <% const credentialRole = typeof credentials.role === 'string' ? credentials.role.toUpperCase() : 'ADMIN'; %>
+    <% const credentialRoleLabel = credentials.roleLabel || (credentialRole === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin'); %>
     <div
       id="generated-credentials-fallback"
       class="rounded-lg border border-amber-400/40 bg-amber-500/10 p-4 text-sm text-amber-200 shadow"
@@ -163,8 +154,8 @@
                     <%= user.lastLoginLabel %>
                   </td>
                   <td class="whitespace-nowrap px-6 py-4">
-                    <% const canResetPassword = user.role === 'STUDENT' || (viewerIsSuperAdmin && user.role === 'ADMIN'); %>
-                    <% const canToggleStatus = user.role === 'STUDENT' || (viewerIsSuperAdmin && user.role === 'ADMIN'); %>
+                    <% const canResetPassword = viewerIsSuperAdmin && user.role === 'ADMIN'; %>
+                    <% const canToggleStatus = viewerIsSuperAdmin && user.role === 'ADMIN'; %>
                     <div class="flex flex-col gap-2 text-sm sm:flex-row sm:justify-end">
                       <% if (canResetPassword) { %>
                         <form
@@ -222,9 +213,9 @@
       @click.self="closeModal()"
     >
       <div class="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-6 text-left shadow-2xl">
-        <h2 class="text-lg font-semibold text-white">Student Credentials</h2>
+        <h2 class="text-lg font-semibold text-white">Admin Credentials</h2>
         <p class="mt-2 text-sm text-slate-300">
-          Save these credentials securely and share them with the student. They will not be displayed again.
+          Save these credentials securely. They will not be displayed again.
         </p>
         <div class="mt-4 space-y-3 rounded-lg border border-slate-700 bg-slate-950/60 p-4">
           <template x-if="credentials?.roleLabel">

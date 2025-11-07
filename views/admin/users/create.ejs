@@ -1,6 +1,6 @@
 <% const initialData = formData || {}; %>
 <% const initialErrors = validationErrors || {}; %>
-<% const roleOptions = Array.isArray(availableRoles) && availableRoles.length > 0 ? availableRoles : [{ value: 'STUDENT', label: 'Student' }]; %>
+<% const roleOptions = Array.isArray(availableRoles) && availableRoles.length > 0 ? availableRoles : [{ value: 'ADMIN', label: 'Admin' }]; %>
 <% const selectedRoleOption = roleOptions.find((option) => option.value === activeRole) || roleOptions[0]; %>
 <% const hasMultipleRoles = roleOptions.length > 1; %>
 <% const initialPayload = encodeURIComponent(JSON.stringify(initialData)); %>
@@ -8,7 +8,7 @@
 <% const roleOptionsPayload = encodeURIComponent(JSON.stringify(roleOptions)); %>
 <% const descriptionText = hasMultipleRoles
   ? 'Choose the account type and provide the details below. You can auto-generate a secure password or provide one manually.'
-  : `Fill out the details below to create a new ${String(selectedRoleOption?.label || 'Student').toLowerCase()} account. You can auto-generate a secure password or provide one manually.`; %>
+  : `Fill out the details below to create a new ${String(selectedRoleOption?.label || 'Admin').toLowerCase()} account. You can auto-generate a secure password or provide one manually.`; %>
 <section class="space-y-6">
   <style>
     [x-cloak] {
@@ -226,7 +226,7 @@
           :class="{ 'cursor-not-allowed opacity-70': loading }"
           :disabled="loading"
         >
-          <span x-show="!loading"><%= submitLabel || 'Create Student Account' %></span>
+          <span x-show="!loading"><%= submitLabel || 'Create Admin Account' %></span>
           <span x-cloak x-show="loading" class="flex items-center gap-2">
             <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -247,8 +247,8 @@
 
     Alpine.data('userForm', (initial = {}, initialErrors = {}, roleOptions = []) => {
       const normalizedRoles =
-        Array.isArray(roleOptions) && roleOptions.length > 0 ? roleOptions : [{ value: 'STUDENT', label: 'Student' }];
-      const defaultRoleValue = normalizedRoles[0]?.value || 'STUDENT';
+        Array.isArray(roleOptions) && roleOptions.length > 0 ? roleOptions : [{ value: 'ADMIN', label: 'Admin' }];
+      const defaultRoleValue = normalizedRoles[0]?.value || 'ADMIN';
       const initialRoleRaw = typeof initial.role === 'string' ? initial.role.toUpperCase() : defaultRoleValue;
       const resolvedInitialRole = normalizedRoles.some((option) => option.value === initialRoleRaw)
         ? initialRoleRaw
