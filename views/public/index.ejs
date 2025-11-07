@@ -45,18 +45,18 @@
       </div>
     </form>
 
-    <div class="mt-4 grid grid-cols-3 gap-8 divide-x divide-gray-200">
-      <div class="text-center">
-        <p class="text-sm text-gray-500"><%= typeof t === 'function' ? t('homepage.stats.totalTheses') : 'Total Theses' %></p>
-        <p class="text-2xl font-semibold text-gray-900"><%= quickStats.totalThesesLabel || '0' %></p>
+    <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-slate-200">
+      <div class="flex flex-col items-center justify-center px-6 py-4">
+        <p class="text-3xl font-bold text-slate-900"><%= quickStats.totalThesesLabel || '0' %></p>
+        <p class="mt-1 text-sm font-medium text-slate-600"><%= typeof t === 'function' ? t('homepage.stats.totalTheses') : 'Total Theses' %></p>
       </div>
-      <div class="text-center">
-        <p class="text-sm text-gray-500"><%= typeof t === 'function' ? t('homepage.stats.totalDownloads') : 'Total Downloads' %></p>
-        <p class="text-2xl font-semibold text-gray-900"><%= quickStats.totalDownloadsLabel || '0' %></p>
+      <div class="flex flex-col items-center justify-center px-6 py-4">
+        <p class="text-3xl font-bold text-slate-900"><%= quickStats.totalDownloadsLabel || '0' %></p>
+        <p class="mt-1 text-sm font-medium text-slate-600"><%= typeof t === 'function' ? t('homepage.stats.totalDownloads') : 'Total Downloads' %></p>
       </div>
-      <div class="text-center">
-        <p class="text-sm text-gray-500"><%= typeof t === 'function' ? t('homepage.stats.faculties') : 'Faculties' %></p>
-        <p class="text-2xl font-semibold text-gray-900"><%= quickStats.facultyCountLabel || '0' %></p>
+      <div class="flex flex-col items-center justify-center px-6 py-4">
+        <p class="text-3xl font-bold text-slate-900"><%= quickStats.facultyCountLabel || '0' %></p>
+        <p class="mt-1 text-sm font-medium text-slate-600"><%= typeof t === 'function' ? t('homepage.stats.faculties') : 'Faculties' %></p>
       </div>
     </div>
   </div>
