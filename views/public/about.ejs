@@ -101,7 +101,7 @@ const CheckCircleIcon = () => `
                 <%= typeof t === 'function' ? t('about.assistance.title', 'Need Assistance?') : 'Need Assistance?' %>
               </h2>
               <p class="text-base text-slate-700">
-                <%- typeof t === 'function' ? t('about.assistance.text', 'Visit the <a href="{{contactLink}}" class="font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700">contact page</a> to reach our staff. We can help with repository access, submission guidance, or statistical reports.', { contactLink: contactLink }) : `Visit the <a href="${contactLink}" class="font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700">contact page</a> to reach our staff. We can help with repository access, submission guidance, or statistical reports.` %>
+                <%= typeof t === 'function' ? t('about.assistance.prefix', 'Visit the') : 'Visit the' %> <a href="<%= contactLink %>" class="font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700"><%= typeof t === 'function' ? t('about.assistance.linkText', 'contact page') : 'contact page' %></a> <%= typeof t === 'function' ? t('about.assistance.suffix', 'to reach our staff. We can help with repository access, submission guidance, or statistical reports.') : 'to reach our staff. We can help with repository access, submission guidance, or statistical reports.' %>
               </p>
             </div>
           </div>
