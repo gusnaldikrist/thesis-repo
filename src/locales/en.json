@@ -236,5 +236,22 @@
         "fileType": "PDF"
       }
     }
+  },
+  "about": {
+    "title": "About the Repository",
+    "mission": "Our mission is to preserve, organize, and provide open access to the scholarly research produced by the students and faculty of our university.",
+    "noContent": "No description available at the moment.",
+    "services": {
+      "title": "Our Services",
+      "default": "Service information will appear here once configured."
+    },
+    "assistance": {
+      "title": "Need Assistance?",
+      "text": "Visit the <a href=\"{contactLink}\" class=\"font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700\">contact page</a> to reach our staff. We can help with repository access, submission guidance, or statistical reports."
+    }
+  },
+  "offline": {
+    "title": "Offline Mode",
+    "about": "About content is temporarily unavailable because the database connection is offline."
   }
 }

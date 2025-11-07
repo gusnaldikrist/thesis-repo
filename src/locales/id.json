@@ -236,5 +236,22 @@
         "fileType": "PDF"
       }
     }
+  },
+  "about": {
+    "title": "Tentang Repositori",
+    "mission": "Misi kami adalah melestarikan, mengorganisir, dan menyediakan akses terbuka ke penelitian ilmiah yang dihasilkan oleh mahasiswa dan dosen universitas kami.",
+    "noContent": "Belum ada deskripsi tersedia saat ini.",
+    "services": {
+      "title": "Layanan Kami",
+      "default": "Informasi layanan akan muncul di sini setelah dikonfigurasi."
+    },
+    "assistance": {
+      "title": "Butuh Bantuan?",
+      "text": "Kunjungi <a href=\"{contactLink}\" class=\"font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700\">halaman kontak</a> untuk menghubungi staf kami. Kami dapat membantu dengan akses repositori, panduan pengajuan, atau laporan statistik."
+    }
+  },
+  "offline": {
+    "title": "Mode Offline",
+    "about": "Konten tentang sementara tidak tersedia karena koneksi database offline."
   }
 }
