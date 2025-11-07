@@ -375,7 +375,7 @@ export const index = async (req, res, next) => {
 
     const [
       totalThesesCount,
-      downloadAggregate,
+      statsAggregate,
       facultiesRaw,
       departmentGroups,
       recentThesesRaw,
@@ -386,13 +386,14 @@ export const index = async (req, res, next) => {
       prisma.thesis.count({
         where: { status: 'APPROVED' }
       }),
-      prisma.thesisFile.aggregate({
+      prisma.thesis.aggregate({
         where: {
-          thesis: {
-            status: 'APPROVED'
-          }
+          status: 'APPROVED'
         },
-        _sum: { downloadCount: true }
+        _sum: {
+          viewCount: true,
+          downloadCount: true
+        }
       }),
       prisma.faculty.findMany({
         orderBy: { name: 'asc' },
@@ -527,11 +528,14 @@ export const index = async (req, res, next) => {
     const methodCounts = mapMethodCounts(methodGroups);
     setCachedValue(caches.methods, methodCounts);
     const methodHighlights = methodCounts.slice(0, 4);
-    const totalDownloads = safeNumber(downloadAggregate?._sum?.downloadCount);
+    const totalViews = safeNumber(statsAggregate?._sum?.viewCount);
+    const totalDownloads = safeNumber(statsAggregate?._sum?.downloadCount);
 
     const stats = {
       totalTheses: totalThesesCount,
       totalThesesLabel: formatNumber(totalThesesCount),
+      totalViews,
+      totalViewsLabel: formatNumber(totalViews),
       totalDownloads,
       totalDownloadsLabel: formatNumber(totalDownloads),
       facultyCount: facultiesRaw.length,
@@ -564,6 +568,8 @@ export const index = async (req, res, next) => {
       const stats = {
         totalTheses: 0,
         totalThesesLabel: '0',
+        totalViews: 0,
+        totalViewsLabel: '0',
         totalDownloads: 0,
         totalDownloadsLabel: '0',
         facultyCount: 0,

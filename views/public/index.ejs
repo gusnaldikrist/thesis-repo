@@ -45,10 +45,14 @@
       </div>
     </form>
 
-    <div class="mt-8 grid grid-cols-3 gap-0 divide-x divide-slate-200">
+    <div class="mt-8 grid grid-cols-2 gap-0 divide-x divide-slate-200 sm:grid-cols-4">
       <div class="flex flex-col items-center justify-center px-3 py-4 sm:px-6">
         <p class="text-2xl font-bold text-slate-900 sm:text-3xl"><%= quickStats.totalThesesLabel || '0' %></p>
         <p class="mt-1 text-xs font-medium text-slate-600 sm:text-sm"><%= typeof t === 'function' ? t('homepage.stats.totalTheses') : 'Total Theses' %></p>
+      </div>
+      <div class="flex flex-col items-center justify-center px-3 py-4 sm:px-6">
+        <p class="text-2xl font-bold text-slate-900 sm:text-3xl"><%= quickStats.totalViewsLabel || '0' %></p>
+        <p class="mt-1 text-xs font-medium text-slate-600 sm:text-sm"><%= typeof t === 'function' ? t('homepage.stats.totalViews') : 'Total Views' %></p>
       </div>
       <div class="flex flex-col items-center justify-center px-3 py-4 sm:px-6">
         <p class="text-2xl font-bold text-slate-900 sm:text-3xl"><%= quickStats.totalDownloadsLabel || '0' %></p>
