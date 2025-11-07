@@ -7,7 +7,9 @@
   const thesisTitleEn = thesis.titleEn || '';
   const authorName = thesis.authorName || '';
   const studentId = thesis.studentId || '';
+  const departmentId = thesis.departmentId || '';
   const departmentName = thesis.departmentName || '';
+  const facultyId = thesis.facultyId || '';
   const facultyName = thesis.facultyName || '';
   const graduationYear = thesis.graduationYear || '';
   const viewCount = Number(thesis.viewCount || 0);
@@ -159,15 +161,29 @@
     <% } %>
 
     <!-- Author and Metadata -->
-    <div class="mb-6">
-      <p class="text-sm text-gray-900">
-        <span class="font-semibold"><%= authorName %></span><% if (graduationYear) { %> (<%= graduationYear %>)<% } %><% if (departmentName || facultyName) { %> <%= departmentName %><% if (departmentName && facultyName) { %>, <% } %><%= facultyName %><% } %>
+    <div class="mb-3">
+      <p class="text-base text-gray-900">
+        <% if (authorName) { %>
+        <a href="/search?q=<%= encodeURIComponent(authorName) %>" class="font-semibold hover:text-indigo-600 transition-colors"><%= authorName %></a>
+        <% } %>
+        <% if (graduationYear) { %>
+        (<a href="/search?year=<%= graduationYear %>" class="hover:text-indigo-600 transition-colors"><%= graduationYear %></a>)
+        <% } %>
+        <% if (departmentName || facultyName) { %>
+          <% if (departmentName) { %>
+          <a href="/search?department=<%= departmentId %>" class="hover:text-indigo-600 transition-colors"><%= departmentName %></a>
+          <% } %>
+          <% if (departmentName && facultyName) { %>, <% } %>
+          <% if (facultyName) { %>
+          <a href="/search?faculty=<%= facultyId %>" class="hover:text-indigo-600 transition-colors"><%= facultyName %></a>
+          <% } %>
+        <% } %>
       </p>
     </div>
   </header>
 
   <!-- Citation Section -->
-  <section class="mb-8">
+  <section class="mb-10">
     <div class="mb-3">
       <div class="flex items-center justify-between mb-2">
         <h3 class="text-sm font-bold text-gray-900">
@@ -269,9 +285,9 @@
           <div id="keywords-id" class="tab-content active">
             <div class="flex flex-wrap gap-3">
               <% keywords.forEach(keyword => { %>
-              <span class="keyword-tag px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 text-blue-700 rounded-full text-sm font-medium cursor-pointer">
+              <a href="<%= keyword.href %>" class="keyword-tag px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 text-blue-700 rounded-full text-sm font-medium cursor-pointer hover:from-blue-100 hover:to-indigo-100 transition-colors">
                 <%= keyword.label %>
-              </span>
+              </a>
               <% }) %>
             </div>
           </div>
@@ -280,9 +296,9 @@
           <div id="keywords-en" class="tab-content <%= keywords.length > 0 ? '' : 'active' %>">
             <div class="flex flex-wrap gap-3">
               <% keywordsEn.forEach(keyword => { %>
-              <span class="keyword-tag px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 text-blue-700 rounded-full text-sm font-medium cursor-pointer">
+              <a href="<%= keyword.href %>" class="keyword-tag px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 text-blue-700 rounded-full text-sm font-medium cursor-pointer hover:from-blue-100 hover:to-indigo-100 transition-colors">
                 <%= keyword.label %>
-              </span>
+              </a>
               <% }) %>
             </div>
           </div>

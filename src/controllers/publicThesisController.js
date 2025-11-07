@@ -397,7 +397,9 @@ const formatThesis = (thesis, options = {}) => {
       authorName: thesis.authorName || thesis.submitter?.name || null,
       studentId: thesis.studentId || null,
       graduationYear: thesis.graduationYear || null,
+      departmentId: thesis.department?.id || null,
       departmentName: thesis.department?.name || null,
+      facultyId: thesis.department?.faculty?.id || null,
       facultyName: thesis.department?.faculty?.name || null,
       researchMethod: thesis.researchMethod || null,
       researchMethodLabel: thesis.researchMethod
