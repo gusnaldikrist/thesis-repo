@@ -303,7 +303,7 @@
             </p>
           <% } %>
           <div class="flex items-stretch gap-3">
-            <form action="/search" method="get" class="relative z-10 flex items-center gap-3" onsubmit="const urlParams = new URLSearchParams(window.location.search); const lang = urlParams.get('lang'); if (lang && !this.querySelector('input[name=lang]')) { const langInput = document.createElement('input'); langInput.type = 'hidden'; langInput.name = 'lang'; langInput.value = lang; this.appendChild(langInput); }">
+            <form action="/search" method="get" class="relative z-10 flex items-center gap-3" id="sortForm">
               <input type="hidden" name="q" value="<%= query %>" />
               <% selectedFacultyIds.forEach((id) => { %>
                 <input type="hidden" name="faculty" value="<%= id %>" />
@@ -323,7 +323,19 @@
                 id="sort"
                 name="sort"
                 class="relative z-10 min-w-[160px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                onchange="this.form.submit()"
+                onchange="
+                  const form = this.form;
+                  const urlParams = new URLSearchParams(window.location.search);
+                  const lang = urlParams.get('lang');
+                  if (lang && !form.querySelector('input[name=lang]')) {
+                    const langInput = document.createElement('input');
+                    langInput.type = 'hidden';
+                    langInput.name = 'lang';
+                    langInput.value = lang;
+                    form.appendChild(langInput);
+                  }
+                  form.submit();
+                "
               >
                 <% sortOptions.forEach((option) => { %>
                   <option value="<%= option.value %>" <%= sort === option.value ? 'selected' : '' %>>
