@@ -247,7 +247,7 @@
     },
     "assistance": {
       "title": "Need Assistance?",
-      "text": "Visit the <a href=\"{contactLink}\" class=\"font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700\">contact page</a> to reach our staff. We can help with repository access, submission guidance, or statistical reports."
+      "text": "Visit the <a href=\"{{contactLink}}\" class=\"font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700\">contact page</a> to reach our staff. We can help with repository access, submission guidance, or statistical reports."
     }
   },
   "offline": {

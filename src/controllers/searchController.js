@@ -310,7 +310,7 @@ const normalizeYears = (groups) =>
     }))
     .sort((a, b) => b.year - a.year);
 
-const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, methods = [], sort, page }) => {
+const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, yearFrom, yearTo, methods = [], sort, page }) => {
   if (!prismaSql || !prismaJoin) return null;
   if (!shouldUsePostgres()) return null;
 
@@ -352,6 +352,14 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, metho
 
   if (year !== null) {
     conditions.push(prismaSql`t.graduation_year = ${year}`);
+  } else {
+    if (yearFrom !== null && yearTo !== null) {
+      conditions.push(prismaSql`t.published_at >= ${new Date(yearFrom, 0, 1).toISOString()} AND t.published_at <= ${new Date(yearTo, 11, 31, 23, 59, 59).toISOString()}`);
+    } else if (yearFrom !== null) {
+      conditions.push(prismaSql`t.published_at >= ${new Date(yearFrom, 0, 1).toISOString()}`);
+    } else if (yearTo !== null) {
+      conditions.push(prismaSql`t.published_at <= ${new Date(yearTo, 11, 31, 23, 59, 59).toISOString()}`);
+    }
   }
 
   const whereClause = prismaSql`WHERE ${joinConditionsWithAnd(conditions)}`;
@@ -443,7 +451,7 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, metho
   }
 };
 
-const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, methods = [], sort, page }) => {
+const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, yearFrom, yearTo, methods = [], sort, page }) => {
   const filters = {
     status: 'APPROVED',
   };
@@ -465,6 +473,21 @@ const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, methods
 
   if (year !== null) {
     filters.graduationYear = year;
+  } else {
+    if (yearFrom !== null && yearTo !== null) {
+      filters.publishedAt = {
+        gte: new Date(yearFrom, 0, 1),
+        lte: new Date(yearTo, 11, 31, 23, 59, 59)
+      };
+    } else if (yearFrom !== null) {
+      filters.publishedAt = {
+        gte: new Date(yearFrom, 0, 1)
+      };
+    } else if (yearTo !== null) {
+      filters.publishedAt = {
+        lte: new Date(yearTo, 11, 31, 23, 59, 59)
+      };
+    }
   }
 
   if (query) {
@@ -573,6 +596,8 @@ const search = async (req, res, next) => {
     )
   );
   const year = parseYear(req.query.year);
+  const yearFrom = parseYear(req.query.yearFrom);
+  const yearTo = parseYear(req.query.yearTo);
   const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
   const cacheKey = buildCacheKey(
     'search',
@@ -581,7 +606,9 @@ const search = async (req, res, next) => {
     facultyIds.length ? [...facultyIds].sort().join('-') : 'all-faculties',
     departmentIds.length ? [...departmentIds].sort().join('-') : 'all-departments',
     methodFilters.length ? [...methodFilters].sort().join('-') : 'all-methods',
-    year ?? 'all-years',
+    year ?? yearFrom ?? yearTo ?? 'all-years',
+    yearFrom ?? 'no-from',
+    yearTo ?? 'no-to',
     sort,
     page
   );
@@ -590,7 +617,7 @@ const search = async (req, res, next) => {
 
   const terms = buildSearchTerms(query);
   const filtersApplied =
-    facultyIds.length > 0 || departmentIds.length > 0 || year !== null || methodFilters.length > 0;
+    facultyIds.length > 0 || departmentIds.length > 0 || year !== null || yearFrom !== null || yearTo !== null || methodFilters.length > 0;
   const shouldSearch = Boolean(query) || filtersApplied;
 
   try {
@@ -635,6 +662,8 @@ const search = async (req, res, next) => {
             facultyIds,
             departmentIds,
             year,
+            yearFrom,
+            yearTo,
             methods: methodFilters,
             sort,
             page,
@@ -659,6 +688,8 @@ const search = async (req, res, next) => {
           facultyIds,
           departmentIds,
           year,
+          yearFrom,
+          yearTo,
           methods: methodFilters,
           sort,
           page,
@@ -698,6 +729,8 @@ const search = async (req, res, next) => {
       departmentIds,
       selectedMethods: methodFilters,
       year,
+      yearFrom,
+      yearTo,
     };
 
     await setRemoteCache(cacheKey, payload, 2 * 60);
@@ -729,6 +762,8 @@ const search = async (req, res, next) => {
         departmentIds,
         selectedMethods: methodFilters,
         year,
+        yearFrom,
+        yearTo,
       });
     }
 

@@ -247,7 +247,7 @@
     },
     "assistance": {
       "title": "Butuh Bantuan?",
-      "text": "Kunjungi <a href=\"{contactLink}\" class=\"font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700\">halaman kontak</a> untuk menghubungi staf kami. Kami dapat membantu dengan akses repositori, panduan pengajuan, atau laporan statistik."
+      "text": "Kunjungi <a href=\"{{contactLink}}\" class=\"font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700\">halaman kontak</a> untuk menghubungi staf kami. Kami dapat membantu dengan akses repositori, panduan pengajuan, atau laporan statistik."
     }
   },
   "offline": {
