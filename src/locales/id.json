@@ -252,6 +252,23 @@
   },
   "offline": {
     "title": "Mode Offline",
-    "about": "Konten tentang sementara tidak tersedia karena koneksi database offline."
+    "about": "Konten tentang sementara tidak tersedia karena koneksi database offline.",
+    "contact": "Informasi kontak sementara tidak tersedia karena koneksi database offline."
+  },
+  "contact": {
+    "title": "Hubungi Kami",
+    "subtitle": "Kami siap membantu Anda. Hubungi kami melalui salah satu saluran di bawah ini, atau kunjungi kami secara langsung.",
+    "getInTouch": "Mari Terhubung",
+    "getInTouchSubtitle": "Tim kami siap membantu pertanyaan Anda.",
+    "fields": {
+      "address": "Alamat",
+      "phone": "Telepon",
+      "email": "Email",
+      "hours": "Jam Operasional"
+    },
+    "defaults": {
+      "addressNotAvailable": "Informasi alamat tidak tersedia.",
+      "hoursNotAvailable": "Jam operasional tidak tersedia."
+    }
   }
 }

@@ -252,6 +252,23 @@
   },
   "offline": {
     "title": "Offline Mode",
-    "about": "About content is temporarily unavailable because the database connection is offline."
+    "about": "About content is temporarily unavailable because the database connection is offline.",
+    "contact": "Contact information is temporarily unavailable because the database connection is offline."
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "We're here to help. Reach out to us through any of the channels below, or visit us in person.",
+    "getInTouch": "Get in Touch",
+    "getInTouchSubtitle": "Our team is ready to assist with your inquiries.",
+    "fields": {
+      "address": "Address",
+      "phone": "Phone",
+      "email": "Email",
+      "hours": "Opening Hours"
+    },
+    "defaults": {
+      "addressNotAvailable": "Address information not available.",
+      "hoursNotAvailable": "Operating hours not available."
+    }
   }
 }
