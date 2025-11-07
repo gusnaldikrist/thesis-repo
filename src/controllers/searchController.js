@@ -618,7 +618,8 @@ const search = async (req, res, next) => {
   const terms = buildSearchTerms(query);
   const filtersApplied =
     facultyIds.length > 0 || departmentIds.length > 0 || year !== null || yearFrom !== null || yearTo !== null || methodFilters.length > 0;
-  const shouldSearch = Boolean(query) || filtersApplied;
+  // Always query database - show all theses by default, filtered by sort/filters
+  const shouldSearch = true;
 
   try {
     const cachedPayload = await getRemoteCache(cacheKey);
@@ -654,36 +655,10 @@ const search = async (req, res, next) => {
     let searchResult = { results: [], totalCount: 0 };
     let usedPostgres = false;
 
-    if (shouldSearch) {
-      if (query) {
-        try {
-          const postgresResult = await runPostgresSearch({
-            query,
-            facultyIds,
-            departmentIds,
-            year,
-            yearFrom,
-            yearTo,
-            methods: methodFilters,
-            sort,
-            page,
-          });
-          if (postgresResult) {
-            searchResult = postgresResult;
-            usedPostgres = true;
-          }
-        } catch (error) {
-          if (!isPrismaUnavailable(error)) {
-            // fall back to Prisma search for any runtime errors in raw query
-            console.warn('[search] Falling back to Prisma search due to error:', error.message);
-          } else {
-            throw error;
-          }
-        }
-      }
-
-      if (!usedPostgres) {
-        const prismaResult = await runPrismaSearch({
+    // Use PostgreSQL full-text search only if there's a search query
+    if (query) {
+      try {
+        const postgresResult = await runPostgresSearch({
           query,
           facultyIds,
           departmentIds,
@@ -694,8 +669,34 @@ const search = async (req, res, next) => {
           sort,
           page,
         });
-        searchResult = prismaResult;
+        if (postgresResult) {
+          searchResult = postgresResult;
+          usedPostgres = true;
+        }
+      } catch (error) {
+        if (!isPrismaUnavailable(error)) {
+          // fall back to Prisma search for any runtime errors in raw query
+          console.warn('[search] Falling back to Prisma search due to error:', error.message);
+        } else {
+          throw error;
+        }
       }
+    }
+
+    // Use regular Prisma query for browsing (no search text) or as fallback
+    if (!usedPostgres) {
+      const prismaResult = await runPrismaSearch({
+        query,
+        facultyIds,
+        departmentIds,
+        year,
+        yearFrom,
+        yearTo,
+        methods: methodFilters,
+        sort,
+        page,
+      });
+      searchResult = prismaResult;
     }
 
     const decorated = decorateResults(searchResult.results, terms);
