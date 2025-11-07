@@ -296,16 +296,14 @@
           <% if (searchPerformed) { %>
             <p class="text-sm text-slate-600">
               <%
-                const countText = totalCount.toLocaleString('en-US');
-                const pluralText = totalCount === 1 ? '' : 's';
-                if (typeof t === 'function') {
-                  const translatedText = t('search.results.found', { count: totalCount });
-                  const withCount = translatedText.replace('{{count}}', countText).replace('<strong>{{count}}</strong>', `<span class="font-semibold text-slate-900">${countText}</span>`);
-                  const withPlural = withCount.replace('{{plural}}', pluralText);
+                const currentLocale = typeof locale === 'string' ? locale : 'en';
+                const countNum = Number(totalCount) || 0;
+                const pluralSuffix = countNum === 1 ? '' : 's';
               %>
-                <%- withPlural %>
+              <% if (currentLocale === 'id') { %>
+                Ditemukan <span class="font-semibold text-slate-900"><%= countNum.toLocaleString('id-ID') %></span> hasil
               <% } else { %>
-                Found <span class="font-semibold text-slate-900"><%= countText %></span> result<%= pluralText %>
+                Found <span class="font-semibold text-slate-900"><%= countNum.toLocaleString('en-US') %></span> result<%= pluralSuffix %>
               <% } %>
             </p>
           <% } else { %>
