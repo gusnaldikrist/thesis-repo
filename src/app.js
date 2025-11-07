@@ -48,7 +48,7 @@ if (helmet) {
     defaultSrc: ["'self'"],
     baseUri: ["'self'"],
     childSrc: ["'self'", 'blob:', 'https://www.google.com', 'https://maps.google.com'],
-    connectSrc: ["'self'"],
+    connectSrc: ["'self'", 'https://unpkg.com', 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com'],
     fontSrc: ["'self'", 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'data:'],
     formAction: ["'self'"],
     frameAncestors: ["'none'"],
