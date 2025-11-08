@@ -297,9 +297,30 @@ const formatAuthorNameForCitation = (fullName) => {
   return `${lastName}, ${initials}`;
 };
 
+const toSentenceCase = (text) => {
+  if (!text) return '';
+
+  // Remove quotes if present
+  let cleaned = text.replace(/^["']|["']$/g, '');
+
+  // Remove space before colon
+  cleaned = cleaned.replace(/\s+:/g, ':');
+
+  // Convert to sentence case (first letter uppercase, rest lowercase)
+  // But preserve acronyms like TNI, SSM
+  const result = cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
+
+  // Re-capitalize common acronyms
+  return result
+    .replace(/\btni\b/gi, 'TNI')
+    .replace(/\bssm\b/gi, 'SSM')
+    .replace(/\bad\b/gi, 'AD');
+};
+
 const buildCitation = (thesis, canonicalUrl) => {
   const year = formatYear(thesis.graduationYear) || new Date().getFullYear();
-  const title = thesis.title || 'Untitled Thesis';
+  const rawTitle = thesis.title || 'Untitled Thesis';
+  const title = toSentenceCase(rawTitle);
 
   // Format authors: student + advisors
   const authors = [];
@@ -318,7 +339,7 @@ const buildCitation = (thesis, canonicalUrl) => {
   if (authors.length === 1) {
     authorsString = authors[0];
   } else if (authors.length === 2) {
-    authorsString = `${authors[0]}, & ${authors[1]}`;
+    authorsString = `${authors[0]} & ${authors[1]}`;
   } else if (authors.length > 2) {
     const lastAuthor = authors[authors.length - 1];
     const otherAuthors = authors.slice(0, -1).join(', ');
@@ -327,7 +348,7 @@ const buildCitation = (thesis, canonicalUrl) => {
 
   const universityName = process.env.UNIVERSITY_NAME || 'Universitas Garut';
 
-  return `${authorsString}. (${year}). ${title} [Skripsi Sarjana, ${universityName}]. ${canonicalUrl}`;
+  return `${authorsString}. (${year}). <em>${title}</em> [Skripsi Sarjana, ${universityName}]. ${canonicalUrl}`;
 };
 
 const buildMeta = (thesis, canonicalUrl) => {
