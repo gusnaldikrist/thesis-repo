@@ -21,22 +21,6 @@ const caches = {
   yearDetails: new Map()
 };
 
-const reverseNameFormat = (name) => {
-  if (!name) return '';
-  const trimmed = name.trim();
-
-  // If name is in "Last, First" format, reverse it to "First Last"
-  if (trimmed.includes(',')) {
-    const parts = trimmed.split(',').map(p => p.trim());
-    const lastName = parts[0];
-    const firstName = parts[1] || '';
-    return firstName ? `${firstName} ${lastName}` : lastName;
-  }
-
-  // Otherwise return as is
-  return trimmed;
-};
-
 export const browseIndex = (req, res) => res.redirect('/browse/faculties');
 
 export const browseRecent = (req, res) => res.redirect('/search?sort=newest');
@@ -261,7 +245,10 @@ const buildFacultyBreakdown = (departments, departmentCountMap) => {
 
 const buildThesisCard = (thesis) => {
   const authorName = thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || 'Unknown Student';
-  const supervisors = [thesis.advisor1?.name, thesis.advisor2?.name].filter(Boolean).map(reverseNameFormat);
+  const supervisors = [
+    thesis.advisor1?.displayName || thesis.advisor1?.name,
+    thesis.advisor2?.displayName || thesis.advisor2?.name
+  ].filter(Boolean);
   const supervisorLabel = supervisors.length ? supervisors.join(' & ') : 'Belum ditentukan';
   const summary = truncateText(thesis.abstractId || thesis.abstractEn, 180);
 
@@ -445,12 +432,14 @@ export const index = async (req, res, next) => {
           },
           advisor1: {
             select: {
-              name: true
+              name: true,
+              displayName: true
             }
           },
           advisor2: {
             select: {
-              name: true
+              name: true,
+              displayName: true
             }
           },
           files: {
@@ -486,12 +475,14 @@ export const index = async (req, res, next) => {
           },
           advisor1: {
             select: {
-              name: true
+              name: true,
+              displayName: true
             }
           },
           advisor2: {
             select: {
-              name: true
+              name: true,
+              displayName: true
             }
           },
           files: {

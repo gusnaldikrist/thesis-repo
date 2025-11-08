@@ -194,6 +194,23 @@ function slugifyName(name) {
     .replace(/(^-|-$)+/g, '');
 }
 
+function reverseNameToDisplayFormat(name) {
+  // Convert "Last, First" to "First Last" for displayName
+  if (!name) return '';
+  const trimmed = name.trim();
+
+  // If contains comma, reverse it
+  if (trimmed.includes(',')) {
+    const parts = trimmed.split(',').map(p => p.trim());
+    const lastName = parts[0];
+    const firstName = parts[1] || '';
+    return firstName ? `${firstName} ${lastName}` : lastName;
+  }
+
+  // If no comma, return as is
+  return trimmed;
+}
+
 async function main() {
   console.log('Seeding database with Universitas Garut data...');
 
@@ -246,6 +263,7 @@ async function main() {
     const lecturer = await prisma.lecturer.create({
       data: {
         name,
+        displayName: reverseNameToDisplayFormat(name),
         nidn: randomNidn(existingNidn),
         email,
         department: { connect: { id: department.id } },

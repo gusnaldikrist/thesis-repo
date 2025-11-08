@@ -234,22 +234,6 @@ const parseKeywords = (value) =>
     .map((keyword) => keyword.trim())
     .filter(Boolean);
 
-const reverseNameFormat = (name) => {
-  if (!name) return '';
-  const trimmed = name.trim();
-
-  // If name is in "Last, First" format, reverse it to "First Last"
-  if (trimmed.includes(',')) {
-    const parts = trimmed.split(',').map(p => p.trim());
-    const lastName = parts[0];
-    const firstName = parts[1] || '';
-    return firstName ? `${firstName} ${lastName}` : lastName;
-  }
-
-  // Otherwise return as is
-  return trimmed;
-};
-
 const buildCommittee = (thesis) => {
   const result = [];
 
@@ -257,7 +241,7 @@ const buildCommittee = (thesis) => {
     result.push({
       role: 'thesis.detail.committee.mainAdvisor',
       roleId: 'advisor1',
-      name: reverseNameFormat(thesis.advisor1.name),
+      name: thesis.advisor1.displayName || thesis.advisor1.name,
       department: thesis.advisor1.department?.name || null
     });
   }
@@ -266,7 +250,7 @@ const buildCommittee = (thesis) => {
     result.push({
       role: 'thesis.detail.committee.coAdvisor',
       roleId: 'advisor2',
-      name: reverseNameFormat(thesis.advisor2.name),
+      name: thesis.advisor2.displayName || thesis.advisor2.name,
       department: thesis.advisor2.department?.name || null
     });
   }
@@ -276,7 +260,7 @@ const buildCommittee = (thesis) => {
       result.push({
         role: `thesis.detail.committee.examiner${index + 1}`,
         roleId: field,
-        name: reverseNameFormat(thesis[field].name),
+        name: thesis[field].displayName || thesis[field].name,
         department: thesis[field].department?.name || null
       });
     }
@@ -335,8 +319,8 @@ const toSentenceCase = (text) => {
 
 const buildCitation = (thesis, canonicalUrl) => {
   const year = formatYear(thesis.graduationYear) || new Date().getFullYear();
-  const rawTitle = thesis.title || 'Untitled Thesis';
-  const title = toSentenceCase(rawTitle);
+  // Preserve original title case from admin input
+  const title = thesis.title || 'Untitled Thesis';
 
   // Format authors: student + advisors
   const authors = [];
@@ -576,6 +560,7 @@ export const show = async (req, res, next) => {
               select: {
                 id: true,
                 name: true,
+                displayName: true,
                 department: { select: { id: true, name: true } }
               }
             },
@@ -583,6 +568,7 @@ export const show = async (req, res, next) => {
               select: {
                 id: true,
                 name: true,
+                displayName: true,
                 department: { select: { id: true, name: true } }
               }
             },
@@ -590,6 +576,7 @@ export const show = async (req, res, next) => {
               select: {
                 id: true,
                 name: true,
+                displayName: true,
                 department: { select: { id: true, name: true } }
               }
             },
@@ -597,6 +584,7 @@ export const show = async (req, res, next) => {
               select: {
                 id: true,
                 name: true,
+                displayName: true,
                 department: { select: { id: true, name: true } }
               }
             },
@@ -604,6 +592,7 @@ export const show = async (req, res, next) => {
               select: {
                 id: true,
                 name: true,
+                displayName: true,
                 department: { select: { id: true, name: true } }
               }
             },

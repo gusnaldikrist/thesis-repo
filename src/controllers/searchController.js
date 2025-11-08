@@ -325,11 +325,11 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, yearF
     coalesce(t.author_name, '') || ' ' ||
     coalesce(d.name, '') || ' ' ||
     coalesce(f.name, '') || ' ' ||
-    coalesce(a1.name, '') || ' ' ||
-    coalesce(a2.name, '') || ' ' ||
-    coalesce(e1.name, '') || ' ' ||
-    coalesce(e2.name, '') || ' ' ||
-    coalesce(e3.name, '')
+    coalesce(a1.display_name, '') || ' ' ||
+    coalesce(a2.display_name, '') || ' ' ||
+    coalesce(e1.display_name, '') || ' ' ||
+    coalesce(e2.display_name, '') || ' ' ||
+    coalesce(e3.display_name, '')
   )`;
   const tsQuery = prismaSql`plainto_tsquery('indonesian', ${query})`;
 
@@ -501,11 +501,11 @@ const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, yearFro
       { keywordsEn: textMatch },
       { authorName: textMatch },
       { studentId: textMatch },
-      { advisor1: { is: { name: textMatch } } },
-      { advisor2: { is: { name: textMatch } } },
-      { examiner1: { is: { name: textMatch } } },
-      { examiner2: { is: { name: textMatch } } },
-      { examiner3: { is: { name: textMatch } } },
+      { advisor1: { is: { displayName: textMatch } } },
+      { advisor2: { is: { displayName: textMatch } } },
+      { examiner1: { is: { displayName: textMatch } } },
+      { examiner2: { is: { displayName: textMatch } } },
+      { examiner3: { is: { displayName: textMatch } } },
       { department: { is: { name: textMatch } } },
       { department: { is: { faculty: { is: { name: textMatch } } } } },
       { submitter: { is: { name: textMatch } } },

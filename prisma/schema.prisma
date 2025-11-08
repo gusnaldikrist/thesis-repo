@@ -85,7 +85,8 @@ model Department {
 model Lecturer {
   id               String      @id @default(cuid())
   nidn             String?     @unique
-  name             String      /// RIS format: "Last, First"
+  name             String      /// Citation format: "Last, First"
+  displayName      String      /// Display & search format: "First Last"
   email            String?     @unique
   department       Department? @relation(fields: [departmentId], references: [id])
   departmentId     String?

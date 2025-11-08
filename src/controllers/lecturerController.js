@@ -8,6 +8,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 const buildFormState = (source = {}) => ({
   nidn: typeof source.nidn === 'string' ? source.nidn : '',
   name: typeof source.name === 'string' ? source.name : '',
+  displayName: typeof source.displayName === 'string' ? source.displayName : '',
   email: typeof source.email === 'string' ? source.email : '',
   departmentId: typeof source.departmentId === 'string' ? source.departmentId : ''
 });
@@ -74,6 +75,7 @@ const serializeLecturer = (lecturer) => ({
   id: lecturer.id,
   nidn: lecturer.nidn || '',
   name: lecturer.name,
+  displayName: lecturer.displayName || '',
   email: lecturer.email || '',
   department: lecturer.department
     ? { id: lecturer.department.id, name: lecturer.department.name }
@@ -203,18 +205,25 @@ export const store = async (req, res, next) => {
   const formData = buildFormState(req.body);
   const nidn = sanitize(formData.nidn);
   const name = sanitize(formData.name);
+  const displayName = sanitize(formData.displayName);
   const email = sanitize(formData.email);
   const departmentId = sanitize(formData.departmentId) || null;
 
   if (!name) {
     persistFormState(req, formData);
-    applyFlash(req, 'error', 'Name is required.');
+    applyFlash(req, 'error', 'Citation name is required.');
+    return res.redirect('/admin/lecturers/create');
+  }
+
+  if (!displayName) {
+    persistFormState(req, formData);
+    applyFlash(req, 'error', 'Display name is required.');
     return res.redirect('/admin/lecturers/create');
   }
 
   if (!RIS_NAME_REGEX.test(name)) {
     persistFormState(req, formData);
-    applyFlash(req, 'error', 'Name must be in RIS format: Last, First (example: Santoso, Budi).');
+    applyFlash(req, 'error', 'Citation name must be in RIS format: Last, First (example: Santoso, Budi).');
     return res.redirect('/admin/lecturers/create');
   }
 
@@ -244,6 +253,7 @@ export const store = async (req, res, next) => {
       data: {
         nidn: nidn || generateFallbackNidn(),
         name,
+        displayName,
         email: email || null,
         departmentId
       }
@@ -322,18 +332,25 @@ export const update = async (req, res, next) => {
   const formData = buildFormState(req.body);
   const nidn = sanitize(formData.nidn);
   const name = sanitize(formData.name);
+  const displayName = sanitize(formData.displayName);
   const email = sanitize(formData.email);
   const departmentId = sanitize(formData.departmentId) || null;
 
   if (!name) {
     persistFormState(req, formData);
-    applyFlash(req, 'error', 'Name is required.');
+    applyFlash(req, 'error', 'Citation name is required.');
+    return res.redirect(`/admin/lecturers/${id}/edit`);
+  }
+
+  if (!displayName) {
+    persistFormState(req, formData);
+    applyFlash(req, 'error', 'Display name is required.');
     return res.redirect(`/admin/lecturers/${id}/edit`);
   }
 
   if (!RIS_NAME_REGEX.test(name)) {
     persistFormState(req, formData);
-    applyFlash(req, 'error', 'Name must be in RIS format: Last, First (example: Santoso, Budi).');
+    applyFlash(req, 'error', 'Citation name must be in RIS format: Last, First (example: Santoso, Budi).');
     return res.redirect(`/admin/lecturers/${id}/edit`);
   }
 
@@ -374,6 +391,7 @@ export const update = async (req, res, next) => {
       data: {
         nidn: nidn || generateFallbackNidn(),
         name,
+        displayName,
         email: email || null,
         departmentId
       }
