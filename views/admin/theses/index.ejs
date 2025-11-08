@@ -79,7 +79,7 @@
   </div>
 
   <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto overflow-y-visible">
       <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-600" data-sortable-table>
         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
           <tr>
@@ -110,7 +110,7 @@
             </tr>
           <% } %>
           <% (theses || []).forEach((thesis) => { %>
-            <tr class="hover:bg-slate-50 transition-colors">
+            <tr class="hover:bg-slate-50 transition-colors overflow-visible">
               <td class="px-6 py-4 align-top text-sm">
                 <div class="font-medium text-slate-800"><%= thesis.submittedAtLabel %></div>
                 <div class="text-xs text-slate-500">yyyy-mm-dd</div>
@@ -125,10 +125,10 @@
                 </p>
               </td>
               <td class="hidden px-6 py-4 align-top text-sm md:table-cell">
-                <% if (thesis.department) { %>
-                  <div class="font-medium text-slate-800"><%= thesis.department.name %></div>
-                  <% if (thesis.department.faculty) { %>
-                    <div class="text-xs text-slate-500"><%= thesis.department.faculty.name %></div>
+                <% if (thesis.departmentName && thesis.departmentName !== '—') { %>
+                  <div class="font-medium text-slate-800"><%= thesis.departmentName %></div>
+                  <% if (thesis.facultyName) { %>
+                    <div class="text-xs text-slate-500"><%= thesis.facultyName %></div>
                   <% } %>
                 <% } else { %>
                   <span class="text-slate-400">—</span>
@@ -151,7 +151,7 @@
               <td class="hidden px-6 py-4 align-top text-center text-sm text-slate-600 sm:table-cell">
                 <%= thesis.downloadCount || 0 %>
               </td>
-              <td class="px-6 py-4 align-top text-right">
+              <td class="px-6 py-4 align-top text-right overflow-visible">
                 <div class="flex items-center justify-end gap-2">
                   <a
                     href="/admin/theses/<%= thesis.id %>/files"
@@ -175,7 +175,7 @@
                     class="relative"
                     x-data="{ open: false, loading: false }"
                   >
-                    <%- include('../partials/csrf') %>
+                    <%- include('../../partials/csrf') %>
                     <input type="hidden" name="_method" value="DELETE" />
                     <button
                       type="button"
