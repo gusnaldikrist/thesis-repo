@@ -234,6 +234,22 @@ const parseKeywords = (value) =>
     .map((keyword) => keyword.trim())
     .filter(Boolean);
 
+const reverseNameFormat = (name) => {
+  if (!name) return '';
+  const trimmed = name.trim();
+
+  // If name is in "Last, First" format, reverse it to "First Last"
+  if (trimmed.includes(',')) {
+    const parts = trimmed.split(',').map(p => p.trim());
+    const lastName = parts[0];
+    const firstName = parts[1] || '';
+    return firstName ? `${firstName} ${lastName}` : lastName;
+  }
+
+  // Otherwise return as is
+  return trimmed;
+};
+
 const buildCommittee = (thesis) => {
   const result = [];
 
@@ -241,7 +257,7 @@ const buildCommittee = (thesis) => {
     result.push({
       role: 'thesis.detail.committee.mainAdvisor',
       roleId: 'advisor1',
-      name: thesis.advisor1.name,
+      name: reverseNameFormat(thesis.advisor1.name),
       department: thesis.advisor1.department?.name || null
     });
   }
@@ -250,7 +266,7 @@ const buildCommittee = (thesis) => {
     result.push({
       role: 'thesis.detail.committee.coAdvisor',
       roleId: 'advisor2',
-      name: thesis.advisor2.name,
+      name: reverseNameFormat(thesis.advisor2.name),
       department: thesis.advisor2.department?.name || null
     });
   }
@@ -260,7 +276,7 @@ const buildCommittee = (thesis) => {
       result.push({
         role: `thesis.detail.committee.examiner${index + 1}`,
         roleId: field,
-        name: thesis[field].name,
+        name: reverseNameFormat(thesis[field].name),
         department: thesis[field].department?.name || null
       });
     }
