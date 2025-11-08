@@ -66,12 +66,12 @@ const thesisSubmissionSchema = Joi.object({
     .trim()
     .min(500)
     .max(2000)
-    .when('intent', { is: 'submit', then: Joi.any().required() }),
+    .allow('', null),
   abstractEn: Joi.string()
     .trim()
     .min(500)
     .max(2000)
-    .when('intent', { is: 'submit', then: Joi.any().required() }),
+    .allow('', null),
   keywords: Joi.string()
     .trim()
     .max(500)

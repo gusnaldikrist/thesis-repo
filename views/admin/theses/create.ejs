@@ -202,30 +202,34 @@
       </p>
       <div class="mt-4 space-y-4 text-sm">
         <div>
-          <label for="abstractId" class="mb-1 block font-medium text-slate-700">Abstract (ID)</label>
+          <label for="abstractId" class="mb-1 block font-medium text-slate-700">
+            Abstract (ID)
+            <span class="ml-1 text-xs font-normal text-slate-500">(Optional)</span>
+          </label>
           <textarea
             id="abstractId"
             name="abstractId"
             rows="4"
             minlength="500"
             maxlength="2000"
-            required
             class="w-full rounded-lg border <%= validationErrors.abstractId ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:outline-none"
-            placeholder="Abstrak Bahasa Indonesia"
+            placeholder="Abstrak Bahasa Indonesia (Opsional)"
           ><%= formData.abstractId %></textarea>
           <p class="mt-1 text-xs text-rose-500"><%= validationErrors.abstractId || '' %></p>
         </div>
         <div>
-          <label for="abstractEn" class="mb-1 block font-medium text-slate-700">Abstract (EN)</label>
+          <label for="abstractEn" class="mb-1 block font-medium text-slate-700">
+            Abstract (EN)
+            <span class="ml-1 text-xs font-normal text-slate-500">(Optional)</span>
+          </label>
           <textarea
             id="abstractEn"
             name="abstractEn"
             rows="4"
             minlength="500"
             maxlength="2000"
-            required
             class="w-full rounded-lg border <%= validationErrors.abstractEn ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:outline-none"
-            placeholder="English abstract"
+            placeholder="English abstract (Optional)"
           ><%= formData.abstractEn %></textarea>
           <p class="mt-1 text-xs text-rose-500"><%= validationErrors.abstractEn || '' %></p>
         </div>
