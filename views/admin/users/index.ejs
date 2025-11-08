@@ -10,7 +10,7 @@
   </style>
   <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
     <div>
-      <h1 class="text-2xl font-semibold text-slate-900">User Management</h1>
+      <h1 class="text-2xl font-semibold text-slate-800">User Management</h1>
       <p class="mt-1 text-sm text-slate-600">
         Review super admin and administrator accounts, reset passwords, and manage account activity.
       </p>
@@ -61,14 +61,14 @@
         <% const isActive = tab.key === activeFilter; %>
         <% const href = tab.key === 'ALL' ? '/admin/users' : `/admin/users?role=${tab.key.toLowerCase()}`; %>
         <% const tabClass = isActive
-          ? 'border border-sky-500 bg-sky-500 text-white'
-          : 'border border-slate-300 text-slate-700 hover:border-sky-400 hover:text-sky-600'; %>
+          ? 'border border-indigo-400 bg-sky-500 text-white'
+          : 'border border-slate-300 text-slate-600 hover:border-indigo-400 hover:text-indigo-500'; %>
         <a
           href="<%= href %>"
           class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition <%= tabClass %>"
         >
           <span><%= tab.label %></span>
-          <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700">
+          <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
             <%= tab.count %>
           </span>
         </a>
@@ -83,7 +83,7 @@
           x-model="search"
           type="search"
           placeholder="Search by username, name, or email..."
-          class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+          class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
         />
         <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
@@ -99,7 +99,7 @@
 
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-700">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-600">
           <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
             <tr>
               <th scope="col" class="px-6 py-3">Username</th>
@@ -129,14 +129,14 @@
                   class="transition hover:bg-slate-50"
                   x-show="matches(<%= JSON.stringify([user.username, user.name, user.email, user.roleLabel, user.statusLabel]) %>)"
                 >
-                  <td class="px-6 py-4 font-mono text-sm text-slate-900">
+                  <td class="px-6 py-4 font-mono text-sm text-slate-800">
                     <%= user.username %>
                     <% if (user.email) { %>
                       <div class="mt-1 text-xs text-slate-500"><%= user.email %></div>
                     <% } %>
                   </td>
                   <td class="hidden whitespace-nowrap px-6 py-4 sm:table-cell">
-                    <div class="font-medium text-slate-900"><%= user.name || '—' %></div>
+                    <div class="font-medium text-slate-800"><%= user.name || '—' %></div>
                   </td>
                   <td class="whitespace-nowrap px-6 py-4">
                     <% const roleBadgeClass = user.role === 'SUPER_ADMIN'
@@ -174,7 +174,7 @@
                           <input type="hidden" name="redirectTo" value="<%= currentPath %>" />
                           <button
                             type="submit"
-                            class="inline-flex items-center justify-center rounded-md border border-sky-400 px-3 py-1.5 font-medium text-sky-700 transition hover:border-sky-500 hover:text-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+                            class="inline-flex items-center justify-center rounded-md border border-sky-400 px-3 py-1.5 font-medium text-sky-700 transition hover:border-indigo-400 hover:text-sky-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
                           >
                             Reset Password
                           </button>
@@ -191,7 +191,7 @@
                           <input type="hidden" name="redirectTo" value="<%= currentPath %>" />
                           <button
                             type="submit"
-                            class="inline-flex items-center justify-center rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-700 transition hover:border-slate-400 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2"
+                            class="inline-flex items-center justify-center rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2"
                           >
                             <%= user.isActive ? 'Deactivate' : 'Activate' %>
                           </button>
@@ -219,7 +219,7 @@
       @click.self="closeModal()"
     >
       <div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-left shadow-2xl">
-        <h2 class="text-lg font-semibold text-slate-900">Admin Credentials</h2>
+        <h2 class="text-lg font-semibold text-slate-800">Admin Credentials</h2>
         <p class="mt-2 text-sm text-slate-600">
           Save these credentials securely. They will not be displayed again.
         </p>
@@ -245,14 +245,14 @@
         <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
-            class="inline-flex items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:text-slate-900"
+            class="inline-flex items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-800"
             @click="copyCredentials()"
           >
             Copy to clipboard
           </button>
           <button
             type="button"
-            class="inline-flex items-center justify-center rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+            class="inline-flex items-center justify-center rounded-md bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
             @click="closeModal()"
           >
             Close

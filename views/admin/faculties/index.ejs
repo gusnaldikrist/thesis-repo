@@ -7,12 +7,12 @@
   </style>
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold text-slate-900">Faculty Management</h1>
+      <h1 class="text-2xl font-bold text-slate-800">Faculty Management</h1>
       <p class="mt-1 text-sm text-slate-600">Manage faculties and monitor their associated departments.</p>
     </div>
     <a
       href="/admin/faculties/create"
-      class="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-sky-600 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg hover:from-sky-700 hover:to-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+      class="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-sky-600 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg hover:from-sky-700 hover:to-sky-600 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
     >
       <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -29,7 +29,7 @@
         x-model="search"
         type="search"
         placeholder="Search faculties by name or code..."
-        class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 pl-10 text-sm text-slate-900 placeholder-slate-400 shadow-sm transition focus:border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+        class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 pl-10 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-400/20"
       />
       <div class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
@@ -44,7 +44,7 @@
 
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-700">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-600">
           <thead class="bg-gradient-to-r from-slate-50 to-slate-100/50 text-xs font-semibold uppercase tracking-wide text-slate-600">
             <tr>
               <th scope="col" class="px-4 py-3 sm:px-6">Name</th>
@@ -75,7 +75,7 @@
                     .some(value => value && value.toLowerCase().includes(search.toLowerCase()))"
                 >
                   <td class="px-4 py-4 sm:px-6">
-                    <div class="font-semibold text-slate-900"><%= faculty.name %></div>
+                    <div class="font-semibold text-slate-800"><%= faculty.name %></div>
                     <% if (faculty.description) { %>
                       <p class="mt-1 text-xs text-slate-500 line-clamp-1"><%= faculty.description %></p>
                     <% } %>
@@ -92,8 +92,8 @@
                       <% } %>
                     </div>
                   </td>
-                  <td class="hidden whitespace-nowrap px-4 py-4 text-slate-700 lg:table-cell sm:px-6"><%= faculty.nameEn || '—' %></td>
-                  <td class="hidden whitespace-nowrap px-4 py-4 font-mono text-sm text-slate-700 md:table-cell sm:px-6"><%= faculty.code || '—' %></td>
+                  <td class="hidden whitespace-nowrap px-4 py-4 text-slate-600 lg:table-cell sm:px-6"><%= faculty.nameEn || '—' %></td>
+                  <td class="hidden whitespace-nowrap px-4 py-4 font-mono text-sm text-slate-600 md:table-cell sm:px-6"><%= faculty.code || '—' %></td>
                   <td class="whitespace-nowrap px-4 py-4 text-center sm:px-6">
                     <span class="inline-flex items-center justify-center rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700">
                       <%= faculty.departmentsCount %>
@@ -103,7 +103,7 @@
                     <div class="flex items-center justify-end gap-2 text-sm">
                       <a
                         href="/admin/faculties/<%= faculty.id %>/edit"
-                        class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
+                        class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-600 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"
                       >
                         Edit
                       </a>
@@ -128,14 +128,14 @@
                           @click.away="open = false"
                           class="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-4 text-left shadow-xl"
                         >
-                          <p class="text-sm font-semibold text-slate-900">Are you sure? This cannot be undone.</p>
+                          <p class="text-sm font-semibold text-slate-800">Are you sure? This cannot be undone.</p>
                           <p class="mt-1 text-xs text-slate-600">
                             Deleting this faculty will permanently remove it from the system.
                           </p>
                           <div class="mt-4 flex items-center justify-end gap-2">
                             <button
                               type="button"
-                              class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                              class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
                               @click="open = false"
                             >
                               Cancel

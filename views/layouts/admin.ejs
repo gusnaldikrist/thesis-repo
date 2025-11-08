@@ -28,7 +28,7 @@
         padding: 0.625rem 1rem;
         min-height: 2.75rem;
         font-size: 0.875rem;
-        color: rgb(15 23 42);
+        color: rgb(30 41 59);
       }
 
       .choices__inner:focus,
@@ -56,13 +56,13 @@
 
       .choices__list--dropdown .choices__item--selectable.is-highlighted {
         background-color: rgb(224 231 255);
-        color: rgb(15 23 42);
+        color: rgb(30 41 59);
       }
 
       .choices__input {
         background-color: transparent;
         font-size: 0.875rem;
-        color: rgb(15 23 42);
+        color: rgb(30 41 59);
         padding: 0;
         margin-bottom: 0;
       }
@@ -85,7 +85,7 @@
       }
 
       .choices__item {
-        color: rgb(15 23 42);
+        color: rgb(30 41 59);
       }
 
       /* Error state styling */
@@ -118,7 +118,7 @@
       document.documentElement.classList.add('js-enabled');
     </script>
   </head>
-  <body class="min-h-full bg-slate-50 text-slate-900 antialiased">
+  <body class="min-h-full bg-slate-50 text-slate-800 antialiased">
     <% const resolvedTitle = pageTitle || title || (typeof t === 'function' ? t('navigation.dashboard', 'Dashboard') : 'Dashboard'); %>
     <% const pendingCount = typeof pendingReviewCount === 'number' ? pendingReviewCount : (stats?.pendingReviews ?? 0) ?? 0; %>
     <div x-data="{ sidebarOpen: false }" class="flex min-h-screen">
@@ -131,7 +131,7 @@
       <%- include('../partials/admin-sidebar', { currentPath, currentUrl, pendingReviewCount: pendingCount, currentUser }) %>
       <div class="flex min-h-screen flex-1 flex-col">
         <%- include('../partials/admin-topbar', { pageTitle: resolvedTitle, pendingReviewCount: pendingCount, currentUser }) %>
-        <main class="relative flex-1 bg-slate-50 text-slate-900">
+        <main class="relative flex-1 bg-slate-50 text-slate-800">
           <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
             <%- include('../partials/flash', { flash }) %>
             <%- include('../partials/breadcrumbs', { breadcrumbs }) %>
@@ -147,8 +147,8 @@
       id="page-loading-overlay"
       class="pointer-events-none fixed inset-0 z-[100] hidden items-center justify-center bg-white/90 backdrop-blur"
     >
-      <div class="flex flex-col items-center gap-3 text-slate-900">
-        <svg class="h-8 w-8 animate-spin text-sky-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <div class="flex flex-col items-center gap-3 text-slate-800">
+        <svg class="h-8 w-8 animate-spin text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>

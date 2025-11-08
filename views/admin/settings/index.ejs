@@ -2,7 +2,7 @@
   <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
     <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
       <div>
-        <h1 class="text-2xl font-semibold text-slate-900">Branding &amp; General Settings</h1>
+        <h1 class="text-2xl font-semibold text-slate-800">Branding &amp; General Settings</h1>
         <p class="mt-1 text-sm text-slate-600">
           Update the repository identity that appears on the public site. Uploading a new logo will replace both the header logo and browser icon.
         </p>
@@ -16,7 +16,7 @@
 
   <div class="grid gap-6 lg:grid-cols-[2fr_1fr]">
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-slate-900">Update branding</h2>
+      <h2 class="text-lg font-semibold text-slate-800">Update branding</h2>
       <% const brandingCsrf = csrfTokenValue || (typeof csrfToken === 'function' ? csrfToken() : ''); %>
       <form action="/admin/settings/branding?_csrf=<%= brandingCsrf %>" method="post" enctype="multipart/form-data" class="mt-6 space-y-8">
         <%- include('../../partials/csrf') %>
@@ -29,7 +29,7 @@
             </div>
             <div class="space-y-4">
               <div class="space-y-2">
-                <label for="universityName" class="text-sm font-medium text-slate-700">University name</label>
+                <label for="universityName" class="text-sm font-medium text-slate-600">University name</label>
                 <input
                   type="text"
                   id="universityName"
@@ -44,13 +44,13 @@
                 <% } %>
               </div>
               <div class="space-y-2">
-                <label for="logo" class="text-sm font-medium text-slate-700">Logo (PNG/JPG/SVG)</label>
+                <label for="logo" class="text-sm font-medium text-slate-600">Logo (PNG/JPG/SVG)</label>
                 <input
                   type="file"
                   id="logo"
                   name="logo"
                   accept="image/png,image/jpeg,image/jpg,image/svg+xml"
-                  class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-600 shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
                 />
                 <p class="text-xs text-slate-500">Recommended minimum size 512×512px. Leave empty to keep the current logo.</p>
               </div>
@@ -64,7 +64,7 @@
             </div>
             <div class="space-y-4">
               <div class="space-y-2">
-                <label for="motto" class="text-sm font-medium text-slate-700">Homepage motto</label>
+                <label for="motto" class="text-sm font-medium text-slate-600">Homepage motto</label>
                 <textarea
                   id="motto"
                   name="motto"
@@ -78,7 +78,7 @@
                 <% } %>
               </div>
               <div class="space-y-2">
-                <label for="heroSubheading" class="text-sm font-medium text-slate-700">Homepage subheading</label>
+                <label for="heroSubheading" class="text-sm font-medium text-slate-600">Homepage subheading</label>
                 <textarea
                   id="heroSubheading"
                   name="heroSubheading"
@@ -111,7 +111,7 @@
 
     <div class="space-y-6">
       <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-semibold text-slate-900">Current preview</h2>
+        <h2 class="text-lg font-semibold text-slate-800">Current preview</h2>
         <div class="mt-4 flex flex-col items-center gap-4 text-center">
           <div class="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white p-2 shadow-sm">
             <% if (branding.logoUrl) { %>
@@ -121,7 +121,7 @@
             <% } %>
           </div>
           <div class="space-y-1">
-            <p class="text-base font-semibold text-slate-900"><%= branding.universityName %></p>
+            <p class="text-base font-semibold text-slate-800"><%= branding.universityName %></p>
             <p class="text-sm text-slate-500"><%= branding.motto %></p>
             <p class="text-xs text-slate-400"><%= branding.heroSubheading %></p>
           </div>
@@ -129,7 +129,7 @@
       </div>
 
       <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-semibold text-slate-900">Quick tips</h2>
+        <h2 class="text-lg font-semibold text-slate-800">Quick tips</h2>
         <ul class="mt-3 space-y-2 text-xs text-slate-600">
           <li class="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">Avoid transparent text within the logo for best contrast.</li>
           <li class="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">Updating the logo refreshes both the site header and browser icon.</li>
@@ -141,13 +141,13 @@
 
   <div class="grid gap-6 lg:grid-cols-[2fr_1fr]">
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-slate-900">Update contact information</h2>
+      <h2 class="text-lg font-semibold text-slate-800">Update contact information</h2>
       <% const contactCsrf = csrfTokenValue || (typeof csrfToken === 'function' ? csrfToken() : ''); %>
       <form action="/admin/settings/contact?_csrf=<%= contactCsrf %>" method="post" class="mt-4 space-y-6">
         <%- include('../../partials/csrf') %>
 
         <div class="space-y-2">
-          <label for="contactHeading" class="text-sm font-medium text-slate-700">Contact heading</label>
+          <label for="contactHeading" class="text-sm font-medium text-slate-600">Contact heading</label>
           <input
             type="text"
             id="contactHeading"
@@ -159,7 +159,7 @@
         </div>
 
         <div class="space-y-2">
-          <label for="contactSubheading" class="text-sm font-medium text-slate-700">Intro message</label>
+          <label for="contactSubheading" class="text-sm font-medium text-slate-600">Intro message</label>
           <textarea
             id="contactSubheading"
             name="subheading"
@@ -170,7 +170,7 @@
         </div>
 
         <div class="space-y-2">
-          <label for="contactAddress" class="text-sm font-medium text-slate-700">Address</label>
+          <label for="contactAddress" class="text-sm font-medium text-slate-600">Address</label>
           <textarea
             id="contactAddress"
             name="address"
@@ -186,7 +186,7 @@
 
         <div class="grid gap-4 md:grid-cols-2">
           <div class="space-y-2">
-            <label for="contactPhone" class="text-sm font-medium text-slate-700">Phone</label>
+            <label for="contactPhone" class="text-sm font-medium text-slate-600">Phone</label>
             <input
               type="text"
               id="contactPhone"
@@ -201,7 +201,7 @@
             <% } %>
           </div>
           <div class="space-y-2">
-            <label for="contactEmail" class="text-sm font-medium text-slate-700">Email</label>
+            <label for="contactEmail" class="text-sm font-medium text-slate-600">Email</label>
             <input
               type="email"
               id="contactEmail"
@@ -218,7 +218,7 @@
         </div>
 
         <div class="space-y-2">
-          <label for="contactHours" class="text-sm font-medium text-slate-700">Office hours</label>
+          <label for="contactHours" class="text-sm font-medium text-slate-600">Office hours</label>
           <textarea
             id="contactHours"
             name="hours"
@@ -229,7 +229,7 @@
         </div>
 
         <div class="space-y-2">
-          <label for="contactMapUrl" class="text-sm font-medium text-slate-700">Map URL</label>
+          <label for="contactMapUrl" class="text-sm font-medium text-slate-600">Map URL</label>
           <input
             type="url"
             id="contactMapUrl"
@@ -265,10 +265,10 @@
     </div>
 
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-slate-900">Contact preview</h2>
+      <h2 class="text-lg font-semibold text-slate-800">Contact preview</h2>
       <div class="mt-4 space-y-4 text-sm text-slate-600">
         <div>
-          <p class="text-base font-semibold text-slate-900"><%= contact.heading %></p>
+          <p class="text-base font-semibold text-slate-800"><%= contact.heading %></p>
           <p class="text-sm text-slate-500"><%= contact.subheading %></p>
         </div>
         <div class="space-y-2">
@@ -295,13 +295,13 @@
 
   <div class="grid gap-6 lg:grid-cols-[2fr_1fr]">
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-slate-900">Update about page</h2>
+      <h2 class="text-lg font-semibold text-slate-800">Update about page</h2>
       <% const aboutCsrf = csrfTokenValue || (typeof csrfToken === 'function' ? csrfToken() : ''); %>
       <form action="/admin/settings/about?_csrf=<%= aboutCsrf %>" method="post" class="mt-4 space-y-6">
         <%- include('../../partials/csrf') %>
 
         <div class="space-y-2">
-          <label for="aboutHeading" class="text-sm font-medium text-slate-700">About heading</label>
+          <label for="aboutHeading" class="text-sm font-medium text-slate-600">About heading</label>
           <input
             type="text"
             id="aboutHeading"
@@ -317,7 +317,7 @@
         </div>
 
         <div class="space-y-2">
-          <label for="aboutContent" class="text-sm font-medium text-slate-700">About description</label>
+          <label for="aboutContent" class="text-sm font-medium text-slate-600">About description</label>
           <textarea
             id="aboutContent"
             name="content"
@@ -334,7 +334,7 @@
         </div>
 
         <div class="space-y-2">
-          <label for="aboutServices" class="text-sm font-medium text-slate-700">Our services</label>
+          <label for="aboutServices" class="text-sm font-medium text-slate-600">Our services</label>
           <textarea
             id="aboutServices"
             name="services"
@@ -367,9 +367,9 @@
     </div>
 
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-slate-900">About preview</h2>
+      <h2 class="text-lg font-semibold text-slate-800">About preview</h2>
       <div class="mt-4 space-y-3 text-sm text-slate-600">
-        <h3 class="text-base font-semibold text-slate-900"><%= about.heading %></h3>
+        <h3 class="text-base font-semibold text-slate-800"><%= about.heading %></h3>
         <div class="space-y-2">
           <% (about.content || '').split(/\\n{2,}/).forEach((paragraph) => { %>
             <p class="text-sm text-slate-600 whitespace-pre-line"><%= paragraph.trim() %></p>
@@ -381,15 +381,15 @@
 
   <div class="grid gap-6 lg:grid-cols-2">
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-slate-900">Current Administrator</h2>
+      <h2 class="text-lg font-semibold text-slate-800">Current Administrator</h2>
       <dl class="mt-4 space-y-3 text-sm text-slate-600">
         <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
           <dt class="font-medium text-slate-500">Name</dt>
-          <dd class="font-semibold text-slate-900"><%= user.name %></dd>
+          <dd class="font-semibold text-slate-800"><%= user.name %></dd>
         </div>
         <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
           <dt class="font-medium text-slate-500">Email</dt>
-          <dd class="font-semibold text-slate-900"><%= user.email %></dd>
+          <dd class="font-semibold text-slate-800"><%= user.email %></dd>
         </div>
         <div class="rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-xs text-indigo-500">
           Need to update administrator details? Visit the <a href="/admin/users" class="font-semibold underline decoration-dotted">User Management</a> section.
@@ -398,19 +398,19 @@
     </div>
 
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-slate-900">Runtime Environment</h2>
+      <h2 class="text-lg font-semibold text-slate-800">Runtime Environment</h2>
       <dl class="mt-4 space-y-3 text-sm text-slate-600">
         <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
           <dt class="font-medium text-slate-500">Node.js Version</dt>
-          <dd class="font-semibold text-slate-900"><code><%= environment.node %></code></dd>
+          <dd class="font-semibold text-slate-800"><code><%= environment.node %></code></dd>
         </div>
         <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
           <dt class="font-medium text-slate-500">Platform</dt>
-          <dd class="font-semibold text-slate-900"><%= environment.platform %></dd>
+          <dd class="font-semibold text-slate-800"><%= environment.platform %></dd>
         </div>
         <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
           <dt class="font-medium text-slate-500">Timezone</dt>
-          <dd class="font-semibold text-slate-900"><%= environment.timezone %></dd>
+          <dd class="font-semibold text-slate-800"><%= environment.timezone %></dd>
         </div>
         <div class="rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-xs text-slate-500">
           Environment variables continue to control other application features (mail, storage, integrations, etc.).

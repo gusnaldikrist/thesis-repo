@@ -19,7 +19,7 @@
   <nav class="mt-8 flex items-center justify-between" aria-label="Pagination">
     <a
       href="<%= currentPage > 1 ? makeUrl(currentPage - 1) : '#' %>"
-      class="inline-flex items-center gap-1 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900 <%= currentPage === 1 ? 'pointer-events-none opacity-40' : '' %>"
+      class="inline-flex items-center gap-1 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-800 <%= currentPage === 1 ? 'pointer-events-none opacity-40' : '' %>"
       aria-disabled="<%= currentPage === 1 %>"
     >
       <span aria-hidden="true">&larr;</span>
@@ -40,7 +40,7 @@
     </ul>
     <a
       href="<%= currentPage < lastPage ? makeUrl(currentPage + 1) : '#' %>"
-      class="inline-flex items-center gap-1 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900 <%= currentPage === lastPage ? 'pointer-events-none opacity-40' : '' %>"
+      class="inline-flex items-center gap-1 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-800 <%= currentPage === lastPage ? 'pointer-events-none opacity-40' : '' %>"
       aria-disabled="<%= currentPage === lastPage %>"
     >
       <%= translate('pagination.next', 'Next') %>
