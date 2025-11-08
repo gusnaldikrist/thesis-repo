@@ -142,8 +142,8 @@
     },
     "stats": {
       "totalTheses": "Total Skripsi",
-      "totalDownloads": "Total Unduhan",
-      "faculties": "Fakultas"
+      "faculties": "Total Fakultas",
+      "departments": "Total Departemen"
     },
     "sections": {
       "recentAdditions": "Tambahan Terbaru",
