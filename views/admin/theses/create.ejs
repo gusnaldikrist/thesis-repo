@@ -238,13 +238,14 @@
           <input
             id="keywords"
             name="keywords"
+            type="text"
             value="<%= formData.keywords %>"
             maxlength="500"
             required
             class="w-full rounded-lg border <%= validationErrors.keywords ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none"
-            placeholder="Pisahkan dengan koma"
+            placeholder="Ketik untuk mencari atau tambah keyword..."
           />
-          <p class="mt-1 text-xs text-slate-500">Contoh: machine learning, analisis data, klasifikasi.</p>
+          <p class="mt-1 text-xs text-slate-500">Ketik untuk mencari dari keywords yang sudah ada, atau tekan Enter untuk menambah keyword baru.</p>
           <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywords || '' %></p>
         </div>
         <div>
@@ -252,11 +253,13 @@
           <input
             id="keywordsEn"
             name="keywordsEn"
+            type="text"
             value="<%= formData.keywordsEn %>"
             maxlength="500"
             class="w-full rounded-lg border <%= validationErrors.keywordsEn ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none"
-            placeholder="Comma separated keywords"
+            placeholder="Type to search or add keyword..."
           />
+          <p class="mt-1 text-xs text-slate-500">Type to search existing keywords, or press Enter to add a new one.</p>
           <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywordsEn || '' %></p>
         </div>
         </div>
@@ -460,6 +463,89 @@
           }
         }
       });
+
+      // Initialize Choices.js for keywords with autocomplete
+      const initializeKeywordsInput = async (inputId, lang) => {
+        const element = document.getElementById(inputId);
+        if (!element) return;
+
+        try {
+          // Fetch existing keywords from API
+          const response = await fetch(`/admin/api/keywords?lang=${lang}`);
+          const keywords = await response.json();
+
+          // Get initial value and split into array
+          const initialValue = element.value || '';
+          const initialItems = initialValue
+            .split(',')
+            .map(kw => kw.trim())
+            .filter(kw => kw.length > 0);
+
+          // Create choices array from existing keywords
+          const choices = keywords.map(kw => ({
+            value: kw,
+            label: kw
+          }));
+
+          const hasError = element.classList.contains('border-rose-400');
+
+          // Initialize Choices.js in tags mode
+          const choicesInstance = new Choices(element, {
+            delimiter: ',',
+            editItems: true,
+            removeItemButton: true,
+            duplicateItemsAllowed: false,
+            addItems: true,
+            addItemText: (value) => `Press Enter to add "${value}"`,
+            maxItemCount: -1,
+            searchEnabled: true,
+            searchChoices: true,
+            searchFloor: 1,
+            searchResultLimit: 10,
+            searchPlaceholderValue: lang === 'en' ? 'Type to search or add keyword...' : 'Ketik untuk mencari atau tambah keyword...',
+            noResultsText: lang === 'en' ? 'No keywords found, press Enter to add' : 'Keyword tidak ditemukan, tekan Enter untuk menambah',
+            noChoicesText: lang === 'en' ? 'Start typing to add keywords' : 'Mulai ketik untuk menambah keywords',
+            itemSelectText: '',
+            shouldSort: false,
+            fuseOptions: {
+              includeScore: true,
+              threshold: 0.3,
+              keys: ['label', 'value']
+            },
+            choices: choices
+          });
+
+          // Set initial items if exist
+          if (initialItems.length > 0) {
+            choicesInstance.setValue(initialItems);
+          }
+
+          // Add error class if validation error exists
+          if (hasError) {
+            const choicesContainer = element.closest('.choices');
+            if (choicesContainer) {
+              choicesContainer.classList.add('is-error');
+            }
+          }
+
+          // Before form submit, ensure the hidden input has comma-separated values
+          const form = element.closest('form');
+          if (form) {
+            form.addEventListener('submit', () => {
+              const selectedItems = choicesInstance.getValue(true);
+              if (Array.isArray(selectedItems)) {
+                element.value = selectedItems.join(', ');
+              }
+            });
+          }
+        } catch (error) {
+          console.error(`Failed to initialize keywords autocomplete for ${inputId}:`, error);
+        }
+      };
+
+      // Initialize both keywords inputs
+      initializeKeywordsInput('keywords', 'id');
+      initializeKeywordsInput('keywordsEn', 'en');
     }
   });
 </script>

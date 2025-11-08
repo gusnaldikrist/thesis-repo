@@ -977,6 +977,58 @@ export const destroy = async (req, res, next) => {
   }
 };
 
+/**
+ * Get unique keywords suggestions from existing theses
+ * Returns array of unique keywords for autocomplete
+ */
+export const getKeywordsSuggestions = async (req, res, next) => {
+  try {
+    const { lang } = req.query;
+    const field = lang === 'en' ? 'keywordsEn' : 'keywords';
+
+    // Fetch all non-null keywords from database
+    const theses = await prisma.thesis.findMany({
+      where: {
+        [field]: {
+          not: null
+        }
+      },
+      select: {
+        [field]: true
+      }
+    });
+
+    // Extract and process keywords
+    const keywordsSet = new Set();
+
+    theses.forEach((thesis) => {
+      const keywordsString = thesis[field];
+      if (keywordsString && typeof keywordsString === 'string') {
+        // Split by comma, trim whitespace, lowercase for consistency
+        const keywords = keywordsString
+          .split(',')
+          .map((kw) => kw.trim())
+          .filter((kw) => kw.length > 0);
+
+        keywords.forEach((kw) => {
+          // Store lowercase version for deduplication
+          const normalized = kw.toLowerCase();
+          keywordsSet.add(normalized);
+        });
+      }
+    });
+
+    // Convert Set to Array and sort alphabetically
+    const uniqueKeywords = Array.from(keywordsSet).sort((a, b) =>
+      a.localeCompare(b, lang === 'en' ? 'en' : 'id')
+    );
+
+    return res.json(uniqueKeywords);
+  } catch (error) {
+    return next(error);
+  }
+};
+
 export default {
   index,
   create,
@@ -985,5 +1037,6 @@ export default {
   publish,
   edit,
   update,
-  destroy
+  destroy,
+  getKeywordsSuggestions
 };

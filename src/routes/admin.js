@@ -12,7 +12,8 @@ import {
   update as thesisUpdate,
   destroy as thesisDestroy,
   files as thesisFiles,
-  publish as thesisPublish
+  publish as thesisPublish,
+  getKeywordsSuggestions
 } from '../controllers/adminThesisController.js';
 import {
   index as settingsIndex,
@@ -74,6 +75,7 @@ const router = Router();
 router.use('/admin', requireAdmin, adminContext);
 
 router.get('/admin/dashboard', dashboard);
+router.get('/admin/api/keywords', getKeywordsSuggestions);
 router.get('/admin/theses/create', thesisCreate);
 router.get('/admin/theses/:id/edit', thesisEdit);
 router.post('/admin/theses', thesisStore);
