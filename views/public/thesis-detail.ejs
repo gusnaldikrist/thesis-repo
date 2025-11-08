@@ -496,6 +496,14 @@
             </div>
           </div>
           <% } %>
+          <% if (researchMethodLabel) { %>
+          <div class="metadata-item">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-600"><%= t('thesis.detail.metadata.method', 'Research Method') %></span>
+              <span class="font-semibold text-gray-900"><%= researchMethodLabel %></span>
+            </div>
+          </div>
+          <% } %>
           <% if (thesis.publishedAt) { %>
           <div class="metadata-item">
             <div class="flex justify-between text-sm">

@@ -193,6 +193,7 @@
       "metadata": {
         "department": "Department",
         "year": "Year",
+        "method": "Research Method",
         "published": "Published",
         "views": "Views",
         "downloads": "Downloads"
