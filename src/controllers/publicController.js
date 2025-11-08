@@ -535,18 +535,19 @@ export const index = async (req, res, next) => {
     const methodCounts = mapMethodCounts(methodGroups);
     setCachedValue(caches.methods, methodCounts);
     const methodHighlights = methodCounts.slice(0, 4);
-    const totalViews = safeNumber(statsAggregate?._sum?.viewCount);
-    const totalDownloads = safeNumber(statsAggregate?._sum?.downloadCount);
+
+    // Count total departments from all faculties
+    const totalDepartments = facultiesRaw.reduce((sum, faculty) => {
+      return sum + (faculty.departments ? faculty.departments.length : 0);
+    }, 0);
 
     const stats = {
       totalTheses: totalThesesCount,
       totalThesesLabel: formatNumber(totalThesesCount),
-      totalViews,
-      totalViewsLabel: formatNumber(totalViews),
-      totalDownloads,
-      totalDownloadsLabel: formatNumber(totalDownloads),
       facultyCount: facultiesRaw.length,
-      facultyCountLabel: formatNumber(facultiesRaw.length)
+      facultyCountLabel: formatNumber(facultiesRaw.length),
+      departmentCount: totalDepartments,
+      departmentCountLabel: formatNumber(totalDepartments)
     };
 
     const payload = {
@@ -575,12 +576,10 @@ export const index = async (req, res, next) => {
       const stats = {
         totalTheses: 0,
         totalThesesLabel: '0',
-        totalViews: 0,
-        totalViewsLabel: '0',
-        totalDownloads: 0,
-        totalDownloadsLabel: '0',
         facultyCount: 0,
-        facultyCountLabel: '0'
+        facultyCountLabel: '0',
+        departmentCount: 0,
+        departmentCountLabel: '0'
       };
 
       if (res.locals.publicStats) {
