@@ -239,7 +239,7 @@ const buildCommittee = (thesis) => {
 
   if (thesis.advisor1) {
     result.push({
-      role: 'Main Advisor',
+      role: 'thesis.detail.committee.mainAdvisor',
       roleId: 'advisor1',
       name: thesis.advisor1.name,
       department: thesis.advisor1.department?.name || null
@@ -248,7 +248,7 @@ const buildCommittee = (thesis) => {
 
   if (thesis.advisor2) {
     result.push({
-      role: 'Co-Advisor',
+      role: 'thesis.detail.committee.coAdvisor',
       roleId: 'advisor2',
       name: thesis.advisor2.name,
       department: thesis.advisor2.department?.name || null
@@ -258,7 +258,7 @@ const buildCommittee = (thesis) => {
   ['examiner1', 'examiner2', 'examiner3'].forEach((field, index) => {
     if (thesis[field]) {
       result.push({
-        role: `Examiner ${index + 1}`,
+        role: `thesis.detail.committee.examiner${index + 1}`,
         roleId: field,
         name: thesis[field].name,
         department: thesis[field].department?.name || null

@@ -183,6 +183,13 @@
         "committee": "Academic Committee",
         "thesisDetails": "Thesis Details"
       },
+      "committee": {
+        "mainAdvisor": "Main Advisor",
+        "coAdvisor": "Co-Advisor",
+        "examiner1": "Examiner 1",
+        "examiner2": "Examiner 2",
+        "examiner3": "Examiner 3"
+      },
       "metadata": {
         "department": "Department",
         "year": "Year",

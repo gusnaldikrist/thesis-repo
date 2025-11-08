@@ -183,6 +183,13 @@
         "committee": "Dosen Terkait",
         "thesisDetails": "Detail Skripsi"
       },
+      "committee": {
+        "mainAdvisor": "Dosen Pembimbing Utama",
+        "coAdvisor": "Dosen Pembimbing Pendamping",
+        "examiner1": "Penguji 1",
+        "examiner2": "Penguji 2",
+        "examiner3": "Penguji 3"
+      },
       "metadata": {
         "department": "Departemen",
         "year": "Tahun",
