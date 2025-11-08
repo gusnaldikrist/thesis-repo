@@ -7,14 +7,14 @@
   </style>
   <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
     <div>
-      <h1 class="text-2xl font-semibold text-white">Lecturer Management</h1>
-      <p class="mt-1 text-sm text-slate-300">
+      <h1 class="text-2xl font-semibold text-slate-900">Lecturer Management</h1>
+      <p class="mt-1 text-sm text-slate-600">
         Manage lecturer records, validate RIS-formatted names, and keep contact information up to date.
       </p>
     </div>
     <a
       href="/admin/lecturers/create"
-      class="inline-flex items-center justify-center rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-offset-2 focus:ring-offset-slate-900"
+      class="inline-flex items-center justify-center rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
     >
       + Add New Lecturer
     </a>
@@ -28,9 +28,9 @@
         x-model="query"
         type="search"
         placeholder="Search by name or NIDN..."
-        class="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-white placeholder-slate-400 shadow focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
       />
-      <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-500">
+      <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
           <path
             fill-rule="evenodd"
@@ -41,30 +41,36 @@
       </div>
     </div>
 
-    <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow">
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-800 text-left text-sm text-slate-200">
-          <thead class="bg-slate-800 text-xs uppercase tracking-wide text-slate-400">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-700">
+          <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
             <tr>
               <th scope="col" class="px-6 py-3">NIDN</th>
               <th scope="col" class="px-6 py-3">Name</th>
-              <th scope="col" class="px-6 py-3">Email</th>
-              <th scope="col" class="px-6 py-3">Department</th>
+              <th scope="col" class="hidden px-6 py-3 sm:table-cell">Email</th>
+              <th scope="col" class="hidden px-6 py-3 md:table-cell">Department</th>
               <th scope="col" class="px-6 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-800 bg-slate-900" x-cloak>
+          <tbody class="divide-y divide-slate-200 bg-white" x-cloak>
             <% if (!hasLecturers) { %>
               <tr>
-                <td colspan="5" class="px-6 py-8 text-center text-sm text-slate-400">
-                  No lecturers found yet. Add lecturers to start building your supervision roster.
+                <td colspan="5" class="px-6 py-12 text-center">
+                  <div class="mx-auto flex max-w-sm flex-col items-center justify-center space-y-3">
+                    <svg class="h-12 w-12 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <p class="text-sm font-medium text-slate-500">No lecturers found</p>
+                    <p class="text-xs text-slate-400">Add lecturers to start building your supervision roster.</p>
+                  </div>
                 </td>
               </tr>
             <% } else { %>
               <% lecturers.forEach((lecturer) => { %>
                 <% const departmentName = lecturer.department ? lecturer.department.name : ''; %>
                 <tr
-                  class="transition hover:bg-slate-800/70"
+                  class="transition hover:bg-slate-50"
                   x-show="query.trim() === '' || <%= JSON.stringify([
                     lecturer.nidn || '',
                     lecturer.name || '',
@@ -72,17 +78,18 @@
                     departmentName
                   ]) %>.some(value => value && value.toLowerCase().includes(query.toLowerCase()))"
                 >
-                  <td class="whitespace-nowrap px-6 py-4 font-mono text-xs text-slate-400"><%= lecturer.nidn || '—' %></td>
-                  <td class="whitespace-nowrap px-6 py-4">
-                    <div class="font-medium text-white"><%= lecturer.name %></div>
+                  <td class="whitespace-nowrap px-6 py-4 font-mono text-xs text-slate-500"><%= lecturer.nidn || '—' %></td>
+                  <td class="px-6 py-4">
+                    <div class="font-medium text-slate-900"><%= lecturer.name %></div>
+                    <div class="mt-1 text-xs text-slate-500 sm:hidden"><%= lecturer.email || '—' %></div>
                   </td>
-                  <td class="whitespace-nowrap px-6 py-4"><%= lecturer.email || '—' %></td>
-                  <td class="whitespace-nowrap px-6 py-4"><%= departmentName || 'Unassigned' %></td>
+                  <td class="hidden whitespace-nowrap px-6 py-4 text-slate-600 sm:table-cell"><%= lecturer.email || '—' %></td>
+                  <td class="hidden whitespace-nowrap px-6 py-4 text-slate-600 md:table-cell"><%= departmentName || 'Unassigned' %></td>
                   <td class="whitespace-nowrap px-6 py-4 text-right">
                     <div class="flex items-center justify-end gap-3 text-sm">
                       <a
                         href="/admin/lecturers/<%= lecturer.id %>/edit"
-                        class="inline-flex items-center justify-center rounded-md border border-slate-700 px-3 py-1.5 font-medium text-slate-200 transition hover:border-indigo-400 hover:text-white"
+                        class="inline-flex items-center justify-center rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-700 transition hover:border-sky-500 hover:text-sky-600"
                       >
                         Edit
                       </a>
@@ -96,7 +103,7 @@
                         <input type="hidden" name="_method" value="DELETE" />
                         <button
                           type="button"
-                          class="inline-flex items-center justify-center rounded-md border border-transparent bg-rose-600 px-3 py-1.5 font-medium text-white transition hover:bg-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 focus:ring-offset-slate-900"
+                          class="inline-flex items-center justify-center rounded-md border border-transparent bg-rose-600 px-3 py-1.5 font-medium text-white transition hover:bg-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
                           @click.prevent="open = true"
                         >
                           Delete
@@ -105,23 +112,23 @@
                           x-cloak
                           x-show="open"
                           @click.away="open = false"
-                          class="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-slate-700 bg-slate-900 p-4 text-left shadow-xl"
+                          class="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-4 text-left shadow-xl"
                         >
-                          <p class="text-sm font-semibold text-white">Are you sure? This cannot be undone.</p>
-                          <p class="mt-1 text-xs text-slate-400">
+                          <p class="text-sm font-semibold text-slate-900">Are you sure? This cannot be undone.</p>
+                          <p class="mt-1 text-xs text-slate-600">
                             Deleting this lecturer will permanently remove them from the system.
                           </p>
                           <div class="mt-4 flex items-center justify-end gap-2">
                             <button
                               type="button"
-                              class="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+                              class="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:text-slate-900"
                               @click="open = false"
                             >
                               Cancel
                             </button>
                             <button
                               type="submit"
-                              class="inline-flex items-center justify-center rounded-md bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 focus:ring-offset-slate-900"
+                              class="inline-flex items-center justify-center rounded-md bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
                               :class="{ 'cursor-not-allowed opacity-70': loading }"
                               :disabled="loading"
                               @click="loading = true"
