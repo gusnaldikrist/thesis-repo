@@ -339,7 +339,7 @@ const buildCitation = (thesis, canonicalUrl) => {
   if (authors.length === 1) {
     authorsString = authors[0];
   } else if (authors.length === 2) {
-    authorsString = `${authors[0]} & ${authors[1]}`;
+    authorsString = `${authors[0]}, & ${authors[1]}`;
   } else if (authors.length > 2) {
     const lastAuthor = authors[authors.length - 1];
     const otherAuthors = authors.slice(0, -1).join(', ');
@@ -348,7 +348,7 @@ const buildCitation = (thesis, canonicalUrl) => {
 
   const universityName = process.env.UNIVERSITY_NAME || 'Universitas Garut';
 
-  return `${authorsString}. (${year}). <em>${title}</em> [Skripsi Sarjana, ${universityName}]. ${canonicalUrl}`;
+  return `${authorsString} (${year}). <em>${title}</em> [Skripsi Sarjana, ${universityName}]. ${canonicalUrl}`;
 };
 
 const buildMeta = (thesis, canonicalUrl) => {
