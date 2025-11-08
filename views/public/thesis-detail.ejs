@@ -460,18 +460,25 @@
         <div class="space-y-3">
           <% if (committee.length > 0) { %>
           <% committee.forEach(member => { %>
-          <div class="committee-card bg-white border border-emerald-200 rounded-lg p-3">
-            <div class="flex flex-col gap-2">
-              <div class="flex-1">
-                <p class="font-semibold text-gray-900 text-sm"><%= member.name %></p>
-                <% if (member.department) { %>
-                <p class="text-xs text-gray-600 mt-0.5 break-words"><%= member.department %></p>
-                <% } %>
+          <div class="committee-card bg-white border border-emerald-200 rounded-lg p-3 transition-all hover:border-emerald-400">
+            <a href="/search?q=<%= encodeURIComponent(member.name) %>" class="block">
+              <div class="flex flex-col gap-2">
+                <div class="flex-1">
+                  <p class="font-semibold text-gray-900 text-sm hover:text-emerald-700 transition-colors">
+                    <%= member.name %>
+                    <svg class="inline h-3 w-3 ml-1 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                  </p>
+                  <% if (member.department) { %>
+                  <p class="text-xs text-gray-600 mt-0.5 break-words"><%= member.department %></p>
+                  <% } %>
+                </div>
+                <span class="inline-flex items-center self-start px-2.5 py-1 bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs rounded-full font-semibold">
+                  <%= typeof t === 'function' ? t(member.role, member.role) : member.role %>
+                </span>
               </div>
-              <span class="inline-flex items-center self-start px-2.5 py-1 bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs rounded-full font-semibold">
-                <%= typeof t === 'function' ? t(member.role, member.role) : member.role %>
-              </span>
-            </div>
+            </a>
           </div>
           <% }) %>
           <% } else { %>
