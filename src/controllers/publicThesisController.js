@@ -269,13 +269,62 @@ const buildCommittee = (thesis) => {
   return result;
 };
 
+const formatAuthorNameForCitation = (fullName) => {
+  if (!fullName) return '';
+  const trimmed = fullName.trim();
+
+  // If already in "Last, First" format, convert to "Last, F."
+  if (trimmed.includes(',')) {
+    const parts = trimmed.split(',').map(p => p.trim());
+    const lastName = parts[0];
+    const firstName = parts[1] || '';
+    const initial = firstName ? firstName.charAt(0).toUpperCase() + '.' : '';
+    return initial ? `${lastName}, ${initial}` : lastName;
+  }
+
+  // Split by spaces
+  const parts = trimmed.split(/\s+/);
+  if (parts.length === 1) return trimmed;
+
+  // Last word is last name, rest are first/middle names
+  const lastName = parts[parts.length - 1];
+  const initials = parts.slice(0, -1).map(n => n.charAt(0).toUpperCase() + '.').join(' ');
+
+  return `${lastName}, ${initials}`;
+};
+
 const buildCitation = (thesis, canonicalUrl) => {
-  const author = thesis.authorName || 'Unknown Author';
   const year = formatYear(thesis.graduationYear) || new Date().getFullYear();
   const title = thesis.title || 'Untitled Thesis';
-  const faculty = thesis.department?.faculty?.name || 'University';
 
-  return `${author}. (${year}). ${title}. [Undergraduate thesis, ${faculty}]. ${canonicalUrl}`;
+  // Format authors: student + advisors
+  const authors = [];
+  if (thesis.authorName) {
+    authors.push(formatAuthorNameForCitation(thesis.authorName));
+  }
+  if (thesis.advisor1?.name) {
+    authors.push(formatAuthorNameForCitation(thesis.advisor1.name));
+  }
+  if (thesis.advisor2?.name) {
+    authors.push(formatAuthorNameForCitation(thesis.advisor2.name));
+  }
+
+  // Join authors with comma and ampersand for last author
+  let authorsString = '';
+  if (authors.length === 1) {
+    authorsString = authors[0];
+  } else if (authors.length === 2) {
+    authorsString = `${authors[0]}, & ${authors[1]}`;
+  } else if (authors.length > 2) {
+    const lastAuthor = authors[authors.length - 1];
+    const otherAuthors = authors.slice(0, -1).join(', ');
+    authorsString = `${otherAuthors}, & ${lastAuthor}`;
+  }
+
+  const universityName = process.env.UNIVERSITY_NAME || 'Universitas Garut';
+  const repositoryName = process.env.REPOSITORY_NAME || `Repositori Institusi ${universityName}`;
+
+  return `${authorsString}. (${year}). ${title} [Skripsi Sarjana, ${universityName}]. ${repositoryName}. ${canonicalUrl}`;
 };
 
 const buildMeta = (thesis, canonicalUrl) => {

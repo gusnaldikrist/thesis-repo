@@ -175,61 +175,30 @@ export const generateRIS = async (thesisId, options = {}) => {
 
     const advisor1Name = ensureRisFormat(thesis.advisor1?.name || '', 'advisor1');
     if (advisor1Name) {
-      risLines.push(`A2  - ${advisor1Name}`);
+      risLines.push(`AU  - ${advisor1Name}`);
     }
 
     const advisor2Name = thesis.advisor2?.name ? ensureRisFormat(thesis.advisor2.name, 'advisor2') : null;
     if (advisor2Name) {
-      risLines.push(`A2  - ${advisor2Name}`);
+      risLines.push(`AU  - ${advisor2Name}`);
     }
-
-    ['examiner1', 'examiner2', 'examiner3'].forEach((field) => {
-      const examiner = thesis[field];
-      if (examiner?.name) {
-        const formatted = ensureRisFormat(examiner.name, field);
-        if (formatted) {
-          risLines.push(`A3  - ${formatted}`);
-        }
-      }
-    });
 
     risLines.push(`TI  - ${sanitize(thesis.title)}`);
-
-    const titleEn = sanitize(thesis.titleEn);
-    if (titleEn) {
-      risLines.push(`T2  - ${titleEn}`);
-    }
-
-    const abstractId = sanitize(thesis.abstractId);
-    if (abstractId) {
-      risLines.push(`AB  - ${abstractId}`);
-    }
-
-    keywords.forEach((keyword) => {
-      risLines.push(`KW  - ${keyword}`);
-    });
-
-    if (thesis.researchMethod) {
-      const methodLabel = sanitize(RESEARCH_METHOD_LABELS[thesis.researchMethod] || thesis.researchMethod);
-      if (methodLabel) {
-        risLines.push(`KW  - Method: ${methodLabel}`);
-      }
-    }
-
-    if (publisherParts) {
-      risLines.push(`PB  - ${publisherParts}`);
-    }
-
     risLines.push(`PY  - ${thesis.graduationYear}`);
+    risLines.push(`Y1  - ${thesis.graduationYear}///`);
+    risLines.push(`M3  - Undergraduate thesis`);
 
-    const defenseDate = formatDateForRis(thesis.defenseDate);
-    if (defenseDate) {
-      risLines.push(`DA  - ${defenseDate}`);
-    }
+    const universityNameValue = universityName || process.env.UNIVERSITY_NAME || 'University Thesis Repository';
+    risLines.push(`PB  - ${universityNameValue}`);
+
+    const repositoryName = process.env.REPOSITORY_NAME || `Repositori Institusi ${universityNameValue}`;
+    risLines.push(`DB  - ${repositoryName}`);
 
     if (publicUrl) {
       risLines.push(`UR  - ${publicUrl}`);
     }
+
+    risLines.push(`LA  - id`);
 
     risLines.push('ER  - ');
 
