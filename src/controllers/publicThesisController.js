@@ -273,13 +273,17 @@ const formatAuthorNameForCitation = (fullName) => {
   if (!fullName) return '';
   const trimmed = fullName.trim();
 
-  // If already in "Last, First" format, convert to "Last, F."
+  // If already in "Last, First" format, convert to "Last, F. M."
   if (trimmed.includes(',')) {
     const parts = trimmed.split(',').map(p => p.trim());
     const lastName = parts[0];
     const firstName = parts[1] || '';
-    const initial = firstName ? firstName.charAt(0).toUpperCase() + '.' : '';
-    return initial ? `${lastName}, ${initial}` : lastName;
+
+    // Split first name by spaces and get initials
+    const firstNameParts = firstName.split(/\s+/).filter(Boolean);
+    const initials = firstNameParts.map(n => n.charAt(0).toUpperCase() + '.').join(' ');
+
+    return initials ? `${lastName}, ${initials}` : lastName;
   }
 
   // Split by spaces
