@@ -409,50 +409,47 @@
             noChoicesText: 'No lecturers available',
             shouldSort: false,
             removeItemButton: false,
-            // Custom search filter: match only at word boundaries
-            searchFilter: function(value, searchTerm) {
-              if (!searchTerm) return 1;
+            fuseOptions: {
+              includeScore: true,
+              threshold: 0.3,
+              distance: 1000,
+              keys: ['label', 'value']
+            }
+          });
 
-              const search = searchTerm.toLowerCase().trim();
-              const text = value.toLowerCase();
+          // Custom word-boundary search filter
+          element.addEventListener('search', function(event) {
+            const searchTerm = event.detail.value;
+            if (!searchTerm || searchTerm.trim() === '') return;
 
-              // Split text into words (by space, comma, parenthesis, etc.)
+            const search = searchTerm.toLowerCase().trim();
+
+            // Get all choices from the store
+            const allChoices = choicesInstance._store.choices;
+
+            // Filter choices based on word boundaries
+            allChoices.forEach(function(choice) {
+              // Skip the empty/placeholder option
+              if (!choice.value || choice.value === '') {
+                choice.active = true;
+                return;
+              }
+
+              const text = choice.label.toLowerCase();
               const words = text.split(/[\s,()]+/);
 
               // Check if any word starts with the search term
-              const hasMatch = words.some(word => word.startsWith(search));
+              const hasMatch = words.some(function(word) {
+                return word.startsWith(search);
+              });
 
-              return hasMatch ? 1 : -1;
-            },
-            classNames: {
-              containerOuter: 'choices',
-              containerInner: 'choices__inner',
-              input: 'choices__input',
-              inputCloned: 'choices__input--cloned',
-              list: 'choices__list',
-              listItems: 'choices__list--multiple',
-              listSingle: 'choices__list--single',
-              listDropdown: 'choices__list--dropdown',
-              item: 'choices__item',
-              itemSelectable: 'choices__item--selectable',
-              itemDisabled: 'choices__item--disabled',
-              itemChoice: 'choices__item--choice',
-              placeholder: 'choices__placeholder',
-              group: 'choices__group',
-              groupHeading: 'choices__heading',
-              button: 'choices__button',
-              activeState: 'is-active',
-              focusState: 'is-focused',
-              openState: 'is-open',
-              disabledState: 'is-disabled',
-              highlightedState: 'is-highlighted',
-              selectedState: 'is-selected',
-              flippedState: 'is-flipped',
-              loadingState: 'is-loading',
-              noResults: 'has-no-results',
-              noChoices: 'has-no-choices'
-            }
-          });
+              // Mark as active or inactive based on match
+              choice.active = hasMatch;
+            });
+
+            // Force re-render of the dropdown
+            choicesInstance._renderChoices();
+          }, true);
 
           // Add error class if validation error exists
           if (hasError) {
