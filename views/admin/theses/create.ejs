@@ -409,6 +409,21 @@
             noChoicesText: 'No lecturers available',
             shouldSort: false,
             removeItemButton: false,
+            // Custom search filter: match only at word boundaries
+            searchFilter: function(value, searchTerm) {
+              if (!searchTerm) return 1;
+
+              const search = searchTerm.toLowerCase().trim();
+              const text = value.toLowerCase();
+
+              // Split text into words (by space, comma, parenthesis, etc.)
+              const words = text.split(/[\s,()]+/);
+
+              // Check if any word starts with the search term
+              const hasMatch = words.some(word => word.startsWith(search));
+
+              return hasMatch ? 1 : -1;
+            },
             classNames: {
               containerOuter: 'choices',
               containerInner: 'choices__inner',
