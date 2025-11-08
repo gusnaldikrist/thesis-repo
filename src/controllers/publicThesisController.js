@@ -322,9 +322,8 @@ const buildCitation = (thesis, canonicalUrl) => {
   }
 
   const universityName = process.env.UNIVERSITY_NAME || 'Universitas Garut';
-  const repositoryName = process.env.REPOSITORY_NAME || `Repositori Institusi ${universityName}`;
 
-  return `${authorsString}. (${year}). ${title} [Skripsi Sarjana, ${universityName}]. ${repositoryName}. ${canonicalUrl}`;
+  return `${authorsString}. (${year}). ${title} [Skripsi Sarjana, ${universityName}]. ${canonicalUrl}`;
 };
 
 const buildMeta = (thesis, canonicalUrl) => {
