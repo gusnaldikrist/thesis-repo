@@ -612,6 +612,7 @@ export const show = async (req, res, next) => {
                 id: true,
                 thesisId: true,
                 fileType: true,
+                label: true,
                 filename: true,
                 originalFilename: true,
                 filePath: true,
