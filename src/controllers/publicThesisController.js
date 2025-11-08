@@ -551,6 +551,7 @@ export const show = async (req, res, next) => {
             abstractEn: true,
             keywords: true,
             keywordsEn: true,
+            researchMethod: true,
             viewCount: true,
             downloadCount: true,
             department: {
