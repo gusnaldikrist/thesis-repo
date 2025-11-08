@@ -243,9 +243,11 @@
             maxlength="500"
             required
             class="w-full rounded-lg border <%= validationErrors.keywords ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none"
-            placeholder="Ketik untuk mencari atau tambah keyword..."
+            placeholder="Ketik minimal 3 huruf untuk melihat saran..."
           />
-          <p class="mt-1 text-xs text-slate-500">Ketik untuk mencari dari keywords yang sudah ada, atau tekan Enter untuk menambah keyword baru.</p>
+          <p class="mt-1 text-xs text-slate-500">
+            <strong>Ketik minimal 3 huruf</strong> untuk melihat saran keywords yang sudah ada (cegah duplikasi istilah seperti "public relation" vs "public relations"). Klik untuk pilih atau tekan Enter untuk tambah keyword baru.
+          </p>
           <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywords || '' %></p>
         </div>
         <div>
@@ -257,9 +259,11 @@
             value="<%= formData.keywordsEn %>"
             maxlength="500"
             class="w-full rounded-lg border <%= validationErrors.keywordsEn ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none"
-            placeholder="Type to search or add keyword..."
+            placeholder="Type at least 3 characters to see suggestions..."
           />
-          <p class="mt-1 text-xs text-slate-500">Type to search existing keywords, or press Enter to add a new one.</p>
+          <p class="mt-1 text-xs text-slate-500">
+            <strong>Type at least 3 characters</strong> to see existing keyword suggestions (prevent term variations like "public relation" vs "public relations"). Click to select or press Enter to add new keyword.
+          </p>
           <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywordsEn || '' %></p>
         </div>
         </div>
@@ -496,15 +500,15 @@
             removeItemButton: true,
             duplicateItemsAllowed: false,
             addItems: true,
-            addItemText: (value) => `Press Enter to add "${value}"`,
+            addItemText: (value) => lang === 'en' ? `Press Enter to add "${value}"` : `Tekan Enter untuk tambah "${value}"`,
             maxItemCount: -1,
             searchEnabled: true,
             searchChoices: true,
-            searchFloor: 1,
+            searchFloor: 3,
             searchResultLimit: 10,
-            searchPlaceholderValue: lang === 'en' ? 'Type to search or add keyword...' : 'Ketik untuk mencari atau tambah keyword...',
+            searchPlaceholderValue: lang === 'en' ? 'Type at least 3 characters...' : 'Ketik minimal 3 huruf...',
             noResultsText: lang === 'en' ? 'No keywords found, press Enter to add' : 'Keyword tidak ditemukan, tekan Enter untuk menambah',
-            noChoicesText: lang === 'en' ? 'Start typing to add keywords' : 'Mulai ketik untuk menambah keywords',
+            noChoicesText: lang === 'en' ? 'Type at least 3 characters to see suggestions' : 'Ketik minimal 3 huruf untuk melihat saran',
             itemSelectText: '',
             shouldSort: false,
             fuseOptions: {
