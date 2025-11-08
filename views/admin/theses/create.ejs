@@ -383,3 +383,71 @@
     </div>
   </form>
 </section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Initialize Choices.js for all lecturer select elements
+    if (typeof Choices !== 'undefined') {
+      const lecturerSelects = [
+        'advisor1Id',
+        'advisor2Id',
+        'examiner1Id',
+        'examiner2Id',
+        'examiner3Id'
+      ];
+
+      lecturerSelects.forEach((selectId) => {
+        const element = document.getElementById(selectId);
+        if (element) {
+          const hasError = element.classList.contains('border-rose-400');
+
+          const choicesInstance = new Choices(element, {
+            searchEnabled: true,
+            searchPlaceholderValue: 'Search lecturer...',
+            itemSelectText: 'Click to select',
+            noResultsText: 'No lecturers found',
+            noChoicesText: 'No lecturers available',
+            shouldSort: false,
+            removeItemButton: false,
+            classNames: {
+              containerOuter: 'choices',
+              containerInner: 'choices__inner',
+              input: 'choices__input',
+              inputCloned: 'choices__input--cloned',
+              list: 'choices__list',
+              listItems: 'choices__list--multiple',
+              listSingle: 'choices__list--single',
+              listDropdown: 'choices__list--dropdown',
+              item: 'choices__item',
+              itemSelectable: 'choices__item--selectable',
+              itemDisabled: 'choices__item--disabled',
+              itemChoice: 'choices__item--choice',
+              placeholder: 'choices__placeholder',
+              group: 'choices__group',
+              groupHeading: 'choices__heading',
+              button: 'choices__button',
+              activeState: 'is-active',
+              focusState: 'is-focused',
+              openState: 'is-open',
+              disabledState: 'is-disabled',
+              highlightedState: 'is-highlighted',
+              selectedState: 'is-selected',
+              flippedState: 'is-flipped',
+              loadingState: 'is-loading',
+              noResults: 'has-no-results',
+              noChoices: 'has-no-choices'
+            }
+          });
+
+          // Add error class if validation error exists
+          if (hasError) {
+            const choicesContainer = element.closest('.choices');
+            if (choicesContainer) {
+              choicesContainer.classList.add('is-error');
+            }
+          }
+        }
+      });
+    }
+  });
+</script>
