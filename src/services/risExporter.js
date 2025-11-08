@@ -153,20 +153,6 @@ export const generateRIS = async (thesisId, options = {}) => {
     const baseUrl = options.baseUrl || '';
     const slug = createSlug(thesis.title) || thesis.id;
     const publicUrl = explicitPublicUrl || (baseUrl ? `${baseUrl}/thesis/${thesis.id}/${slug}` : null);
-    const publisherParts = [
-      thesis.department?.name,
-      thesis.department?.faculty?.name,
-      universityName || process.env.UNIVERSITY_NAME || 'University Thesis Repository'
-    ]
-      .filter(Boolean)
-      .join(', ');
-
-    const keywords = Array.from(
-      new Set([
-        ...parseKeywords(thesis.keywords),
-        ...parseKeywords(thesis.keywordsEn)
-      ])
-    );
 
     const risLines = [
       'TY  - THES',
