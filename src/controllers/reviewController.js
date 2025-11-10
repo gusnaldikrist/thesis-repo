@@ -229,7 +229,7 @@ const parseEmbargoPayload = (payload = {}) => {
     const parsed = new Date(rawDate);
 
     if (Number.isNaN(parsed.getTime())) {
-      const error = new Error('Invalid embargo date.');
+      const error = new Error('Invalid embargo date format.');
       error.statusCode = 400;
       throw error;
     }
@@ -237,6 +237,15 @@ const parseEmbargoPayload = (payload = {}) => {
     const now = new Date();
     if (parsed <= now) {
       const error = new Error('Embargo date must be in the future.');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    // HIGH PRIORITY FIX #4: Add maximum embargo duration validation (10 years)
+    const maxDate = new Date();
+    maxDate.setFullYear(maxDate.getFullYear() + 10);
+    if (parsed > maxDate) {
+      const error = new Error('Embargo period cannot exceed 10 years.');
       error.statusCode = 400;
       throw error;
     }

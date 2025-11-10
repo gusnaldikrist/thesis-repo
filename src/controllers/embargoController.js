@@ -1,11 +1,41 @@
+import { z } from 'zod';
 import { getEmbargoedFiles, releaseEmbargoForFile } from '../services/embargoService.js';
 import { getEmbargoScheduleInfo, triggerEmbargoRelease } from '../jobs/embargoJob.js';
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
+import prisma from '../config/database.js';
 
 const BREADCRUMBS = [
   { label: 'Dashboard', href: '/admin/dashboard' },
   { label: 'Embargo Management', href: '/admin/embargo/report' }
 ];
+
+// Input validation schemas
+const fileIdSchema = z.coerce.number().int().positive().max(2147483647);
+
+// Audit logging helper
+const logEmbargoAction = async (action, userId, metadata = {}) => {
+  try {
+    if (!prisma?.auditLog?.create) {
+      console.log('[AUDIT]', action, { userId, ...metadata });
+      return;
+    }
+
+    await prisma.auditLog.create({
+      data: {
+        action,
+        userId: userId || null,
+        resourceType: 'EMBARGO',
+        metadata: {
+          timestamp: new Date().toISOString(),
+          ...metadata
+        }
+      }
+    });
+  } catch (error) {
+    // Log to console if audit table doesn't exist
+    console.error('[AUDIT ERROR]', action, error.message);
+  }
+};
 
 const setFlash = (req, type, message) => {
   if (!req?.session || !type || !message) {
@@ -139,6 +169,13 @@ export const releaseExpired = async (req, res, next) => {
     const result = await triggerEmbargoRelease();
     const releasedCount = result?.releasedCount ?? 0;
 
+    // Audit log
+    await logEmbargoAction('EMBARGO_BULK_RELEASE', req.user?.id, {
+      releasedCount,
+      adminEmail: req.user?.email,
+      adminRole: req.user?.role
+    });
+
     if (releasedCount > 0) {
       setFlash(req, 'success', `Released ${releasedCount} embargoed file${releasedCount === 1 ? '' : 's'}.`);
     } else {
@@ -147,7 +184,9 @@ export const releaseExpired = async (req, res, next) => {
 
     return res.redirect('/admin/embargo/report');
   } catch (error) {
-    setFlash(req, 'error', 'Failed to release embargoed files. Please try again later.');
+    // Generic error message for security
+    setFlash(req, 'error', 'An error occurred during the operation.');
+    console.error('[EMBARGO] Bulk release failed:', error);
     return next(error);
   }
 };
@@ -155,18 +194,37 @@ export const releaseExpired = async (req, res, next) => {
 export const releaseSingle = async (req, res, next) => {
   const { fileId } = req.params;
 
+  // CRITICAL FIX #2: Input validation
+  const validation = fileIdSchema.safeParse(fileId);
+  if (!validation.success) {
+    setFlash(req, 'error', 'Invalid file identifier.');
+    return res.redirect('/admin/embargo/report');
+  }
+
+  const validatedId = validation.data;
+
   try {
-    const result = await releaseEmbargoForFile(fileId);
+    const result = await releaseEmbargoForFile(validatedId);
 
     if (result?.released) {
+      // Audit log
+      await logEmbargoAction('EMBARGO_MANUAL_RELEASE', req.user?.id, {
+        fileId: validatedId,
+        adminEmail: req.user?.email,
+        adminRole: req.user?.role
+      });
+
       setFlash(req, 'success', 'Embargo released for the selected file.');
     } else {
-      setFlash(req, 'warning', 'The selected file is not currently embargoed or could not be released.');
+      // Generic message to avoid information disclosure
+      setFlash(req, 'error', 'The operation could not be completed.');
     }
 
     return res.redirect('/admin/embargo/report');
   } catch (error) {
-    setFlash(req, 'error', 'Failed to release the selected file.');
+    // Generic error message for security
+    setFlash(req, 'error', 'An error occurred during the operation.');
+    console.error('[EMBARGO] Single release failed:', error);
     return next(error);
   }
 };

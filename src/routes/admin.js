@@ -3,6 +3,7 @@ import fs from 'fs';
 import { Router } from '../utils/http.js';
 import { requireAdmin } from '../middleware/role.js';
 import adminContext from '../middleware/adminContext.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
 import { dashboard } from '../controllers/adminController.js';
 import {
   index as thesisIndex,
@@ -72,6 +73,16 @@ import {
 
 const router = Router();
 
+// MEDIUM PRIORITY FIX #6: Rate limiting for embargo bulk operations
+const embargoReleaseLimit = createRateLimiter({
+  windowMs: 5 * 60 * 1000, // 5 minutes
+  limit: 3, // Max 3 requests per 5 minutes
+  max: 3,
+  message: 'Too many embargo release requests. Please wait before trying again.',
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
 router.use('/admin', requireAdmin, adminContext);
 
 router.get('/admin/dashboard', dashboard);
@@ -140,7 +151,7 @@ router.get('/admin/review/:thesisId/download/:fileId', reviewDownload);
 router.get('/admin/statistics', statisticsIndex);
 router.get('/admin/statistics/export', statisticsExport);
 router.get('/admin/embargo/report', embargoReport);
-router.post('/admin/embargo/release-expired', embargoReleaseExpired);
+router.post('/admin/embargo/release-expired', embargoReleaseLimit, embargoReleaseExpired);
 router.post('/admin/embargo/files/:fileId/release', embargoReleaseSingle);
 
 export default router;
