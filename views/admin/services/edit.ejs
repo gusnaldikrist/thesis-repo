@@ -17,7 +17,7 @@
   </div>
 
   <form method="POST" action="/admin/services/<%= service.id %>" class="space-y-6">
-    <%- include('../partials/csrf') %>
+    <%- include('../../partials/csrf') %>
     <input type="hidden" name="_method" value="PUT" />
 
     <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
