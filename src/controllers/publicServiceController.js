@@ -4,6 +4,8 @@ import prisma from '../config/database.js';
  * List all active services (public)
  */
 export const index = async (req, res) => {
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+
   try {
     const services = await prisma.service.findMany({
       where: { isActive: true },
@@ -20,10 +22,14 @@ export const index = async (req, res) => {
       }
     });
 
-    return res.render('public/services/index', {
-      title: 'Our Services',
-      services
-    });
+    return layoutRenderer(
+      'public/services/index',
+      {
+        title: 'Our Services',
+        services
+      },
+      'layouts/main'
+    );
   } catch (error) {
     console.error('Failed to load services:', error);
     return res.status(500).render('errors/500', {
@@ -37,6 +43,8 @@ export const index = async (req, res) => {
  * Show service detail by slug
  */
 export const show = async (req, res, next) => {
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+
   try {
     const { slug } = req.params;
 
@@ -51,10 +59,14 @@ export const show = async (req, res, next) => {
       });
     }
 
-    return res.render('public/services/show', {
-      title: service.title,
-      service
-    });
+    return layoutRenderer(
+      'public/services/show',
+      {
+        title: service.title,
+        service
+      },
+      'layouts/main'
+    );
   } catch (error) {
     console.error('Failed to load service:', error);
     return next(error);
