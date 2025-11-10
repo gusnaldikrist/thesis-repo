@@ -314,16 +314,6 @@
         </div>
       </main>
       <footer id="footer">
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Lato:wght@400;700&display=swap');
-          .footer-serif {
-            font-family: 'Merriweather', serif;
-          }
-          .footer-sans {
-            font-family: 'Lato', sans-serif;
-          }
-        </style>
-
         <div class="footer-body border-t border-zinc-200 bg-white py-12">
           <div class="container mx-auto w-full max-w-6xl px-4">
             <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
@@ -331,8 +321,8 @@
 
               <!-- Brand & Address Column -->
               <div class="space-y-4">
-                <h3 class="footer-serif text-xl font-bold text-zinc-900"><%= siteName %></h3>
-                <address class="footer-sans not-italic text-sm leading-relaxed text-zinc-600">
+                <h3 class="text-xl font-bold text-zinc-900"><%= siteName %></h3>
+                <address class="not-italic text-sm leading-relaxed text-zinc-600">
                   <% if (footerContact && footerContact.address) { %>
                     <span class="whitespace-pre-line"><%= footerContact.address %></span><br>
                   <% } else { %>
@@ -347,42 +337,12 @@
                 </address>
               </div>
 
-              <!-- Services Menu Column -->
+              <!-- Services Column -->
               <div>
                 <div class="mb-4">
-                  <h3 class="footer-serif text-base font-bold uppercase tracking-wide text-zinc-900"><%= typeof t === 'function' ? t('app.footer.services', 'LAYANAN') : 'LAYANAN' %></h3>
+                  <h3 class="text-base font-bold uppercase tracking-wide text-zinc-900"><%= typeof t === 'function' ? t('app.footer.services', 'LAYANAN') : 'LAYANAN' %></h3>
                 </div>
-                <ul class="footer-sans space-y-2.5 text-sm text-zinc-700">
-                  <li><a href="/about" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('app.footer.about', 'About Repository') : 'About Repository' %></a></li>
-                  <li><a href="/contact" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('app.footer.contact', 'Contact') : 'Contact' %></a></li>
-                  <li><a href="/services" class="transition hover:text-zinc-900 hover:underline">Services</a></li>
-                  <% if (footerContact && footerContact.hours) { %>
-                    <li class="text-zinc-600"><%= typeof t === 'function' ? t('app.footer.hours', 'Jam Pelayanan') : 'Jam Pelayanan' %>:<br><span class="whitespace-pre-line text-xs"><%= footerContact.hours %></span></li>
-                  <% } %>
-                </ul>
-              </div>
-
-              <!-- Browse Column -->
-              <div>
-                <div class="mb-4">
-                  <h3 class="footer-serif text-base font-bold uppercase tracking-wide text-zinc-900"><%= typeof t === 'function' ? t('app.footer.browse', 'BROWSE') : 'BROWSE' %></h3>
-                </div>
-                <ul class="footer-sans space-y-2.5 text-sm text-zinc-700">
-                  <li><a href="/browse/faculties" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_faculty', 'By Faculty') : 'By Faculty' %></a></li>
-                  <li><a href="/browse/years" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_year', 'By Year') : 'By Year' %></a></li>
-                  <li><a href="/browse/methods" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_method', 'By Method') : 'By Method' %></a></li>
-                  <li><a href="/search" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></a></li>
-                  <li><a href="/browse/recent" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_recent', 'Recent Theses') : 'Recent Theses' %></a></li>
-                  <li><a href="/browse/popular" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_popular', 'Popular Theses') : 'Popular Theses' %></a></li>
-                </ul>
-              </div>
-
-              <!-- Quick Access Column -->
-              <div>
-                <div class="mb-4">
-                  <h3 class="footer-serif text-base font-bold uppercase tracking-wide text-zinc-900">QUICK ACCESS</h3>
-                </div>
-                <ul class="footer-sans space-y-2.5 text-sm text-zinc-700">
+                <ul class="space-y-2.5 text-sm text-zinc-700">
                   <% if (Array.isArray(activeServices) && activeServices.length > 0) { %>
                     <% activeServices.slice(0, 6).forEach((service) => { %>
                       <li><a href="/services/<%= service.slug %>" class="transition hover:text-zinc-900 hover:underline"><%= service.title %></a></li>
@@ -396,6 +356,36 @@
                   <% } %>
                 </ul>
               </div>
+
+              <!-- Browse Column -->
+              <div>
+                <div class="mb-4">
+                  <h3 class="text-base font-bold uppercase tracking-wide text-zinc-900"><%= typeof t === 'function' ? t('app.footer.browse', 'BROWSE') : 'BROWSE' %></h3>
+                </div>
+                <ul class="space-y-2.5 text-sm text-zinc-700">
+                  <li><a href="/browse/faculties" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_faculty', 'By Faculty') : 'By Faculty' %></a></li>
+                  <li><a href="/browse/years" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_year', 'By Year') : 'By Year' %></a></li>
+                  <li><a href="/browse/methods" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_method', 'By Method') : 'By Method' %></a></li>
+                  <li><a href="/search" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></a></li>
+                  <li><a href="/browse/recent" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_recent', 'Recent Theses') : 'Recent Theses' %></a></li>
+                  <li><a href="/browse/popular" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_popular', 'Popular Theses') : 'Popular Theses' %></a></li>
+                </ul>
+              </div>
+
+              <!-- Quick Access Column -->
+              <div>
+                <div class="mb-4">
+                  <h3 class="text-base font-bold uppercase tracking-wide text-zinc-900">QUICK ACCESS</h3>
+                </div>
+                <ul class="space-y-2.5 text-sm text-zinc-700">
+                  <li><a href="/about" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('app.footer.about', 'About Repository') : 'About Repository' %></a></li>
+                  <li><a href="/contact" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('app.footer.contact', 'Contact') : 'Contact' %></a></li>
+                  <li><a href="/services" class="transition hover:text-zinc-900 hover:underline">Services</a></li>
+                  <% if (footerContact && footerContact.hours) { %>
+                    <li class="text-zinc-600"><%= typeof t === 'function' ? t('app.footer.hours', 'Jam Pelayanan') : 'Jam Pelayanan' %>:<br><span class="whitespace-pre-line text-xs"><%= footerContact.hours %></span></li>
+                  <% } %>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
@@ -405,10 +395,10 @@
           <div class="container mx-auto w-full max-w-6xl px-4">
             <div class="flex flex-col items-center justify-between gap-4 md:flex-row">
               <% const currentYear = new Date().getFullYear(); %>
-              <p class="footer-sans text-sm text-zinc-600">
+              <p class="text-sm text-zinc-600">
                 <%= typeof t === 'function' ? t('app.footer.copyright', `© ${currentYear} ${siteName}`, { year: currentYear, name: siteName }) : `© ${currentYear} ${siteName}` %>
               </p>
-              <nav class="footer-sans flex flex-wrap items-center gap-4 text-sm text-zinc-600">
+              <nav class="flex flex-wrap items-center gap-4 text-sm text-zinc-600">
                 <a href="/about" class="transition hover:text-zinc-900"><%= typeof t === 'function' ? t('app.footer.about', 'About') : 'About' %></a>
                 <span class="text-zinc-300">|</span>
                 <a href="/contact" class="transition hover:text-zinc-900"><%= typeof t === 'function' ? t('app.footer.contact', 'Contact') : 'Contact' %></a>
