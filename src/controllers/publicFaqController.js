@@ -33,7 +33,10 @@ export const index = async (req, res) => {
     console.error('Failed to load FAQs:', error);
     return res.status(500).render('errors/500', {
       title: 'Error',
-      message: 'Failed to load FAQs'
+      message: 'Failed to load FAQs',
+      details: [],
+      stack: null,
+      showStack: false
     });
   }
 };

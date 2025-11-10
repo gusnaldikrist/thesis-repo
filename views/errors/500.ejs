@@ -13,6 +13,9 @@
     typeof statusCode === 'number'
       ? `${statusCode} ${translate('errors.status.generic', 'Error')}`
       : translate('errors.status.server', '500 Server Error');
+  const errorDetails = typeof details !== 'undefined' ? details : [];
+  const errorStack = typeof stack !== 'undefined' ? stack : null;
+  const shouldShowStack = typeof showStack !== 'undefined' ? showStack : false;
 %>
 <!DOCTYPE html>
 <html lang="<%= currentLocale %>">
@@ -34,17 +37,17 @@
         <p class="mt-6 text-sm font-semibold uppercase tracking-wide text-rose-500"><%= statusLabel %></p>
         <h1 class="mt-2 text-3xl font-bold text-slate-900"><%= pageTitle %></h1>
         <p class="mt-4 text-base text-slate-600"><%= messageText %></p>
-        <% if (Array.isArray(details) && details.length) { %>
+        <% if (Array.isArray(errorDetails) && errorDetails.length) { %>
         <div class="mt-6 rounded-lg border border-rose-100 bg-rose-50 p-4 text-left text-sm text-rose-700">
           <ul class="list-disc space-y-1 pl-5">
-            <% details.forEach((detail) => { %>
+            <% errorDetails.forEach((detail) => { %>
             <li><%= detail.message %></li>
             <% }) %>
           </ul>
         </div>
         <% } %>
-        <% if (showStack && stack) { %>
-        <pre class="mt-6 overflow-x-auto rounded-lg bg-slate-900 p-4 text-left text-xs text-slate-200"><%= stack %></pre>
+        <% if (shouldShowStack && errorStack) { %>
+        <pre class="mt-6 overflow-x-auto rounded-lg bg-slate-900 p-4 text-left text-xs text-slate-200"><%= errorStack %></pre>
         <% } %>
         <a
           href="/"
