@@ -81,12 +81,23 @@ This document outlines the recommended deployment workflows for different hostin
 5. Store uploaded PDFs on a shared volume or object storage. Update `FILE_STORAGE_BASE_PATH` (if introduced) or mount network storage.
 
 ## Environment Configuration Checklist
-- `NODE_ENV=production`
+- `NODE_ENV=production` ⚠️ **REQUIRED** - enables HSTS and security features
 - `SESSION_SECRET` & `COOKIE_SECRET` set to strong values
 - `STATS_SALT` unique per deployment
-- `TRUST_PROXY=1` when behind load balancers
+- `TRUST_PROXY=true` ⚠️ **REQUIRED** when behind reverse proxy (Nginx, load balancers, CDN)
 - `REDIS_URL` for cache clusters
 - `EMBARGO_CRON_SCHEDULE` adjusted to server timezone requirements
+
+### ⚠️ Critical Production Settings
+**Before deploying with HTTPS/reverse proxy, you MUST set:**
+```bash
+NODE_ENV=production
+TRUST_PROXY=true
+```
+**Why this matters:**
+- `NODE_ENV=production` enables HSTS (forces HTTPS) and optimizes security headers
+- `TRUST_PROXY=true` ensures correct IP detection, protocols, and rate limiting behind proxy
+- Without these, the app may have SSL redirect issues or broken rate limiting
 
 ## Database Setup
 1. Create PostgreSQL database/user with limited privileges.
