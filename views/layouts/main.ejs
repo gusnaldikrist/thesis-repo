@@ -381,9 +381,7 @@
                   <li><a href="/about" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('app.footer.about', 'About Repository') : 'About Repository' %></a></li>
                   <li><a href="/contact" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('app.footer.contact', 'Contact') : 'Contact' %></a></li>
                   <li><a href="/services" class="transition hover:text-zinc-900 hover:underline">Services</a></li>
-                  <% if (footerContact && footerContact.hours) { %>
-                    <li class="text-zinc-600"><%= typeof t === 'function' ? t('app.footer.hours', 'Jam Pelayanan') : 'Jam Pelayanan' %>:<br><span class="whitespace-pre-line text-xs"><%= footerContact.hours %></span></li>
-                  <% } %>
+                  <li><a href="/faq" class="transition hover:text-zinc-900 hover:underline">FAQ</a></li>
                 </ul>
               </div>
             </div>

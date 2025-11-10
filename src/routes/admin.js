@@ -56,6 +56,14 @@ import {
   destroy as serviceDestroy
 } from '../controllers/adminServiceController.js';
 import {
+  index as faqIndex,
+  create as faqCreate,
+  store as faqStore,
+  edit as faqEdit,
+  update as faqUpdate,
+  destroy as faqDestroy
+} from '../controllers/adminFaqController.js';
+import {
   index as userIndex,
   create as userCreate,
   store as userStore,
@@ -149,5 +157,11 @@ router.post('/admin/services', serviceStore);
 router.get('/admin/services/:id/edit', serviceEdit);
 router.put('/admin/services/:id', serviceUpdate);
 router.delete('/admin/services/:id', serviceDestroy);
+router.get('/admin/faqs', faqIndex);
+router.get('/admin/faqs/create', faqCreate);
+router.post('/admin/faqs', faqStore);
+router.get('/admin/faqs/:id/edit', faqEdit);
+router.put('/admin/faqs/:id', faqUpdate);
+router.post('/admin/faqs/:id/delete', faqDestroy);
 
 export default router;

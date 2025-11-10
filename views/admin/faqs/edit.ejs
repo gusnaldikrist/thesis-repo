@@ -1,0 +1,180 @@
+<section class="space-y-8">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Lato:wght@400;700&display=swap');
+    .font-serif {
+      font-family: 'Merriweather', serif;
+    }
+  </style>
+
+  <!-- Back Link -->
+  <div class="flex items-center gap-4">
+    <a
+      href="/admin/faqs"
+      class="inline-flex items-center text-sm text-zinc-600 transition hover:text-zinc-900"
+    >
+      <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i>
+      Back to FAQs
+    </a>
+  </div>
+
+  <!-- Header -->
+  <div>
+    <h1 class="font-serif text-3xl font-medium text-zinc-900 md:text-4xl">Edit FAQ</h1>
+    <p class="mt-2 text-base text-zinc-600">
+      Update FAQ information. Changes will reflect immediately for active FAQs.
+    </p>
+  </div>
+
+  <!-- Form -->
+  <form method="POST" action="/admin/faqs/<%= faq.id %>" class="space-y-6">
+    <%- include('../../partials/csrf') %>
+    <input type="hidden" name="_method" value="PUT" />
+
+    <div class="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+      <div class="space-y-6">
+        <!-- Question -->
+        <div>
+          <label for="question" class="block text-sm font-medium text-zinc-700">
+            Question <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="question"
+            name="question"
+            value="<%= faq.question %>"
+            required
+            class="mt-2 w-full rounded-md border border-zinc-300 px-4 py-2 text-sm text-zinc-900 transition focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+          />
+          <p class="mt-1 text-xs text-zinc-500">
+            Enter the question users frequently ask
+          </p>
+        </div>
+
+        <!-- Answer (Quill Editor) -->
+        <div>
+          <label for="answer" class="block text-sm font-medium text-zinc-700">
+            Answer <span class="text-rose-500">*</span>
+          </label>
+          <div class="mt-2">
+            <div id="editor" class="bg-white" style="min-height: 250px;"></div>
+            <input type="hidden" id="answer" name="answer" value="<%= faq.answer %>" required />
+          </div>
+          <p class="mt-1 text-xs text-zinc-500">
+            Provide a clear and helpful answer to the question
+          </p>
+        </div>
+
+        <!-- Display Order -->
+        <div>
+          <label for="displayOrder" class="block text-sm font-medium text-zinc-700">
+            Display Order
+          </label>
+          <input
+            type="number"
+            id="displayOrder"
+            name="displayOrder"
+            value="<%= faq.displayOrder %>"
+            min="0"
+            class="mt-2 w-full rounded-md border border-zinc-300 px-4 py-2 text-sm text-zinc-900 transition focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+          />
+          <p class="mt-1 text-xs text-zinc-500">
+            Lower numbers appear first on the FAQ page (0 = first)
+          </p>
+        </div>
+
+        <!-- Status -->
+        <div>
+          <label class="block text-sm font-medium text-zinc-700">Status</label>
+          <div class="mt-2 flex items-center gap-4">
+            <label class="inline-flex items-center">
+              <input
+                type="radio"
+                name="isActive"
+                value="true"
+                <%= faq.isActive ? 'checked' : '' %>
+                class="h-4 w-4 border-zinc-300 text-zinc-900 focus:ring-2 focus:ring-zinc-900/20"
+              />
+              <span class="ml-2 text-sm text-zinc-700">Active (visible to public)</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input
+                type="radio"
+                name="isActive"
+                value="false"
+                <%= !faq.isActive ? 'checked' : '' %>
+                class="h-4 w-4 border-zinc-300 text-zinc-900 focus:ring-2 focus:ring-zinc-900/20"
+              />
+              <span class="ml-2 text-sm text-zinc-700">Inactive (hidden)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-3">
+      <a
+        href="/admin/faqs"
+        class="rounded-md border border-zinc-300 px-6 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+      >
+        Cancel
+      </a>
+      <button
+        type="submit"
+        class="rounded-md bg-zinc-900 px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+      >
+        Update FAQ
+      </button>
+    </div>
+  </form>
+</section>
+
+<!-- Quill CSS -->
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+
+<!-- Quill JS -->
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Get existing answer content
+    const existingAnswer = document.getElementById('answer').value;
+
+    // Initialize Quill editor
+    const quill = new Quill('#editor', {
+      theme: 'snow',
+      placeholder: 'Enter the answer to this question...',
+      modules: {
+        toolbar: [
+          [{ header: [1, 2, 3, false] }],
+          ['bold', 'italic', 'underline'],
+          [{ list: 'ordered' }, { list: 'bullet' }],
+          ['link'],
+          ['clean']
+        ]
+      }
+    });
+
+    // Set existing content
+    if (existingAnswer) {
+      quill.root.innerHTML = existingAnswer;
+    }
+
+    // Sync Quill content to hidden input on form submit
+    const form = document.querySelector('form');
+    const answerInput = document.getElementById('answer');
+
+    form.addEventListener('submit', (e) => {
+      const html = quill.root.innerHTML;
+
+      // Check if editor is empty
+      if (html === '<p><br></p>' || quill.getText().trim().length === 0) {
+        e.preventDefault();
+        alert('Please enter an answer');
+        return false;
+      }
+
+      answerInput.value = html;
+    });
+  });
+</script>

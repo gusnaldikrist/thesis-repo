@@ -250,3 +250,17 @@ model Service {
   @@index([isActive])
   @@map("services")
 }
+
+model FAQ {
+  id            String   @id @default(cuid())
+  question      String
+  answer        String   /// Rich text HTML content
+  displayOrder  Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([displayOrder])
+  @@index([isActive])
+  @@map("faqs")
+}

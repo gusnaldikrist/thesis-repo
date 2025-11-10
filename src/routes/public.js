@@ -2,6 +2,7 @@ import { Router } from '../utils/http.js';
 import publicController from '../controllers/publicController.js';
 import publicThesisController from '../controllers/publicThesisController.js';
 import publicServiceController from '../controllers/publicServiceController.js';
+import publicFaqController from '../controllers/publicFaqController.js';
 import searchController from '../controllers/searchController.js';
 import { downloadRateLimiter } from '../middleware/rateLimit.js';
 
@@ -10,6 +11,7 @@ const router = Router();
 router.get('/', publicController.index);
 router.get('/contact', publicController.contactPage);
 router.get('/about', publicController.aboutPage);
+router.get('/faq', publicFaqController.index);
 router.get('/browse', publicController.browseIndex);
 router.get('/browse/recent', publicController.browseRecent);
 router.get('/browse/popular', publicController.browsePopular);
