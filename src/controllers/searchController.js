@@ -310,27 +310,50 @@ const normalizeYears = (groups) =>
     }))
     .sort((a, b) => b.year - a.year);
 
-const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, yearFrom, yearTo, methods = [], sort, page }) => {
+const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, yearFrom, yearTo, methods = [], sort, page, searchIn = 'all' }) => {
   if (!prismaSql || !prismaJoin) return null;
   if (!shouldUsePostgres()) return null;
 
-  const vector = prismaSql`to_tsvector(
-    'indonesian',
-    coalesce(t.title, '') || ' ' ||
-    coalesce(t.title_en, '') || ' ' ||
-    coalesce(t.abstract_id, '') || ' ' ||
-    coalesce(t.abstract_en, '') || ' ' ||
-    coalesce(t.keywords, '') || ' ' ||
-    coalesce(t.keywords_en, '') || ' ' ||
-    coalesce(t.author_name, '') || ' ' ||
-    coalesce(d.name, '') || ' ' ||
-    coalesce(f.name, '') || ' ' ||
-    coalesce(a1.display_name, '') || ' ' ||
-    coalesce(a2.display_name, '') || ' ' ||
-    coalesce(e1.display_name, '') || ' ' ||
-    coalesce(e2.display_name, '') || ' ' ||
-    coalesce(e3.display_name, '')
-  )`;
+  // Build search vector based on searchIn field
+  let vectorFields;
+  switch (searchIn) {
+    case 'title':
+      vectorFields = prismaSql`coalesce(t.title, '') || ' ' || coalesce(t.title_en, '')`;
+      break;
+    case 'abstract':
+      vectorFields = prismaSql`coalesce(t.abstract_id, '') || ' ' || coalesce(t.abstract_en, '')`;
+      break;
+    case 'keywords':
+      vectorFields = prismaSql`coalesce(t.keywords, '') || ' ' || coalesce(t.keywords_en, '')`;
+      break;
+    case 'author':
+      vectorFields = prismaSql`coalesce(t.author_name, '') || ' ' ||
+        coalesce(a1.display_name, '') || ' ' ||
+        coalesce(a2.display_name, '') || ' ' ||
+        coalesce(e1.display_name, '') || ' ' ||
+        coalesce(e2.display_name, '') || ' ' ||
+        coalesce(e3.display_name, '')`;
+      break;
+    case 'all':
+    default:
+      vectorFields = prismaSql`coalesce(t.title, '') || ' ' ||
+        coalesce(t.title_en, '') || ' ' ||
+        coalesce(t.abstract_id, '') || ' ' ||
+        coalesce(t.abstract_en, '') || ' ' ||
+        coalesce(t.keywords, '') || ' ' ||
+        coalesce(t.keywords_en, '') || ' ' ||
+        coalesce(t.author_name, '') || ' ' ||
+        coalesce(d.name, '') || ' ' ||
+        coalesce(f.name, '') || ' ' ||
+        coalesce(a1.display_name, '') || ' ' ||
+        coalesce(a2.display_name, '') || ' ' ||
+        coalesce(e1.display_name, '') || ' ' ||
+        coalesce(e2.display_name, '') || ' ' ||
+        coalesce(e3.display_name, '')`;
+      break;
+  }
+
+  const vector = prismaSql`to_tsvector('indonesian', ${vectorFields})`;
   const tsQuery = prismaSql`plainto_tsquery('indonesian', ${query})`;
 
   const conditions = [prismaSql`t.status = 'APPROVED'`, prismaSql`${vector} @@ ${tsQuery}`];
@@ -451,7 +474,7 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, yearF
   }
 };
 
-const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, yearFrom, yearTo, methods = [], sort, page }) => {
+const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, yearFrom, yearTo, methods = [], sort, page, searchIn = 'all' }) => {
   const filters = {
     status: 'APPROVED',
   };
@@ -492,24 +515,60 @@ const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, yearFro
 
   if (query) {
     const textMatch = { contains: query, mode: 'insensitive' };
-    filters.OR = [
-      { title: textMatch },
-      { titleEn: textMatch },
-      { abstractId: textMatch },
-      { abstractEn: textMatch },
-      { keywords: textMatch },
-      { keywordsEn: textMatch },
-      { authorName: textMatch },
-      { studentId: textMatch },
-      { advisor1: { is: { displayName: textMatch } } },
-      { advisor2: { is: { displayName: textMatch } } },
-      { examiner1: { is: { displayName: textMatch } } },
-      { examiner2: { is: { displayName: textMatch } } },
-      { examiner3: { is: { displayName: textMatch } } },
-      { department: { is: { name: textMatch } } },
-      { department: { is: { faculty: { is: { name: textMatch } } } } },
-      { submitter: { is: { name: textMatch } } },
-    ];
+
+    // Build OR conditions based on searchIn field
+    switch (searchIn) {
+      case 'title':
+        filters.OR = [
+          { title: textMatch },
+          { titleEn: textMatch },
+        ];
+        break;
+      case 'abstract':
+        filters.OR = [
+          { abstractId: textMatch },
+          { abstractEn: textMatch },
+        ];
+        break;
+      case 'keywords':
+        filters.OR = [
+          { keywords: textMatch },
+          { keywordsEn: textMatch },
+        ];
+        break;
+      case 'author':
+        filters.OR = [
+          { authorName: textMatch },
+          { studentId: textMatch },
+          { advisor1: { is: { displayName: textMatch } } },
+          { advisor2: { is: { displayName: textMatch } } },
+          { examiner1: { is: { displayName: textMatch } } },
+          { examiner2: { is: { displayName: textMatch } } },
+          { examiner3: { is: { displayName: textMatch } } },
+        ];
+        break;
+      case 'all':
+      default:
+        filters.OR = [
+          { title: textMatch },
+          { titleEn: textMatch },
+          { abstractId: textMatch },
+          { abstractEn: textMatch },
+          { keywords: textMatch },
+          { keywordsEn: textMatch },
+          { authorName: textMatch },
+          { studentId: textMatch },
+          { advisor1: { is: { displayName: textMatch } } },
+          { advisor2: { is: { displayName: textMatch } } },
+          { examiner1: { is: { displayName: textMatch } } },
+          { examiner2: { is: { displayName: textMatch } } },
+          { examiner3: { is: { displayName: textMatch } } },
+          { department: { is: { name: textMatch } } },
+          { department: { is: { faculty: { is: { name: textMatch } } } } },
+          { submitter: { is: { name: textMatch } } },
+        ];
+        break;
+    }
   }
 
   let orderBy;
@@ -598,6 +657,9 @@ const search = async (req, res, next) => {
   const year = parseYear(req.query.year);
   const yearFrom = parseYear(req.query.yearFrom);
   const yearTo = parseYear(req.query.yearTo);
+  const searchIn = req.query.searchIn && ['all', 'title', 'abstract', 'keywords', 'author'].includes(req.query.searchIn)
+    ? req.query.searchIn
+    : 'all';
   const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
   const cacheKey = buildCacheKey(
     'search',
@@ -609,6 +671,7 @@ const search = async (req, res, next) => {
     year ?? yearFrom ?? yearTo ?? 'all-years',
     yearFrom ?? 'no-from',
     yearTo ?? 'no-to',
+    searchIn,
     sort,
     page
   );
@@ -668,6 +731,7 @@ const search = async (req, res, next) => {
           methods: methodFilters,
           sort,
           page,
+          searchIn,
         });
         if (postgresResult) {
           searchResult = postgresResult;
@@ -695,6 +759,7 @@ const search = async (req, res, next) => {
         methods: methodFilters,
         sort,
         page,
+        searchIn,
       });
       searchResult = prismaResult;
     }
@@ -732,6 +797,7 @@ const search = async (req, res, next) => {
       year,
       yearFrom,
       yearTo,
+      searchIn,
     };
 
     await setRemoteCache(cacheKey, payload, 2 * 60);
@@ -765,6 +831,7 @@ const search = async (req, res, next) => {
         year,
         yearFrom,
         yearTo,
+        searchIn,
       });
     }
 

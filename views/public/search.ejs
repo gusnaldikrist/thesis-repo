@@ -13,6 +13,11 @@
       params.set('q', queryValue);
     }
 
+    const searchInValue = hasOwn(overrides, 'searchIn') ? overrides.searchIn : searchIn;
+    if (searchInValue && searchInValue !== 'all') {
+      params.set('searchIn', searchInValue);
+    }
+
     const sortValue = hasOwn(overrides, 'sort') ? overrides.sort : sort;
     if (sortValue && sortValue !== 'relevance') {
       params.set('sort', sortValue);
@@ -112,6 +117,9 @@
         </div>
         <form action="/search" method="get" class="space-y-6 px-5 py-6">
           <input type="hidden" name="q" value="<%= query %>" />
+          <% if (searchIn && searchIn !== 'all') { %>
+            <input type="hidden" name="searchIn" value="<%= searchIn %>" />
+          <% } %>
           <% if (sort && sort !== 'relevance') { %>
             <input type="hidden" name="sort" value="<%= sort %>" />
           <% } %>
@@ -267,7 +275,7 @@
             <input type="hidden" name="sort" value="<%= sort %>" />
           <% } %>
           <input type="hidden" name="page" value="1" />
-          <div class="flex gap-3">
+          <div class="flex flex-col gap-3 sm:flex-row">
             <div class="relative flex-1">
               <label for="search-input" class="sr-only"><%= typeof t === 'function' ? t('search.header.searchLabel', 'Search theses') : 'Search theses' %></label>
               <input
@@ -282,13 +290,29 @@
                 <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
               </span>
             </div>
-            <button
-              type="submit"
-              class="hidden items-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 sm:inline-flex"
-            >
-              <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
-              <span><%= typeof t === 'function' ? t('search.header.searchButton', 'Search') : 'Search' %></span>
-            </button>
+            <div class="flex gap-3">
+              <div class="w-full sm:w-auto">
+                <label for="search-in" class="sr-only">Search in</label>
+                <select
+                  id="search-in"
+                  name="searchIn"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:w-auto"
+                >
+                  <option value="all" <%= !searchIn || searchIn === 'all' ? 'selected' : '' %>>All Fields</option>
+                  <option value="title" <%= searchIn === 'title' ? 'selected' : '' %>>Title Only</option>
+                  <option value="abstract" <%= searchIn === 'abstract' ? 'selected' : '' %>>Abstract Only</option>
+                  <option value="keywords" <%= searchIn === 'keywords' ? 'selected' : '' %>>Keywords Only</option>
+                  <option value="author" <%= searchIn === 'author' ? 'selected' : '' %>>Author Name</option>
+                </select>
+              </div>
+              <button
+                type="submit"
+                class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+              >
+                <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
+                <span class="hidden sm:inline"><%= typeof t === 'function' ? t('search.header.searchButton', 'Search') : 'Search' %></span>
+              </button>
+            </div>
           </div>
         </form>
 
@@ -475,6 +499,9 @@
       </div>
       <form action="/search" method="get" class="grid max-h-[65vh] grid-cols-1 gap-6 overflow-y-auto pr-1">
         <input type="hidden" name="q" value="<%= query %>" />
+        <% if (searchIn && searchIn !== 'all') { %>
+          <input type="hidden" name="searchIn" value="<%= searchIn %>" />
+        <% } %>
         <% if (sort && sort !== 'relevance') { %>
           <input type="hidden" name="sort" value="<%= sort %>" />
         <% } %>
