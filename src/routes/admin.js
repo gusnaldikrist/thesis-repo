@@ -91,6 +91,8 @@ const embargoReleaseLimit = createRateLimiter({
 
 router.use('/admin', requireAdmin, adminContext);
 
+// Redirect /admin to /admin/dashboard
+router.get('/admin', (req, res) => res.redirect('/admin/dashboard'));
 router.get('/admin/dashboard', dashboard);
 router.get('/admin/api/keywords', getKeywordsSuggestions);
 router.get('/admin/theses/create', thesisCreate);
