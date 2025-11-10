@@ -1,0 +1,202 @@
+import prisma from '../config/database.js';
+
+/**
+ * Generate unique slug from title
+ */
+const generateSlug = (title) => {
+  return String(title)
+    .normalize('NFKD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120);
+};
+
+/**
+ * Ensure slug is unique by appending number if needed
+ */
+const ensureUniqueSlug = async (slug, excludeId = null) => {
+  let uniqueSlug = slug;
+  let counter = 1;
+
+  while (true) {
+    const existing = await prisma.service.findUnique({
+      where: { slug: uniqueSlug },
+      select: { id: true }
+    });
+
+    if (!existing || existing.id === excludeId) {
+      return uniqueSlug;
+    }
+
+    uniqueSlug = `${slug}-${counter}`;
+    counter += 1;
+  }
+};
+
+/**
+ * List all services (admin)
+ */
+export const index = async (req, res) => {
+  try {
+    const services = await prisma.service.findMany({
+      orderBy: [
+        { displayOrder: 'asc' },
+        { createdAt: 'desc' }
+      ]
+    });
+
+    return res.render('admin/services/index', {
+      title: 'Manage Services',
+      services
+    });
+  } catch (error) {
+    console.error('Failed to load services:', error);
+    req.flash('error', 'Failed to load services');
+    return res.redirect('/admin');
+  }
+};
+
+/**
+ * Show create form
+ */
+export const create = (req, res) => {
+  return res.render('admin/services/create', {
+    title: 'Add New Service'
+  });
+};
+
+/**
+ * Store new service
+ */
+export const store = async (req, res) => {
+  try {
+    const { title, content, externalLink, displayOrder, isActive } = req.body;
+
+    // Validation
+    if (!title || !content) {
+      req.flash('error', 'Title and content are required');
+      return res.redirect('/admin/services/create');
+    }
+
+    // Generate unique slug
+    const baseSlug = generateSlug(title);
+    const slug = await ensureUniqueSlug(baseSlug);
+
+    // Create service
+    await prisma.service.create({
+      data: {
+        title: title.trim(),
+        slug,
+        content: content.trim(),
+        externalLink: externalLink?.trim() || null,
+        displayOrder: displayOrder ? parseInt(displayOrder, 10) : 0,
+        isActive: isActive === 'true' || isActive === true
+      }
+    });
+
+    req.flash('success', 'Service created successfully');
+    return res.redirect('/admin/services');
+  } catch (error) {
+    console.error('Failed to create service:', error);
+    req.flash('error', 'Failed to create service');
+    return res.redirect('/admin/services/create');
+  }
+};
+
+/**
+ * Show edit form
+ */
+export const edit = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const service = await prisma.service.findUnique({
+      where: { id }
+    });
+
+    if (!service) {
+      req.flash('error', 'Service not found');
+      return res.redirect('/admin/services');
+    }
+
+    return res.render('admin/services/edit', {
+      title: 'Edit Service',
+      service
+    });
+  } catch (error) {
+    console.error('Failed to load service:', error);
+    req.flash('error', 'Failed to load service');
+    return res.redirect('/admin/services');
+  }
+};
+
+/**
+ * Update service
+ */
+export const update = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, content, externalLink, displayOrder, isActive } = req.body;
+
+    // Validation
+    if (!title || !content) {
+      req.flash('error', 'Title and content are required');
+      return res.redirect(`/admin/services/${id}/edit`);
+    }
+
+    // Generate unique slug if title changed
+    const baseSlug = generateSlug(title);
+    const slug = await ensureUniqueSlug(baseSlug, id);
+
+    // Update service
+    await prisma.service.update({
+      where: { id },
+      data: {
+        title: title.trim(),
+        slug,
+        content: content.trim(),
+        externalLink: externalLink?.trim() || null,
+        displayOrder: displayOrder ? parseInt(displayOrder, 10) : 0,
+        isActive: isActive === 'true' || isActive === true
+      }
+    });
+
+    req.flash('success', 'Service updated successfully');
+    return res.redirect('/admin/services');
+  } catch (error) {
+    console.error('Failed to update service:', error);
+    req.flash('error', 'Failed to update service');
+    return res.redirect(`/admin/services/${req.params.id}/edit`);
+  }
+};
+
+/**
+ * Delete service
+ */
+export const destroy = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    await prisma.service.delete({
+      where: { id }
+    });
+
+    req.flash('success', 'Service deleted successfully');
+    return res.redirect('/admin/services');
+  } catch (error) {
+    console.error('Failed to delete service:', error);
+    req.flash('error', 'Failed to delete service');
+    return res.redirect('/admin/services');
+  }
+};
+
+export default {
+  index,
+  create,
+  store,
+  edit,
+  update,
+  destroy
+};

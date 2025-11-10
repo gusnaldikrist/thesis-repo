@@ -48,6 +48,14 @@ import {
   destroy as lecturerDestroy
 } from '../controllers/lecturerController.js';
 import {
+  index as serviceIndex,
+  create as serviceCreate,
+  store as serviceStore,
+  edit as serviceEdit,
+  update as serviceUpdate,
+  destroy as serviceDestroy
+} from '../controllers/adminServiceController.js';
+import {
   index as userIndex,
   create as userCreate,
   store as userStore,
@@ -153,5 +161,11 @@ router.get('/admin/statistics/export', statisticsExport);
 router.get('/admin/embargo/report', embargoReport);
 router.post('/admin/embargo/release-expired', embargoReleaseLimit, embargoReleaseExpired);
 router.post('/admin/embargo/files/:fileId/release', embargoReleaseSingle);
+router.get('/admin/services', serviceIndex);
+router.get('/admin/services/create', serviceCreate);
+router.post('/admin/services', serviceStore);
+router.get('/admin/services/:id/edit', serviceEdit);
+router.put('/admin/services/:id', serviceUpdate);
+router.delete('/admin/services/:id', serviceDestroy);
 
 export default router;

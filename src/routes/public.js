@@ -1,6 +1,7 @@
 import { Router } from '../utils/http.js';
 import publicController from '../controllers/publicController.js';
 import publicThesisController from '../controllers/publicThesisController.js';
+import publicServiceController from '../controllers/publicServiceController.js';
 import searchController from '../controllers/searchController.js';
 import { downloadRateLimiter } from '../middleware/rateLimit.js';
 
@@ -19,6 +20,8 @@ router.get('/browse/years', publicController.browseYears);
 router.get('/browse/years/:year', publicController.yearDetail);
 router.get('/browse/methods', publicController.browseMethods);
 router.get('/search', searchController.search);
+router.get('/services', publicServiceController.index);
+router.get('/services/:slug', publicServiceController.show);
 router.get(
   '/thesis/:id/files/:fileId/download',
   downloadRateLimiter,

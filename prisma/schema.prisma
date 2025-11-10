@@ -235,3 +235,19 @@ model SystemSetting {
 
   @@map("system_settings")
 }
+
+model Service {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  content       String   /// Rich text HTML content
+  externalLink  String?  /// Optional external link
+  displayOrder  Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([displayOrder])
+  @@index([isActive])
+  @@map("services")
+}

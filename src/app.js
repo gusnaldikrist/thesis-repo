@@ -16,6 +16,7 @@ import sanitizeMiddleware from './middleware/sanitize.js';
 import { generalRateLimiter } from './middleware/rateLimit.js';
 import { getBrandingSettings } from './services/brandingService.js';
 import { getContactSettings } from './services/contactService.js';
+import { getActiveServices } from './controllers/publicServiceController.js';
 
 const sessionModule = await optionalDefaultImport('express-session', () => import('./utils/stubs/expressSession.js'));
 const helmetModule = await optionalDefaultImport('helmet', () => import('./utils/stubs/helmet.js'));
@@ -169,6 +170,9 @@ app.use(async (req, res, next) => {
 
   next();
 });
+
+// Load active services for navbar/footer
+app.use(getActiveServices);
 
 // Method override to support PUT and DELETE via forms
 app.use(methodOverride());
