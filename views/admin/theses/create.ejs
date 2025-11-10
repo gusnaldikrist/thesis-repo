@@ -243,10 +243,10 @@
             maxlength="500"
             required
             class="w-full rounded-lg border <%= validationErrors.keywords ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
-            placeholder="e.g. komunikasi massa, media sosial, opini publik"
+            placeholder="Ketik keyword dan tekan Enter..."
           />
           <p class="mt-1 text-xs text-slate-500">
-            Pisahkan keywords dengan koma. Contoh: komunikasi massa, media sosial, opini publik
+            Ketik keyword lalu tekan <strong>Enter</strong> untuk menambahkan tag. Klik tombol × untuk menghapus tag.
           </p>
           <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywords || '' %></p>
         </div>
@@ -259,10 +259,10 @@
             value="<%= formData.keywordsEn %>"
             maxlength="500"
             class="w-full rounded-lg border <%= validationErrors.keywordsEn ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
-            placeholder="e.g. mass communication, social media, public opinion"
+            placeholder="Type keyword and press Enter..."
           />
           <p class="mt-1 text-xs text-slate-500">
-            Separate keywords with commas. Example: mass communication, social media, public opinion
+            Type keyword then press <strong>Enter</strong> to add tag. Click × button to remove tag.
           </p>
           <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywordsEn || '' %></p>
         </div>
@@ -468,7 +468,64 @@
         }
       });
 
-      // Keywords autocomplete feature removed - using simple text inputs instead
+      // Initialize Choices.js for keywords in tags mode (without autocomplete)
+      const initializeKeywordsInput = (inputId, lang) => {
+        const element = document.getElementById(inputId);
+        if (!element) return;
+
+        // Get initial value and split into array
+        const initialValue = element.value || '';
+        const initialItems = initialValue
+          .split(',')
+          .map(kw => kw.trim())
+          .filter(kw => kw.length > 0);
+
+        const hasError = element.classList.contains('border-rose-400');
+
+        // Initialize Choices.js in tags mode WITHOUT autocomplete
+        const choicesInstance = new Choices(element, {
+          delimiter: ',',
+          editItems: true,
+          removeItemButton: true,
+          duplicateItemsAllowed: false,
+          addItems: true,
+          addItemText: (value) => lang === 'en' ? `Press Enter to add "${value}"` : `Tekan Enter untuk tambah "${value}"`,
+          maxItemCount: -1,
+          searchEnabled: false,
+          searchChoices: false,
+          placeholderValue: lang === 'en' ? 'Type keyword and press Enter...' : 'Ketik keyword dan tekan Enter...',
+          itemSelectText: '',
+          shouldSort: false
+        });
+
+        // Set initial items if exist
+        if (initialItems.length > 0) {
+          choicesInstance.setValue(initialItems);
+        }
+
+        // Add error class if validation error exists
+        if (hasError) {
+          const choicesContainer = element.closest('.choices');
+          if (choicesContainer) {
+            choicesContainer.classList.add('is-error');
+          }
+        }
+
+        // Before form submit, ensure the hidden input has comma-separated values
+        const form = element.closest('form');
+        if (form) {
+          form.addEventListener('submit', () => {
+            const selectedItems = choicesInstance.getValue(true);
+            if (Array.isArray(selectedItems)) {
+              element.value = selectedItems.join(', ');
+            }
+          });
+        }
+      };
+
+      // Initialize both keywords inputs
+      initializeKeywordsInput('keywords', 'id');
+      initializeKeywordsInput('keywordsEn', 'en');
     }
   });
 </script>
