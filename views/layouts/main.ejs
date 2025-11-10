@@ -340,7 +340,7 @@
               <!-- Services Column -->
               <div>
                 <div class="mb-4">
-                  <h3 class="text-base font-bold uppercase tracking-wide text-zinc-900"><%= typeof t === 'function' ? t('app.footer.services', 'LAYANAN') : 'LAYANAN' %></h3>
+                  <h3 class="text-base font-bold uppercase tracking-wide text-zinc-900"><%= typeof t === 'function' ? t('app.footer.services', 'Services') : 'Services' %></h3>
                 </div>
                 <ul class="space-y-2.5 text-sm text-zinc-700">
                   <% if (Array.isArray(activeServices) && activeServices.length > 0) { %>
@@ -348,7 +348,7 @@
                       <li><a href="/services/<%= service.slug %>" class="transition hover:text-zinc-900 hover:underline"><%= service.title %></a></li>
                     <% }) %>
                     <% if (activeServices.length > 6) { %>
-                      <li><a href="/services" class="font-semibold text-zinc-900 transition hover:underline">View All Services →</a></li>
+                      <li><a href="/services" class="font-semibold text-zinc-900 transition hover:underline"><%= typeof t === 'function' ? t('app.footer.viewAllServices', 'View All Services') : 'View All Services' %> →</a></li>
                     <% } %>
                   <% } else { %>
                     <li><a href="/" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.home', 'Home') : 'Home' %></a></li>
