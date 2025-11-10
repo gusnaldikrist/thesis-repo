@@ -38,7 +38,9 @@ const ensureUniqueSlug = async (slug, excludeId = null) => {
 /**
  * List all services (admin)
  */
-export const index = async (req, res) => {
+export const index = async (req, res, next) => {
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+
   try {
     const services = await prisma.service.findMany({
       orderBy: [
@@ -47,10 +49,19 @@ export const index = async (req, res) => {
       ]
     });
 
-    return res.render('admin/services/index', {
-      title: 'Manage Services',
-      services
-    });
+    return layoutRenderer(
+      'admin/services/index',
+      {
+        title: 'Manage Services',
+        pageTitle: 'Manage Services',
+        breadcrumbs: [
+          { label: 'Dashboard', href: '/admin/dashboard' },
+          { label: 'Services', href: '/admin/services' }
+        ],
+        services
+      },
+      'layouts/admin'
+    );
   } catch (error) {
     console.error('Failed to load services:', error);
     req.flash('error', 'Failed to load services');
@@ -62,9 +73,21 @@ export const index = async (req, res) => {
  * Show create form
  */
 export const create = (req, res) => {
-  return res.render('admin/services/create', {
-    title: 'Add New Service'
-  });
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+
+  return layoutRenderer(
+    'admin/services/create',
+    {
+      title: 'Add New Service',
+      pageTitle: 'Add New Service',
+      breadcrumbs: [
+        { label: 'Dashboard', href: '/admin/dashboard' },
+        { label: 'Services', href: '/admin/services' },
+        { label: 'Add New', href: '/admin/services/create' }
+      ]
+    },
+    'layouts/admin'
+  );
 };
 
 /**
@@ -109,6 +132,8 @@ export const store = async (req, res) => {
  * Show edit form
  */
 export const edit = async (req, res) => {
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+
   try {
     const { id } = req.params;
 
@@ -121,10 +146,20 @@ export const edit = async (req, res) => {
       return res.redirect('/admin/services');
     }
 
-    return res.render('admin/services/edit', {
-      title: 'Edit Service',
-      service
-    });
+    return layoutRenderer(
+      'admin/services/edit',
+      {
+        title: 'Edit Service',
+        pageTitle: 'Edit Service',
+        breadcrumbs: [
+          { label: 'Dashboard', href: '/admin/dashboard' },
+          { label: 'Services', href: '/admin/services' },
+          { label: 'Edit', href: `/admin/services/${id}/edit` }
+        ],
+        service
+      },
+      'layouts/admin'
+    );
   } catch (error) {
     console.error('Failed to load service:', error);
     req.flash('error', 'Failed to load service');
