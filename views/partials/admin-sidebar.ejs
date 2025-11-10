@@ -92,16 +92,11 @@
       <div class="space-y-1">
         <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-400"><%= translate('admin.sidebar.thesis_management', 'Thesis Management') %></p>
         <a
-          href="/admin/review"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/review') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+          href="/admin/theses"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/theses') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
         >
-          <i data-lucide="clock" class="h-4 w-4 <%= iconClass(isActive('/admin/review')) %>"></i>
-          <span class="<%= isActive('/admin/review') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.review_queue', 'Review Queue') %></span>
-          <% if (pendingCount > 0) { %>
-            <span class="ml-auto inline-flex min-w-[1.75rem] items-center justify-center rounded-full bg-rose-500 px-2 text-xs font-semibold text-white shadow-sm">
-              <%= pendingCount > 99 ? '99+' : pendingCount %>
-            </span>
-          <% } %>
+          <i data-lucide="book" class="h-4 w-4 <%= iconClass(isActive('/admin/theses')) %>"></i>
+          <span class="<%= isActive('/admin/theses') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.all_theses', 'All Theses') %></span>
         </a>
         <a
           href="/admin/embargo/report"
@@ -109,13 +104,6 @@
         >
           <i data-lucide="lock" class="h-4 w-4 <%= iconClass(embargoActive) %>"></i>
           <span class="<%= embargoActive ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.embargo_monitor', 'Embargo Monitor') %></span>
-        </a>
-        <a
-          href="/admin/theses"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/theses') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
-        >
-          <i data-lucide="book" class="h-4 w-4 <%= iconClass(isActive('/admin/theses')) %>"></i>
-          <span class="<%= isActive('/admin/theses') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.all_theses', 'All Theses') %></span>
         </a>
       </div>
 

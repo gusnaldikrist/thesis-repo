@@ -62,16 +62,6 @@ import {
   resetPassword as userResetPassword,
   toggleStatus as userToggleStatus
 } from '../controllers/userController.js';
-import {
-  index as reviewIndex,
-  show as reviewShow,
-  downloadFile as reviewDownload,
-  updateFileAccess as reviewUpdateFileAccess,
-  bulkUpdateFileAccess as reviewBulkUpdateFileAccess,
-  approve as reviewApprove,
-  requestChanges as reviewRequestChanges,
-  reject as reviewReject
-} from '../controllers/reviewController.js';
 import { index as statisticsIndex, exportReport as statisticsExport } from '../controllers/statisticsController.js';
 import {
   report as embargoReport,
@@ -148,14 +138,6 @@ router.get('/admin/users/create', userCreate);
 router.post('/admin/users', userStore);
 router.post('/admin/users/:id/reset-password', userResetPassword);
 router.post('/admin/users/:id/toggle-status', userToggleStatus);
-router.get('/admin/review', reviewIndex);
-router.get('/admin/review/:id', reviewShow);
-router.post('/admin/review/:id/approve', reviewApprove);
-router.post('/admin/review/:id/request-changes', reviewRequestChanges);
-router.post('/admin/review/:id/reject', reviewReject);
-router.post('/admin/review/:id/files/:fileId/embargo', reviewUpdateFileAccess);
-router.post('/admin/review/:id/files/embargo', reviewBulkUpdateFileAccess);
-router.get('/admin/review/:thesisId/download/:fileId', reviewDownload);
 router.get('/admin/statistics', statisticsIndex);
 router.get('/admin/statistics/export', statisticsExport);
 router.get('/admin/embargo/report', embargoReport);

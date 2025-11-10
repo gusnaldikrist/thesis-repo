@@ -1,7 +1,7 @@
 import prisma from '../config/database.js';
 
-const THESIS_STATUSES = ['DRAFT', 'PENDING', 'APPROVED', 'REJECTED'];
-const USER_ROLES = ['SUPER_ADMIN', 'ADMIN', 'STUDENT'];
+const THESIS_STATUSES = ['DRAFT', 'APPROVED', 'REJECTED'];
+const USER_ROLES = ['SUPER_ADMIN', 'ADMIN'];
 
 const createCountMap = (items, keyField) => {
   return items.reduce((acc, item) => {
@@ -53,9 +53,7 @@ export const dashboard = async (req, res, next) => {
       }),
       prisma.thesis.findMany({
         where: {
-          status: {
-            in: ['PENDING', 'APPROVED']
-          }
+          status: 'APPROVED'
         },
         include: {
           submitter: {
