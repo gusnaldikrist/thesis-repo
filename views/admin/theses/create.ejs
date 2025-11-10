@@ -242,11 +242,11 @@
             value="<%= formData.keywords %>"
             maxlength="500"
             required
-            class="w-full rounded-lg border <%= validationErrors.keywords ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none"
-            placeholder="Ketik minimal 3 huruf untuk melihat saran..."
+            class="w-full rounded-lg border <%= validationErrors.keywords ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+            placeholder="e.g. komunikasi massa, media sosial, opini publik"
           />
           <p class="mt-1 text-xs text-slate-500">
-            <strong>Ketik minimal 3 huruf</strong> untuk melihat saran keywords yang sudah ada (cegah duplikasi istilah seperti "public relation" vs "public relations"). Klik untuk pilih atau tekan Enter untuk tambah keyword baru.
+            Pisahkan keywords dengan koma. Contoh: komunikasi massa, media sosial, opini publik
           </p>
           <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywords || '' %></p>
         </div>
@@ -258,11 +258,11 @@
             type="text"
             value="<%= formData.keywordsEn %>"
             maxlength="500"
-            class="w-full rounded-lg border <%= validationErrors.keywordsEn ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none"
-            placeholder="Type at least 3 characters to see suggestions..."
+            class="w-full rounded-lg border <%= validationErrors.keywordsEn ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+            placeholder="e.g. mass communication, social media, public opinion"
           />
           <p class="mt-1 text-xs text-slate-500">
-            <strong>Type at least 3 characters</strong> to see existing keyword suggestions (prevent term variations like "public relation" vs "public relations"). Click to select or press Enter to add new keyword.
+            Separate keywords with commas. Example: mass communication, social media, public opinion
           </p>
           <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywordsEn || '' %></p>
         </div>
@@ -468,88 +468,7 @@
         }
       });
 
-      // Initialize Choices.js for keywords with autocomplete
-      const initializeKeywordsInput = async (inputId, lang) => {
-        const element = document.getElementById(inputId);
-        if (!element) return;
-
-        try {
-          // Fetch existing keywords from API
-          const response = await fetch(`/admin/api/keywords?lang=${lang}`);
-          const keywords = await response.json();
-
-          // Get initial value and split into array
-          const initialValue = element.value || '';
-          const initialItems = initialValue
-            .split(',')
-            .map(kw => kw.trim())
-            .filter(kw => kw.length > 0);
-
-          // Create choices array from existing keywords
-          const choices = keywords.map(kw => ({
-            value: kw,
-            label: kw
-          }));
-
-          const hasError = element.classList.contains('border-rose-400');
-
-          // Initialize Choices.js in tags mode
-          const choicesInstance = new Choices(element, {
-            delimiter: ',',
-            editItems: true,
-            removeItemButton: true,
-            duplicateItemsAllowed: false,
-            addItems: true,
-            addItemText: (value) => lang === 'en' ? `Press Enter to add "${value}"` : `Tekan Enter untuk tambah "${value}"`,
-            maxItemCount: -1,
-            searchEnabled: true,
-            searchChoices: true,
-            searchFloor: 3,
-            searchResultLimit: 10,
-            searchPlaceholderValue: lang === 'en' ? 'Type at least 3 characters...' : 'Ketik minimal 3 huruf...',
-            noResultsText: lang === 'en' ? 'No keywords found, press Enter to add' : 'Keyword tidak ditemukan, tekan Enter untuk menambah',
-            noChoicesText: lang === 'en' ? 'Type at least 3 characters to see suggestions' : 'Ketik minimal 3 huruf untuk melihat saran',
-            itemSelectText: '',
-            shouldSort: false,
-            fuseOptions: {
-              includeScore: true,
-              threshold: 0.3,
-              keys: ['label', 'value']
-            },
-            choices: choices
-          });
-
-          // Set initial items if exist
-          if (initialItems.length > 0) {
-            choicesInstance.setValue(initialItems);
-          }
-
-          // Add error class if validation error exists
-          if (hasError) {
-            const choicesContainer = element.closest('.choices');
-            if (choicesContainer) {
-              choicesContainer.classList.add('is-error');
-            }
-          }
-
-          // Before form submit, ensure the hidden input has comma-separated values
-          const form = element.closest('form');
-          if (form) {
-            form.addEventListener('submit', () => {
-              const selectedItems = choicesInstance.getValue(true);
-              if (Array.isArray(selectedItems)) {
-                element.value = selectedItems.join(', ');
-              }
-            });
-          }
-        } catch (error) {
-          console.error(`Failed to initialize keywords autocomplete for ${inputId}:`, error);
-        }
-      };
-
-      // Initialize both keywords inputs
-      initializeKeywordsInput('keywords', 'id');
-      initializeKeywordsInput('keywordsEn', 'en');
+      // Keywords autocomplete feature removed - using simple text inputs instead
     }
   });
 </script>
