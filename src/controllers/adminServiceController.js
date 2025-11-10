@@ -1,6 +1,17 @@
 import prisma from '../config/database.js';
 
 /**
+ * Set flash message in session
+ */
+const setFlash = (req, type, message) => {
+  if (!req?.session || !type || !message) {
+    return;
+  }
+  const previous = req.session.flash || {};
+  req.session.flash = { ...previous, [type]: message };
+};
+
+/**
  * Generate unique slug from title
  */
 const generateSlug = (title) => {
@@ -64,7 +75,7 @@ export const index = async (req, res, next) => {
     );
   } catch (error) {
     console.error('Failed to load services:', error);
-    req.flash('error', 'Failed to load services');
+    setFlash(req, 'error', 'Failed to load services');
     return res.redirect('/admin');
   }
 };
@@ -99,7 +110,7 @@ export const store = async (req, res) => {
 
     // Validation
     if (!title || !content) {
-      req.flash('error', 'Title and content are required');
+      setFlash(req, 'error', 'Title and content are required');
       return res.redirect('/admin/services/create');
     }
 
@@ -119,11 +130,11 @@ export const store = async (req, res) => {
       }
     });
 
-    req.flash('success', 'Service created successfully');
+    setFlash(req, 'success', 'Service created successfully');
     return res.redirect('/admin/services');
   } catch (error) {
     console.error('Failed to create service:', error);
-    req.flash('error', 'Failed to create service');
+    setFlash(req, 'error', 'Failed to create service');
     return res.redirect('/admin/services/create');
   }
 };
@@ -142,7 +153,7 @@ export const edit = async (req, res) => {
     });
 
     if (!service) {
-      req.flash('error', 'Service not found');
+      setFlash(req, 'error', 'Service not found');
       return res.redirect('/admin/services');
     }
 
@@ -162,7 +173,7 @@ export const edit = async (req, res) => {
     );
   } catch (error) {
     console.error('Failed to load service:', error);
-    req.flash('error', 'Failed to load service');
+    setFlash(req, 'error', 'Failed to load service');
     return res.redirect('/admin/services');
   }
 };
@@ -177,7 +188,7 @@ export const update = async (req, res) => {
 
     // Validation
     if (!title || !content) {
-      req.flash('error', 'Title and content are required');
+      setFlash(req, 'error', 'Title and content are required');
       return res.redirect(`/admin/services/${id}/edit`);
     }
 
@@ -198,11 +209,11 @@ export const update = async (req, res) => {
       }
     });
 
-    req.flash('success', 'Service updated successfully');
+    setFlash(req, 'success', 'Service updated successfully');
     return res.redirect('/admin/services');
   } catch (error) {
     console.error('Failed to update service:', error);
-    req.flash('error', 'Failed to update service');
+    setFlash(req, 'error', 'Failed to update service');
     return res.redirect(`/admin/services/${req.params.id}/edit`);
   }
 };
@@ -218,11 +229,11 @@ export const destroy = async (req, res) => {
       where: { id }
     });
 
-    req.flash('success', 'Service deleted successfully');
+    setFlash(req, 'success', 'Service deleted successfully');
     return res.redirect('/admin/services');
   } catch (error) {
     console.error('Failed to delete service:', error);
-    req.flash('error', 'Failed to delete service');
+    setFlash(req, 'error', 'Failed to delete service');
     return res.redirect('/admin/services');
   }
 };
