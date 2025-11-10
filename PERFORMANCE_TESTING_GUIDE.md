@@ -260,24 +260,110 @@ autocannon -c 50 -d 30 \
 | UPDATE | < 75ms | Single record |
 | BULK INSERT | < 500ms | 100 records |
 
+**Critical Queries Tested:**
+
+1. **Full-text Search on Titles** (ILIKE pattern matching)
+2. **Complex JOIN for Browse Page** (Thesis + Department + Faculty + Lecturer)
+3. **COUNT Queries for Pagination** (Indexed status column)
+4. **Keywords Aggregation** (For autocomplete functionality)
+5. **Statistics Aggregation** (GROUP BY with conditional counts)
+
 **How to Test:**
 
 ```bash
-# Run automated tests
+# Run comprehensive automated tests
 node database-performance-test.js
 
-# Manual query profiling
-psql -d thesis_repo -c "EXPLAIN ANALYZE SELECT * FROM \"Thesis\" WHERE status = 'APPROVED' LIMIT 100;"
+# Tests include:
+# - N+1 query detection
+# - Query performance benchmarks
+# - Index effectiveness (EXPLAIN ANALYZE)
+# - Connection pool performance
+# - Performance under load (varying data volumes)
+# - Database statistics and unused indexes
 
-# Enable slow query log in PostgreSQL
+# Manual query profiling with EXPLAIN ANALYZE
+psql -d thesis_repo -c "EXPLAIN (ANALYZE, BUFFERS, VERBOSE)
+  SELECT t.*, d.name as dept, f.name as faculty
+  FROM \"Thesis\" t
+  LEFT JOIN \"Department\" d ON t.\"departmentId\" = d.id
+  LEFT JOIN \"Faculty\" f ON d.\"facultyId\" = f.id
+  WHERE t.status = 'APPROVED'
+  LIMIT 50;"
+
+# Enable Prisma query logging
+# Add to your database configuration (src/config/database.js):
+const prisma = new PrismaClient({
+  log: [
+    { emit: 'event', level: 'query' },
+    { emit: 'stdout', level: 'info' },
+    { emit: 'stdout', level: 'warn' },
+    { emit: 'stdout', level: 'error' }
+  ]
+});
+
+prisma.$on('query', (e) => {
+  console.log('Query: ' + e.query);
+  console.log('Duration: ' + e.duration + 'ms');
+});
+
+# Enable PostgreSQL slow query log
 # Edit postgresql.conf:
 log_min_duration_statement = 100  # Log queries > 100ms
 log_line_prefix = '%t [%p]: user=%u,db=%d,app=%a,client=%h '
 log_statement = 'all'
+log_duration = on
 
 # Restart PostgreSQL and monitor logs
 tail -f /var/log/postgresql/postgresql-*.log | grep "duration:"
+
+# Find slow queries in PostgreSQL
+SELECT query, mean_exec_time, calls
+FROM pg_stat_statements
+WHERE mean_exec_time > 100
+ORDER BY mean_exec_time DESC
+LIMIT 20;
 ```
+
+**Testing Under Different Data Volumes:**
+
+```bash
+# Current database size
+psql -d thesis_repo -c "SELECT COUNT(*) FROM \"Thesis\";"
+
+# Test with 500 records (baseline)
+npm run seed -- --count=500
+node database-performance-test.js
+
+# Test with 1000 records
+npm run seed -- --count=1000
+node database-performance-test.js
+
+# Test with 5000 records
+npm run seed -- --count=5000
+node database-performance-test.js
+
+# Test with 10000 records (production simulation)
+npm run seed -- --count=10000
+node database-performance-test.js
+
+# Compare performance degradation across different volumes
+# The test will automatically show degradation percentages
+```
+
+**Expected Degradation Thresholds:**
+
+- **< 500 records**: Baseline (all queries should be fast)
+- **500-1000 records**: < 20% degradation
+- **1000-5000 records**: < 50% degradation
+- **5000-10000 records**: < 100% degradation
+- **> 10000 records**: Index optimization critical
+
+If degradation exceeds these thresholds, consider:
+- Adding indexes on frequently queried columns
+- Implementing query result caching
+- Database connection pooling (PgBouncer)
+- Query optimization or restructuring
 
 ---
 

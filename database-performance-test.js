@@ -193,6 +193,42 @@ async function testQueryPerformance() {
         take: 20
       }),
       target: 200
+    },
+    {
+      name: 'Complex JOIN for Browse Page',
+      query: async () => prisma.thesis.findMany({
+        where: { status: 'APPROVED' },
+        take: 50,
+        include: {
+          department: {
+            include: { faculty: true }
+          },
+          advisors: {
+            include: { lecturer: true }
+          }
+        }
+      }),
+      target: 150
+    },
+    {
+      name: 'Keywords Aggregation (Autocomplete)',
+      query: async () => prisma.thesis.findMany({
+        where: {
+          keywords: { not: null },
+          status: 'APPROVED'
+        },
+        select: { keywords: true },
+        take: 100
+      }),
+      target: 50
+    },
+    {
+      name: 'Statistics Aggregation Query',
+      query: async () => prisma.thesis.groupBy({
+        by: ['status'],
+        _count: { id: true }
+      }),
+      target: 100
     }
   ];
 
@@ -262,17 +298,38 @@ async function testIndexEffectiveness() {
       query: `SELECT * FROM "Thesis" WHERE status = 'APPROVED' LIMIT 100`
     },
     {
-      name: 'Search by Title (potentially unindexed)',
-      query: `SELECT * FROM "Thesis" WHERE title ILIKE '%komunikasi%' LIMIT 20`
+      name: 'Full-text Search on Title (ILIKE)',
+      query: `SELECT * FROM "Thesis" WHERE title ILIKE '%digital%' LIMIT 20`
     },
     {
-      name: 'JOIN with Department',
+      name: 'Complex JOIN for Browse Page',
       query: `
-        SELECT t.*, d.name as department_name
+        SELECT t.*, d.name as dept, f.name as faculty, l.name as advisor
         FROM "Thesis" t
-        JOIN "Department" d ON t."departmentId" = d.id
+        LEFT JOIN "Department" d ON t."departmentId" = d.id
+        LEFT JOIN "Faculty" f ON d."facultyId" = f.id
+        LEFT JOIN "ThesisAdvisor" ta ON t.id = ta."thesisId" AND ta."role" = 'ADVISOR_1'
+        LEFT JOIN "Lecturer" l ON ta."lecturerId" = l.id
         WHERE t.status = 'APPROVED'
-        LIMIT 100
+        LIMIT 50
+      `
+    },
+    {
+      name: 'COUNT Query for Pagination',
+      query: `SELECT COUNT(*) FROM "Thesis" WHERE status = 'APPROVED'`
+    },
+    {
+      name: 'Keywords Aggregation',
+      query: `SELECT keywords FROM "Thesis" WHERE keywords IS NOT NULL LIMIT 100`
+    },
+    {
+      name: 'Statistics Aggregation',
+      query: `
+        SELECT
+          COUNT(*) as total,
+          SUM(CASE WHEN status='APPROVED' THEN 1 ELSE 0 END) as approved,
+          SUM(CASE WHEN status='PENDING' THEN 1 ELSE 0 END) as pending
+        FROM "Thesis"
       `
     }
   ];
@@ -440,6 +497,155 @@ async function getDatabaseStats() {
   }
 }
 
+// Test 6: Performance Under Load (Different Data Volumes)
+async function testPerformanceUnderLoad() {
+  header('TEST 6: PERFORMANCE DEGRADATION ANALYSIS');
+
+  log('Testing query performance with varying data volumes...', 'yellow');
+
+  const results = [];
+
+  // Get current thesis count
+  const currentCount = await prisma.thesis.count();
+  log(`Current database size: ${currentCount} thesis records\n`, 'cyan');
+
+  // Critical queries to test
+  const criticalQueries = [
+    {
+      name: 'Full-text Search (ILIKE)',
+      query: async () => prisma.thesis.findMany({
+        where: { title: { contains: 'digital', mode: 'insensitive' } },
+        take: 20
+      }),
+      threshold: 200
+    },
+    {
+      name: 'Complex JOIN Browse Query',
+      query: async () => prisma.thesis.findMany({
+        where: { status: 'APPROVED' },
+        take: 50,
+        include: {
+          department: { include: { faculty: true } },
+          advisors: { include: { lecturer: true } }
+        }
+      }),
+      threshold: 150
+    },
+    {
+      name: 'COUNT with WHERE',
+      query: async () => prisma.thesis.count({ where: { status: 'APPROVED' } }),
+      threshold: 30
+    },
+    {
+      name: 'Keywords Aggregation',
+      query: async () => prisma.thesis.findMany({
+        where: { keywords: { not: null } },
+        select: { keywords: true },
+        take: 100
+      }),
+      threshold: 50
+    },
+    {
+      name: 'Statistics GROUP BY',
+      query: async () => prisma.thesis.groupBy({
+        by: ['status'],
+        _count: { id: true }
+      }),
+      threshold: 100
+    }
+  ];
+
+  // Test each critical query
+  for (const test of criticalQueries) {
+    try {
+      log(`Testing: ${test.name}...`, 'blue');
+
+      const durations = [];
+
+      // Run query 5 times
+      for (let i = 0; i < 5; i++) {
+        const start = performance.now();
+        await test.query();
+        const duration = performance.now() - start;
+        durations.push(duration);
+      }
+
+      const avg = (durations.reduce((a, b) => a + b, 0) / durations.length).toFixed(2);
+      const min = Math.min(...durations).toFixed(2);
+      const max = Math.max(...durations).toFixed(2);
+
+      const degradation = parseFloat(avg) > test.threshold ?
+        `+${((parseFloat(avg) / test.threshold - 1) * 100).toFixed(0)}%` :
+        'OK';
+
+      results.push({
+        query: test.name,
+        recordCount: currentCount,
+        threshold: test.threshold + 'ms',
+        avg: avg + 'ms',
+        min: min + 'ms',
+        max: max + 'ms',
+        degradation,
+        status: parseFloat(avg) < test.threshold ? '✅ OK' :
+                parseFloat(avg) < test.threshold * 2 ? '⚠️ SLOW' : '❌ CRITICAL'
+      });
+
+      log(`  Average: ${avg}ms (Threshold: ${test.threshold}ms) ${degradation}`,
+          parseFloat(avg) < test.threshold ? 'green' :
+          parseFloat(avg) < test.threshold * 2 ? 'yellow' : 'red');
+    } catch (error) {
+      log(`  ERROR: ${error.message}`, 'red');
+      results.push({
+        query: test.name,
+        recordCount: currentCount,
+        threshold: test.threshold + 'ms',
+        avg: 'ERROR',
+        min: '-',
+        max: '-',
+        degradation: '-',
+        status: '❌ ERROR'
+      });
+    }
+  }
+
+  console.log('\nPERFORMANCE DEGRADATION SUMMARY:');
+  console.table(results);
+
+  // Recommendations based on record count
+  log('\n📊 SCALING RECOMMENDATIONS:', 'cyan');
+
+  if (currentCount < 500) {
+    log('  Current dataset is small (< 500 records)', 'yellow');
+    log('  ⚠️ Recommended: Add more test data to accurately measure performance');
+    log('  ⚠️ Run: npm run seed -- --count=1000 to populate database');
+  } else if (currentCount < 5000) {
+    log('  Current dataset is moderate (< 5000 records)', 'green');
+    log('  ✅ Good for initial performance testing');
+    log('  💡 Consider testing with 10,000+ records for production readiness');
+  } else if (currentCount < 10000) {
+    log('  Current dataset is substantial (5000-10000 records)', 'green');
+    log('  ✅ Good representation of production load');
+  } else {
+    log('  Current dataset is large (10000+ records)', 'cyan');
+    log('  ✅ Excellent for performance testing');
+    log('  💡 Monitor for query degradation and consider partitioning');
+  }
+
+  // Check for slow queries
+  const slowQueries = results.filter(r => r.status.includes('SLOW') || r.status.includes('CRITICAL'));
+
+  if (slowQueries.length > 0) {
+    log(`\n⚠️ WARNING: ${slowQueries.length} queries are performing poorly!`, 'red');
+    log('  Recommended actions:', 'yellow');
+    log('  1. Add indexes on frequently queried columns (status, keywords, etc.)');
+    log('  2. Implement query result caching for read-heavy operations');
+    log('  3. Use EXPLAIN ANALYZE to identify bottlenecks');
+    log('  4. Consider database query optimization or connection pooling');
+  }
+
+  return results;
+}
+
 // Main test runner
 async function runAllTests() {
   const startTime = Date.now();
@@ -456,6 +662,7 @@ async function runAllTests() {
     results.tests.queryPerformance = await testQueryPerformance();
     results.tests.indexEffectiveness = await testIndexEffectiveness();
     results.tests.connectionPool = await testConnectionPool();
+    results.tests.performanceUnderLoad = await testPerformanceUnderLoad();
     results.tests.databaseStats = await getDatabaseStats();
 
     const duration = ((Date.now() - startTime) / 1000).toFixed(2);
