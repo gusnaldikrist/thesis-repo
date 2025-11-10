@@ -81,6 +81,64 @@ autocannon -c 50 -d 20 http://localhost:3000/search?q=komunikasi
 autocannon -c 100 -d 30 -H "Cookie: connect.sid=..." http://localhost:3000/admin/dashboard
 ```
 
+### 4. Alternative Testing Tools
+
+#### Apache Bench (ab)
+
+```bash
+# Basic load test - 1000 requests, 50 concurrent
+ab -n 1000 -c 50 http://localhost:3000/
+
+# Test Search API with query parameters
+ab -n 500 -c 25 "http://localhost:3000/search?q=komunikasi"
+
+# Test Keywords API endpoint
+ab -n 1000 -c 100 "http://localhost:3000/admin/api/keywords?lang=id"
+
+# Test Statistics API with authentication
+ab -n 200 -c 20 -C "connect.sid=YOUR_SESSION_COOKIE" \
+   http://localhost:3000/admin/statistics
+
+# Detailed output with gnuplot data
+ab -n 1000 -c 50 -g results.tsv http://localhost:3000/
+```
+
+#### cURL for Performance Testing
+
+```bash
+# Simple timing test
+curl -w "@curl-format.txt" -o /dev/null -s http://localhost:3000/search?q=test
+
+# Create curl-format.txt with:
+echo 'time_namelookup:  %{time_namelookup}\n
+time_connect:  %{time_connect}\n
+time_appconnect:  %{time_appconnect}\n
+time_pretransfer:  %{time_pretransfer}\n
+time_redirect:  %{time_redirect}\n
+time_starttransfer:  %{time_starttransfer}\n
+----------\n
+time_total:  %{time_total}\n' > curl-format.txt
+
+# Test Keywords API with timing
+curl -w "Total time: %{time_total}s\n" \
+     -o /dev/null -s \
+     "http://localhost:3000/admin/api/keywords?lang=id"
+
+# Test Statistics API with authentication
+curl -w "Response time: %{time_total}s, Status: %{http_code}\n" \
+     -o /dev/null -s \
+     -b "connect.sid=YOUR_SESSION_COOKIE" \
+     http://localhost:3000/admin/statistics
+
+# Batch testing multiple endpoints
+for endpoint in "/" "/search?q=test" "/browse/faculties"; do
+  echo "Testing: $endpoint"
+  curl -w "Time: %{time_total}s, Status: %{http_code}\n" \
+       -o /dev/null -s \
+       "http://localhost:3000$endpoint"
+done
+```
+
 ---
 
 ## TEST SUITES
@@ -147,20 +205,27 @@ node performance-test.js
 
 | Endpoint | Method | Target Response Time | Load Test Target |
 |----------|--------|----------------------|------------------|
-| /search?q=... | GET | < 500ms | 100 req/s |
-| /browse/faculties | GET | < 300ms | 50 req/s |
+| /search?q=... | GET | < 1000ms | 100 req/s |
+| /browse/faculties | GET | < 1000ms | 50 req/s |
 | /thesis/:id | GET | < 400ms | 75 req/s |
-| /admin/api/keywords | GET | < 200ms | 200 req/s |
+| /admin/api/keywords | GET | < 500ms | 200 req/s |
+| /admin/statistics | GET | < 1500ms | 30 req/s |
 | /admin/theses | GET | < 600ms | 50 req/s |
 | /admin/review | GET | < 500ms | 30 req/s |
 
 **How to Test:**
 
 ```bash
-# Test single endpoint
+# Test Search API endpoint
 autocannon -c 50 -d 20 http://localhost:3000/search?q=test
 
-# Test with varying load
+# Test Keywords API endpoint (autocomplete/suggestions)
+autocannon -c 100 -d 30 http://localhost:3000/admin/api/keywords?lang=id
+
+# Test Statistics API endpoint
+autocannon -c 30 -d 20 http://localhost:3000/admin/statistics
+
+# Test Browse API with varying load
 for users in 10 25 50 100 200; do
   echo "Testing with $users concurrent users..."
   autocannon -c $users -d 30 http://localhost:3000/browse/faculties
@@ -168,6 +233,11 @@ done
 
 # Advanced test with Artillery
 artillery quick --count 100 --num 10 http://localhost:3000/search
+
+# Test with custom headers (for authenticated endpoints)
+autocannon -c 50 -d 30 \
+  -H "Cookie: connect.sid=YOUR_SESSION_COOKIE" \
+  http://localhost:3000/admin/statistics
 ```
 
 ---

@@ -187,7 +187,8 @@ async function testAPIPerformance() {
   const endpoints = [
     { name: 'API - Keywords Suggest', url: '/admin/api/keywords?lang=id', target: 500 },
     { name: 'Search API', url: '/search?q=test', target: 1000 },
-    { name: 'Browse API', url: '/browse/faculties', target: 1000 }
+    { name: 'Browse API', url: '/browse/faculties', target: 1000 },
+    { name: 'Statistics API', url: '/admin/statistics', target: 1500 }
   ];
 
   const results = [];
