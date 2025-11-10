@@ -279,6 +279,18 @@
       "hoursNotAvailable": "Jam operasional tidak tersedia."
     }
   },
+  "services": {
+    "title": "Layanan",
+    "description": "Jelajahi layanan yang tersedia untuk mendukung kebutuhan akademik dan penelitian Anda.",
+    "externalService": "Layanan eksternal",
+    "visitService": "Kunjungi Layanan",
+    "backToServices": "Kembali ke Layanan",
+    "lastUpdated": "Terakhir diperbarui",
+    "empty": {
+      "title": "Tidak Ada Layanan Tersedia",
+      "description": "Periksa kembali nanti untuk pembaruan layanan yang tersedia."
+    }
+  },
   "search": {
     "title": "Cari Skripsi",
     "header": {

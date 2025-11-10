@@ -279,6 +279,18 @@
       "hoursNotAvailable": "Operating hours not available."
     }
   },
+  "services": {
+    "title": "Services",
+    "description": "Explore available services to support your academic and research needs.",
+    "externalService": "External service",
+    "visitService": "Visit Service",
+    "backToServices": "Back to Services",
+    "lastUpdated": "Last updated",
+    "empty": {
+      "title": "No Services Available",
+      "description": "Check back later for updates on available services."
+    }
+  },
   "search": {
     "title": "Search Theses",
     "header": {
