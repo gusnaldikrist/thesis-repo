@@ -13,6 +13,7 @@ import {
   isPrismaUnavailable
 } from '../services/statsService.js';
 import { buildCacheKey, withCache, setCache as setRemoteCache } from '../services/cacheService.js';
+import { getContactSettings } from '../services/contactService.js';
 
 const isTransactionUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('$transaction is not a function');
@@ -692,10 +693,20 @@ export const show = async (req, res, next) => {
       }
     }
 
+    // Get contact settings for embargo notice
+    let contact = null;
+    try {
+      contact = await getContactSettings();
+    } catch (contactError) {
+      // eslint-disable-next-line no-console
+      console.warn('Failed to load contact settings', contactError);
+    }
+
     return render('public/thesis-detail', {
       title: formattedThesis.title,
       thesis: formattedThesis,
-      meta
+      meta,
+      contact
     });
   } catch (error) {
     if (isPrismaUnavailable(error)) {
