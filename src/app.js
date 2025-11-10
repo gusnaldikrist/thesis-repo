@@ -35,6 +35,13 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
+// Trust proxy - only when behind reverse proxy in production
+// For local network access, we don't need to trust proxy
+// Set to 'loopback' to trust only localhost proxy, or specify number of hops
+if (process.env.TRUST_PROXY === 'true') {
+  app.set('trust proxy', 1); // Trust first proxy only
+}
+
 app.disable?.('x-powered-by');
 
 const helmet =
@@ -76,7 +83,8 @@ if (helmet) {
     );
   }
 
-  if (typeof helmet.hsts === 'function') {
+  // Only enable HSTS in production with HTTPS
+  if (typeof helmet.hsts === 'function' && process.env.NODE_ENV === 'production') {
     app.use(
       helmet.hsts({
         maxAge: 60 * 60 * 24 * 365,

@@ -48,7 +48,9 @@ export const generalRateLimiter = createRateLimiter({
   limit: 100,
   max: 100,
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
+  // Skip rate limiting errors when trust proxy is not configured
+  validate: { trustProxy: false }
 });
 
 export const loginRateLimiter = createRateLimiter({
@@ -57,7 +59,8 @@ export const loginRateLimiter = createRateLimiter({
   max: 5,
   message: 'Too many login attempts, please try again later.',
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
+  validate: { trustProxy: false }
 });
 
 export const downloadRateLimiter = createRateLimiter({
@@ -67,7 +70,8 @@ export const downloadRateLimiter = createRateLimiter({
   standardHeaders: true,
   legacyHeaders: false,
   handler: downloadRateLimitHandler,
-  message: 'Too many download requests, try again later.'
+  message: 'Too many download requests, try again later.',
+  validate: { trustProxy: false }
 });
 
 export default {
