@@ -1,0 +1,181 @@
+<section class="space-y-6">
+  <div class="flex items-center gap-4">
+    <a
+      href="/admin/services"
+      class="inline-flex items-center text-sm text-slate-600 hover:text-indigo-600"
+    >
+      <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i>
+      Back to Services
+    </a>
+  </div>
+
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-800">Add New Service</h1>
+    <p class="mt-1 text-sm text-slate-600">
+      Create a new service page. Active services will automatically appear in navbar and footer.
+    </p>
+  </div>
+
+  <form method="POST" action="/admin/services" class="space-y-6">
+    <%- include('../partials/csrf') %>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="space-y-6">
+        <!-- Title -->
+        <div>
+          <label for="title" class="block text-sm font-medium text-slate-700">
+            Service Title <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            required
+            class="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            placeholder="e.g., Turnitin Plagiarism Check"
+          />
+          <p class="mt-1 text-xs text-slate-500">
+            URL slug will be auto-generated from this title
+          </p>
+        </div>
+
+        <!-- Content (Quill Editor) -->
+        <div>
+          <label for="content" class="block text-sm font-medium text-slate-700">
+            Service Content <span class="text-rose-500">*</span>
+          </label>
+          <div class="mt-2">
+            <div id="editor" class="bg-white" style="min-height: 300px;"></div>
+            <input type="hidden" id="content" name="content" required />
+          </div>
+          <p class="mt-1 text-xs text-slate-500">
+            Describe the service, procedures, requirements, or instructions
+          </p>
+        </div>
+
+        <!-- External Link -->
+        <div>
+          <label for="externalLink" class="block text-sm font-medium text-slate-700">
+            External Link (Optional)
+          </label>
+          <input
+            type="url"
+            id="externalLink"
+            name="externalLink"
+            class="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            placeholder="https://example.com/service"
+          />
+          <p class="mt-1 text-xs text-slate-500">
+            If provided, a "Visit Service" button will appear on the service page
+          </p>
+        </div>
+
+        <!-- Display Order -->
+        <div>
+          <label for="displayOrder" class="block text-sm font-medium text-slate-700">
+            Display Order
+          </label>
+          <input
+            type="number"
+            id="displayOrder"
+            name="displayOrder"
+            value="0"
+            min="0"
+            class="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+          <p class="mt-1 text-xs text-slate-500">
+            Lower numbers appear first in navbar and footer (0 = first)
+          </p>
+        </div>
+
+        <!-- Status -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Status</label>
+          <div class="mt-2 flex items-center gap-4">
+            <label class="inline-flex items-center">
+              <input
+                type="radio"
+                name="isActive"
+                value="true"
+                checked
+                class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <span class="ml-2 text-sm text-slate-700">Active (visible to public)</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input
+                type="radio"
+                name="isActive"
+                value="false"
+                class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <span class="ml-2 text-sm text-slate-700">Inactive (hidden)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-3">
+      <a
+        href="/admin/services"
+        class="rounded-lg border border-slate-300 px-6 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+      >
+        Cancel
+      </a>
+      <button
+        type="submit"
+        class="rounded-lg bg-indigo-600 px-6 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+      >
+        Create Service
+      </button>
+    </div>
+  </form>
+</section>
+
+<!-- Quill CSS -->
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+
+<!-- Quill JS -->
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+
+    // Initialize Quill editor
+    const quill = new Quill('#editor', {
+      theme: 'snow',
+      placeholder: 'Enter service details, procedures, requirements, etc...',
+      modules: {
+        toolbar: [
+          [{ header: [1, 2, 3, false] }],
+          ['bold', 'italic', 'underline', 'strike'],
+          [{ list: 'ordered' }, { list: 'bullet' }],
+          [{ indent: '-1' }, { indent: '+1' }],
+          ['link'],
+          [{ align: [] }],
+          ['clean']
+        ]
+      }
+    });
+
+    // Sync Quill content to hidden input on form submit
+    const form = document.querySelector('form');
+    const contentInput = document.getElementById('content');
+
+    form.addEventListener('submit', (e) => {
+      const html = quill.root.innerHTML;
+
+      // Check if editor is empty (Quill adds <p><br></p> by default)
+      if (html === '<p><br></p>' || quill.getText().trim().length === 0) {
+        e.preventDefault();
+        alert('Please enter service content');
+        return false;
+      }
+
+      contentInput.value = html;
+    });
+  });
+</script>

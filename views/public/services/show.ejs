@@ -1,0 +1,99 @@
+<div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+  <!-- Breadcrumb -->
+  <nav class="mb-8 flex items-center gap-2 text-sm text-slate-600">
+    <a href="/" class="transition hover:text-indigo-600">Home</a>
+    <i data-lucide="chevron-right" class="h-4 w-4"></i>
+    <a href="/services" class="transition hover:text-indigo-600">Services</a>
+    <i data-lucide="chevron-right" class="h-4 w-4"></i>
+    <span class="text-slate-900"><%= service.title %></span>
+  </nav>
+
+  <!-- Service Header -->
+  <div class="mb-8">
+    <h1 class="text-4xl font-bold text-slate-900"><%= service.title %></h1>
+    <% if (service.externalLink) { %>
+      <div class="mt-6">
+        <a
+          href="<%= service.externalLink %>"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+        >
+          <i data-lucide="external-link" class="h-4 w-4"></i>
+          Visit Service
+        </a>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Service Content -->
+  <div class="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div class="prose prose-slate max-w-none prose-headings:font-semibold prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-a:text-indigo-600 prose-a:no-underline hover:prose-a:underline prose-strong:text-slate-900 prose-ul:list-disc prose-ol:list-decimal">
+      <%- service.content %>
+    </div>
+  </div>
+
+  <!-- Footer Navigation -->
+  <div class="mt-12 flex items-center justify-between border-t border-slate-200 pt-8">
+    <a
+      href="/services"
+      class="inline-flex items-center text-sm text-slate-600 transition hover:text-indigo-600"
+    >
+      <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i>
+      Back to Services
+    </a>
+
+    <% if (service.externalLink) { %>
+      <a
+        href="<%= service.externalLink %>"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center text-sm text-indigo-600 transition hover:text-indigo-700"
+      >
+        Visit Service
+        <i data-lucide="external-link" class="ml-2 h-4 w-4"></i>
+      </a>
+    <% } %>
+  </div>
+
+  <!-- Metadata -->
+  <div class="mt-8 text-center text-xs text-slate-500">
+    Last updated: <%= new Date(service.updatedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+  </div>
+</div>
+
+<style>
+  /* Ensure Quill content renders properly */
+  .prose p {
+    margin-bottom: 1em;
+  }
+  .prose ul,
+  .prose ol {
+    margin-top: 0.5em;
+    margin-bottom: 1em;
+    padding-left: 1.5em;
+  }
+  .prose li {
+    margin-bottom: 0.25em;
+  }
+  .prose h1,
+  .prose h2,
+  .prose h3 {
+    margin-top: 1.5em;
+    margin-bottom: 0.75em;
+  }
+  .prose h1:first-child,
+  .prose h2:first-child,
+  .prose h3:first-child {
+    margin-top: 0;
+  }
+  .prose a {
+    word-break: break-word;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+  });
+</script>

@@ -68,6 +68,17 @@
       </div>
 
       <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-400">Content Management</p>
+        <a
+          href="/admin/services"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/services') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="layers" class="h-4 w-4 <%= iconClass(isActive('/admin/services')) %>"></i>
+          <span class="<%= isActive('/admin/services') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>">Services</span>
+        </a>
+      </div>
+
+      <div class="space-y-1">
         <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-400"><%= translate('admin.sidebar.user_management', 'User Management') %></p>
         <a
           href="/admin/users"

@@ -1,0 +1,218 @@
+<section class="space-y-6">
+  <div class="flex items-center gap-4">
+    <a
+      href="/admin/services"
+      class="inline-flex items-center text-sm text-slate-600 hover:text-indigo-600"
+    >
+      <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i>
+      Back to Services
+    </a>
+  </div>
+
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-800">Edit Service</h1>
+    <p class="mt-1 text-sm text-slate-600">
+      Update service information. Changes will reflect immediately for active services.
+    </p>
+  </div>
+
+  <form method="POST" action="/admin/services/<%= service.id %>" class="space-y-6">
+    <%- include('../partials/csrf') %>
+    <input type="hidden" name="_method" value="PUT" />
+
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="space-y-6">
+        <!-- Title -->
+        <div>
+          <label for="title" class="block text-sm font-medium text-slate-700">
+            Service Title <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            value="<%= service.title %>"
+            required
+            class="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+          <p class="mt-1 text-xs text-slate-500">
+            Current slug: <span class="font-mono">/services/<%= service.slug %></span>
+          </p>
+        </div>
+
+        <!-- Content (Quill Editor) -->
+        <div>
+          <label for="content" class="block text-sm font-medium text-slate-700">
+            Service Content <span class="text-rose-500">*</span>
+          </label>
+          <div class="mt-2">
+            <div id="editor" class="bg-white" style="min-height: 300px;"></div>
+            <input type="hidden" id="content" name="content" value="<%= service.content %>" required />
+          </div>
+          <p class="mt-1 text-xs text-slate-500">
+            Describe the service, procedures, requirements, or instructions
+          </p>
+        </div>
+
+        <!-- External Link -->
+        <div>
+          <label for="externalLink" class="block text-sm font-medium text-slate-700">
+            External Link (Optional)
+          </label>
+          <input
+            type="url"
+            id="externalLink"
+            name="externalLink"
+            value="<%= service.externalLink || '' %>"
+            class="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            placeholder="https://example.com/service"
+          />
+          <p class="mt-1 text-xs text-slate-500">
+            If provided, a "Visit Service" button will appear on the service page
+          </p>
+        </div>
+
+        <!-- Display Order -->
+        <div>
+          <label for="displayOrder" class="block text-sm font-medium text-slate-700">
+            Display Order
+          </label>
+          <input
+            type="number"
+            id="displayOrder"
+            name="displayOrder"
+            value="<%= service.displayOrder %>"
+            min="0"
+            class="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+          <p class="mt-1 text-xs text-slate-500">
+            Lower numbers appear first in navbar and footer (0 = first)
+          </p>
+        </div>
+
+        <!-- Status -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Status</label>
+          <div class="mt-2 flex items-center gap-4">
+            <label class="inline-flex items-center">
+              <input
+                type="radio"
+                name="isActive"
+                value="true"
+                <%= service.isActive ? 'checked' : '' %>
+                class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <span class="ml-2 text-sm text-slate-700">Active (visible to public)</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input
+                type="radio"
+                name="isActive"
+                value="false"
+                <%= !service.isActive ? 'checked' : '' %>
+                class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <span class="ml-2 text-sm text-slate-700">Inactive (hidden)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Metadata -->
+        <div class="border-t border-slate-200 pt-4">
+          <dl class="grid grid-cols-2 gap-4 text-xs">
+            <div>
+              <dt class="font-medium text-slate-500">Created</dt>
+              <dd class="mt-1 text-slate-700">
+                <%= new Date(service.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+              </dd>
+            </div>
+            <div>
+              <dt class="font-medium text-slate-500">Last Updated</dt>
+              <dd class="mt-1 text-slate-700">
+                <%= new Date(service.updatedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-between">
+      <a
+        href="/services/<%= service.slug %>"
+        target="_blank"
+        class="inline-flex items-center text-sm text-indigo-600 hover:text-indigo-700"
+      >
+        <i data-lucide="external-link" class="mr-2 h-4 w-4"></i>
+        View Public Page
+      </a>
+      <div class="flex items-center gap-3">
+        <a
+          href="/admin/services"
+          class="rounded-lg border border-slate-300 px-6 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+        >
+          Cancel
+        </a>
+        <button
+          type="submit"
+          class="rounded-lg bg-indigo-600 px-6 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+        >
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Quill CSS -->
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+
+<!-- Quill JS -->
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+
+    // Initialize Quill editor
+    const quill = new Quill('#editor', {
+      theme: 'snow',
+      placeholder: 'Enter service details, procedures, requirements, etc...',
+      modules: {
+        toolbar: [
+          [{ header: [1, 2, 3, false] }],
+          ['bold', 'italic', 'underline', 'strike'],
+          [{ list: 'ordered' }, { list: 'bullet' }],
+          [{ indent: '-1' }, { indent: '+1' }],
+          ['link'],
+          [{ align: [] }],
+          ['clean']
+        ]
+      }
+    });
+
+    // Load existing content into Quill
+    const contentInput = document.getElementById('content');
+    const existingContent = contentInput.value;
+    if (existingContent) {
+      quill.root.innerHTML = existingContent;
+    }
+
+    // Sync Quill content to hidden input on form submit
+    const form = document.querySelector('form');
+
+    form.addEventListener('submit', (e) => {
+      const html = quill.root.innerHTML;
+
+      // Check if editor is empty
+      if (html === '<p><br></p>' || quill.getText().trim().length === 0) {
+        e.preventDefault();
+        alert('Please enter service content');
+        return false;
+      }
+
+      contentInput.value = html;
+    });
+  });
+</script>
