@@ -9,6 +9,8 @@ import { RESEARCH_METHODS } from '../constants/researchMethods.js';
  * Render public statistics page
  */
 export const index = async (req, res, next) => {
+  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+
   try {
     // Parse filters from query
     const filters = {
@@ -40,8 +42,8 @@ export const index = async (req, res, next) => {
       })
     ]);
 
-    // Render view
-    res.render('public/statistics', {
+    // Render view with layout
+    return layoutRenderer('public/statistics', {
       title: res.__('statistics.pageTitle') || 'Research Statistics',
       methodologyDist,
       basicStats,
