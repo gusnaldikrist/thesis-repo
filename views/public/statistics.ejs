@@ -189,7 +189,8 @@
                 const methods = [
                   { key: 'QUALITATIVE', label: 'Qualitative', color: '#8b5cf6', icon: 'message-circle' },
                   { key: 'QUANTITATIVE', label: 'Quantitative', color: '#0ea5e9', icon: 'bar-chart-2' },
-                  { key: 'MIX_METHOD', label: 'Mixed Method', color: '#10b981', icon: 'git-merge' }
+                  { key: 'MIX_METHOD', label: 'Mixed Method', color: '#10b981', icon: 'git-merge' },
+                  { key: 'SECONDARY_RESEARCH', label: 'Secondary Research', color: '#f59e0b', icon: 'book-open' }
                 ];
 
                 methods.forEach(method => {
@@ -296,18 +297,19 @@
       const methodData = {
         QUALITATIVE: <%= methodDist.QUALITATIVE || 0 %>,
         QUANTITATIVE: <%= methodDist.QUANTITATIVE || 0 %>,
-        MIX_METHOD: <%= methodDist.MIX_METHOD || 0 %>
+        MIX_METHOD: <%= methodDist.MIX_METHOD || 0 %>,
+        SECONDARY_RESEARCH: <%= methodDist.SECONDARY_RESEARCH || 0 %>
       };
 
-      const total = methodData.QUALITATIVE + methodData.QUANTITATIVE + methodData.MIX_METHOD;
+      const total = methodData.QUALITATIVE + methodData.QUANTITATIVE + methodData.MIX_METHOD + methodData.SECONDARY_RESEARCH;
 
       new Chart(methodChartEl, {
         type: 'doughnut',
         data: {
-          labels: ['Qualitative', 'Quantitative', 'Mixed Method'],
+          labels: ['Qualitative', 'Quantitative', 'Mixed Method', 'Secondary Research'],
           datasets: [{
-            data: [methodData.QUALITATIVE, methodData.QUANTITATIVE, methodData.MIX_METHOD],
-            backgroundColor: ['#8b5cf6', '#0ea5e9', '#10b981'],
+            data: [methodData.QUALITATIVE, methodData.QUANTITATIVE, methodData.MIX_METHOD, methodData.SECONDARY_RESEARCH],
+            backgroundColor: ['#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b'],
             borderWidth: 0,
             hoverOffset: 10
           }]

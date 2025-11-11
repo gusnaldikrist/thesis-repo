@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "ResearchMethod" ADD VALUE 'SECONDARY_RESEARCH';

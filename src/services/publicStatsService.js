@@ -8,9 +8,9 @@ import {
 const CACHE_TTL_SECONDS = 10 * 60; // 10 minutes
 
 /**
- * Get methodology distribution (QUALITATIVE, QUANTITATIVE, MIX_METHOD)
+ * Get methodology distribution (QUALITATIVE, QUANTITATIVE, MIX_METHOD, SECONDARY_RESEARCH)
  * @param {Object} filters - { facultyId?, departmentId?, yearFrom?, yearTo? }
- * @returns {Promise<Object>} { QUALITATIVE: number, QUANTITATIVE: number, MIX_METHOD: number }
+ * @returns {Promise<Object>} { QUALITATIVE: number, QUANTITATIVE: number, MIX_METHOD: number, SECONDARY_RESEARCH: number }
  */
 export async function getMethodologyDistribution(filters = {}) {
   const cacheKey = buildCacheKey('public_stats', 'methodology_dist', JSON.stringify(filters));
@@ -69,7 +69,8 @@ export async function getMethodologyDistribution(filters = {}) {
     const result = {
       QUALITATIVE: data.find(d => d.researchMethod === 'QUALITATIVE')?._count._all || 0,
       QUANTITATIVE: data.find(d => d.researchMethod === 'QUANTITATIVE')?._count._all || 0,
-      MIX_METHOD: data.find(d => d.researchMethod === 'MIX_METHOD')?._count._all || 0
+      MIX_METHOD: data.find(d => d.researchMethod === 'MIX_METHOD')?._count._all || 0,
+      SECONDARY_RESEARCH: data.find(d => d.researchMethod === 'SECONDARY_RESEARCH')?._count._all || 0
     };
 
     // Cache result
@@ -81,7 +82,8 @@ export async function getMethodologyDistribution(filters = {}) {
     return {
       QUALITATIVE: 0,
       QUANTITATIVE: 0,
-      MIX_METHOD: 0
+      MIX_METHOD: 0,
+      SECONDARY_RESEARCH: 0
     };
   }
 }

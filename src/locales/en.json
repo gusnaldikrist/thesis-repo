@@ -404,5 +404,12 @@
       "title": "About This Data",
       "desc": "Statistics are based on approved theses only. Data is cached for 10 minutes to ensure optimal performance."
     }
+  },
+  "researchMethods": {
+    "QUALITATIVE": "Qualitative",
+    "QUANTITATIVE": "Quantitative",
+    "MIX_METHOD": "Mixed Method",
+    "SECONDARY_RESEARCH": "Secondary Research",
+    "OTHER": "Other"
   }
 }

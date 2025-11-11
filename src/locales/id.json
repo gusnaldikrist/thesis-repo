@@ -401,5 +401,12 @@
       "title": "Tentang Data Ini",
       "desc": "Statistik berdasarkan skripsi yang disetujui saja. Data di-cache selama 10 menit untuk performa optimal."
     }
+  },
+  "researchMethods": {
+    "QUALITATIVE": "Kualitatif",
+    "QUANTITATIVE": "Kuantitatif",
+    "MIX_METHOD": "Mix-Method",
+    "SECONDARY_RESEARCH": "Riset Sekunder",
+    "OTHER": "Lainnya"
   }
 }
