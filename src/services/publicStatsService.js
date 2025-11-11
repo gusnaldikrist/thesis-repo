@@ -93,19 +93,37 @@ export async function getBasicStats() {
       where: { status: 'APPROVED' }
     });
 
-    const totalKeywords = await prisma.thesis.count({
+    // Get all theses with keywords to count unique keywords
+    const thesesWithKeywords = await prisma.thesis.findMany({
       where: {
         status: 'APPROVED',
         OR: [
           { keywords: { not: null } },
           { keywordsEn: { not: null } }
         ]
+      },
+      select: {
+        keywords: true,
+        keywordsEn: true
       }
+    });
+
+    // Count unique keywords
+    const uniqueKeywords = new Set();
+    thesesWithKeywords.forEach(thesis => {
+      const allKeywords = [thesis.keywords, thesis.keywordsEn]
+        .filter(Boolean)
+        .join(',')
+        .split(',')
+        .map(k => k.trim().toLowerCase())
+        .filter(Boolean);
+
+      allKeywords.forEach(keyword => uniqueKeywords.add(keyword));
     });
 
     const result = {
       totalTheses,
-      totalKeywords
+      totalKeywords: uniqueKeywords.size
     };
 
     await setRemoteCache(cacheKey, result, CACHE_TTL_SECONDS);

@@ -377,5 +377,29 @@
       "next": "Berikutnya",
       "ariaLabel": "Halaman hasil pencarian"
     }
+  },
+  "statistics": {
+    "pageTitle": "Statistik Riset",
+    "title": "Statistik Riset",
+    "subtitle": "Temukan tren riset dan pola metodologi",
+    "totalTheses": "Total Skripsi Disetujui",
+    "totalKeywords": "Total Kata Kunci Unik",
+    "filters": "Filter",
+    "methodologyDistribution": "Distribusi Metodologi Penelitian",
+    "noData": "Tidak Ada Data",
+    "filter": {
+      "faculty": "Fakultas",
+      "allFaculties": "Semua Fakultas",
+      "department": "Departemen",
+      "allDepartments": "Semua Departemen",
+      "yearRange": "Rentang Tahun",
+      "allYears": "Semua Tahun",
+      "last3Years": "3 Tahun Terakhir",
+      "last5Years": "5 Tahun Terakhir"
+    },
+    "info": {
+      "title": "Tentang Data Ini",
+      "desc": "Statistik berdasarkan skripsi yang disetujui saja. Data di-cache selama 10 menit untuk performa optimal."
+    }
   }
 }

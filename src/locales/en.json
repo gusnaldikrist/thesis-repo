@@ -377,5 +377,32 @@
       "next": "Next",
       "ariaLabel": "Search results pages"
     }
+  },
+  "statistics": {
+    "pageTitle": "Research Statistics",
+    "title": "Research Statistics",
+    "subtitle": "Discover research trends and methodology patterns",
+    "totalTheses": "Total Approved Theses",
+    "totalKeywords": "Total Unique Keywords",
+    "withKeywords": "Theses with Keywords",
+    "filters": "Filters",
+    "methodologyDistribution": "Research Methodology Distribution",
+    "methodologyDistribution.desc": "Distribution of research methodologies used in approved theses",
+    "noData": "No Data Available",
+    "noData.desc": "Try adjusting your filters to see results",
+    "filter": {
+      "faculty": "Faculty",
+      "allFaculties": "All Faculties",
+      "department": "Department",
+      "allDepartments": "All Departments",
+      "yearRange": "Year Range",
+      "allYears": "All Years",
+      "last3Years": "Last 3 Years",
+      "last5Years": "Last 5 Years"
+    },
+    "info": {
+      "title": "About This Data",
+      "desc": "Statistics are based on approved theses only. Data is cached for 10 minutes to ensure optimal performance."
+    }
   }
 }
