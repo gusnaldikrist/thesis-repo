@@ -395,10 +395,10 @@
       "allFaculties": "All Faculties",
       "department": "Department",
       "allDepartments": "All Departments",
-      "yearRange": "Year Range",
-      "allYears": "All Years",
-      "last3Years": "Last 3 Years",
-      "last5Years": "Last 5 Years"
+      "yearFrom": "From Year",
+      "yearFromPlaceholder": "e.g., 2020",
+      "yearTo": "To Year",
+      "yearToPlaceholder": "e.g., 2024"
     },
     "info": {
       "title": "About This Data",

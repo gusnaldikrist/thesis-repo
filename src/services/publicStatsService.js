@@ -9,7 +9,7 @@ const CACHE_TTL_SECONDS = 10 * 60; // 10 minutes
 
 /**
  * Get methodology distribution (QUALITATIVE, QUANTITATIVE, MIX_METHOD)
- * @param {Object} filters - { facultyId?, departmentId?, yearRange? }
+ * @param {Object} filters - { facultyId?, departmentId?, yearFrom?, yearTo? }
  * @returns {Promise<Object>} { QUALITATIVE: number, QUANTITATIVE: number, MIX_METHOD: number }
  */
 export async function getMethodologyDistribution(filters = {}) {
@@ -36,16 +36,26 @@ export async function getMethodologyDistribution(filters = {}) {
     };
   }
 
-  if (filters.yearRange) {
-    const currentYear = new Date().getFullYear();
-    const startYear = filters.yearRange === '5'
-      ? currentYear - 5
-      : filters.yearRange === '3'
-      ? currentYear - 3
-      : null;
+  // Apply year range filter with yearFrom and yearTo
+  if (filters.yearFrom || filters.yearTo) {
+    const yearConditions = {};
 
-    if (startYear) {
-      where.graduationYear = { gte: startYear };
+    if (filters.yearFrom) {
+      const yearFrom = parseInt(filters.yearFrom, 10);
+      if (!isNaN(yearFrom)) {
+        yearConditions.gte = yearFrom;
+      }
+    }
+
+    if (filters.yearTo) {
+      const yearTo = parseInt(filters.yearTo, 10);
+      if (!isNaN(yearTo)) {
+        yearConditions.lte = yearTo;
+      }
+    }
+
+    if (Object.keys(yearConditions).length > 0) {
+      where.graduationYear = yearConditions;
     }
   }
 

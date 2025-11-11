@@ -392,10 +392,10 @@
       "allFaculties": "Semua Fakultas",
       "department": "Departemen",
       "allDepartments": "Semua Departemen",
-      "yearRange": "Rentang Tahun",
-      "allYears": "Semua Tahun",
-      "last3Years": "3 Tahun Terakhir",
-      "last5Years": "5 Tahun Terakhir"
+      "yearFrom": "Dari Tahun",
+      "yearFromPlaceholder": "mis., 2020",
+      "yearTo": "Sampai Tahun",
+      "yearToPlaceholder": "mis., 2024"
     },
     "info": {
       "title": "Tentang Data Ini",

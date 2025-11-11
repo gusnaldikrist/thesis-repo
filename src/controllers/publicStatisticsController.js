@@ -16,7 +16,8 @@ export const index = async (req, res, next) => {
     const filters = {
       facultyId: req.query?.facultyId || '',
       departmentId: req.query?.departmentId || '',
-      yearRange: req.query?.yearRange || 'all'
+      yearFrom: req.query?.yearFrom || '',
+      yearTo: req.query?.yearTo || ''
     };
 
     // Fetch data
