@@ -128,6 +128,12 @@
       </div>
 
       <% if (hasMethodData) { %>
+        <!-- Total Count Display -->
+        <div class="mb-6 text-center">
+          <span class="text-sm text-slate-600">Total Approved Theses: </span>
+          <span class="text-2xl font-bold text-indigo-600"><%= numberFormatter.format(totalMethodTheses) %></span>
+        </div>
+
         <div class="flex flex-col lg:flex-row items-center gap-8">
           <!-- Chart -->
           <div class="w-full lg:w-1/2 flex justify-center">
@@ -241,8 +247,11 @@
           </div>
         </div>
 
-        <div style="position: relative; height: 400px;">
+        <div style="position: relative; height: 400px;" id="evolutionChartContainer">
           <canvas id="evolutionChart"></canvas>
+          <div id="evolutionEmptyState" class="flex items-center justify-center h-full text-slate-500 text-sm" style="display: none;">
+            No data available for selected year range
+          </div>
         </div>
       <% } else { %>
         <!-- Empty State -->
@@ -355,6 +364,7 @@
 
     // Methodology Evolution Chart (Line Chart)
     const evolutionChartEl = document.getElementById('evolutionChart');
+    const evolutionEmptyState = document.getElementById('evolutionEmptyState');
     let evolutionChart = null;
 
     if (evolutionChartEl && window.Chart && <%= hasEvolutionData ? 'true' : 'false' %>) {
@@ -420,6 +430,9 @@
         };
       }
 
+      // Calculate Y-axis config from FULL dataset once (for consistent scale comparison)
+      const fullYAxisConfig = calculateYAxisConfig(fullEvolutionData);
+
       function createChart(yearFromFilter, yearToFilter) {
         if (evolutionChart) {
           evolutionChart.destroy();
@@ -434,10 +447,16 @@
         });
 
         if (filteredData.length === 0) {
+          // Show empty state, hide canvas
+          evolutionChartEl.style.display = 'none';
+          evolutionEmptyState.style.display = 'flex';
           evolutionChart = null;
-          evolutionChartEl.parentElement.innerHTML = '<div class="flex items-center justify-center h-full text-slate-500 text-sm">No data available for selected year range</div>';
           return;
         }
+
+        // Show canvas, hide empty state
+        evolutionChartEl.style.display = 'block';
+        evolutionEmptyState.style.display = 'none';
 
         const years = filteredData.map(d => d.year.toString());
         const qualitative = filteredData.map(d => d.QUALITATIVE || 0);
@@ -446,8 +465,8 @@
         const secondaryResearch = filteredData.map(d => d.SECONDARY_RESEARCH || 0);
         const other = filteredData.map(d => d.OTHER || 0);
 
-        // Calculate optimal Y-axis configuration
-        const yAxisConfig = calculateYAxisConfig(filteredData);
+        // Use FULL dataset Y-axis config for consistent scale
+        const yAxisConfig = fullYAxisConfig;
 
         evolutionChart = new Chart(evolutionChartEl, {
           type: 'line',
@@ -644,13 +663,6 @@
             return;
           }
 
-          // Restore canvas if it was replaced with error message
-          const container = evolutionChartEl.parentElement;
-          if (!evolutionChartEl.parentElement) {
-            container.innerHTML = '<canvas id="evolutionChart"></canvas>';
-            evolutionChartEl = document.getElementById('evolutionChart');
-          }
-
           createChart(yearFrom, yearTo);
         });
       }
@@ -659,11 +671,6 @@
         resetYearRangeBtn.addEventListener('click', function() {
           chartYearFromInput.value = '';
           chartYearToInput.value = '';
-
-          // Restore canvas if it was replaced with error message
-          const container = document.getElementById('evolutionChart').parentElement;
-          container.innerHTML = '<canvas id="evolutionChart"></canvas>';
-
           createChart(null, null);
         });
       }
