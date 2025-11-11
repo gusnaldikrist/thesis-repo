@@ -152,20 +152,12 @@
           <!-- Section Quick Actions -->
           <div class="flex items-center gap-2 flex-shrink-0">
             <button
-              onclick="exportChartAsPNG('methodDistChart', 'methodology-distribution')"
-              class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 border border-slate-200 rounded-lg transition"
-              title="Export chart as PNG"
-            >
-              <i data-lucide="image" class="h-3.5 w-3.5"></i>
-              <span class="hidden sm:inline">PNG</span>
-            </button>
-            <button
               onclick="exportMethodologyDataAsCSV()"
               class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-green-600 hover:bg-green-50 border border-slate-200 rounded-lg transition"
               title="Export data as CSV"
             >
               <i data-lucide="download" class="h-3.5 w-3.5"></i>
-              <span class="hidden sm:inline">CSV</span>
+              <span class="hidden sm:inline">Export CSV</span>
             </button>
           </div>
         </div>
@@ -255,20 +247,12 @@
           <!-- Section Quick Actions -->
           <div class="flex items-center gap-2 flex-shrink-0">
             <button
-              onclick="exportChartAsPNG('evolutionChart', 'methodology-evolution')"
-              class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 border border-slate-200 rounded-lg transition"
-              title="Export chart as PNG"
-            >
-              <i data-lucide="image" class="h-3.5 w-3.5"></i>
-              <span class="hidden sm:inline">PNG</span>
-            </button>
-            <button
               onclick="exportEvolutionDataAsCSV()"
               class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-green-600 hover:bg-green-50 border border-slate-200 rounded-lg transition"
               title="Export data as CSV"
             >
               <i data-lucide="download" class="h-3.5 w-3.5"></i>
-              <span class="hidden sm:inline">CSV</span>
+              <span class="hidden sm:inline">Export CSV</span>
             </button>
           </div>
         </div>
@@ -382,7 +366,7 @@
                 title="Export data as CSV"
               >
                 <i data-lucide="download" class="h-3.5 w-3.5"></i>
-                <span class="hidden sm:inline">CSV</span>
+                <span class="hidden sm:inline">Export CSV</span>
               </button>
             </div>
           </div>
@@ -624,20 +608,12 @@
           <!-- Section Quick Actions -->
           <div class="flex items-center gap-2 flex-shrink-0">
             <button
-              onclick="exportChartAsPNG('keywordsTrendChart', 'keywords-trend')"
-              class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 border border-slate-200 rounded-lg transition"
-              title="Export chart as PNG"
-            >
-              <i data-lucide="image" class="h-3.5 w-3.5"></i>
-              <span class="hidden sm:inline">PNG</span>
-            </button>
-            <button
               onclick="exportTrendDataAsCSV()"
               class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-green-600 hover:bg-green-50 border border-slate-200 rounded-lg transition"
               title="Export data as CSV"
             >
               <i data-lucide="download" class="h-3.5 w-3.5"></i>
-              <span class="hidden sm:inline">CSV</span>
+              <span class="hidden sm:inline">Export CSV</span>
             </button>
           </div>
         </div>
@@ -837,33 +813,10 @@
   }
 
   /**
-   * Export Chart as PNG
-   * Uses Chart.js toBase64Image() to download chart as PNG
-   */
-  function exportChartAsPNG(chartId, filename) {
-    const canvas = document.getElementById(chartId);
-    if (!canvas) {
-      console.error('Chart canvas not found:', chartId);
-      return;
-    }
-
-    try {
-      // Create a link element to trigger download
-      const link = document.createElement('a');
-      link.download = `${filename}-${new Date().toISOString().split('T')[0]}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    } catch (error) {
-      console.error('Error exporting chart:', error);
-      alert('Failed to export chart. Please try again.');
-    }
-  }
-
-  /**
    * Export Methodology Distribution Data as CSV
    */
   function exportMethodologyDataAsCSV() {
-    const methodData = <%= JSON.stringify(methodDist) %>;
+    const methodData = <%- JSON.stringify(methodDist) %>;
     const methods = [
       { key: 'QUALITATIVE', label: 'Qualitative' },
       { key: 'QUANTITATIVE', label: 'Quantitative' },
@@ -888,7 +841,7 @@
    * Export Methodology Evolution Data as CSV
    */
   function exportEvolutionDataAsCSV() {
-    const evolutionData = <%= JSON.stringify(evolutionData) %>;
+    const evolutionData = <%- JSON.stringify(evolutionData) %>;
 
     let csv = 'Year,Qualitative,Quantitative,Mixed Method,Secondary Research,Other,Total\n';
     evolutionData.forEach(row => {
@@ -903,7 +856,7 @@
    * Export Keywords Data as CSV
    */
   function exportKeywordsAsCSV() {
-    const keywordsData = <%= JSON.stringify(keywords) %>;
+    const keywordsData = <%- JSON.stringify(keywords) %>;
 
     let csv = 'Keyword,Frequency\n';
     keywordsData.forEach(item => {
@@ -917,7 +870,7 @@
    * Export Keywords Trend Data as CSV
    */
   function exportTrendDataAsCSV() {
-    const trendData = <%= JSON.stringify(trendData) %>;
+    const trendData = <%- JSON.stringify(trendData) %>;
 
     // Header row with years
     let csv = 'Keyword,' + trendData.years.join(',') + '\n';
