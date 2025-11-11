@@ -1,0 +1,60 @@
+import prisma from '../config/database.js';
+import {
+  getMethodologyDistribution,
+  getBasicStats
+} from '../services/publicStatsService.js';
+import { RESEARCH_METHODS } from '../constants/researchMethods.js';
+
+/**
+ * Render public statistics page
+ */
+export const index = async (req, res, next) => {
+  try {
+    // Parse filters from query
+    const filters = {
+      facultyId: req.query?.facultyId || '',
+      departmentId: req.query?.departmentId || '',
+      yearRange: req.query?.yearRange || 'all'
+    };
+
+    // Fetch data
+    const [methodologyDist, basicStats, faculties] = await Promise.all([
+      getMethodologyDistribution(filters),
+      getBasicStats(),
+      // Get faculties for filter dropdown
+      prisma.faculty.findMany({
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          departments: {
+            where: { isActive: true },
+            orderBy: { name: 'asc' },
+            select: {
+              id: true,
+              name: true
+            }
+          }
+        }
+      })
+    ]);
+
+    // Render view
+    res.render('public/statistics', {
+      title: res.__('statistics.pageTitle') || 'Research Statistics',
+      methodologyDist,
+      basicStats,
+      faculties,
+      filters,
+      researchMethods: RESEARCH_METHODS
+    });
+  } catch (error) {
+    console.error('Error rendering statistics page:', error);
+    next(error);
+  }
+};
+
+export default {
+  index
+};

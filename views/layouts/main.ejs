@@ -248,6 +248,7 @@
               <a href="/services" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('app.footer.services', 'Services') : 'Services' %></a>
               <% } %>
               <a href="/search" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></a>
+              <a href="/statistics" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.statistics', 'Statistics') : 'Statistics' %></a>
             </nav>
             <form action="/search" method="get" class="relative w-full md:w-72">
               <label for="site-search" class="sr-only"><%= typeof t === 'function' ? t('app.searchLabel', 'Search theses') : 'Search theses' %></label>
@@ -369,6 +370,7 @@
                   <li><a href="/search" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></a></li>
                   <li><a href="/browse/recent" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_recent', 'Recent Theses') : 'Recent Theses' %></a></li>
                   <li><a href="/browse/popular" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_popular', 'Popular Theses') : 'Popular Theses' %></a></li>
+                  <li><a href="/statistics" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.statistics', 'Statistics') : 'Statistics' %></a></li>
                 </ul>
               </div>
 
