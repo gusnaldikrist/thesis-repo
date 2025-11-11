@@ -359,9 +359,145 @@ export async function getPopularKeywords(filters = {}) {
   }
 }
 
+/**
+ * Get keywords trend over time (for line chart)
+ * Returns the top N keywords and their frequency evolution across years
+ * @param {Object} filters - { facultyId?, departmentId?, yearFrom?, yearTo?, limit? }
+ * @returns {Promise<Object>} { years: number[], keywordTrends: Array<{ keyword: string, counts: number[] }> }
+ */
+export async function getKeywordsTrend(filters = {}) {
+  const topN = filters.limit || 10;
+  const cacheKey = buildCacheKey('public_stats', 'keywords_trend', JSON.stringify(filters));
+
+  // Try cache first
+  const cached = await getRemoteCache(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
+  try {
+    // Step 1: Get top N keywords first (using getPopularKeywords logic but limited)
+    const topKeywords = await getPopularKeywords({ ...filters, limit: topN });
+
+    if (topKeywords.length === 0) {
+      return { years: [], keywordTrends: [] };
+    }
+
+    const topKeywordNames = topKeywords.map(k => k.keyword);
+
+    // Step 2: Build where clause for fetching theses with year data
+    const where = {
+      status: 'APPROVED',
+      graduationYear: { not: null },
+      OR: [
+        { keywords: { not: null } },
+        { keywordsEn: { not: null } }
+      ]
+    };
+
+    // Apply filters
+    if (filters.departmentId) {
+      where.departmentId = filters.departmentId;
+    } else if (filters.facultyId) {
+      where.department = {
+        facultyId: filters.facultyId
+      };
+    }
+
+    // Apply year range filter
+    if (filters.yearFrom || filters.yearTo) {
+      const yearConditions = {};
+
+      if (filters.yearFrom) {
+        const yearFrom = parseInt(filters.yearFrom, 10);
+        if (!isNaN(yearFrom)) {
+          yearConditions.gte = yearFrom;
+        }
+      }
+
+      if (filters.yearTo) {
+        const yearTo = parseInt(filters.yearTo, 10);
+        if (!isNaN(yearTo)) {
+          yearConditions.lte = yearTo;
+        }
+      }
+
+      if (Object.keys(yearConditions).length > 0) {
+        where.graduationYear = { ...where.graduationYear, ...yearConditions };
+      }
+    }
+
+    // Step 3: Fetch all theses with keywords and years
+    const theses = await prisma.thesis.findMany({
+      where,
+      select: {
+        graduationYear: true,
+        keywords: true,
+        keywordsEn: true
+      },
+      orderBy: { graduationYear: 'asc' }
+    });
+
+    // Step 4: Build year-keyword frequency map
+    const yearKeywordMap = new Map(); // year -> Map(keyword -> count)
+
+    theses.forEach(thesis => {
+      const year = thesis.graduationYear;
+
+      if (!yearKeywordMap.has(year)) {
+        yearKeywordMap.set(year, new Map());
+      }
+
+      const yearMap = yearKeywordMap.get(year);
+
+      // Process keywords
+      const allKeywords = [thesis.keywords, thesis.keywordsEn]
+        .filter(Boolean)
+        .join(',')
+        .split(',')
+        .map(k => k.trim().toLowerCase())
+        .filter(k => k.length > 2 && !STOP_WORDS.has(k) && topKeywordNames.includes(k));
+
+      allKeywords.forEach(keyword => {
+        yearMap.set(keyword, (yearMap.get(keyword) || 0) + 1);
+      });
+    });
+
+    // Step 5: Get sorted years
+    const years = Array.from(yearKeywordMap.keys()).sort((a, b) => a - b);
+
+    // Step 6: Build trend data for each top keyword
+    const keywordTrends = topKeywordNames.map(keyword => {
+      const counts = years.map(year => {
+        const yearMap = yearKeywordMap.get(year);
+        return yearMap ? (yearMap.get(keyword) || 0) : 0;
+      });
+
+      return {
+        keyword,
+        counts
+      };
+    });
+
+    const result = {
+      years,
+      keywordTrends
+    };
+
+    // Cache result
+    await setRemoteCache(cacheKey, result, CACHE_TTL_SECONDS);
+
+    return result;
+  } catch (error) {
+    console.error('Error fetching keywords trend:', error);
+    return { years: [], keywordTrends: [] };
+  }
+}
+
 export default {
   getMethodologyDistribution,
   getBasicStats,
   getMethodologyEvolution,
-  getPopularKeywords
+  getPopularKeywords,
+  getKeywordsTrend
 };
