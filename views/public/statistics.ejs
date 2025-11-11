@@ -304,6 +304,106 @@
       </div>
 
       <% if (hasKeywords) { %>
+        <!-- Active Filter Indicator -->
+        <div class="mb-4 text-sm">
+          <%
+            const hasActiveFilters = filters.facultyId || filters.departmentId || filters.yearFrom || filters.yearTo;
+            let selectedFaculty = null;
+            let selectedDepartment = null;
+
+            if (filters.facultyId) {
+              selectedFaculty = faculties.find(f => f.id === filters.facultyId);
+            }
+            if (filters.departmentId) {
+              faculties.forEach(f => {
+                const dept = f.departments.find(d => d.id === filters.departmentId);
+                if (dept) selectedDepartment = dept;
+              });
+            }
+          %>
+          <% if (hasActiveFilters) { %>
+            <div class="flex items-start gap-2 p-3 bg-indigo-50 border border-indigo-200 rounded-lg">
+              <i data-lucide="filter" class="h-4 w-4 text-indigo-600 mt-0.5 flex-shrink-0"></i>
+              <div class="flex-1">
+                <span class="text-indigo-700 font-medium">Active Filters:</span>
+                <div class="mt-1 flex flex-wrap gap-2">
+                  <% if (selectedFaculty) { %>
+                    <span class="inline-flex items-center px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
+                      <i data-lucide="building-2" class="h-3 w-3 mr-1"></i>
+                      <%= selectedFaculty.name %>
+                    </span>
+                  <% } %>
+                  <% if (selectedDepartment) { %>
+                    <span class="inline-flex items-center px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
+                      <i data-lucide="folder" class="h-3 w-3 mr-1"></i>
+                      <%= selectedDepartment.name %>
+                    </span>
+                  <% } %>
+                  <% if (filters.yearFrom || filters.yearTo) { %>
+                    <span class="inline-flex items-center px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
+                      <i data-lucide="calendar" class="h-3 w-3 mr-1"></i>
+                      <% if (filters.yearFrom && filters.yearTo) { %>
+                        <%= filters.yearFrom %> - <%= filters.yearTo %>
+                      <% } else if (filters.yearFrom) { %>
+                        From <%= filters.yearFrom %>
+                      <% } else { %>
+                        Until <%= filters.yearTo %>
+                      <% } %>
+                    </span>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          <% } else { %>
+            <div class="flex items-center gap-2 p-3 bg-slate-50 border border-slate-200 rounded-lg">
+              <i data-lucide="database" class="h-4 w-4 text-slate-500"></i>
+              <span class="text-slate-600">Showing data from all faculties, departments, and years</span>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Total Keywords Counter -->
+        <%
+          // Calculate total occurrences for percentage
+          const totalKeywordOccurrences = keywords.reduce((sum, k) => sum + k.count, 0);
+        %>
+        <div class="mb-3 flex items-center justify-between text-sm">
+          <div class="flex items-center gap-2 text-slate-600">
+            <i data-lucide="hash" class="h-4 w-4"></i>
+            <span>
+              Displaying <span class="font-semibold text-slate-800"><%= keywords.length %></span> keywords
+              <span class="text-slate-500">(<%= totalKeywordOccurrences.toLocaleString('id-ID') %> total occurrences)</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Minimum Frequency Slider -->
+        <div class="mb-4 p-4 bg-slate-50 border border-slate-200 rounded-lg">
+          <div class="flex items-center gap-4">
+            <label class="text-sm font-medium text-slate-700 whitespace-nowrap">
+              <i data-lucide="sliders-horizontal" class="inline h-4 w-4 mr-1"></i>
+              Min frequency:
+            </label>
+            <input
+              type="range"
+              id="minFreqSlider"
+              min="1"
+              max="<%= Math.max(...keywords.map(k => k.count)) %>"
+              value="1"
+              class="flex-1 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
+              style="accent-color: #6366f1;"
+            >
+            <div class="flex items-center gap-2 min-w-[80px]">
+              <span id="minFreqValue" class="text-lg font-bold text-indigo-600">1</span>
+              <span class="text-xs text-slate-500">times</span>
+            </div>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">
+            <i data-lucide="info" class="inline h-3 w-3"></i>
+            Adjust to show only keywords appearing at least N times
+          </p>
+        </div>
+
         <!-- Word Cloud View -->
         <div id="cloudView" class="relative">
           <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-8" style="min-height: 400px;">
@@ -820,11 +920,30 @@
 
       /**
        * Render word cloud
+       * @param {Array} dataToRender - Keywords data to render (allows filtering)
        */
-      function renderWordCloud() {
+      function renderWordCloud(dataToRender = keywordsData) {
         wordCloudContainer.innerHTML = '';
 
-        keywordsData.forEach(item => {
+        if (dataToRender.length === 0) {
+          wordCloudContainer.innerHTML = `
+            <div class="flex flex-col items-center justify-center py-12 text-center w-full">
+              <i data-lucide="search-x" class="h-12 w-12 text-slate-300 mb-2"></i>
+              <p class="text-slate-500 text-sm">No keywords match the current frequency threshold</p>
+              <p class="text-slate-400 text-xs mt-1">Try adjusting the minimum frequency slider</p>
+            </div>
+          `;
+          if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+          }
+          return;
+        }
+
+        // Recalculate max/min for filtered data
+        const filteredMaxCount = Math.max(...dataToRender.map(k => k.count));
+        const filteredMinCount = Math.min(...dataToRender.map(k => k.count));
+
+        dataToRender.forEach(item => {
           const wordEl = document.createElement('span');
           const fontSize = getWordSize(item.count);
           const color = getWordColor(item.count);
@@ -833,7 +952,7 @@
           wordEl.className = 'keyword-item inline-block cursor-pointer transition-all duration-200 hover:scale-110';
           wordEl.style.fontSize = fontSize + 'px';
           wordEl.style.color = color;
-          wordEl.style.fontWeight = item.count > maxCount * 0.5 ? '700' : '500';
+          wordEl.style.fontWeight = item.count > filteredMaxCount * 0.5 ? '700' : '500';
           wordEl.style.padding = '4px 8px';
           wordEl.style.userSelect = 'none';
 
@@ -893,6 +1012,28 @@
 
       // Initialize word cloud
       renderWordCloud();
+
+      // Minimum Frequency Slider Handler
+      const minFreqSlider = document.getElementById('minFreqSlider');
+      const minFreqValue = document.getElementById('minFreqValue');
+
+      if (minFreqSlider && minFreqValue) {
+        minFreqSlider.addEventListener('input', function(e) {
+          const minFreq = parseInt(e.target.value);
+          minFreqValue.textContent = minFreq;
+
+          // Filter keywords based on minimum frequency
+          const filteredKeywords = keywordsData.filter(k => k.count >= minFreq);
+
+          // Re-render word cloud with filtered data
+          renderWordCloud(filteredKeywords);
+
+          // Re-initialize Lucide icons after render
+          if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+          }
+        });
+      }
 
       // View toggle handlers
       if (viewCloudBtn && viewTableBtn) {
