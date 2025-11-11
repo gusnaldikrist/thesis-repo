@@ -313,7 +313,7 @@
       });
     }
 
-    // Methodology Evolution Chart (Stacked Bar)
+    // Methodology Evolution Chart (Line Chart)
     const evolutionChartEl = document.getElementById('evolutionChart');
 
     if (evolutionChartEl && window.Chart && <%= hasEvolutionData ? 'true' : 'false' %>) {
@@ -327,48 +327,76 @@
       const other = evolutionData.map(d => d.OTHER || 0);
 
       new Chart(evolutionChartEl, {
-        type: 'bar',
+        type: 'line',
         data: {
           labels: years,
           datasets: [
             {
               label: 'Qualitative',
               data: qualitative,
-              backgroundColor: '#8b5cf6',
-              borderWidth: 0
+              borderColor: '#8b5cf6',
+              backgroundColor: 'rgba(139, 92, 246, 0.1)',
+              borderWidth: 2,
+              tension: 0.3,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              fill: false
             },
             {
               label: 'Quantitative',
               data: quantitative,
-              backgroundColor: '#0ea5e9',
-              borderWidth: 0
+              borderColor: '#0ea5e9',
+              backgroundColor: 'rgba(14, 165, 233, 0.1)',
+              borderWidth: 2,
+              tension: 0.3,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              fill: false
             },
             {
               label: 'Mixed Method',
               data: mixMethod,
-              backgroundColor: '#10b981',
-              borderWidth: 0
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.1)',
+              borderWidth: 2,
+              tension: 0.3,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              fill: false
             },
             {
               label: 'Secondary Research',
               data: secondaryResearch,
-              backgroundColor: '#f59e0b',
-              borderWidth: 0
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.1)',
+              borderWidth: 2,
+              tension: 0.3,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              fill: false
             },
             {
               label: 'Other',
               data: other,
-              backgroundColor: '#6b7280',
-              borderWidth: 0
+              borderColor: '#6b7280',
+              backgroundColor: 'rgba(107, 114, 128, 0.1)',
+              borderWidth: 2,
+              tension: 0.3,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              fill: false
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
           scales: {
             x: {
-              stacked: true,
               grid: {
                 display: false
               },
@@ -382,7 +410,6 @@
               }
             },
             y: {
-              stacked: true,
               beginAtZero: true,
               ticks: {
                 precision: 0
@@ -405,7 +432,8 @@
                 padding: 15,
                 font: {
                   size: 11
-                }
+                },
+                usePointStyle: true
               }
             },
             tooltip: {
@@ -417,15 +445,6 @@
               },
               bodyFont: {
                 size: 13
-              },
-              callbacks: {
-                footer: function(tooltipItems) {
-                  let sum = 0;
-                  tooltipItems.forEach(function(tooltipItem) {
-                    sum += tooltipItem.parsed.y;
-                  });
-                  return 'Total: ' + sum.toLocaleString('id-ID');
-                }
               }
             }
           }
