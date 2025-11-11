@@ -265,6 +265,93 @@
       <% } %>
     </div>
   </section>
+
+  <!-- Popular Keywords Section -->
+  <%
+    const keywords = popularKeywords || [];
+    const hasKeywords = keywords.length > 0;
+  %>
+  <section class="mb-8">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-800">
+            <i data-lucide="hash" class="inline h-5 w-5 mr-2"></i>
+            Popular Research Keywords
+          </h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Most frequently used keywords across approved theses
+          </p>
+        </div>
+        <% if (hasKeywords) { %>
+        <div class="flex gap-2">
+          <button
+            id="viewCloud"
+            class="px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition"
+          >
+            <i data-lucide="cloud" class="inline h-4 w-4 mr-1"></i>
+            Cloud View
+          </button>
+          <button
+            id="viewTable"
+            class="px-3 py-1.5 text-sm font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+          >
+            <i data-lucide="list" class="inline h-4 w-4 mr-1"></i>
+            Table View
+          </button>
+        </div>
+        <% } %>
+      </div>
+
+      <% if (hasKeywords) { %>
+        <!-- Word Cloud View -->
+        <div id="cloudView" class="relative">
+          <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-8" style="min-height: 400px;">
+            <div id="wordCloudContainer" class="flex flex-wrap gap-3 justify-center items-center"></div>
+          </div>
+          <!-- Legend -->
+          <div class="mt-4 flex justify-center gap-6 text-xs text-slate-600">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl font-bold text-indigo-600">Large</span>
+              <span>= High frequency</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-base font-medium text-slate-500">Small</span>
+              <span>= Low frequency</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table View -->
+        <div id="tableView" style="display: none;">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 text-left font-semibold text-slate-700">Rank</th>
+                  <th class="px-4 py-3 text-left font-semibold text-slate-700">Keyword</th>
+                  <th class="px-4 py-3 text-right font-semibold text-slate-700">Frequency</th>
+                  <th class="px-4 py-3 text-right font-semibold text-slate-700">Percentage</th>
+                </tr>
+              </thead>
+              <tbody id="keywordsTableBody" class="divide-y divide-slate-100">
+                <!-- Will be populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% } else { %>
+        <!-- Empty State -->
+        <div class="flex flex-col items-center justify-center py-12 text-center">
+          <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 mb-4">
+            <i data-lucide="hash" class="h-10 w-10 text-slate-400"></i>
+          </div>
+          <p class="text-lg font-medium text-slate-600 mb-2">No Keywords Available</p>
+          <p class="text-sm text-slate-500">Try adjusting your filters to see results</p>
+        </div>
+      <% } %>
+    </div>
+  </section>
 </div>
 
 <!-- Load Chart.js -->
@@ -672,6 +759,170 @@
           chartYearFromInput.value = '';
           chartYearToInput.value = '';
           createChart(null, null);
+        });
+      }
+    }
+
+    // Popular Keywords Visualization
+    const keywordsData = <%- JSON.stringify(keywords) %>;
+    const hasKeywordsData = <%= hasKeywords ? 'true' : 'false' %>;
+
+    if (hasKeywordsData && keywordsData.length > 0) {
+      const cloudView = document.getElementById('cloudView');
+      const tableView = document.getElementById('tableView');
+      const viewCloudBtn = document.getElementById('viewCloud');
+      const viewTableBtn = document.getElementById('viewTable');
+      const wordCloudContainer = document.getElementById('wordCloudContainer');
+      const keywordsTableBody = document.getElementById('keywordsTableBody');
+
+      // Calculate total for percentage
+      const totalCount = keywordsData.reduce((sum, item) => sum + item.count, 0);
+
+      // Data Analyst approach: Calculate frequency distribution for color mapping
+      const maxCount = Math.max(...keywordsData.map(k => k.count));
+      const minCount = Math.min(...keywordsData.map(k => k.count));
+
+      /**
+       * Map frequency to font size (Data Analyst approach)
+       * Use logarithmic scale for better visual distribution
+       */
+      function getWordSize(count) {
+        const minSize = 12;
+        const maxSize = 48;
+
+        // Logarithmic scaling for better distribution
+        const logMax = Math.log(maxCount);
+        const logMin = Math.log(minCount);
+        const logCount = Math.log(count);
+
+        const normalized = (logCount - logMin) / (logMax - logMin);
+        return Math.round(minSize + normalized * (maxSize - minSize));
+      }
+
+      /**
+       * Map frequency to color (gradient from light to dark)
+       */
+      function getWordColor(count) {
+        const normalized = (count - minCount) / (maxCount - minCount);
+
+        // Color gradient: Purple to Indigo (high frequency = darker)
+        const colors = [
+          '#a78bfa', // purple-400 (low)
+          '#8b5cf6', // purple-500
+          '#7c3aed', // purple-600
+          '#6366f1', // indigo-500
+          '#4f46e5'  // indigo-600 (high)
+        ];
+
+        const index = Math.min(Math.floor(normalized * colors.length), colors.length - 1);
+        return colors[index];
+      }
+
+      /**
+       * Render word cloud
+       */
+      function renderWordCloud() {
+        wordCloudContainer.innerHTML = '';
+
+        keywordsData.forEach(item => {
+          const wordEl = document.createElement('span');
+          const fontSize = getWordSize(item.count);
+          const color = getWordColor(item.count);
+
+          wordEl.textContent = item.keyword;
+          wordEl.className = 'keyword-item inline-block cursor-pointer transition-all duration-200 hover:scale-110';
+          wordEl.style.fontSize = fontSize + 'px';
+          wordEl.style.color = color;
+          wordEl.style.fontWeight = item.count > maxCount * 0.5 ? '700' : '500';
+          wordEl.style.padding = '4px 8px';
+          wordEl.style.userSelect = 'none';
+
+          // Tooltip on hover
+          wordEl.title = `${item.keyword}: ${item.count} occurrences (${((item.count / totalCount) * 100).toFixed(1)}%)`;
+
+          // Click to highlight (simple interaction)
+          wordEl.addEventListener('click', function() {
+            const allWords = wordCloudContainer.querySelectorAll('.keyword-item');
+            allWords.forEach(w => w.style.opacity = '0.3');
+            wordEl.style.opacity = '1';
+
+            setTimeout(() => {
+              allWords.forEach(w => w.style.opacity = '1');
+            }, 1500);
+          });
+
+          wordCloudContainer.appendChild(wordEl);
+        });
+
+        // Re-initialize Lucide icons
+        if (typeof lucide !== 'undefined') {
+          lucide.createIcons();
+        }
+      }
+
+      /**
+       * Render table view
+       */
+      function renderTable() {
+        keywordsTableBody.innerHTML = '';
+
+        keywordsData.forEach((item, index) => {
+          const row = document.createElement('tr');
+          row.className = 'hover:bg-slate-50 transition';
+
+          const percentage = ((item.count / totalCount) * 100).toFixed(1);
+
+          row.innerHTML = `
+            <td class="px-4 py-3 text-slate-600">${index + 1}</td>
+            <td class="px-4 py-3">
+              <span class="font-medium text-slate-800">${item.keyword}</span>
+            </td>
+            <td class="px-4 py-3 text-right">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                ${item.count}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-right text-slate-600">
+              ${percentage}%
+            </td>
+          `;
+
+          keywordsTableBody.appendChild(row);
+        });
+      }
+
+      // Initialize word cloud
+      renderWordCloud();
+
+      // View toggle handlers
+      if (viewCloudBtn && viewTableBtn) {
+        viewCloudBtn.addEventListener('click', function() {
+          cloudView.style.display = 'block';
+          tableView.style.display = 'none';
+          viewCloudBtn.className = 'px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition';
+          viewTableBtn.className = 'px-3 py-1.5 text-sm font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+
+          // Re-initialize Lucide icons
+          if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+          }
+        });
+
+        viewTableBtn.addEventListener('click', function() {
+          cloudView.style.display = 'none';
+          tableView.style.display = 'block';
+          viewCloudBtn.className = 'px-3 py-1.5 text-sm font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          viewTableBtn.className = 'px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition';
+
+          // Render table if not already rendered
+          if (keywordsTableBody.children.length === 0) {
+            renderTable();
+          }
+
+          // Re-initialize Lucide icons
+          if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+          }
         });
       }
     }

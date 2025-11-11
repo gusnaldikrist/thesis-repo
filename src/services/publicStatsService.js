@@ -242,8 +242,126 @@ export async function getMethodologyEvolution(filters = {}) {
   }
 }
 
+/**
+ * Common stop words in Indonesian and English to exclude
+ */
+const STOP_WORDS = new Set([
+  // Indonesian
+  'yang', 'dan', 'di', 'dari', 'ke', 'pada', 'untuk', 'dengan', 'dalam', 'adalah',
+  'ini', 'itu', 'atau', 'oleh', 'sebagai', 'karena', 'jika', 'akan', 'telah', 'dapat',
+  'tidak', 'ada', 'sudah', 'belum', 'lebih', 'sangat', 'bisa', 'hanya', 'juga', 'saja',
+  'tentang', 'antara', 'sebuah', 'suatu', 'tersebut', 'terhadap', 'setelah', 'kepada',
+  // English
+  'the', 'is', 'at', 'which', 'on', 'a', 'an', 'and', 'or', 'but', 'in', 'with',
+  'to', 'for', 'of', 'as', 'by', 'that', 'this', 'from', 'are', 'was', 'were',
+  'been', 'be', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'should',
+  'could', 'may', 'might', 'can', 'it', 'its', 'their', 'there', 'where', 'when'
+]);
+
+/**
+ * Get popular keywords with frequency
+ * @param {Object} filters - { facultyId?, departmentId?, yearFrom?, yearTo?, limit? }
+ * @returns {Promise<Array>} Array of { keyword: string, count: number }
+ */
+export async function getPopularKeywords(filters = {}) {
+  const limit = filters.limit || 50;
+  const cacheKey = buildCacheKey('public_stats', 'popular_keywords', JSON.stringify(filters));
+
+  // Try cache first
+  const cached = await getRemoteCache(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
+  // Build where clause
+  const where = {
+    status: 'APPROVED',
+    OR: [
+      { keywords: { not: null } },
+      { keywordsEn: { not: null } }
+    ]
+  };
+
+  // Apply filters
+  if (filters.departmentId) {
+    where.departmentId = filters.departmentId;
+  } else if (filters.facultyId) {
+    where.department = {
+      facultyId: filters.facultyId
+    };
+  }
+
+  // Apply year range filter
+  if (filters.yearFrom || filters.yearTo) {
+    const yearConditions = {};
+
+    if (filters.yearFrom) {
+      const yearFrom = parseInt(filters.yearFrom, 10);
+      if (!isNaN(yearFrom)) {
+        yearConditions.gte = yearFrom;
+      }
+    }
+
+    if (filters.yearTo) {
+      const yearTo = parseInt(filters.yearTo, 10);
+      if (!isNaN(yearTo)) {
+        yearConditions.lte = yearTo;
+      }
+    }
+
+    if (Object.keys(yearConditions).length > 0) {
+      where.graduationYear = yearConditions;
+    }
+  }
+
+  try {
+    const theses = await prisma.thesis.findMany({
+      where,
+      select: {
+        keywords: true,
+        keywordsEn: true
+      }
+    });
+
+    // Aggregate keyword frequencies
+    const keywordFrequency = new Map();
+
+    theses.forEach(thesis => {
+      // Process both Indonesian and English keywords
+      const allKeywords = [thesis.keywords, thesis.keywordsEn]
+        .filter(Boolean)
+        .join(',')
+        .split(',')
+        .map(k => k.trim().toLowerCase())
+        .filter(k => {
+          // Filter out empty strings, stop words, and very short keywords
+          return k.length > 2 && !STOP_WORDS.has(k);
+        });
+
+      allKeywords.forEach(keyword => {
+        keywordFrequency.set(keyword, (keywordFrequency.get(keyword) || 0) + 1);
+      });
+    });
+
+    // Convert to array and sort by frequency
+    const result = Array.from(keywordFrequency.entries())
+      .map(([keyword, count]) => ({ keyword, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, limit);
+
+    // Cache result
+    await setRemoteCache(cacheKey, result, CACHE_TTL_SECONDS);
+
+    return result;
+  } catch (error) {
+    console.error('Error fetching popular keywords:', error);
+    return [];
+  }
+}
+
 export default {
   getMethodologyDistribution,
   getBasicStats,
-  getMethodologyEvolution
+  getMethodologyEvolution,
+  getPopularKeywords
 };

@@ -2,7 +2,8 @@ import prisma from '../config/database.js';
 import {
   getMethodologyDistribution,
   getBasicStats,
-  getMethodologyEvolution
+  getMethodologyEvolution,
+  getPopularKeywords
 } from '../services/publicStatsService.js';
 import { RESEARCH_METHODS } from '../constants/researchMethods.js';
 
@@ -22,10 +23,11 @@ export const index = async (req, res, next) => {
     };
 
     // Fetch data
-    const [methodologyDist, basicStats, methodologyEvolution, faculties] = await Promise.all([
+    const [methodologyDist, basicStats, methodologyEvolution, popularKeywords, faculties] = await Promise.all([
       getMethodologyDistribution(filters),
       getBasicStats(),
       getMethodologyEvolution(filters),
+      getPopularKeywords({ ...filters, limit: 50 }),
       // Get faculties for filter dropdown
       prisma.faculty.findMany({
         where: { isActive: true },
@@ -51,6 +53,7 @@ export const index = async (req, res, next) => {
       methodologyDist,
       basicStats,
       methodologyEvolution,
+      popularKeywords,
       faculties,
       filters,
       researchMethods: RESEARCH_METHODS
