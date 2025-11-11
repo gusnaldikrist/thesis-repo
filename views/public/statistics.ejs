@@ -19,26 +19,31 @@
     </p>
   </header>
 
-  <!-- Methodology Distribution Section -->
-  <section class="mb-8">
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="mb-6">
-        <h2 class="text-xl font-semibold text-slate-800">
-          <i data-lucide="pie-chart" class="inline h-5 w-5 mr-2"></i>
-          <%= typeof t === 'function' ? t('statistics.methodologyDistribution', 'Research Methodology Distribution') : 'Research Methodology Distribution' %>
-        </h2>
-        <p class="mt-2 text-sm text-slate-600">
-          <%= typeof t === 'function' ? t('statistics.methodologyDistribution.desc', 'Distribution of research methodologies used in approved theses') : 'Distribution of research methodologies used in approved theses' %>
-        </p>
-      </div>
-
-      <!-- Filters for Methodology Distribution -->
-      <div class="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
-        <h3 class="mb-3 text-sm font-semibold text-slate-700">
+  <!-- Sticky Filter Bar -->
+  <div id="stickyFilterBar" class="sticky-filter-bar mb-6 rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300">
+    <div class="filter-bar-content p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-slate-700 filter-title">
           <i data-lucide="filter" class="inline h-4 w-4 mr-1"></i>
           <%= typeof t === 'function' ? t('statistics.filters', 'Filters') : 'Filters' %>
         </h3>
-        <form method="get" action="/statistics" class="grid grid-cols-1 md:grid-cols-4 gap-4" id="filterForm">
+        <%
+          const hasAnyFilter = filters.facultyId || filters.departmentId || filters.yearFrom || filters.yearTo;
+        %>
+        <% if (hasAnyFilter) { %>
+          <button
+            type="button"
+            onclick="clearAllFilters()"
+            class="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+            title="Clear all filters"
+          >
+            <i data-lucide="x-circle" class="h-3 w-3"></i>
+            <span class="clear-text">Clear All</span>
+          </button>
+        <% } %>
+      </div>
+
+      <form method="get" action="/statistics" class="grid grid-cols-1 md:grid-cols-4 gap-4" id="filterForm">
           <!-- Faculty Filter -->
           <div>
             <label for="facultyId" class="block text-sm font-medium text-slate-700 mb-2">
@@ -125,6 +130,21 @@
             />
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Methodology Distribution Section -->
+  <section class="mb-8">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="mb-6">
+        <h2 class="text-xl font-semibold text-slate-800">
+          <i data-lucide="pie-chart" class="inline h-5 w-5 mr-2"></i>
+          <%= typeof t === 'function' ? t('statistics.methodologyDistribution', 'Research Methodology Distribution') : 'Research Methodology Distribution' %>
+        </h2>
+        <p class="mt-2 text-sm text-slate-600">
+          <%= typeof t === 'function' ? t('statistics.methodologyDistribution.desc', 'Distribution of research methodologies used in approved theses') : 'Distribution of research methodologies used in approved theses' %>
+        </p>
       </div>
 
       <% if (hasMethodData) { %>
@@ -619,7 +639,85 @@
         integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4"
         crossorigin="anonymous"></script>
 
+<!-- Sticky Filter Bar Styles -->
+<style>
+  .sticky-filter-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: white;
+  }
+
+  /* Compact mode when scrolled */
+  .sticky-filter-bar.scrolled {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .sticky-filter-bar.scrolled .filter-bar-content {
+    padding: 0.75rem 1rem;
+  }
+
+  .sticky-filter-bar.scrolled .filter-title {
+    font-size: 0.875rem;
+  }
+
+  .sticky-filter-bar.scrolled label {
+    font-size: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .sticky-filter-bar.scrolled select,
+  .sticky-filter-bar.scrolled input {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .sticky-filter-bar.scrolled .clear-text {
+    display: none;
+  }
+
+  /* Smooth transitions */
+  .sticky-filter-bar,
+  .filter-bar-content,
+  .filter-title,
+  label,
+  select,
+  input {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Mobile adjustments */
+  @media (max-width: 768px) {
+    .sticky-filter-bar {
+      top: 0;
+    }
+
+    .sticky-filter-bar.scrolled .filter-bar-content {
+      padding: 0.5rem;
+    }
+  }
+</style>
+
 <script>
+  /**
+   * Clear All Filters Function
+   * Resets all filter values and submits the form
+   */
+  function clearAllFilters() {
+    const form = document.getElementById('filterForm');
+    if (!form) return;
+
+    // Reset all select and input elements
+    const selects = form.querySelectorAll('select');
+    const inputs = form.querySelectorAll('input');
+
+    selects.forEach(select => select.value = '');
+    inputs.forEach(input => input.value = '');
+
+    // Submit form to refresh page without filters
+    form.submit();
+  }
+
   /**
    * Quick Year Filter Function
    * Applies year range filter while preserving current faculty/department selection
@@ -646,6 +744,21 @@
     // Submit form to apply filters
     filterForm.submit();
   }
+
+  /**
+   * Sticky Filter Bar Scroll Behavior
+   * Toggles 'scrolled' class for compact mode when scrolling down
+   */
+  window.addEventListener('scroll', function() {
+    const filterBar = document.getElementById('stickyFilterBar');
+    if (!filterBar) return;
+
+    if (window.scrollY > 100) {
+      filterBar.classList.add('scrolled');
+    } else {
+      filterBar.classList.remove('scrolled');
+    }
+  });
 
   document.addEventListener('DOMContentLoaded', function() {
     // Initialize Lucide icons
