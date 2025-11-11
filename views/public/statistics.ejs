@@ -329,13 +329,22 @@
               <i data-lucide="info" class="inline h-3 w-3"></i>
               Filter keywords by specific department and year range
             </p>
-            <button
-              id="keywordResetFilter"
-              class="px-3 py-1 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-            >
-              <i data-lucide="x-circle" class="inline h-3 w-3 mr-1"></i>
-              Reset Filter
-            </button>
+            <div class="flex gap-2">
+              <button
+                id="keywordApplyFilter"
+                class="px-4 py-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition"
+              >
+                <i data-lucide="check" class="inline h-3 w-3 mr-1"></i>
+                Apply Filter
+              </button>
+              <button
+                id="keywordResetFilter"
+                class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+              >
+                <i data-lucide="x-circle" class="inline h-3 w-3 mr-1"></i>
+                Reset
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1335,20 +1344,37 @@
       const keywordDepartmentFilter = document.getElementById('keywordDepartmentFilter');
       const keywordYearFrom = document.getElementById('keywordYearFrom');
       const keywordYearTo = document.getElementById('keywordYearTo');
+      const keywordApplyFilter = document.getElementById('keywordApplyFilter');
       const keywordResetFilter = document.getElementById('keywordResetFilter');
 
+      // Department filter: auto-apply when changed (dropdown)
       if (keywordDepartmentFilter) {
         keywordDepartmentFilter.addEventListener('change', applyKeywordSectionFilter);
       }
 
+      // Year inputs: support Enter key
       if (keywordYearFrom) {
-        keywordYearFrom.addEventListener('change', applyKeywordSectionFilter);
+        keywordYearFrom.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            applyKeywordSectionFilter();
+          }
+        });
       }
 
       if (keywordYearTo) {
-        keywordYearTo.addEventListener('change', applyKeywordSectionFilter);
+        keywordYearTo.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            applyKeywordSectionFilter();
+          }
+        });
       }
 
+      // Apply Filter button
+      if (keywordApplyFilter) {
+        keywordApplyFilter.addEventListener('click', applyKeywordSectionFilter);
+      }
+
+      // Reset Filter button
       if (keywordResetFilter) {
         keywordResetFilter.addEventListener('click', function() {
           // Reset filter controls
