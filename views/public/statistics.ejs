@@ -201,6 +201,44 @@
       </div>
 
       <% if (hasEvolutionData) { %>
+        <!-- Y-axis Range Controls -->
+        <div class="mb-4 flex items-end gap-4">
+          <div class="flex-1">
+            <label for="yAxisMin" class="block text-xs font-medium text-slate-600 mb-1">
+              Y-Axis Min
+            </label>
+            <input
+              type="number"
+              id="yAxisMin"
+              placeholder="Auto"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            />
+          </div>
+          <div class="flex-1">
+            <label for="yAxisMax" class="block text-xs font-medium text-slate-600 mb-1">
+              Y-Axis Max
+            </label>
+            <input
+              type="number"
+              id="yAxisMax"
+              placeholder="Auto"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            />
+          </div>
+          <button
+            id="applyRangeBtn"
+            class="px-4 py-1.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition"
+          >
+            Apply Range
+          </button>
+          <button
+            id="resetRangeBtn"
+            class="px-4 py-1.5 bg-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-300 transition"
+          >
+            Reset
+          </button>
+        </div>
+
         <div style="position: relative; height: 400px;">
           <canvas id="evolutionChart"></canvas>
         </div>
@@ -315,6 +353,7 @@
 
     // Methodology Evolution Chart (Line Chart)
     const evolutionChartEl = document.getElementById('evolutionChart');
+    let evolutionChart = null;
 
     if (evolutionChartEl && window.Chart && <%= hasEvolutionData ? 'true' : 'false' %>) {
       const evolutionData = <%- JSON.stringify(evolutionData) %>;
@@ -326,130 +365,201 @@
       const secondaryResearch = evolutionData.map(d => d.SECONDARY_RESEARCH || 0);
       const other = evolutionData.map(d => d.OTHER || 0);
 
-      new Chart(evolutionChartEl, {
-        type: 'line',
-        data: {
-          labels: years,
-          datasets: [
-            {
-              label: 'Qualitative',
-              data: qualitative,
-              borderColor: '#8b5cf6',
-              backgroundColor: 'rgba(139, 92, 246, 0.1)',
-              borderWidth: 2,
-              tension: 0.3,
-              pointRadius: 4,
-              pointHoverRadius: 6,
-              fill: false
-            },
-            {
-              label: 'Quantitative',
-              data: quantitative,
-              borderColor: '#0ea5e9',
-              backgroundColor: 'rgba(14, 165, 233, 0.1)',
-              borderWidth: 2,
-              tension: 0.3,
-              pointRadius: 4,
-              pointHoverRadius: 6,
-              fill: false
-            },
-            {
-              label: 'Mixed Method',
-              data: mixMethod,
-              borderColor: '#10b981',
-              backgroundColor: 'rgba(16, 185, 129, 0.1)',
-              borderWidth: 2,
-              tension: 0.3,
-              pointRadius: 4,
-              pointHoverRadius: 6,
-              fill: false
-            },
-            {
-              label: 'Secondary Research',
-              data: secondaryResearch,
-              borderColor: '#f59e0b',
-              backgroundColor: 'rgba(245, 158, 11, 0.1)',
-              borderWidth: 2,
-              tension: 0.3,
-              pointRadius: 4,
-              pointHoverRadius: 6,
-              fill: false
-            },
-            {
-              label: 'Other',
-              data: other,
-              borderColor: '#6b7280',
-              backgroundColor: 'rgba(107, 114, 128, 0.1)',
-              borderWidth: 2,
-              tension: 0.3,
-              pointRadius: 4,
-              pointHoverRadius: 6,
-              fill: false
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: {
-            mode: 'index',
-            intersect: false
-          },
-          scales: {
-            x: {
-              grid: {
-                display: false
+      // Calculate dynamic range based on data distribution
+      const allValues = [...qualitative, ...quantitative, ...mixMethod, ...secondaryResearch, ...other];
+      const maxDataValue = Math.max(...allValues);
+      const minDataValue = Math.min(...allValues);
+
+      // Add 20% buffer to max for better visualization
+      const suggestedMax = Math.ceil(maxDataValue * 1.2);
+      const suggestedMin = 0; // Start from 0 for count data
+
+      // Calculate optimal tick step size
+      const range = suggestedMax - suggestedMin;
+      let stepSize = 1;
+      if (range > 100) {
+        stepSize = Math.ceil(range / 10 / 10) * 10; // Round to nearest 10
+      } else if (range > 20) {
+        stepSize = Math.ceil(range / 10 / 5) * 5; // Round to nearest 5
+      } else if (range > 10) {
+        stepSize = 2;
+      }
+
+      // Store suggested range for display
+      window.suggestedYRange = { min: suggestedMin, max: suggestedMax };
+
+      function createChart(minY, maxY) {
+        if (evolutionChart) {
+          evolutionChart.destroy();
+        }
+
+        evolutionChart = new Chart(evolutionChartEl, {
+          type: 'line',
+          data: {
+            labels: years,
+            datasets: [
+              {
+                label: 'Qualitative',
+                data: qualitative,
+                borderColor: '#8b5cf6',
+                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                borderWidth: 2,
+                tension: 0.3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                fill: false
               },
-              title: {
-                display: true,
-                text: 'Graduation Year',
-                font: {
-                  size: 12,
-                  weight: 'bold'
-                }
-              }
-            },
-            y: {
-              beginAtZero: true,
-              ticks: {
-                precision: 0
+              {
+                label: 'Quantitative',
+                data: quantitative,
+                borderColor: '#0ea5e9',
+                backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                borderWidth: 2,
+                tension: 0.3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                fill: false
               },
-              title: {
-                display: true,
-                text: 'Number of Theses',
-                font: {
-                  size: 12,
-                  weight: 'bold'
-                }
+              {
+                label: 'Mixed Method',
+                data: mixMethod,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                borderWidth: 2,
+                tension: 0.3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                fill: false
+              },
+              {
+                label: 'Secondary Research',
+                data: secondaryResearch,
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                borderWidth: 2,
+                tension: 0.3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                fill: false
+              },
+              {
+                label: 'Other',
+                data: other,
+                borderColor: '#6b7280',
+                backgroundColor: 'rgba(107, 114, 128, 0.1)',
+                borderWidth: 2,
+                tension: 0.3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                fill: false
               }
-            }
+            ]
           },
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: {
-                boxWidth: 12,
-                padding: 15,
-                font: {
-                  size: 11
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+              mode: 'index',
+              intersect: false
+            },
+            scales: {
+              x: {
+                grid: {
+                  display: false
                 },
-                usePointStyle: true
+                title: {
+                  display: true,
+                  text: 'Graduation Year',
+                  font: {
+                    size: 12,
+                    weight: 'bold'
+                  }
+                }
+              },
+              y: {
+                min: minY,
+                max: maxY,
+                ticks: {
+                  precision: 0,
+                  stepSize: stepSize
+                },
+                title: {
+                  display: true,
+                  text: 'Number of Theses',
+                  font: {
+                    size: 12,
+                    weight: 'bold'
+                  }
+                },
+                grid: {
+                  color: 'rgba(0, 0, 0, 0.05)'
+                }
               }
             },
-            tooltip: {
-              backgroundColor: 'rgba(0, 0, 0, 0.8)',
-              padding: 12,
-              titleFont: {
-                size: 14,
-                weight: 'bold'
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  boxWidth: 12,
+                  padding: 15,
+                  font: {
+                    size: 11
+                  },
+                  usePointStyle: true
+                }
               },
-              bodyFont: {
-                size: 13
+              tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                padding: 12,
+                titleFont: {
+                  size: 14,
+                  weight: 'bold'
+                },
+                bodyFont: {
+                  size: 13
+                },
+                callbacks: {
+                  footer: function(tooltipItems) {
+                    const total = tooltipItems.reduce((sum, item) => sum + (item.parsed.y || 0), 0);
+                    return 'Total: ' + total;
+                  }
+                }
               }
             }
           }
-        }
-      });
+        });
+      }
+
+      // Initialize chart with suggested range
+      createChart(suggestedMin, suggestedMax);
+
+      // Range control handlers
+      const yAxisMinInput = document.getElementById('yAxisMin');
+      const yAxisMaxInput = document.getElementById('yAxisMax');
+      const applyRangeBtn = document.getElementById('applyRangeBtn');
+      const resetRangeBtn = document.getElementById('resetRangeBtn');
+
+      if (applyRangeBtn) {
+        applyRangeBtn.addEventListener('click', function() {
+          const minValue = yAxisMinInput.value ? parseFloat(yAxisMinInput.value) : suggestedMin;
+          const maxValue = yAxisMaxInput.value ? parseFloat(yAxisMaxInput.value) : suggestedMax;
+
+          if (maxValue <= minValue) {
+            alert('Maximum value must be greater than minimum value');
+            return;
+          }
+
+          createChart(minValue, maxValue);
+        });
+      }
+
+      if (resetRangeBtn) {
+        resetRangeBtn.addEventListener('click', function() {
+          yAxisMinInput.value = '';
+          yAxisMaxInput.value = '';
+          createChart(suggestedMin, suggestedMax);
+        });
+      }
     }
   });
 </script>
