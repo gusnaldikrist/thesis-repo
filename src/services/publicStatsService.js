@@ -151,7 +151,99 @@ export async function getBasicStats() {
   }
 }
 
+/**
+ * Get methodology evolution over years (for stacked bar chart)
+ * @param {Object} filters - { facultyId?, departmentId?, yearFrom?, yearTo? }
+ * @returns {Promise<Array>} Array of { year, QUALITATIVE, QUANTITATIVE, MIX_METHOD, SECONDARY_RESEARCH, OTHER }
+ */
+export async function getMethodologyEvolution(filters = {}) {
+  const cacheKey = buildCacheKey('public_stats', 'methodology_evolution', JSON.stringify(filters));
+
+  // Try cache first
+  const cached = await getRemoteCache(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
+  // Build where clause
+  const where = {
+    status: 'APPROVED',
+    researchMethod: { not: null },
+    graduationYear: { not: null }
+  };
+
+  // Apply filters
+  if (filters.departmentId) {
+    where.departmentId = filters.departmentId;
+  } else if (filters.facultyId) {
+    where.department = {
+      facultyId: filters.facultyId
+    };
+  }
+
+  // Apply year range filter
+  if (filters.yearFrom || filters.yearTo) {
+    const yearConditions = {};
+
+    if (filters.yearFrom) {
+      const yearFrom = parseInt(filters.yearFrom, 10);
+      if (!isNaN(yearFrom)) {
+        yearConditions.gte = yearFrom;
+      }
+    }
+
+    if (filters.yearTo) {
+      const yearTo = parseInt(filters.yearTo, 10);
+      if (!isNaN(yearTo)) {
+        yearConditions.lte = yearTo;
+      }
+    }
+
+    if (Object.keys(yearConditions).length > 0) {
+      where.graduationYear = { ...where.graduationYear, ...yearConditions };
+    }
+  }
+
+  try {
+    const data = await prisma.thesis.groupBy({
+      by: ['graduationYear', 'researchMethod'],
+      where,
+      _count: { _all: true },
+      orderBy: { graduationYear: 'asc' }
+    });
+
+    // Transform data to year-based structure
+    const yearMap = new Map();
+
+    data.forEach(item => {
+      const year = item.graduationYear;
+      if (!yearMap.has(year)) {
+        yearMap.set(year, {
+          year,
+          QUALITATIVE: 0,
+          QUANTITATIVE: 0,
+          MIX_METHOD: 0,
+          SECONDARY_RESEARCH: 0,
+          OTHER: 0
+        });
+      }
+      yearMap.get(year)[item.researchMethod] = item._count._all;
+    });
+
+    const result = Array.from(yearMap.values()).sort((a, b) => a.year - b.year);
+
+    // Cache result
+    await setRemoteCache(cacheKey, result, CACHE_TTL_SECONDS);
+
+    return result;
+  } catch (error) {
+    console.error('Error fetching methodology evolution:', error);
+    return [];
+  }
+}
+
 export default {
   getMethodologyDistribution,
-  getBasicStats
+  getBasicStats,
+  getMethodologyEvolution
 };
