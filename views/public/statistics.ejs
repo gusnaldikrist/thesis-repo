@@ -19,121 +19,6 @@
     </p>
   </header>
 
-  <!-- Sticky Filter Bar -->
-  <div id="stickyFilterBar" class="sticky-filter-bar mb-6 rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300">
-    <div class="filter-bar-content p-4">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-semibold text-slate-700 filter-title">
-          <i data-lucide="filter" class="inline h-4 w-4 mr-1"></i>
-          <%= typeof t === 'function' ? t('statistics.filters', 'Filters') : 'Filters' %>
-        </h3>
-        <%
-          const hasAnyFilter = filters.facultyId || filters.departmentId || filters.yearFrom || filters.yearTo;
-        %>
-        <% if (hasAnyFilter) { %>
-          <button
-            type="button"
-            id="clearAllFiltersBtn"
-            class="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-            title="Clear all filters"
-          >
-            <i data-lucide="x-circle" class="h-3 w-3"></i>
-            <span class="clear-text">Clear All</span>
-          </button>
-        <% } %>
-      </div>
-
-      <form method="get" action="/statistics" class="grid grid-cols-1 md:grid-cols-4 gap-4" id="filterForm">
-          <!-- Faculty Filter -->
-          <div>
-            <label for="facultyId" class="block text-sm font-medium text-slate-700 mb-2">
-              <%= typeof t === 'function' ? t('statistics.filter.faculty', 'Faculty') : 'Faculty' %>
-            </label>
-            <select
-              id="facultyId"
-              name="facultyId"
-              class="w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            >
-              <option value="">
-                <%= typeof t === 'function' ? t('statistics.filter.allFaculties', 'All Faculties') : 'All Faculties' %>
-              </option>
-              <% if (Array.isArray(faculties) && faculties.length > 0) { %>
-                <% faculties.forEach(faculty => { %>
-                  <option value="<%= faculty.id %>" <%= filters.facultyId === faculty.id ? 'selected' : '' %>>
-                    <%= faculty.name %>
-                  </option>
-                <% }) %>
-              <% } %>
-            </select>
-          </div>
-
-          <!-- Department Filter -->
-          <div>
-            <label for="departmentId" class="block text-sm font-medium text-slate-700 mb-2">
-              <%= typeof t === 'function' ? t('statistics.filter.department', 'Department') : 'Department' %>
-            </label>
-            <select
-              id="departmentId"
-              name="departmentId"
-              class="w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            >
-              <option value="">
-                <%= typeof t === 'function' ? t('statistics.filter.allDepartments', 'All Departments') : 'All Departments' %>
-              </option>
-              <% if (Array.isArray(faculties) && faculties.length > 0) { %>
-                <% faculties.forEach(faculty => { %>
-                  <% if (faculty.departments && faculty.departments.length > 0) { %>
-                    <optgroup label="<%= faculty.name %>">
-                      <% faculty.departments.forEach(dept => { %>
-                        <option value="<%= dept.id %>" <%= filters.departmentId === dept.id ? 'selected' : '' %>>
-                          <%= dept.name %>
-                        </option>
-                      <% }) %>
-                    </optgroup>
-                  <% } %>
-                <% }) %>
-              <% } %>
-            </select>
-          </div>
-
-          <!-- Year From Filter -->
-          <div>
-            <label for="yearFrom" class="block text-sm font-medium text-slate-700 mb-2">
-              <%= typeof t === 'function' ? t('statistics.filter.yearFrom', 'From Year') : 'From Year' %>
-            </label>
-            <input
-              type="number"
-              id="yearFrom"
-              name="yearFrom"
-              min="1900"
-              max="<%= new Date().getFullYear() %>"
-              placeholder="<%= typeof t === 'function' ? t('statistics.filter.yearFromPlaceholder', 'e.g., 2020') : 'e.g., 2020' %>"
-              value="<%= filters.yearFrom || '' %>"
-              class="w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
-          </div>
-
-          <!-- Year To Filter -->
-          <div>
-            <label for="yearTo" class="block text-sm font-medium text-slate-700 mb-2">
-              <%= typeof t === 'function' ? t('statistics.filter.yearTo', 'To Year') : 'To Year' %>
-            </label>
-            <input
-              type="number"
-              id="yearTo"
-              name="yearTo"
-              min="1900"
-              max="<%= new Date().getFullYear() %>"
-              placeholder="<%= typeof t === 'function' ? t('statistics.filter.yearToPlaceholder', 'e.g., 2024') : 'e.g., 2024' %>"
-              value="<%= filters.yearTo || '' %>"
-              class="w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
   <!-- Methodology Distribution Section -->
   <section class="mb-8">
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -375,101 +260,83 @@
       </div>
 
       <% if (hasKeywords) { %>
-        <!-- Quick Year Filter Shortcuts -->
+        <!-- Section-Specific Filter for Task 3 -->
         <div class="mb-4 p-4 bg-gradient-to-r from-slate-50 to-indigo-50 border border-slate-200 rounded-lg">
-          <div class="flex items-center justify-between gap-4 flex-wrap">
-            <div class="flex items-center gap-2">
-              <i data-lucide="zap" class="h-4 w-4 text-slate-600"></i>
-              <span class="text-sm font-medium text-slate-700">Quick Filters:</span>
+          <div class="flex items-center gap-2 mb-3">
+            <i data-lucide="filter" class="h-4 w-4 text-slate-600"></i>
+            <span class="text-sm font-semibold text-slate-700">Focus Analysis:</span>
+            <span class="text-xs text-slate-500">(Filter keywords independently)</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Department Filter -->
+            <div>
+              <label for="keywordDepartmentFilter" class="block text-xs font-medium text-slate-700 mb-1">
+                Department
+              </label>
+              <select
+                id="keywordDepartmentFilter"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              >
+                <option value="">All Departments</option>
+                <% if (Array.isArray(faculties) && faculties.length > 0) { %>
+                  <% faculties.forEach(faculty => { %>
+                    <% if (faculty.departments && faculty.departments.length > 0) { %>
+                      <optgroup label="<%= faculty.name %>">
+                        <% faculty.departments.forEach(dept => { %>
+                          <option value="<%= dept.id %>"><%= dept.name %></option>
+                        <% }) %>
+                      </optgroup>
+                    <% } %>
+                  <% }) %>
+                <% } %>
+              </select>
             </div>
-            <div class="flex gap-2 flex-wrap">
-              <button
-                data-quick-filter="1"
-                class="quick-year-filter px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
-              >
-                <i data-lucide="calendar" class="inline h-3 w-3 mr-1"></i>
-                Last Year
-              </button>
-              <button
-                data-quick-filter="3"
-                class="quick-year-filter px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
-              >
-                <i data-lucide="calendar-range" class="inline h-3 w-3 mr-1"></i>
-                Last 3 Years
-              </button>
-              <button
-                data-quick-filter="5"
-                class="quick-year-filter px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
-              >
-                <i data-lucide="calendar-days" class="inline h-3 w-3 mr-1"></i>
-                Last 5 Years
-              </button>
-              <button
-                data-quick-filter="all"
-                class="quick-year-filter px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-slate-400 transition"
-              >
-                <i data-lucide="infinity" class="inline h-3 w-3 mr-1"></i>
-                All Time
-              </button>
+
+            <!-- Year From Filter -->
+            <div>
+              <label for="keywordYearFrom" class="block text-xs font-medium text-slate-700 mb-1">
+                From Year
+              </label>
+              <input
+                type="number"
+                id="keywordYearFrom"
+                min="1900"
+                max="<%= new Date().getFullYear() %>"
+                placeholder="e.g., 2020"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+
+            <!-- Year To Filter -->
+            <div>
+              <label for="keywordYearTo" class="block text-xs font-medium text-slate-700 mb-1">
+                To Year
+              </label>
+              <input
+                type="number"
+                id="keywordYearTo"
+                min="1900"
+                max="<%= new Date().getFullYear() %>"
+                placeholder="e.g., <%= new Date().getFullYear() %>"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
             </div>
           </div>
-          <p class="mt-2 text-xs text-slate-500">
-            <i data-lucide="info" class="inline h-3 w-3"></i>
-            Quick filters preserve your current faculty/department selection
-          </p>
-        </div>
 
-        <!-- Active Filter Indicator -->
-        <div class="mb-4 text-sm">
-          <%
-            const hasActiveFilters = filters.facultyId || filters.departmentId || filters.yearFrom || filters.yearTo;
-            let selectedFaculty = null;
-            let selectedDepartment = null;
-
-            if (filters.facultyId) {
-              selectedFaculty = faculties.find(f => f.id === filters.facultyId);
-            }
-            if (filters.departmentId) {
-              faculties.forEach(f => {
-                const dept = f.departments.find(d => d.id === filters.departmentId);
-                if (dept) selectedDepartment = dept;
-              });
-            }
-          %>
-          <% if (hasActiveFilters) { %>
-            <div class="flex items-start gap-2 p-3 bg-indigo-50 border border-indigo-200 rounded-lg">
-              <i data-lucide="filter" class="h-4 w-4 text-indigo-600 mt-0.5 flex-shrink-0"></i>
-              <div class="flex-1">
-                <span class="text-indigo-700 font-medium">Active Filters:</span>
-                <div class="mt-1 flex flex-wrap gap-2">
-                  <% if (selectedFaculty) { %>
-                    <span class="inline-flex items-center px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
-                      <i data-lucide="building-2" class="h-3 w-3 mr-1"></i>
-                      <%= selectedFaculty.name %>
-                    </span>
-                  <% } %>
-                  <% if (selectedDepartment) { %>
-                    <span class="inline-flex items-center px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
-                      <i data-lucide="folder" class="h-3 w-3 mr-1"></i>
-                      <%= selectedDepartment.name %>
-                    </span>
-                  <% } %>
-                  <% if (filters.yearFrom || filters.yearTo) { %>
-                    <span class="inline-flex items-center px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
-                      <i data-lucide="calendar" class="h-3 w-3 mr-1"></i>
-                      <% if (filters.yearFrom && filters.yearTo) { %>
-                        <%= filters.yearFrom %> - <%= filters.yearTo %>
-                      <% } else if (filters.yearFrom) { %>
-                        From <%= filters.yearFrom %>
-                      <% } else { %>
-                        Until <%= filters.yearTo %>
-                      <% } %>
-                    </span>
-                  <% } %>
-                </div>
-              </div>
-            </div>
-          <% } %>
+          <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
+            <p class="text-xs text-slate-500">
+              <i data-lucide="info" class="inline h-3 w-3"></i>
+              Filter keywords by specific department and year range
+            </p>
+            <button
+              id="keywordResetFilter"
+              class="px-3 py-1 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+            >
+              <i data-lucide="x-circle" class="inline h-3 w-3 mr-1"></i>
+              Reset Filter
+            </button>
+          </div>
         </div>
 
         <!-- Sample Size Info & Low Data Warning -->
@@ -706,111 +573,7 @@
         integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4"
         crossorigin="anonymous"></script>
 
-<!-- Sticky Filter Bar Styles -->
-<style>
-  .sticky-filter-bar {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: white;
-  }
-
-  /* Compact mode when scrolled */
-  .sticky-filter-bar.scrolled {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  }
-
-  .sticky-filter-bar.scrolled .filter-bar-content {
-    padding: 0.75rem 1rem;
-  }
-
-  .sticky-filter-bar.scrolled .filter-title {
-    font-size: 0.875rem;
-  }
-
-  .sticky-filter-bar.scrolled label {
-    font-size: 0.75rem;
-    margin-bottom: 0.25rem;
-  }
-
-  .sticky-filter-bar.scrolled select,
-  .sticky-filter-bar.scrolled input {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
-  }
-
-  .sticky-filter-bar.scrolled .clear-text {
-    display: none;
-  }
-
-  /* Smooth transitions */
-  .sticky-filter-bar,
-  .filter-bar-content,
-  .filter-title,
-  label,
-  select,
-  input {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  /* Mobile adjustments */
-  @media (max-width: 768px) {
-    .sticky-filter-bar {
-      top: 0;
-    }
-
-    .sticky-filter-bar.scrolled .filter-bar-content {
-      padding: 0.5rem;
-    }
-  }
-</style>
-
 <script>
-  /**
-   * Clear All Filters Function
-   * Resets all filter values and submits the form
-   */
-  function clearAllFilters() {
-    const form = document.getElementById('filterForm');
-    if (!form) return;
-
-    // Reset all select and input elements
-    const selects = form.querySelectorAll('select');
-    const inputs = form.querySelectorAll('input');
-
-    selects.forEach(select => select.value = '');
-    inputs.forEach(input => input.value = '');
-
-    // Submit form to refresh page without filters
-    form.submit();
-  }
-
-  /**
-   * Quick Year Filter Function
-   * Applies year range filter while preserving current faculty/department selection
-   */
-  function applyQuickYearFilter(years) {
-    const currentYear = new Date().getFullYear();
-    const filterForm = document.getElementById('filterForm');
-    const yearFromInput = document.getElementById('yearFrom');
-    const yearToInput = document.getElementById('yearTo');
-
-    if (!filterForm || !yearFromInput || !yearToInput) return;
-
-    if (years === 'all') {
-      // Clear year filters
-      yearFromInput.value = '';
-      yearToInput.value = '';
-    } else {
-      // Set year range
-      const fromYear = currentYear - years + 1;
-      yearFromInput.value = fromYear;
-      yearToInput.value = currentYear;
-    }
-
-    // Submit form to apply filters
-    filterForm.submit();
-  }
 
   /**
    * Export Methodology Distribution Data as CSV
@@ -900,58 +663,10 @@
     document.body.removeChild(link);
   }
 
-  /**
-   * Sticky Filter Bar Scroll Behavior
-   * Toggles 'scrolled' class for compact mode when scrolling down
-   */
-  window.addEventListener('scroll', function() {
-    const filterBar = document.getElementById('stickyFilterBar');
-    if (!filterBar) return;
-
-    if (window.scrollY > 100) {
-      filterBar.classList.add('scrolled');
-    } else {
-      filterBar.classList.remove('scrolled');
-    }
-  });
-
   document.addEventListener('DOMContentLoaded', function() {
     // Initialize Lucide icons
     if (typeof lucide !== 'undefined') {
       lucide.createIcons();
-    }
-
-    // Filter form handling
-    const filterForm = document.getElementById('filterForm');
-    const facultySelect = document.getElementById('facultyId');
-    const departmentSelect = document.getElementById('departmentId');
-    const yearFromInput = document.getElementById('yearFrom');
-    const yearToInput = document.getElementById('yearTo');
-
-    if (filterForm) {
-      // Add change event listeners to filter selects
-      [facultySelect, departmentSelect].forEach(select => {
-        if (select) {
-          select.addEventListener('change', function() {
-            filterForm.submit();
-          });
-        }
-      });
-
-      // Add change event listeners to year inputs
-      [yearFromInput, yearToInput].forEach(input => {
-        if (input) {
-          input.addEventListener('change', function() {
-            filterForm.submit();
-          });
-        }
-      });
-    }
-
-    // Clear All Filters button
-    const clearAllFiltersBtn = document.getElementById('clearAllFiltersBtn');
-    if (clearAllFiltersBtn) {
-      clearAllFiltersBtn.addEventListener('click', clearAllFilters);
     }
 
     // Export buttons
@@ -974,15 +689,6 @@
     if (exportTrendBtn) {
       exportTrendBtn.addEventListener('click', exportTrendDataAsCSV);
     }
-
-    // Quick Year Filter buttons
-    const quickYearFilterBtns = document.querySelectorAll('.quick-year-filter');
-    quickYearFilterBtns.forEach(btn => {
-      btn.addEventListener('click', function() {
-        const years = this.getAttribute('data-quick-filter');
-        applyQuickYearFilter(years === 'all' ? 'all' : parseInt(years));
-      });
-    });
 
     // Methodology Distribution Chart
     const methodChartEl = document.getElementById('methodDistChart');
@@ -1555,6 +1261,156 @@
           if (typeof lucide !== 'undefined') {
             lucide.createIcons();
           }
+        });
+      }
+
+      // ===== Task 3: Section-Specific Filter Logic =====
+      // Store all theses data for client-side filtering
+      const allThesesData = <%- JSON.stringify(allThesesForKeywords || []) %>;
+      const STOP_WORDS = new Set([
+        // Indonesian
+        'yang', 'dan', 'di', 'dari', 'ke', 'pada', 'untuk', 'dengan', 'dalam', 'adalah',
+        'ini', 'itu', 'atau', 'oleh', 'sebagai', 'karena', 'jika', 'akan', 'telah', 'dapat',
+        'tidak', 'ada', 'sudah', 'belum', 'lebih', 'sangat', 'bisa', 'hanya', 'juga', 'saja',
+        'tentang', 'antara', 'sebuah', 'suatu', 'tersebut', 'terhadap', 'setelah', 'kepada',
+        // English
+        'the', 'is', 'at', 'which', 'on', 'a', 'an', 'and', 'or', 'but', 'in', 'with',
+        'to', 'for', 'of', 'as', 'by', 'that', 'this', 'from', 'are', 'was', 'were',
+        'been', 'be', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'should',
+        'could', 'may', 'might', 'can', 'it', 'its', 'their', 'there', 'where', 'when'
+      ]);
+
+      /**
+       * Filter and aggregate keywords based on section filter
+       */
+      function filterAndAggregateKeywords(departmentId, yearFrom, yearTo) {
+        // Filter theses based on criteria
+        const filteredTheses = allThesesData.filter(thesis => {
+          // Department filter
+          if (departmentId && thesis.departmentId !== departmentId) {
+            return false;
+          }
+
+          // Year range filter
+          if (yearFrom && thesis.graduationYear < parseInt(yearFrom)) {
+            return false;
+          }
+          if (yearTo && thesis.graduationYear > parseInt(yearTo)) {
+            return false;
+          }
+
+          return true;
+        });
+
+        // Aggregate keyword frequencies
+        const keywordFrequency = new Map();
+
+        filteredTheses.forEach(thesis => {
+          // Process both Indonesian and English keywords
+          const allKeywords = [thesis.keywords, thesis.keywordsEn]
+            .filter(Boolean)
+            .join(',')
+            .split(',')
+            .map(k => k.trim().toLowerCase())
+            .filter(k => {
+              // Filter out empty strings, stop words, and very short keywords
+              return k.length > 2 && !STOP_WORDS.has(k);
+            });
+
+          allKeywords.forEach(keyword => {
+            keywordFrequency.set(keyword, (keywordFrequency.get(keyword) || 0) + 1);
+          });
+        });
+
+        // Convert to array and sort by frequency
+        const result = Array.from(keywordFrequency.entries())
+          .map(([keyword, count]) => ({ keyword, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 50); // Top 50 keywords
+
+        return result;
+      }
+
+      /**
+       * Apply section filter and update visualizations
+       */
+      function applyKeywordSectionFilter() {
+        const departmentId = document.getElementById('keywordDepartmentFilter').value;
+        const yearFrom = document.getElementById('keywordYearFrom').value;
+        const yearTo = document.getElementById('keywordYearTo').value;
+
+        // Filter and aggregate
+        const filteredKeywords = filterAndAggregateKeywords(departmentId, yearFrom, yearTo);
+
+        // Update global keywordsData variable
+        keywordsData.length = 0;
+        keywordsData.push(...filteredKeywords);
+
+        // Reset min frequency slider
+        const minFreqSlider = document.getElementById('minFreqSlider');
+        const minFreqValue = document.getElementById('minFreqValue');
+        if (minFreqSlider && filteredKeywords.length > 0) {
+          const maxFreq = Math.max(...filteredKeywords.map(k => k.count));
+          minFreqSlider.max = maxFreq;
+          minFreqSlider.value = 1;
+          if (minFreqValue) {
+            minFreqValue.textContent = '1';
+          }
+        }
+
+        // Update sample size info
+        const sampleSizeInfo = document.getElementById('sampleSizeInfo');
+        if (sampleSizeInfo) {
+          const thesesCount = allThesesData.filter(thesis => {
+            if (departmentId && thesis.departmentId !== departmentId) return false;
+            if (yearFrom && thesis.graduationYear < parseInt(yearFrom)) return false;
+            if (yearTo && thesis.graduationYear > parseInt(yearTo)) return false;
+            return true;
+          }).length;
+          sampleSizeInfo.textContent = `Analyzing ${thesesCount.toLocaleString('id-ID')} theses`;
+        }
+
+        // Re-render word cloud
+        renderWordCloud(filteredKeywords);
+
+        // Clear table (will re-render if user switches to table view)
+        if (keywordsTableBody) {
+          keywordsTableBody.innerHTML = '';
+        }
+
+        // Re-initialize Lucide icons
+        if (typeof lucide !== 'undefined') {
+          lucide.createIcons();
+        }
+      }
+
+      // Event listeners for section filter controls
+      const keywordDepartmentFilter = document.getElementById('keywordDepartmentFilter');
+      const keywordYearFrom = document.getElementById('keywordYearFrom');
+      const keywordYearTo = document.getElementById('keywordYearTo');
+      const keywordResetFilter = document.getElementById('keywordResetFilter');
+
+      if (keywordDepartmentFilter) {
+        keywordDepartmentFilter.addEventListener('change', applyKeywordSectionFilter);
+      }
+
+      if (keywordYearFrom) {
+        keywordYearFrom.addEventListener('change', applyKeywordSectionFilter);
+      }
+
+      if (keywordYearTo) {
+        keywordYearTo.addEventListener('change', applyKeywordSectionFilter);
+      }
+
+      if (keywordResetFilter) {
+        keywordResetFilter.addEventListener('click', function() {
+          // Reset filter controls
+          if (keywordDepartmentFilter) keywordDepartmentFilter.value = '';
+          if (keywordYearFrom) keywordYearFrom.value = '';
+          if (keywordYearTo) keywordYearTo.value = '';
+
+          // Re-apply filter (which will show all data)
+          applyKeywordSectionFilter();
         });
       }
     }
