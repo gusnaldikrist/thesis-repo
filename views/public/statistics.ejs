@@ -232,50 +232,98 @@
       </div>
 
       <% if (hasEvolutionData) { %>
-        <!-- Chart Year Range Filter -->
-        <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <div class="flex items-end gap-4">
-            <div class="flex-1">
-              <label for="chartYearFrom" class="block text-xs font-medium text-slate-700 mb-1">
-                Display From Year
+        <!-- Section-Specific Filter for Task 2 -->
+        <div class="mb-4 p-4 bg-gradient-to-r from-slate-50 to-cyan-50 border border-slate-200 rounded-lg">
+          <div class="flex items-center gap-2 mb-3">
+            <i data-lucide="filter" class="h-4 w-4 text-slate-600"></i>
+            <span class="text-sm font-semibold text-slate-700">Focus Analysis:</span>
+            <span class="text-xs text-slate-500">(Filter evolution independently)</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Department Filter -->
+            <div>
+              <label for="evolutionDepartmentFilter" class="block text-xs font-medium text-slate-700 mb-1">
+                Department
+              </label>
+              <select
+                id="evolutionDepartmentFilter"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-200"
+              >
+                <option value="">All Departments</option>
+                <% if (Array.isArray(faculties) && faculties.length > 0) { %>
+                  <% faculties.forEach(faculty => { %>
+                    <% if (faculty.departments && faculty.departments.length > 0) { %>
+                      <optgroup label="<%= faculty.name %>">
+                        <% faculty.departments.forEach(dept => { %>
+                          <option value="<%= dept.id %>"><%= dept.name %></option>
+                        <% }) %>
+                      </optgroup>
+                    <% } %>
+                  <% }) %>
+                <% } %>
+              </select>
+            </div>
+
+            <!-- Year From Filter -->
+            <div>
+              <label for="evolutionYearFrom" class="block text-xs font-medium text-slate-700 mb-1">
+                From Year
               </label>
               <input
                 type="number"
-                id="chartYearFrom"
-                placeholder="First year"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                id="evolutionYearFrom"
+                min="1900"
+                max="<%= new Date().getFullYear() %>"
+                placeholder="e.g., 2020"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-200"
               />
             </div>
-            <div class="flex-1">
-              <label for="chartYearTo" class="block text-xs font-medium text-slate-700 mb-1">
-                Display To Year
+
+            <!-- Year To Filter -->
+            <div>
+              <label for="evolutionYearTo" class="block text-xs font-medium text-slate-700 mb-1">
+                To Year
               </label>
               <input
                 type="number"
-                id="chartYearTo"
-                placeholder="Last year"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                id="evolutionYearTo"
+                min="1900"
+                max="<%= new Date().getFullYear() %>"
+                placeholder="e.g., <%= new Date().getFullYear() %>"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-200"
               />
             </div>
-            <button
-              id="applyYearRangeBtn"
-              class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition"
-            >
-              Apply
-            </button>
-            <button
-              id="resetYearRangeBtn"
-              class="px-4 py-2 bg-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-300 transition"
-            >
-              Reset
-            </button>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
+            <p class="text-xs text-slate-500">
+              <i data-lucide="info" class="inline h-3 w-3"></i>
+              Filter methodology evolution by specific department and year range
+            </p>
+            <div class="flex gap-2">
+              <button
+                id="evolutionApplyFilter"
+                class="px-4 py-1.5 text-xs font-medium text-white bg-cyan-600 hover:bg-cyan-700 rounded-lg transition"
+              >
+                <i data-lucide="check" class="inline h-3 w-3 mr-1"></i>
+                Apply Filter
+              </button>
+              <button
+                id="evolutionResetFilter"
+                class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+              >
+                <i data-lucide="x-circle" class="inline h-3 w-3 mr-1"></i>
+                Reset
+              </button>
+            </div>
           </div>
         </div>
 
         <div style="position: relative; height: 400px;" id="evolutionChartContainer">
           <canvas id="evolutionChart"></canvas>
           <div id="evolutionEmptyState" class="flex items-center justify-center h-full text-slate-500 text-sm" style="display: none;">
-            No data available for selected year range
+            No data available for selected filters
           </div>
         </div>
       <% } else { %>
@@ -945,24 +993,66 @@
       }
     }
 
-    // Methodology Evolution Chart (Line Chart)
+    // ===== Task 2: Methodology Evolution Chart with Section Filter =====
     const evolutionChartEl = document.getElementById('evolutionChart');
     const evolutionEmptyState = document.getElementById('evolutionEmptyState');
     let evolutionChart = null;
 
     if (evolutionChartEl && window.Chart && <%= hasEvolutionData ? 'true' : 'false' %>) {
-      const fullEvolutionData = <%- JSON.stringify(evolutionData) %>;
-      const allYears = fullEvolutionData.map(d => d.year);
-      const minYear = Math.min(...allYears);
-      const maxYear = Math.max(...allYears);
+      // Get ALL theses data for client-side filtering
+      const allThesesForEvolution = <%- JSON.stringify(allThesesForEvolution || []) %>;
+
+      /**
+       * Filter theses by department and year range, then aggregate into evolution data
+       */
+      function filterAndAggregateEvolution(departmentId, yearFrom, yearTo) {
+        // Filter theses based on section filters
+        const filteredTheses = allThesesForEvolution.filter(thesis => {
+          // Department filter
+          if (departmentId && thesis.departmentId !== departmentId) {
+            return false;
+          }
+
+          // Year range filter
+          if (yearFrom && thesis.graduationYear < parseInt(yearFrom)) {
+            return false;
+          }
+          if (yearTo && thesis.graduationYear > parseInt(yearTo)) {
+            return false;
+          }
+
+          return true;
+        });
+
+        // Group by year and aggregate methodology counts
+        const yearlyData = new Map();
+
+        filteredTheses.forEach(thesis => {
+          const year = thesis.graduationYear;
+
+          if (!yearlyData.has(year)) {
+            yearlyData.set(year, {
+              year: year,
+              QUALITATIVE: 0,
+              QUANTITATIVE: 0,
+              MIX_METHOD: 0,
+              SECONDARY_RESEARCH: 0,
+              OTHER: 0
+            });
+          }
+
+          const yearData = yearlyData.get(year);
+          if (yearData.hasOwnProperty(thesis.researchMethod)) {
+            yearData[thesis.researchMethod]++;
+          }
+        });
+
+        // Convert to array and sort by year
+        return Array.from(yearlyData.values()).sort((a, b) => a.year - b.year);
+      }
 
       /**
        * Calculate optimal Y-axis range based on data distribution
-       * Data Analyst approach:
-       * 1. Always start from 0 for count data (thesis counts)
-       * 2. Add 15% buffer above max value for visual breathing room
-       * 3. Round up to nearest "nice" number for cleaner appearance
-       * 4. Calculate intelligent step size based on range
        */
       function calculateYAxisConfig(data) {
         const allValues = [];
@@ -983,14 +1073,14 @@
         if (bufferedMax <= 10) {
           suggestedMax = Math.ceil(bufferedMax);
         } else if (bufferedMax <= 50) {
-          suggestedMax = Math.ceil(bufferedMax / 5) * 5; // Round to nearest 5
+          suggestedMax = Math.ceil(bufferedMax / 5) * 5;
         } else if (bufferedMax <= 100) {
-          suggestedMax = Math.ceil(bufferedMax / 10) * 10; // Round to nearest 10
+          suggestedMax = Math.ceil(bufferedMax / 10) * 10;
         } else {
-          suggestedMax = Math.ceil(bufferedMax / 20) * 20; // Round to nearest 20
+          suggestedMax = Math.ceil(bufferedMax / 20) * 20;
         }
 
-        // Calculate step size for optimal tick distribution (aim for 5-8 ticks)
+        // Calculate step size
         const range = suggestedMax;
         let stepSize;
 
@@ -1013,24 +1103,16 @@
         };
       }
 
-      // Calculate Y-axis config from FULL dataset once (for consistent scale comparison)
-      const fullYAxisConfig = calculateYAxisConfig(fullEvolutionData);
-
-      function createChart(yearFromFilter, yearToFilter) {
+      /**
+       * Create/update evolution chart with filtered data
+       */
+      function createEvolutionChart(evolutionData) {
         if (evolutionChart) {
           evolutionChart.destroy();
         }
 
-        // Filter data based on year range
-        const filteredData = fullEvolutionData.filter(d => {
-          const year = d.year;
-          const fromOk = !yearFromFilter || year >= yearFromFilter;
-          const toOk = !yearToFilter || year <= yearToFilter;
-          return fromOk && toOk;
-        });
-
-        if (filteredData.length === 0) {
-          // Show empty state, hide canvas
+        if (!evolutionData || evolutionData.length === 0) {
+          // Show empty state
           evolutionChartEl.style.display = 'none';
           evolutionEmptyState.style.display = 'flex';
           evolutionChart = null;
@@ -1041,15 +1123,15 @@
         evolutionChartEl.style.display = 'block';
         evolutionEmptyState.style.display = 'none';
 
-        const years = filteredData.map(d => d.year.toString());
-        const qualitative = filteredData.map(d => d.QUALITATIVE || 0);
-        const quantitative = filteredData.map(d => d.QUANTITATIVE || 0);
-        const mixMethod = filteredData.map(d => d.MIX_METHOD || 0);
-        const secondaryResearch = filteredData.map(d => d.SECONDARY_RESEARCH || 0);
-        const other = filteredData.map(d => d.OTHER || 0);
+        const years = evolutionData.map(d => d.year.toString());
+        const qualitative = evolutionData.map(d => d.QUALITATIVE || 0);
+        const quantitative = evolutionData.map(d => d.QUANTITATIVE || 0);
+        const mixMethod = evolutionData.map(d => d.MIX_METHOD || 0);
+        const secondaryResearch = evolutionData.map(d => d.SECONDARY_RESEARCH || 0);
+        const other = evolutionData.map(d => d.OTHER || 0);
 
-        // Use FULL dataset Y-axis config for consistent scale
-        const yAxisConfig = fullYAxisConfig;
+        // Calculate Y-axis config from current filtered data
+        const yAxisConfig = calculateYAxisConfig(evolutionData);
 
         evolutionChart = new Chart(evolutionChartEl, {
           type: 'line',
@@ -1217,46 +1299,79 @@
         });
       }
 
+      /**
+       * Apply Task 2 section filters
+       */
+      function applyEvolutionSectionFilter() {
+        const departmentId = document.getElementById('evolutionDepartmentFilter').value;
+        const yearFrom = document.getElementById('evolutionYearFrom').value;
+        const yearTo = document.getElementById('evolutionYearTo').value;
+
+        // Validate year range
+        if (yearFrom && yearTo && parseInt(yearTo) < parseInt(yearFrom)) {
+          alert('End year must be greater than or equal to start year');
+          return;
+        }
+
+        // Filter and aggregate data
+        const filteredEvolutionData = filterAndAggregateEvolution(
+          departmentId,
+          yearFrom,
+          yearTo
+        );
+
+        // Update chart
+        createEvolutionChart(filteredEvolutionData);
+      }
+
+      // Section filter event listeners
+      const evolutionDepartmentFilter = document.getElementById('evolutionDepartmentFilter');
+      const evolutionYearFrom = document.getElementById('evolutionYearFrom');
+      const evolutionYearTo = document.getElementById('evolutionYearTo');
+      const evolutionApplyFilter = document.getElementById('evolutionApplyFilter');
+      const evolutionResetFilter = document.getElementById('evolutionResetFilter');
+
+      // Auto-apply on department change
+      if (evolutionDepartmentFilter) {
+        evolutionDepartmentFilter.addEventListener('change', applyEvolutionSectionFilter);
+      }
+
+      // Apply button
+      if (evolutionApplyFilter) {
+        evolutionApplyFilter.addEventListener('click', applyEvolutionSectionFilter);
+      }
+
+      // Enter key support for year inputs
+      if (evolutionYearFrom) {
+        evolutionYearFrom.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            applyEvolutionSectionFilter();
+          }
+        });
+      }
+
+      if (evolutionYearTo) {
+        evolutionYearTo.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            applyEvolutionSectionFilter();
+          }
+        });
+      }
+
+      // Reset button
+      if (evolutionResetFilter) {
+        evolutionResetFilter.addEventListener('click', function() {
+          evolutionDepartmentFilter.value = '';
+          evolutionYearFrom.value = '';
+          evolutionYearTo.value = '';
+
+          // Re-apply filter (shows all data)
+          applyEvolutionSectionFilter();
+        });
+      }
+
       // Initialize chart with all data
-      createChart(null, null);
-
-      // Year range filter handlers
-      const chartYearFromInput = document.getElementById('chartYearFrom');
-      const chartYearToInput = document.getElementById('chartYearTo');
-      const applyYearRangeBtn = document.getElementById('applyYearRangeBtn');
-      const resetYearRangeBtn = document.getElementById('resetYearRangeBtn');
-
-      if (applyYearRangeBtn) {
-        applyYearRangeBtn.addEventListener('click', function() {
-          const yearFrom = chartYearFromInput.value ? parseInt(chartYearFromInput.value) : null;
-          const yearTo = chartYearToInput.value ? parseInt(chartYearToInput.value) : null;
-
-          if (yearFrom && yearTo && yearTo < yearFrom) {
-            alert('End year must be greater than or equal to start year');
-            return;
-          }
-
-          if (yearFrom && (yearFrom < minYear || yearFrom > maxYear)) {
-            alert('Start year must be between ' + minYear + ' and ' + maxYear);
-            return;
-          }
-
-          if (yearTo && (yearTo < minYear || yearTo > maxYear)) {
-            alert('End year must be between ' + minYear + ' and ' + maxYear);
-            return;
-          }
-
-          createChart(yearFrom, yearTo);
-        });
-      }
-
-      if (resetYearRangeBtn) {
-        resetYearRangeBtn.addEventListener('click', function() {
-          chartYearFromInput.value = '';
-          chartYearToInput.value = '';
-          createChart(null, null);
-        });
-      }
+      applyEvolutionSectionFilter();
     }
 
     // Popular Keywords Visualization
