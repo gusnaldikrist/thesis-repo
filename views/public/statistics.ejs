@@ -304,6 +304,50 @@
       </div>
 
       <% if (hasKeywords) { %>
+        <!-- Quick Year Filter Shortcuts -->
+        <div class="mb-4 p-4 bg-gradient-to-r from-slate-50 to-indigo-50 border border-slate-200 rounded-lg">
+          <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div class="flex items-center gap-2">
+              <i data-lucide="zap" class="h-4 w-4 text-slate-600"></i>
+              <span class="text-sm font-medium text-slate-700">Quick Filters:</span>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              <button
+                onclick="applyQuickYearFilter(1)"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
+              >
+                <i data-lucide="calendar" class="inline h-3 w-3 mr-1"></i>
+                Last Year
+              </button>
+              <button
+                onclick="applyQuickYearFilter(3)"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
+              >
+                <i data-lucide="calendar-range" class="inline h-3 w-3 mr-1"></i>
+                Last 3 Years
+              </button>
+              <button
+                onclick="applyQuickYearFilter(5)"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
+              >
+                <i data-lucide="calendar-days" class="inline h-3 w-3 mr-1"></i>
+                Last 5 Years
+              </button>
+              <button
+                onclick="applyQuickYearFilter('all')"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-slate-400 transition"
+              >
+                <i data-lucide="infinity" class="inline h-3 w-3 mr-1"></i>
+                All Time
+              </button>
+            </div>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">
+            <i data-lucide="info" class="inline h-3 w-3"></i>
+            Quick filters preserve your current faculty/department selection
+          </p>
+        </div>
+
         <!-- Active Filter Indicator -->
         <div class="mb-4 text-sm">
           <%
@@ -357,18 +401,41 @@
           <% } %>
         </div>
 
-        <!-- Total Keywords Counter -->
+        <!-- Sample Size Info & Low Data Warning -->
         <%
           // Calculate total occurrences for percentage
           const totalKeywordOccurrences = keywords.reduce((sum, k) => sum + k.count, 0);
+          const isLowData = keywords.length < 10;
         %>
-        <div class="mb-3 flex items-center justify-between text-sm">
+
+        <% if (isLowData && hasActiveFilters) { %>
+          <!-- Low Data Warning -->
+          <div class="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+            <div class="flex items-start gap-2">
+              <i data-lucide="alert-triangle" class="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0"></i>
+              <div class="flex-1">
+                <p class="text-sm text-amber-800 font-medium">Limited data available</p>
+                <p class="text-xs text-amber-700 mt-1">
+                  Only <%= keywords.length %> keyword<%= keywords.length === 1 ? '' : 's' %> found with current filters.
+                  Consider using broader filters (e.g., "All Time" or selecting entire faculty) for more comprehensive insights.
+                </p>
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <!-- Total Keywords Counter with Sample Size -->
+        <div class="mb-3 flex items-center justify-between text-sm flex-wrap gap-2">
           <div class="flex items-center gap-2 text-slate-600">
             <i data-lucide="hash" class="h-4 w-4"></i>
             <span>
               Displaying <span class="font-semibold text-slate-800"><%= keywords.length %></span> keywords
               <span class="text-slate-500">(<%= totalKeywordOccurrences.toLocaleString('id-ID') %> total occurrences)</span>
             </span>
+          </div>
+          <div class="flex items-center gap-2 text-slate-500 text-xs">
+            <i data-lucide="file-text" class="h-3 w-3"></i>
+            <span id="sampleSizeInfo">Analyzing <%= basicStats.totalTheses.toLocaleString('id-ID') %> theses</span>
           </div>
         </div>
 
@@ -553,6 +620,33 @@
         crossorigin="anonymous"></script>
 
 <script>
+  /**
+   * Quick Year Filter Function
+   * Applies year range filter while preserving current faculty/department selection
+   */
+  function applyQuickYearFilter(years) {
+    const currentYear = new Date().getFullYear();
+    const filterForm = document.getElementById('filterForm');
+    const yearFromInput = document.getElementById('yearFrom');
+    const yearToInput = document.getElementById('yearTo');
+
+    if (!filterForm || !yearFromInput || !yearToInput) return;
+
+    if (years === 'all') {
+      // Clear year filters
+      yearFromInput.value = '';
+      yearToInput.value = '';
+    } else {
+      // Set year range
+      const fromYear = currentYear - years + 1;
+      yearFromInput.value = fromYear;
+      yearToInput.value = currentYear;
+    }
+
+    // Submit form to apply filters
+    filterForm.submit();
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
     // Initialize Lucide icons
     if (typeof lucide !== 'undefined') {
