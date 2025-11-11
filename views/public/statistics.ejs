@@ -201,42 +201,44 @@
       </div>
 
       <% if (hasEvolutionData) { %>
-        <!-- Y-axis Range Controls -->
-        <div class="mb-4 flex items-end gap-4">
-          <div class="flex-1">
-            <label for="yAxisMin" class="block text-xs font-medium text-slate-600 mb-1">
-              Y-Axis Min
-            </label>
-            <input
-              type="number"
-              id="yAxisMin"
-              placeholder="Auto"
-              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
+        <!-- Chart Year Range Filter -->
+        <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <div class="flex items-end gap-4">
+            <div class="flex-1">
+              <label for="chartYearFrom" class="block text-xs font-medium text-slate-700 mb-1">
+                Display From Year
+              </label>
+              <input
+                type="number"
+                id="chartYearFrom"
+                placeholder="First year"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+            <div class="flex-1">
+              <label for="chartYearTo" class="block text-xs font-medium text-slate-700 mb-1">
+                Display To Year
+              </label>
+              <input
+                type="number"
+                id="chartYearTo"
+                placeholder="Last year"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+            <button
+              id="applyYearRangeBtn"
+              class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition"
+            >
+              Apply
+            </button>
+            <button
+              id="resetYearRangeBtn"
+              class="px-4 py-2 bg-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-300 transition"
+            >
+              Reset
+            </button>
           </div>
-          <div class="flex-1">
-            <label for="yAxisMax" class="block text-xs font-medium text-slate-600 mb-1">
-              Y-Axis Max
-            </label>
-            <input
-              type="number"
-              id="yAxisMax"
-              placeholder="Auto"
-              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
-          </div>
-          <button
-            id="applyRangeBtn"
-            class="px-4 py-1.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition"
-          >
-            Apply Range
-          </button>
-          <button
-            id="resetRangeBtn"
-            class="px-4 py-1.5 bg-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-300 transition"
-          >
-            Reset
-          </button>
         </div>
 
         <div style="position: relative; height: 400px;">
@@ -356,42 +358,96 @@
     let evolutionChart = null;
 
     if (evolutionChartEl && window.Chart && <%= hasEvolutionData ? 'true' : 'false' %>) {
-      const evolutionData = <%- JSON.stringify(evolutionData) %>;
+      const fullEvolutionData = <%- JSON.stringify(evolutionData) %>;
+      const allYears = fullEvolutionData.map(d => d.year);
+      const minYear = Math.min(...allYears);
+      const maxYear = Math.max(...allYears);
 
-      const years = evolutionData.map(d => d.year.toString());
-      const qualitative = evolutionData.map(d => d.QUALITATIVE || 0);
-      const quantitative = evolutionData.map(d => d.QUANTITATIVE || 0);
-      const mixMethod = evolutionData.map(d => d.MIX_METHOD || 0);
-      const secondaryResearch = evolutionData.map(d => d.SECONDARY_RESEARCH || 0);
-      const other = evolutionData.map(d => d.OTHER || 0);
+      /**
+       * Calculate optimal Y-axis range based on data distribution
+       * Data Analyst approach:
+       * 1. Always start from 0 for count data (thesis counts)
+       * 2. Add 15% buffer above max value for visual breathing room
+       * 3. Round up to nearest "nice" number for cleaner appearance
+       * 4. Calculate intelligent step size based on range
+       */
+      function calculateYAxisConfig(data) {
+        const allValues = [];
+        data.forEach(d => {
+          allValues.push(d.QUALITATIVE || 0);
+          allValues.push(d.QUANTITATIVE || 0);
+          allValues.push(d.MIX_METHOD || 0);
+          allValues.push(d.SECONDARY_RESEARCH || 0);
+          allValues.push(d.OTHER || 0);
+        });
 
-      // Calculate dynamic range based on data distribution
-      const allValues = [...qualitative, ...quantitative, ...mixMethod, ...secondaryResearch, ...other];
-      const maxDataValue = Math.max(...allValues);
-      const minDataValue = Math.min(...allValues);
+        const maxValue = Math.max(...allValues);
 
-      // Add 20% buffer to max for better visualization
-      const suggestedMax = Math.ceil(maxDataValue * 1.2);
-      const suggestedMin = 0; // Start from 0 for count data
+        // Add 15% buffer and round to nice number
+        const bufferedMax = maxValue * 1.15;
+        let suggestedMax;
 
-      // Calculate optimal tick step size
-      const range = suggestedMax - suggestedMin;
-      let stepSize = 1;
-      if (range > 100) {
-        stepSize = Math.ceil(range / 10 / 10) * 10; // Round to nearest 10
-      } else if (range > 20) {
-        stepSize = Math.ceil(range / 10 / 5) * 5; // Round to nearest 5
-      } else if (range > 10) {
-        stepSize = 2;
+        if (bufferedMax <= 10) {
+          suggestedMax = Math.ceil(bufferedMax);
+        } else if (bufferedMax <= 50) {
+          suggestedMax = Math.ceil(bufferedMax / 5) * 5; // Round to nearest 5
+        } else if (bufferedMax <= 100) {
+          suggestedMax = Math.ceil(bufferedMax / 10) * 10; // Round to nearest 10
+        } else {
+          suggestedMax = Math.ceil(bufferedMax / 20) * 20; // Round to nearest 20
+        }
+
+        // Calculate step size for optimal tick distribution (aim for 5-8 ticks)
+        const range = suggestedMax;
+        let stepSize;
+
+        if (range <= 10) {
+          stepSize = 2;
+        } else if (range <= 20) {
+          stepSize = 5;
+        } else if (range <= 50) {
+          stepSize = 10;
+        } else if (range <= 100) {
+          stepSize = 20;
+        } else {
+          stepSize = Math.ceil(range / 8 / 10) * 10;
+        }
+
+        return {
+          min: 0,
+          max: suggestedMax,
+          stepSize: stepSize
+        };
       }
 
-      // Store suggested range for display
-      window.suggestedYRange = { min: suggestedMin, max: suggestedMax };
-
-      function createChart(minY, maxY) {
+      function createChart(yearFromFilter, yearToFilter) {
         if (evolutionChart) {
           evolutionChart.destroy();
         }
+
+        // Filter data based on year range
+        const filteredData = fullEvolutionData.filter(d => {
+          const year = d.year;
+          const fromOk = !yearFromFilter || year >= yearFromFilter;
+          const toOk = !yearToFilter || year <= yearToFilter;
+          return fromOk && toOk;
+        });
+
+        if (filteredData.length === 0) {
+          evolutionChart = null;
+          evolutionChartEl.parentElement.innerHTML = '<div class="flex items-center justify-center h-full text-slate-500 text-sm">No data available for selected year range</div>';
+          return;
+        }
+
+        const years = filteredData.map(d => d.year.toString());
+        const qualitative = filteredData.map(d => d.QUALITATIVE || 0);
+        const quantitative = filteredData.map(d => d.QUANTITATIVE || 0);
+        const mixMethod = filteredData.map(d => d.MIX_METHOD || 0);
+        const secondaryResearch = filteredData.map(d => d.SECONDARY_RESEARCH || 0);
+        const other = filteredData.map(d => d.OTHER || 0);
+
+        // Calculate optimal Y-axis configuration
+        const yAxisConfig = calculateYAxisConfig(filteredData);
 
         evolutionChart = new Chart(evolutionChartEl, {
           type: 'line',
@@ -407,6 +463,9 @@
                 tension: 0.3,
                 pointRadius: 4,
                 pointHoverRadius: 6,
+                pointBackgroundColor: '#8b5cf6',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
                 fill: false
               },
               {
@@ -418,6 +477,9 @@
                 tension: 0.3,
                 pointRadius: 4,
                 pointHoverRadius: 6,
+                pointBackgroundColor: '#0ea5e9',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
                 fill: false
               },
               {
@@ -429,6 +491,9 @@
                 tension: 0.3,
                 pointRadius: 4,
                 pointHoverRadius: 6,
+                pointBackgroundColor: '#10b981',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
                 fill: false
               },
               {
@@ -440,6 +505,9 @@
                 tension: 0.3,
                 pointRadius: 4,
                 pointHoverRadius: 6,
+                pointBackgroundColor: '#f59e0b',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
                 fill: false
               },
               {
@@ -451,6 +519,9 @@
                 tension: 0.3,
                 pointRadius: 4,
                 pointHoverRadius: 6,
+                pointBackgroundColor: '#6b7280',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
                 fill: false
               }
             ]
@@ -467,21 +538,28 @@
                 grid: {
                   display: false
                 },
+                ticks: {
+                  maxRotation: 0,
+                  autoSkip: true,
+                  maxTicksLimit: 15
+                },
                 title: {
                   display: true,
                   text: 'Graduation Year',
                   font: {
                     size: 12,
                     weight: 'bold'
-                  }
+                  },
+                  padding: { top: 10 }
                 }
               },
               y: {
-                min: minY,
-                max: maxY,
+                min: yAxisConfig.min,
+                max: yAxisConfig.max,
                 ticks: {
                   precision: 0,
-                  stepSize: stepSize
+                  stepSize: yAxisConfig.stepSize,
+                  padding: 8
                 },
                 title: {
                   display: true,
@@ -489,10 +567,12 @@
                   font: {
                     size: 12,
                     weight: 'bold'
-                  }
+                  },
+                  padding: { bottom: 10 }
                 },
                 grid: {
-                  color: 'rgba(0, 0, 0, 0.05)'
+                  color: 'rgba(0, 0, 0, 0.06)',
+                  lineWidth: 1
                 }
               }
             },
@@ -505,7 +585,8 @@
                   font: {
                     size: 11
                   },
-                  usePointStyle: true
+                  usePointStyle: true,
+                  pointStyle: 'circle'
                 }
               },
               tooltip: {
@@ -523,6 +604,10 @@
                     const total = tooltipItems.reduce((sum, item) => sum + (item.parsed.y || 0), 0);
                     return 'Total: ' + total;
                   }
+                },
+                footerFont: {
+                  size: 12,
+                  weight: 'bold'
                 }
               }
             }
@@ -530,34 +615,56 @@
         });
       }
 
-      // Initialize chart with suggested range
-      createChart(suggestedMin, suggestedMax);
+      // Initialize chart with all data
+      createChart(null, null);
 
-      // Range control handlers
-      const yAxisMinInput = document.getElementById('yAxisMin');
-      const yAxisMaxInput = document.getElementById('yAxisMax');
-      const applyRangeBtn = document.getElementById('applyRangeBtn');
-      const resetRangeBtn = document.getElementById('resetRangeBtn');
+      // Year range filter handlers
+      const chartYearFromInput = document.getElementById('chartYearFrom');
+      const chartYearToInput = document.getElementById('chartYearTo');
+      const applyYearRangeBtn = document.getElementById('applyYearRangeBtn');
+      const resetYearRangeBtn = document.getElementById('resetYearRangeBtn');
 
-      if (applyRangeBtn) {
-        applyRangeBtn.addEventListener('click', function() {
-          const minValue = yAxisMinInput.value ? parseFloat(yAxisMinInput.value) : suggestedMin;
-          const maxValue = yAxisMaxInput.value ? parseFloat(yAxisMaxInput.value) : suggestedMax;
+      if (applyYearRangeBtn) {
+        applyYearRangeBtn.addEventListener('click', function() {
+          const yearFrom = chartYearFromInput.value ? parseInt(chartYearFromInput.value) : null;
+          const yearTo = chartYearToInput.value ? parseInt(chartYearToInput.value) : null;
 
-          if (maxValue <= minValue) {
-            alert('Maximum value must be greater than minimum value');
+          if (yearFrom && yearTo && yearTo < yearFrom) {
+            alert('End year must be greater than or equal to start year');
             return;
           }
 
-          createChart(minValue, maxValue);
+          if (yearFrom && (yearFrom < minYear || yearFrom > maxYear)) {
+            alert('Start year must be between ' + minYear + ' and ' + maxYear);
+            return;
+          }
+
+          if (yearTo && (yearTo < minYear || yearTo > maxYear)) {
+            alert('End year must be between ' + minYear + ' and ' + maxYear);
+            return;
+          }
+
+          // Restore canvas if it was replaced with error message
+          const container = evolutionChartEl.parentElement;
+          if (!evolutionChartEl.parentElement) {
+            container.innerHTML = '<canvas id="evolutionChart"></canvas>';
+            evolutionChartEl = document.getElementById('evolutionChart');
+          }
+
+          createChart(yearFrom, yearTo);
         });
       }
 
-      if (resetRangeBtn) {
-        resetRangeBtn.addEventListener('click', function() {
-          yAxisMinInput.value = '';
-          yAxisMaxInput.value = '';
-          createChart(suggestedMin, suggestedMax);
+      if (resetYearRangeBtn) {
+        resetYearRangeBtn.addEventListener('click', function() {
+          chartYearFromInput.value = '';
+          chartYearToInput.value = '';
+
+          // Restore canvas if it was replaced with error message
+          const container = document.getElementById('evolutionChart').parentElement;
+          container.innerHTML = '<canvas id="evolutionChart"></canvas>';
+
+          createChart(null, null);
         });
       }
     }
