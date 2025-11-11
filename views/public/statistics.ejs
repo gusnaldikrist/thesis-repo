@@ -46,12 +46,12 @@
         </div>
       </div>
 
-      <!-- Total with Keywords Card -->
+      <!-- Total Keywords Card -->
       <div class="rounded-2xl border border-slate-200 bg-gradient-to-br from-purple-50 to-pink-50 p-6 shadow-sm">
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-slate-600">
-              <%= typeof t === 'function' ? t('statistics.withKeywords', 'Theses with Keywords') : 'Theses with Keywords' %>
+              <%= typeof t === 'function' ? t('statistics.totalKeywords', 'Total Keywords') : 'Total Keywords' %>
             </p>
             <p class="mt-2 text-4xl font-bold text-purple-600">
               <%= numberFormatter.format(stats.totalKeywords || 0) %>
@@ -84,7 +84,7 @@
           <i data-lucide="filter" class="inline h-4 w-4 mr-1"></i>
           <%= typeof t === 'function' ? t('statistics.filters', 'Filters') : 'Filters' %>
         </h3>
-        <form method="get" action="/statistics" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <form method="get" action="/statistics" class="grid grid-cols-1 md:grid-cols-3 gap-4" id="filterForm">
           <!-- Faculty Filter -->
           <div>
             <label for="facultyId" class="block text-sm font-medium text-slate-700 mb-2">
@@ -94,7 +94,6 @@
               id="facultyId"
               name="facultyId"
               class="w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-              onchange="this.form.submit()"
             >
               <option value="">
                 <%= typeof t === 'function' ? t('statistics.filter.allFaculties', 'All Faculties') : 'All Faculties' %>
@@ -118,7 +117,6 @@
               id="departmentId"
               name="departmentId"
               class="w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-              onchange="this.form.submit()"
             >
               <option value="">
                 <%= typeof t === 'function' ? t('statistics.filter.allDepartments', 'All Departments') : 'All Departments' %>
@@ -148,7 +146,6 @@
               id="yearRange"
               name="yearRange"
               class="w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-              onchange="this.form.submit()"
             >
               <option value="all" <%= filters.yearRange === 'all' ? 'selected' : '' %>>
                 <%= typeof t === 'function' ? t('statistics.filter.allYears', 'All Years') : 'All Years' %>
@@ -251,6 +248,23 @@
     // Initialize Lucide icons
     if (typeof lucide !== 'undefined') {
       lucide.createIcons();
+    }
+
+    // Filter form handling
+    const filterForm = document.getElementById('filterForm');
+    const facultySelect = document.getElementById('facultyId');
+    const departmentSelect = document.getElementById('departmentId');
+    const yearRangeSelect = document.getElementById('yearRange');
+
+    if (filterForm) {
+      // Add change event listeners to all filter selects
+      [facultySelect, departmentSelect, yearRangeSelect].forEach(select => {
+        if (select) {
+          select.addEventListener('change', function() {
+            filterForm.submit();
+          });
+        }
+      });
     }
 
     // Methodology Distribution Chart
