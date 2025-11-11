@@ -4,66 +4,20 @@
   const numberFormatter = new Intl.NumberFormat('id-ID');
 
   // Calculate totals
-  const totalMethodTheses = (methodDist.QUALITATIVE || 0) + (methodDist.QUANTITATIVE || 0) + (methodDist.MIX_METHOD || 0) + (methodDist.SECONDARY_RESEARCH || 0);
+  const totalMethodTheses = (methodDist.QUALITATIVE || 0) + (methodDist.QUANTITATIVE || 0) + (methodDist.MIX_METHOD || 0) + (methodDist.SECONDARY_RESEARCH || 0) + (methodDist.OTHER || 0);
   const hasMethodData = totalMethodTheses > 0;
 %>
 
 <div class="container mx-auto">
   <!-- Header -->
-  <header class="mb-8">
-    <div class="flex items-center gap-3 mb-3">
-      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg">
-        <i data-lucide="bar-chart-3" class="h-6 w-6 text-white"></i>
-      </div>
-      <div>
-        <h1 class="text-3xl font-bold text-slate-800">
-          <%= typeof t === 'function' ? t('statistics.title', 'Research Statistics') : 'Research Statistics' %>
-        </h1>
-        <p class="text-slate-600 mt-1">
-          <%= typeof t === 'function' ? t('statistics.subtitle', 'Discover research trends and methodology patterns') : 'Discover research trends and methodology patterns' %>
-        </p>
-      </div>
-    </div>
+  <header class="mb-6">
+    <h1 class="text-2xl font-bold text-slate-800 mb-1">
+      <%= typeof t === 'function' ? t('statistics.title', 'Research Statistics') : 'Research Statistics' %>
+    </h1>
+    <p class="text-sm text-slate-600">
+      <%= typeof t === 'function' ? t('statistics.subtitle', 'Discover research trends and methodology patterns') : 'Discover research trends and methodology patterns' %>
+    </p>
   </header>
-
-  <!-- Summary Cards -->
-  <section class="mb-8">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <!-- Total Theses Card -->
-      <div class="rounded-2xl border border-slate-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-6 shadow-sm">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-slate-600">
-              <%= typeof t === 'function' ? t('statistics.totalTheses', 'Total Approved Theses') : 'Total Approved Theses' %>
-            </p>
-            <p class="mt-2 text-4xl font-bold text-indigo-600">
-              <%= numberFormatter.format(stats.totalTheses || 0) %>
-            </p>
-          </div>
-          <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100">
-            <i data-lucide="book-open" class="h-8 w-8 text-indigo-600"></i>
-          </div>
-        </div>
-      </div>
-
-      <!-- Total Keywords Card -->
-      <div class="rounded-2xl border border-slate-200 bg-gradient-to-br from-purple-50 to-pink-50 p-6 shadow-sm">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-slate-600">
-              <%= typeof t === 'function' ? t('statistics.totalKeywords', 'Total Keywords') : 'Total Keywords' %>
-            </p>
-            <p class="mt-2 text-4xl font-bold text-purple-600">
-              <%= numberFormatter.format(stats.totalKeywords || 0) %>
-            </p>
-          </div>
-          <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-100">
-            <i data-lucide="tag" class="h-8 w-8 text-purple-600"></i>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- Methodology Distribution Section -->
   <section class="mb-8">
@@ -190,7 +144,8 @@
                   { key: 'QUALITATIVE', label: 'Qualitative', color: '#8b5cf6', icon: 'message-circle' },
                   { key: 'QUANTITATIVE', label: 'Quantitative', color: '#0ea5e9', icon: 'bar-chart-2' },
                   { key: 'MIX_METHOD', label: 'Mixed Method', color: '#10b981', icon: 'git-merge' },
-                  { key: 'SECONDARY_RESEARCH', label: 'Secondary Research', color: '#f59e0b', icon: 'book-open' }
+                  { key: 'SECONDARY_RESEARCH', label: 'Secondary Research', color: '#f59e0b', icon: 'book-open' },
+                  { key: 'OTHER', label: 'Other', color: '#6b7280', icon: 'more-horizontal' }
                 ];
 
                 methods.forEach(method => {
@@ -230,23 +185,6 @@
           </p>
         </div>
       <% } %>
-    </div>
-  </section>
-
-  <!-- Info Box -->
-  <section class="mb-8">
-    <div class="rounded-2xl border border-blue-200 bg-blue-50 p-6">
-      <div class="flex items-start gap-3">
-        <i data-lucide="info" class="h-5 w-5 text-blue-600 mt-0.5"></i>
-        <div>
-          <h3 class="font-semibold text-blue-900 mb-1">
-            <%= typeof t === 'function' ? t('statistics.info.title', 'About This Data') : 'About This Data' %>
-          </h3>
-          <p class="text-sm text-blue-800">
-            <%= typeof t === 'function' ? t('statistics.info.desc', 'Statistics are based on approved theses only. Data is cached for 10 minutes to ensure optimal performance.') : 'Statistics are based on approved theses only. Data is cached for 10 minutes to ensure optimal performance.' %>
-          </p>
-        </div>
-      </div>
     </div>
   </section>
 </div>
@@ -298,18 +236,19 @@
         QUALITATIVE: <%= methodDist.QUALITATIVE || 0 %>,
         QUANTITATIVE: <%= methodDist.QUANTITATIVE || 0 %>,
         MIX_METHOD: <%= methodDist.MIX_METHOD || 0 %>,
-        SECONDARY_RESEARCH: <%= methodDist.SECONDARY_RESEARCH || 0 %>
+        SECONDARY_RESEARCH: <%= methodDist.SECONDARY_RESEARCH || 0 %>,
+        OTHER: <%= methodDist.OTHER || 0 %>
       };
 
-      const total = methodData.QUALITATIVE + methodData.QUANTITATIVE + methodData.MIX_METHOD + methodData.SECONDARY_RESEARCH;
+      const total = methodData.QUALITATIVE + methodData.QUANTITATIVE + methodData.MIX_METHOD + methodData.SECONDARY_RESEARCH + methodData.OTHER;
 
       new Chart(methodChartEl, {
         type: 'doughnut',
         data: {
-          labels: ['Qualitative', 'Quantitative', 'Mixed Method', 'Secondary Research'],
+          labels: ['Qualitative', 'Quantitative', 'Mixed Method', 'Secondary Research', 'Other'],
           datasets: [{
-            data: [methodData.QUALITATIVE, methodData.QUANTITATIVE, methodData.MIX_METHOD, methodData.SECONDARY_RESEARCH],
-            backgroundColor: ['#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b'],
+            data: [methodData.QUALITATIVE, methodData.QUANTITATIVE, methodData.MIX_METHOD, methodData.SECONDARY_RESEARCH, methodData.OTHER],
+            backgroundColor: ['#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b', '#6b7280'],
             borderWidth: 0,
             hoverOffset: 10
           }]
