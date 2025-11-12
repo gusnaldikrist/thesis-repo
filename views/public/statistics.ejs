@@ -1265,11 +1265,8 @@
           stepSize = Math.ceil(range / 8 / 10) * 10;
         }
 
-        // Add small negative padding to prevent 0-line overlap with x-axis
-        const minPadding = stepSize * -0.1; // 10% of stepSize as bottom padding
-
         return {
-          min: minPadding,
+          min: 0,
           max: suggestedMax,
           stepSize: stepSize
         };
@@ -1412,6 +1409,7 @@
               y: {
                 min: yAxisConfig.min,
                 max: yAxisConfig.max,
+                grace: '5%',
                 ticks: {
                   precision: 0,
                   stepSize: yAxisConfig.stepSize,
@@ -2046,7 +2044,7 @@
        */
       function calculateYAxisConfig(trendData) {
         if (!trendData.keywordTrends || trendData.keywordTrends.length === 0) {
-          return { min: -0.2, max: 10, stepSize: 2 }; // Small padding for empty state
+          return { min: 0, max: 10, stepSize: 2 };
         }
 
         const allCounts = trendData.keywordTrends.flatMap(t => t.counts);
@@ -2073,10 +2071,7 @@
           stepSize = Math.ceil(suggestedMax / 8 / 10) * 10;
         }
 
-        // Add small negative padding to prevent 0-line overlap with x-axis
-        const minPadding = stepSize * -0.1; // 10% of stepSize as bottom padding
-
-        return { min: minPadding, max: suggestedMax, stepSize };
+        return { min: 0, max: suggestedMax, stepSize };
       }
 
       /**
@@ -2162,6 +2157,7 @@
               y: {
                 min: yAxisConfig.min,
                 max: yAxisConfig.max,
+                grace: '5%',
                 ticks: {
                   precision: 0,
                   stepSize: yAxisConfig.stepSize,
