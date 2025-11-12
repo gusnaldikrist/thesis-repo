@@ -3207,29 +3207,40 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
       console.log('[Lifecycle Debug] Years to search:', years);
       console.log('[Lifecycle Debug] Total theses:', allThesesForLifecycle.length);
 
+      // Collect all unique keywords for debugging
+      const allUniqueKeywords = new Set();
+
       years.forEach(year => {
-        let thesesForYear = allThesesForLifecycle.filter(t => t.year === year);
+        // BUG FIX: Use graduationYear instead of year (which doesn't exist in data)
+        let thesesForYear = allThesesForLifecycle.filter(t => {
+          const thesisYear = t.year || t.graduationYear || t.submissionYear || t.defenseYear;
+          return thesisYear === year;
+        });
+
+        console.log(`[Lifecycle Debug] Year ${year}: Found ${thesesForYear.length} theses`);
 
         if (departmentId) {
           thesesForYear = thesesForYear.filter(t => t.departmentId === departmentId);
         }
 
         let count = 0;
-        thesesForYear.forEach(thesis => {
+        thesesForYear.forEach((thesis, idx) => {
           const allKeywords = [thesis.keywords, thesis.keywordsEn]
             .filter(Boolean)
             .join(',')
             .split(',')
             .map(k => normalizeKeyword(k))
-            .filter(k => k.length > 0);  // FIX: Changed from >2 to >0 to allow short acronyms
+            .filter(k => k.length > 0);
 
-          // Check if normalized search keyword is in STOP_WORDS
-          if (STOP_WORDS.has(normalizedSearchKeyword)) {
-            console.warn('[Lifecycle Debug] Search keyword is a stop word:', normalizedSearchKeyword);
-          }
+          // Collect keywords for debugging
+          allKeywords.forEach(k => allUniqueKeywords.add(k));
 
           // Only filter out stop words from thesis keywords, not the search term
           const validKeywords = allKeywords.filter(k => !STOP_WORDS.has(k));
+
+          if (idx < 2 && year === years[0]) {
+            console.log(`[Lifecycle Debug] Thesis keywords:`, validKeywords.slice(0, 5));
+          }
 
           if (validKeywords.includes(normalizedSearchKeyword)) {
             count++;
@@ -3238,6 +3249,8 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
 
         lifecycleData.push({ year, count });
       });
+
+      console.log('[Lifecycle Debug] Sample of available keywords:', Array.from(allUniqueKeywords).slice(0, 20));
 
       console.log('[Lifecycle Debug] Lifecycle data:', lifecycleData);
       console.log('[Lifecycle Debug] Total matches:', lifecycleData.reduce((sum, d) => sum + d.count, 0));
