@@ -3163,10 +3163,33 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
      */
     function getAvailableYearsForLifecycle() {
       const years = new Set();
-      allThesesForLifecycle.forEach(thesis => {
-        if (thesis.year) years.add(thesis.year);
+
+      console.log('[Lifecycle Debug] Sample thesis object:', allThesesForLifecycle[0]);
+      console.log('[Lifecycle Debug] Available fields:', allThesesForLifecycle[0] ? Object.keys(allThesesForLifecycle[0]) : 'No data');
+
+      allThesesForLifecycle.forEach((thesis, index) => {
+        // Try multiple possible year field names
+        const yearValue = thesis.year || thesis.graduationYear || thesis.submissionYear || thesis.defenseYear;
+
+        if (index < 3) {
+          console.log(`[Lifecycle Debug] Thesis ${index}:`, {
+            year: thesis.year,
+            graduationYear: thesis.graduationYear,
+            submissionYear: thesis.submissionYear,
+            defenseYear: thesis.defenseYear,
+            extractedYear: yearValue
+          });
+        }
+
+        if (yearValue) {
+          years.add(yearValue);
+        }
       });
-      return Array.from(years).sort((a, b) => a - b);
+
+      const sortedYears = Array.from(years).sort((a, b) => a - b);
+      console.log('[Lifecycle Debug] Extracted years:', sortedYears);
+
+      return sortedYears;
     }
 
     /**
