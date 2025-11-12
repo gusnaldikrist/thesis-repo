@@ -2952,6 +2952,15 @@
     const velocityTableBody = document.getElementById('velocityTableBody');
     const exportVelocityBtn = document.getElementById('exportVelocityBtn');
 
+    // Get ALL theses data for velocity calculation (same dataset as Task 4)
+    const allThesesForVelocity = <%- JSON.stringify(allThesesForTrend || []) %>;
+
+    // Stop words for filtering (same as Task 4)
+    const STOP_WORDS = new Set([
+      'the', 'is', 'at', 'which', 'on', 'and', 'or', 'in', 'to', 'of', 'a', 'an',
+      'untuk', 'dan', 'di', 'dari', 'yang', 'ke', 'dengan', 'pada', 'oleh'
+    ]);
+
     // Store current velocity data for export
     let currentVelocityData = [];
 
@@ -2960,7 +2969,7 @@
      */
     function getAvailableYears() {
       const years = new Set();
-      allThesesForTrend.forEach(thesis => {
+      allThesesForVelocity.forEach(thesis => {
         if (thesis.graduationYear) {
           years.add(thesis.graduationYear);
         }
@@ -2974,9 +2983,19 @@
     function populateYearDropdowns() {
       const years = getAvailableYears();
 
+      if (years.length === 0) {
+        velocityCalculateBtn.disabled = true;
+        velocityCalculateBtn.title = 'No thesis data available';
+        velocityInitialState.querySelector('.text-lg').textContent = 'No Data Available';
+        velocityInitialState.querySelector('.text-sm').textContent = 'No approved theses with graduation years found in the system';
+        return;
+      }
+
       if (years.length < 2) {
         velocityCalculateBtn.disabled = true;
-        velocityCalculateBtn.title = 'Need at least 2 years of data';
+        velocityCalculateBtn.title = 'Need at least 2 years of data to calculate velocity';
+        velocityInitialState.querySelector('.text-lg').textContent = 'Insufficient Data';
+        velocityInitialState.querySelector('.text-sm').textContent = 'At least 2 different years of thesis data are required for velocity analysis. Current data: ' + years[0];
         return;
       }
 
@@ -2995,7 +3014,7 @@
      * Get keywords for a specific year and department
      */
     function getKeywordsForYear(year, departmentId = '') {
-      const filteredTheses = allThesesForTrend.filter(thesis => {
+      const filteredTheses = allThesesForVelocity.filter(thesis => {
         if (thesis.graduationYear !== parseInt(year)) return false;
         if (departmentId && thesis.departmentId !== departmentId) return false;
         return true;
@@ -3027,8 +3046,14 @@
       const year2 = parseInt(velocityYear2Select.value);
       const departmentId = velocityDepartmentSelect.value;
 
+      // Validation
+      if (isNaN(year1) || isNaN(year2)) {
+        alert('Please select valid years');
+        return;
+      }
+
       if (year1 >= year2) {
-        alert('Current year must be later than previous year');
+        alert('⚠️ Invalid Year Selection\n\nCurrent Year (' + year2 + ') must be later than Previous Year (' + year1 + ').\n\nPlease select a later year for comparison.');
         return;
       }
 
@@ -3039,6 +3064,19 @@
       // Get keywords for both years
       const year1Keywords = getKeywordsForYear(year1, departmentId);
       const year2Keywords = getKeywordsForYear(year2, departmentId);
+
+      // Check if we have data for these years
+      if (year1Keywords.size === 0 && year2Keywords.size === 0) {
+        velocityInitialState.style.display = 'none';
+        velocityResults.style.display = 'none';
+        velocityEmptyState.style.display = 'flex';
+        velocityEmptyState.querySelector('.text-lg').textContent = 'No Keywords Found';
+        velocityEmptyState.querySelector('.text-sm').textContent =
+          departmentId
+            ? `No keywords found for the selected department in ${year1} or ${year2}`
+            : `No keywords found in ${year1} or ${year2}. Try selecting different years.`;
+        return;
+      }
 
       // Combine all unique keywords
       const allKeywords = new Set([...year1Keywords.keys(), ...year2Keywords.keys()]);
