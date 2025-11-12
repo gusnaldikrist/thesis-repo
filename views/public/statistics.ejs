@@ -933,6 +933,126 @@
     </div>
   </section>
 
+  <!-- Keyword Lifecycle Analysis Section (Task 7) -->
+  <section class="mb-8">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="mb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-semibold text-slate-800">
+              <i data-lucide="activity" class="inline h-5 w-5 mr-2"></i>
+              Keyword Lifecycle Analysis
+            </h2>
+            <p class="mt-1 text-sm text-slate-600">
+              Long-term trajectory analysis showing keyword evolution from inception to maturity or decline
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lifecycle Controls -->
+      <div class="mb-4 p-4 bg-gradient-to-r from-slate-50 to-purple-50 border border-slate-200 rounded-lg">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <!-- Keyword Search -->
+          <div class="md:col-span-2">
+            <label for="lifecycleKeyword" class="block text-xs font-medium text-slate-700 mb-1">
+              <span class="cursor-help border-b border-dotted border-slate-400"
+                    title="Ketik keyword yang ingin dianalisis lifecycle-nya. Sistem akan menampilkan riwayat lengkap keyword dari pertama muncul hingga sekarang.">
+                Search Keyword
+              </span>
+            </label>
+            <input
+              type="text"
+              id="lifecycleKeyword"
+              placeholder="e.g., machine learning, blockchain, IoT..."
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-200"
+            />
+          </div>
+
+          <!-- Department Filter -->
+          <div>
+            <label for="lifecycleDepartment" class="block text-xs font-medium text-slate-700 mb-1">
+              Department
+            </label>
+            <select
+              id="lifecycleDepartment"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-200"
+            >
+              <option value="">All Departments</option>
+              <% if (Array.isArray(faculties) && faculties.length > 0) { %>
+                <% faculties.forEach(faculty => { %>
+                  <% if (faculty.departments && faculty.departments.length > 0) { %>
+                    <optgroup label="<%= faculty.name %>">
+                      <% faculty.departments.forEach(dept => { %>
+                        <option value="<%= dept.id %>"><%= dept.name %></option>
+                      <% }) %>
+                    </optgroup>
+                  <% } %>
+                <% }) %>
+              <% } %>
+            </select>
+          </div>
+
+          <!-- Analyze Button -->
+          <div class="flex items-end">
+            <button
+              id="lifecycleAnalyzeBtn"
+              class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-4 py-2 rounded-lg hover:from-purple-700 hover:to-indigo-700 transition font-medium text-sm shadow-sm"
+            >
+              <i data-lucide="search" class="inline h-4 w-4 mr-1"></i>
+              Analyze Lifecycle
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Initial State -->
+      <div id="lifecycleInitialState" class="flex flex-col items-center justify-center py-16 text-center">
+        <div class="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-purple-100 to-indigo-100 mb-4">
+          <i data-lucide="activity" class="h-12 w-12 text-purple-600"></i>
+        </div>
+        <p class="text-lg font-medium text-slate-700 mb-2">Explore Keyword Lifecycle</p>
+        <p class="text-sm text-slate-500 max-w-md">
+          Enter a keyword above to see its complete lifecycle journey - from first appearance to current status,
+          including growth phases, peak periods, and decline indicators.
+        </p>
+      </div>
+
+      <!-- Results Container -->
+      <div id="lifecycleResults" style="display: none;">
+        <!-- Lifecycle Stage Badge -->
+        <div id="lifecycleStageBadge" class="mb-6"></div>
+
+        <!-- Lifecycle Metrics Grid -->
+        <div id="lifecycleMetricsGrid" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6"></div>
+
+        <!-- Lifecycle Chart -->
+        <div class="mb-6">
+          <h3 class="text-md font-semibold text-slate-800 mb-3 flex items-center gap-2">
+            <i data-lucide="trending-up" class="h-5 w-5 text-purple-600"></i>
+            Lifecycle Trajectory
+          </h3>
+          <div id="lifecycleChartContainer" style="position: relative; height: 400px;">
+            <canvas id="lifecycleChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Lifecycle Insights -->
+        <div id="lifecycleInsights" class="p-4 bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg"></div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="lifecycleEmptyState" class="flex flex-col items-center justify-center py-12 text-center" style="display: none;">
+        <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 mb-4">
+          <i data-lucide="search-x" class="h-10 w-10 text-slate-400"></i>
+        </div>
+        <p class="text-lg font-medium text-slate-600 mb-2">No Data Found</p>
+        <p class="text-sm text-slate-500">The keyword you searched for has no historical data</p>
+      </div>
+
+    </div>
+  </section>
+
   <!-- Keyword Velocity Analysis Section (Task 12) -->
   <section class="mb-8">
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -3008,6 +3128,501 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
       populateKeywordSelection('', '', '', 50, false);
       applyTrendSectionFilter();
     }
+  });
+
+  // ===== Task 7: Keyword Lifecycle Analysis =====
+  document.addEventListener('DOMContentLoaded', function() {
+    const lifecycleKeywordInput = document.getElementById('lifecycleKeyword');
+    const lifecycleDepartmentSelect = document.getElementById('lifecycleDepartment');
+    const lifecycleAnalyzeBtn = document.getElementById('lifecycleAnalyzeBtn');
+    const lifecycleInitialState = document.getElementById('lifecycleInitialState');
+    const lifecycleResults = document.getElementById('lifecycleResults');
+    const lifecycleEmptyState = document.getElementById('lifecycleEmptyState');
+    const lifecycleStageBadge = document.getElementById('lifecycleStageBadge');
+    const lifecycleMetricsGrid = document.getElementById('lifecycleMetricsGrid');
+    const lifecycleInsights = document.getElementById('lifecycleInsights');
+
+    let lifecycleChartInstance = null;
+
+    // Use same dataset as other tasks
+    const allThesesForLifecycle = <%- JSON.stringify(allThesesForTrend || []) %>;
+    const STOP_WORDS = new Set(['dan', 'atau', 'yang', 'untuk', 'pada', 'dari', 'dengan', 'dalam', 'oleh', 'ke', 'di', 'sebagai', 'adalah', 'akan', 'telah', 'dapat', 'sudah', 'ini', 'itu', 'tersebut', 'the', 'and', 'or', 'of', 'to', 'in', 'for', 'on', 'with', 'by', 'at', 'from', 'as', 'is', 'was', 'are', 'were', 'been', 'be', 'have', 'has', 'had', 'do', 'does', 'did', 'but', 'if', 'an', 'my', 'me', 'we', 'us', 'our', 'you', 'your', 'he', 'she', 'it', 'they', 'them', 'their']);
+
+    /**
+     * Get available years from theses data
+     */
+    function getAvailableYearsForLifecycle() {
+      const years = new Set();
+      allThesesForLifecycle.forEach(thesis => {
+        if (thesis.year) years.add(thesis.year);
+      });
+      return Array.from(years).sort((a, b) => a - b);
+    }
+
+    /**
+     * Get keyword frequency data for all years
+     */
+    function getKeywordLifecycleData(keyword, departmentId = '') {
+      const years = getAvailableYearsForLifecycle();
+      const lifecycleData = [];
+
+      years.forEach(year => {
+        let thesesForYear = allThesesForLifecycle.filter(t => t.year === year);
+
+        if (departmentId) {
+          thesesForYear = thesesForYear.filter(t => t.departmentId === departmentId);
+        }
+
+        let count = 0;
+        thesesForYear.forEach(thesis => {
+          const allKeywords = [thesis.keywords, thesis.keywordsEn]
+            .filter(Boolean)
+            .join(',')
+            .split(',')
+            .map(k => k.trim().toLowerCase())
+            .filter(k => k.length > 2 && !STOP_WORDS.has(k));
+
+          if (allKeywords.includes(keyword.toLowerCase())) {
+            count++;
+          }
+        });
+
+        lifecycleData.push({ year, count });
+      });
+
+      return lifecycleData.filter(d => d.count > 0 || lifecycleData.some(x => x.count > 0));
+    }
+
+    /**
+     * Detect lifecycle stage based on trajectory
+     */
+    function detectLifecycleStage(lifecycleData) {
+      if (lifecycleData.length < 2) {
+        return {
+          stage: 'Insufficient Data',
+          color: 'text-slate-600',
+          bgColor: 'bg-slate-100',
+          borderColor: 'border-slate-300',
+          icon: 'alert-circle',
+          description: 'Need at least 2 years of data for lifecycle analysis'
+        };
+      }
+
+      const counts = lifecycleData.map(d => d.count);
+      const maxCount = Math.max(...counts);
+      const maxIndex = counts.indexOf(maxCount);
+      const currentCount = counts[counts.length - 1];
+      const totalYears = lifecycleData.length;
+
+      // Calculate recent trend (last 3 years or available years)
+      const recentWindow = Math.min(3, counts.length);
+      const recentCounts = counts.slice(-recentWindow);
+      const recentTrend = recentCounts[recentCounts.length - 1] - recentCounts[0];
+
+      // Stage detection logic
+
+      // INCEPTION: Early stage, low volume (≤3 papers), growing
+      if (maxCount <= 3 && totalYears <= 2) {
+        return {
+          stage: 'Inception',
+          color: 'text-cyan-700',
+          bgColor: 'bg-cyan-50',
+          borderColor: 'border-cyan-300',
+          icon: 'sunrise',
+          description: 'Keyword baru muncul, masih dalam tahap awal eksperimen dan eksplorasi'
+        };
+      }
+
+      // GROWTH: Increasing trend, not yet peaked
+      if (maxIndex === counts.length - 1 && recentTrend > 0 && currentCount >= 2) {
+        return {
+          stage: 'Growth',
+          color: 'text-green-700',
+          bgColor: 'bg-green-50',
+          borderColor: 'border-green-300',
+          icon: 'trending-up',
+          description: 'Keyword sedang berkembang pesat, semakin banyak peneliti yang tertarik'
+        };
+      }
+
+      // MATURITY: At or near peak, stable
+      const nearPeak = currentCount >= maxCount * 0.8;
+      const isStable = Math.abs(recentTrend) <= 2;
+      if (nearPeak && isStable && currentCount >= 5) {
+        return {
+          stage: 'Maturity',
+          color: 'text-blue-700',
+          bgColor: 'bg-blue-50',
+          borderColor: 'border-blue-300',
+          icon: 'activity',
+          description: 'Keyword mencapai puncak popularitas, stabil dengan volume penelitian tinggi'
+        };
+      }
+
+      // DECLINE: Past peak, decreasing
+      const isPastPeak = maxIndex < counts.length - 1;
+      const isDecreasing = recentTrend < 0;
+      if (isPastPeak && isDecreasing && currentCount >= maxCount * 0.3) {
+        return {
+          stage: 'Decline',
+          color: 'text-amber-700',
+          bgColor: 'bg-amber-50',
+          borderColor: 'border-amber-300',
+          icon: 'trending-down',
+          description: 'Keyword melewati masa puncak, mulai menurun popularitasnya'
+        };
+      }
+
+      // OBSOLETE: Very low current activity (<20% of peak)
+      if (currentCount < maxCount * 0.2 && currentCount <= 2) {
+        return {
+          stage: 'Obsolete',
+          color: 'text-red-700',
+          bgColor: 'bg-red-50',
+          borderColor: 'border-red-300',
+          icon: 'x-circle',
+          description: 'Keyword sudah tidak populer lagi, sangat jarang digunakan dalam penelitian'
+        };
+      }
+
+      // STAGNANT: Low volume, no clear trend
+      if (maxCount <= 2 && Math.abs(recentTrend) <= 1) {
+        return {
+          stage: 'Stagnant',
+          color: 'text-slate-600',
+          bgColor: 'bg-slate-100',
+          borderColor: 'border-slate-300',
+          icon: 'minus',
+          description: 'Keyword memiliki aktivitas rendah dan tidak menunjukkan tren yang jelas'
+        };
+      }
+
+      // DEFAULT: Plateau/Transitional
+      return {
+        stage: 'Plateau',
+        color: 'text-indigo-700',
+        bgColor: 'bg-indigo-50',
+        borderColor: 'border-indigo-300',
+        icon: 'minimize-2',
+        description: 'Keyword dalam fase transisi, menunggu arah perkembangan selanjutnya'
+      };
+    }
+
+    /**
+     * Calculate lifecycle metrics
+     */
+    function calculateLifecycleMetrics(lifecycleData, stageInfo) {
+      const counts = lifecycleData.map(d => d.count);
+      const years = lifecycleData.map(d => d.year);
+      const totalPapers = counts.reduce((sum, c) => sum + c, 0);
+      const peakCount = Math.max(...counts);
+      const peakYear = years[counts.indexOf(peakCount)];
+      const currentYear = years[years.length - 1];
+      const inceptionYear = years[0];
+      const lifespan = currentYear - inceptionYear + 1;
+
+      // Calculate growth rate (CAGR-like)
+      const firstNonZero = counts.find(c => c > 0) || 1;
+      const lastCount = counts[counts.length - 1];
+      const growthRate = ((Math.pow(lastCount / firstNonZero, 1 / (lifespan - 1)) - 1) * 100);
+
+      // Predict next year (simple linear regression on last 3 years)
+      const recentWindow = Math.min(3, counts.length);
+      const recentCounts = counts.slice(-recentWindow);
+      const avgChange = (recentCounts[recentCounts.length - 1] - recentCounts[0]) / (recentWindow - 1);
+      const prediction = Math.max(0, Math.round(lastCount + avgChange));
+
+      return {
+        totalPapers,
+        peakCount,
+        peakYear,
+        inceptionYear,
+        lifespan,
+        currentCount: lastCount,
+        growthRate: isFinite(growthRate) ? growthRate : 0,
+        prediction,
+        yearsActive: lifecycleData.filter(d => d.count > 0).length
+      };
+    }
+
+    /**
+     * Generate lifecycle insights
+     */
+    function generateLifecycleInsights(keyword, lifecycleData, stageInfo, metrics) {
+      const insights = [];
+
+      // Stage-specific insights
+      switch (stageInfo.stage) {
+        case 'Inception':
+          insights.push(`🌱 <strong>Keyword Baru:</strong> "${keyword}" baru mulai muncul ${metrics.lifespan} tahun yang lalu. Ini adalah topik emerging yang bisa menjadi peluang untuk penelitian pionir.`);
+          if (metrics.prediction > metrics.currentCount) {
+            insights.push(`📈 <strong>Proyeksi Positif:</strong> Berdasarkan tren saat ini, diprediksi akan ada sekitar ${metrics.prediction} penelitian tahun depan (naik dari ${metrics.currentCount}).`);
+          }
+          break;
+
+        case 'Growth':
+          insights.push(`🚀 <strong>Pertumbuhan Kuat:</strong> Keyword ini mengalami pertumbuhan ${metrics.growthRate.toFixed(1)}% per tahun. Topik yang sedang naik daun dan banyak menarik minat peneliti.`);
+          insights.push(`💡 <strong>Rekomendasi:</strong> Waktu yang tepat untuk terjun ke topik ini. Masih banyak ruang untuk kontribusi original sebelum mencapai saturasi.`);
+          break;
+
+        case 'Maturity':
+          insights.push(`⭐ <strong>Topik Mapan:</strong> "${keyword}" telah mencapai puncaknya di tahun ${metrics.peakYear} dengan ${metrics.peakCount} penelitian. Total ${metrics.totalPapers} penelitian telah dilakukan sejak ${metrics.inceptionYear}.`);
+          insights.push(`⚠️ <strong>Perhatian:</strong> Topik sudah mature, pastikan penelitianmu punya angle baru atau kombinasi dengan keyword lain untuk menghindari duplikasi.`);
+          break;
+
+        case 'Decline':
+          insights.push(`📉 <strong>Melewati Puncak:</strong> Setelah mencapai puncak di ${metrics.peakYear}, keyword ini mengalami penurunan. Saat ini hanya ada ${metrics.currentCount} penelitian (turun dari ${metrics.peakCount}).`);
+          insights.push(`🤔 <strong>Pertimbangan:</strong> Topik mungkin sudah terlalu banyak diteliti atau ada paradigm shift. Cek apakah ada keyword turunan yang lebih spesifik dan relevan.`);
+          break;
+
+        case 'Obsolete':
+          insights.push(`❌ <strong>Tidak Aktif:</strong> Keyword ini sudah sangat jarang digunakan. Puncak tertinggi ${metrics.peakCount} penelitian di tahun ${metrics.peakYear}, sekarang tinggal ${metrics.currentCount}.`);
+          insights.push(`💭 <strong>Saran:</strong> Kemungkinan topik sudah outdated atau digantikan teknologi/metode baru. Pertimbangkan keyword alternatif yang lebih modern.`);
+          break;
+
+        case 'Stagnant':
+          insights.push(`😴 <strong>Aktivitas Rendah:</strong> Keyword ini memiliki volume rendah (rata-rata ${(metrics.totalPapers / metrics.lifespan).toFixed(1)} penelitian/tahun) tanpa tren yang jelas.`);
+          insights.push(`🔍 <strong>Catatan:</strong> Mungkin topik terlalu niche atau kurang populer di institusi ini. Cek literatur eksternal untuk memastikan relevansi topik.`);
+          break;
+
+        default:
+          insights.push(`📊 <strong>Status:</strong> Keyword dalam fase ${stageInfo.stage.toLowerCase()} dengan ${metrics.totalPapers} total penelitian dalam ${metrics.lifespan} tahun.`);
+      }
+
+      // Longevity insight
+      if (metrics.lifespan >= 5) {
+        insights.push(`🕐 <strong>Keyword Bertahan:</strong> Topik ini sudah aktif selama ${metrics.lifespan} tahun, menunjukkan relevansi jangka panjang.`);
+      }
+
+      return insights;
+    }
+
+    /**
+     * Render lifecycle results
+     */
+    function renderLifecycleResults(keyword, lifecycleData, departmentId) {
+      const stageInfo = detectLifecycleStage(lifecycleData);
+      const metrics = calculateLifecycleMetrics(lifecycleData, stageInfo);
+      const insights = generateLifecycleInsights(keyword, lifecycleData, stageInfo, metrics);
+
+      // Render stage badge
+      lifecycleStageBadge.innerHTML = `
+        <div class="flex items-center justify-center gap-4 p-6 rounded-xl ${stageInfo.bgColor} border-2 ${stageInfo.borderColor}">
+          <i data-lucide="${stageInfo.icon}" class="h-12 w-12 ${stageInfo.color}"></i>
+          <div>
+            <p class="text-sm text-slate-600 mb-1">Current Lifecycle Stage</p>
+            <h3 class="text-2xl font-bold ${stageInfo.color}">${stageInfo.stage}</h3>
+            <p class="text-sm ${stageInfo.color} mt-1">${stageInfo.description}</p>
+          </div>
+        </div>
+      `;
+
+      // Render metrics grid
+      lifecycleMetricsGrid.innerHTML = `
+        <div class="p-4 bg-gradient-to-br from-purple-50 to-white border border-purple-200 rounded-lg">
+          <div class="text-xs text-purple-700 mb-1 font-medium">Inception Year</div>
+          <div class="text-2xl font-bold text-purple-900">${metrics.inceptionYear}</div>
+          <div class="text-xs text-purple-600 mt-1">${metrics.lifespan} years active</div>
+        </div>
+
+        <div class="p-4 bg-gradient-to-br from-blue-50 to-white border border-blue-200 rounded-lg">
+          <div class="text-xs text-blue-700 mb-1 font-medium">Peak Year</div>
+          <div class="text-2xl font-bold text-blue-900">${metrics.peakYear}</div>
+          <div class="text-xs text-blue-600 mt-1">${metrics.peakCount} papers</div>
+        </div>
+
+        <div class="p-4 bg-gradient-to-br from-green-50 to-white border border-green-200 rounded-lg">
+          <div class="text-xs text-green-700 mb-1 font-medium">Total Research</div>
+          <div class="text-2xl font-bold text-green-900">${metrics.totalPapers}</div>
+          <div class="text-xs text-green-600 mt-1">${metrics.yearsActive} years with data</div>
+        </div>
+
+        <div class="p-4 bg-gradient-to-br from-indigo-50 to-white border border-indigo-200 rounded-lg">
+          <div class="text-xs text-indigo-700 mb-1 font-medium">Growth Rate</div>
+          <div class="text-2xl font-bold ${metrics.growthRate >= 0 ? 'text-green-900' : 'text-red-900'}">
+            ${metrics.growthRate >= 0 ? '+' : ''}${metrics.growthRate.toFixed(1)}%
+          </div>
+          <div class="text-xs text-indigo-600 mt-1">CAGR per year</div>
+        </div>
+      `;
+
+      // Render chart
+      renderLifecycleChart(keyword, lifecycleData, stageInfo, metrics);
+
+      // Render insights
+      lifecycleInsights.innerHTML = `
+        <h4 class="text-md font-semibold text-slate-800 mb-3 flex items-center gap-2">
+          <i data-lucide="lightbulb" class="h-5 w-5 text-blue-600"></i>
+          Lifecycle Insights & Recommendations
+        </h4>
+        <div class="space-y-2">
+          ${insights.map(insight => `
+            <p class="text-sm text-slate-700 leading-relaxed">${insight}</p>
+          `).join('')}
+        </div>
+      `;
+
+      // Refresh Lucide icons
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    /**
+     * Render lifecycle chart with Chart.js
+     */
+    function renderLifecycleChart(keyword, lifecycleData, stageInfo, metrics) {
+      const ctx = document.getElementById('lifecycleChart');
+      if (!ctx) return;
+
+      // Destroy existing chart
+      if (lifecycleChartInstance) {
+        lifecycleChartInstance.destroy();
+      }
+
+      const years = lifecycleData.map(d => d.year);
+      const counts = lifecycleData.map(d => d.count);
+
+      // Create gradient
+      const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 400);
+      gradient.addColorStop(0, 'rgba(147, 51, 234, 0.3)');
+      gradient.addColorStop(1, 'rgba(147, 51, 234, 0.0)');
+
+      lifecycleChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: years,
+          datasets: [{
+            label: 'Research Papers',
+            data: counts,
+            borderColor: 'rgb(147, 51, 234)',
+            backgroundColor: gradient,
+            borderWidth: 3,
+            pointRadius: 6,
+            pointBackgroundColor: 'rgb(147, 51, 234)',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointHoverRadius: 8,
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                padding: 15,
+                font: { size: 12, weight: '600' }
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              titleFont: { size: 14, weight: 'bold' },
+              bodyFont: { size: 13 },
+              callbacks: {
+                label: function(context) {
+                  return `${context.parsed.y} papers in ${context.label}`;
+                },
+                afterLabel: function(context) {
+                  if (context.parsed.y === metrics.peakCount) {
+                    return '🏆 Peak Year';
+                  }
+                  if (context.label == metrics.inceptionYear) {
+                    return '🌱 Inception';
+                  }
+                  return '';
+                }
+              }
+            },
+            annotation: {
+              annotations: {
+                peakLine: {
+                  type: 'line',
+                  yMin: metrics.peakCount,
+                  yMax: metrics.peakCount,
+                  borderColor: 'rgba(239, 68, 68, 0.5)',
+                  borderWidth: 2,
+                  borderDash: [6, 6],
+                  label: {
+                    content: 'Peak (' + metrics.peakCount + ')',
+                    enabled: true,
+                    position: 'end',
+                    backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                    color: '#fff',
+                    font: { size: 11, weight: 'bold' }
+                  }
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: Math.max(1, Math.ceil(metrics.peakCount / 8)),
+                font: { size: 12 }
+              },
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              ticks: {
+                font: { size: 12 }
+              },
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * Analyze lifecycle
+     */
+    function analyzeLifecycle() {
+      const keyword = lifecycleKeywordInput.value.trim();
+      const departmentId = lifecycleDepartmentSelect.value;
+
+      if (!keyword) {
+        alert('Please enter a keyword to analyze');
+        return;
+      }
+
+      // Get lifecycle data
+      const lifecycleData = getKeywordLifecycleData(keyword, departmentId);
+
+      if (lifecycleData.length === 0 || lifecycleData.every(d => d.count === 0)) {
+        // Show empty state
+        lifecycleInitialState.style.display = 'none';
+        lifecycleResults.style.display = 'none';
+        lifecycleEmptyState.style.display = 'flex';
+        return;
+      }
+
+      // Show results
+      lifecycleInitialState.style.display = 'none';
+      lifecycleEmptyState.style.display = 'none';
+      lifecycleResults.style.display = 'block';
+
+      // Render results
+      renderLifecycleResults(keyword, lifecycleData, departmentId);
+    }
+
+    // Event listeners
+    lifecycleAnalyzeBtn.addEventListener('click', analyzeLifecycle);
+
+    lifecycleKeywordInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        analyzeLifecycle();
+      }
+    });
   });
 
   // ===== Task 12: Keyword Velocity Analysis =====
