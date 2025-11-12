@@ -1054,7 +1054,7 @@
         <div class="mt-3 flex items-center justify-between">
           <p class="text-xs text-slate-500">
             <i data-lucide="info" class="inline h-3 w-3"></i>
-            Requires consecutive years (e.g., 2023→2024). Confidence: ★★★ High (≥15 avg) | ★★☆ Medium (5-15) | ★☆☆ Low (<5)
+            Requires consecutive years (e.g., 2023→2024). Click any row for 5-year analysis with CAGR & volatility.
           </p>
           <button
             id="velocityCalculateBtn"
@@ -3245,6 +3245,165 @@
     }
 
     /**
+     * PHASE 2: Get 5-year keyword data for detailed analysis
+     */
+    function get5YearKeywordData(keyword, departmentId = '') {
+      const years = getAvailableYears().slice(0, 5); // Get last 5 years
+      const yearData = [];
+
+      years.forEach(year => {
+        const keywordMap = getKeywordsForYear(year, departmentId);
+        const count = keywordMap.get(keyword) || 0;
+        yearData.push({ year, count });
+      });
+
+      return yearData.reverse(); // Oldest to newest
+    }
+
+    /**
+     * PHASE 2: Calculate CAGR (Compound Annual Growth Rate)
+     */
+    function calculateCAGR(yearData) {
+      if (yearData.length < 2) return null;
+
+      const firstYear = yearData[0];
+      const lastYear = yearData[yearData.length - 1];
+
+      if (firstYear.count === 0) return Infinity;
+
+      const years = lastYear.year - firstYear.year;
+      if (years === 0) return 0;
+
+      const cagr = (Math.pow(lastYear.count / firstYear.count, 1 / years) - 1) * 100;
+      return cagr;
+    }
+
+    /**
+     * PHASE 2: Calculate volatility/stability index
+     */
+    function calculateVolatility(yearData) {
+      if (yearData.length < 3) return { label: 'Unknown', stars: '—', description: 'Insufficient data', color: 'text-slate-500' };
+
+      // Calculate year-over-year growth rates
+      const growthRates = [];
+      for (let i = 1; i < yearData.length; i++) {
+        const prev = yearData[i - 1].count;
+        const curr = yearData[i].count;
+        if (prev > 0) {
+          growthRates.push((curr - prev) / prev);
+        }
+      }
+
+      if (growthRates.length === 0) {
+        return { label: 'Unknown', stars: '—', description: 'No growth data', color: 'text-slate-500' };
+      }
+
+      // Calculate standard deviation
+      const mean = growthRates.reduce((sum, rate) => sum + rate, 0) / growthRates.length;
+      const squaredDiffs = growthRates.map(rate => Math.pow(rate - mean, 2));
+      const variance = squaredDiffs.reduce((sum, diff) => sum + diff, 0) / growthRates.length;
+      const stdDev = Math.sqrt(variance);
+
+      // Classify volatility
+      if (stdDev < 0.3) {
+        return {
+          label: 'High Stability',
+          stars: '★★★',
+          description: 'Consistent, predictable growth',
+          color: 'text-green-600',
+          bgColor: 'bg-green-50'
+        };
+      }
+      if (stdDev < 0.7) {
+        return {
+          label: 'Medium Stability',
+          stars: '★★☆',
+          description: 'Some year-to-year variation',
+          color: 'text-blue-600',
+          bgColor: 'bg-blue-50'
+        };
+      }
+      return {
+        label: 'Low Stability',
+        stars: '★☆☆',
+        description: 'Volatile - unpredictable fluctuations',
+        color: 'text-amber-600',
+        bgColor: 'bg-amber-50'
+      };
+    }
+
+    /**
+     * PHASE 2: Detect trend pattern (accelerating/stable/decelerating)
+     */
+    function getTrendPattern(yearData, yoyVelocity, cagr) {
+      if (yearData.length < 3 || cagr === null) {
+        return { label: 'Unknown', emoji: '❓', color: 'text-slate-500', description: 'Insufficient data' };
+      }
+
+      // Compare recent YoY with historical CAGR
+      const recentGrowth = yoyVelocity;
+      const historicalGrowth = cagr;
+
+      if (recentGrowth > historicalGrowth * 1.3) {
+        return {
+          label: 'Accelerating',
+          emoji: '🚀',
+          color: 'text-green-600',
+          bgColor: 'bg-green-50',
+          description: 'Growth momentum is building'
+        };
+      }
+      if (recentGrowth < historicalGrowth * 0.7 && recentGrowth < 0) {
+        return {
+          label: 'Decelerating',
+          emoji: '⬇️',
+          color: 'text-red-600',
+          bgColor: 'bg-red-50',
+          description: 'Growth is slowing or declining'
+        };
+      }
+      return {
+        label: 'Stable',
+        emoji: '➡️',
+        color: 'text-blue-600',
+        bgColor: 'bg-blue-50',
+        description: 'Consistent growth pattern'
+      };
+    }
+
+    /**
+     * PHASE 2: Generate interpretation text
+     */
+    function generateInterpretation(keyword, yearData, yoyVelocity, cagr, volatility, trendPattern, status) {
+      const insights = [];
+
+      // Trend insight
+      if (trendPattern.label === 'Accelerating') {
+        insights.push(`✓ Strong upward momentum - ${keyword} is gaining traction in ${yearData[yearData.length - 1].year}`);
+      } else if (trendPattern.label === 'Decelerating') {
+        insights.push(`⚠️ Declining interest - ${keyword} may be losing relevance`);
+      } else {
+        insights.push(`➡️ Steady trend - ${keyword} maintains consistent research interest`);
+      }
+
+      // Volatility insight
+      if (volatility.label === 'High Stability') {
+        insights.push(`✓ Reliable trend - growth is predictable and consistent`);
+      } else if (volatility.label === 'Low Stability') {
+        insights.push(`⚠️ Volatile pattern - year-to-year fluctuations make predictions uncertain`);
+      }
+
+      // Status insight
+      if (status.label === 'EMERGING') {
+        insights.push(`✓ ${yearData[yearData.length - 1].count} papers in ${yearData[yearData.length - 1].year} - room for new research`);
+      } else if (status.label === 'SATURATED') {
+        insights.push(`⚠️ Highly competitive field - ${yearData[yearData.length - 1].count} papers may indicate saturation`);
+      }
+
+      return insights;
+    }
+
+    /**
      * Render velocity results
      */
     function renderVelocityResults(data) {
@@ -3299,7 +3458,7 @@
       document.getElementById('velocityTotalGrowing').textContent = growing.length;
       document.getElementById('velocityTotalDeclining').textContent = declining.length;
 
-      // Render table
+      // PHASE 2: Render table with expandable detail panels
       velocityTableBody.innerHTML = filteredData.slice(0, 50).map((item, index) => {
         const tier = getVelocityTier(item.velocity);
         const velocityDisplay = item.velocity === 999999 ? '∞' : item.velocity.toFixed(1);
@@ -3325,9 +3484,19 @@
           trendIndicator = '<span class="text-cyan-600">▼▼</span>';
         }
 
+        const rowId = `velocity-row-${index}`;
+        const detailId = `velocity-detail-${index}`;
+
         return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="p-3 text-slate-500">#${index + 1}</td>
+          <tr class="hover:bg-slate-50 transition cursor-pointer border-b border-slate-100"
+              data-row-id="${rowId}"
+              onclick="toggleVelocityDetail('${detailId}', '${item.keyword.replace(/'/g, "\\'")}', ${index})">
+            <td class="p-3 text-slate-500">
+              <div class="flex items-center gap-2">
+                <i data-lucide="chevron-right" class="h-4 w-4 transition-transform" data-chevron="${detailId}"></i>
+                #${index + 1}
+              </div>
+            </td>
             <td class="p-3 font-medium text-slate-800">${item.keyword}</td>
             <td class="p-3 text-center text-slate-600">${item.count1}</td>
             <td class="p-3 text-center text-slate-800 font-semibold">${item.count2}</td>
@@ -3358,6 +3527,25 @@
               </div>
             </td>
           </tr>
+          <tr id="${detailId}" class="detail-panel" style="display: none;">
+            <td colspan="9" class="p-0 bg-gradient-to-b from-slate-50 to-white">
+              <div class="p-6 border-t border-slate-200">
+                <div class="flex items-center gap-2 mb-4">
+                  <i data-lucide="bar-chart-2" class="h-5 w-5 text-blue-600"></i>
+                  <h4 class="text-lg font-semibold text-slate-800">${item.keyword} - Detailed Analysis</h4>
+                </div>
+
+                <!-- Loading state -->
+                <div class="detail-loading text-center py-8">
+                  <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  <p class="text-sm text-slate-500 mt-2">Loading analysis...</p>
+                </div>
+
+                <!-- Content (will be populated by JS) -->
+                <div class="detail-content" style="display: none;"></div>
+              </div>
+            </td>
+          </tr>
         `;
       }).join('');
 
@@ -3366,6 +3554,231 @@
         lucide.createIcons();
       }
     }
+
+    /**
+     * PHASE 2: Toggle detail panel and load 5-year analysis
+     */
+    let activeCharts = {}; // Store chart instances
+
+    function toggleVelocityDetail(detailId, keyword, index) {
+      const detailPanel = document.getElementById(detailId);
+      const chevron = document.querySelector(`[data-chevron="${detailId}"]`);
+
+      if (!detailPanel) return;
+
+      // Toggle visibility
+      if (detailPanel.style.display === 'none') {
+        // Close other panels
+        document.querySelectorAll('.detail-panel').forEach(panel => {
+          if (panel.id !== detailId) {
+            panel.style.display = 'none';
+            const panelChevron = document.querySelector(`[data-chevron="${panel.id}"]`);
+            if (panelChevron) {
+              panelChevron.style.transform = 'rotate(0deg)';
+            }
+          }
+        });
+
+        // Open this panel
+        detailPanel.style.display = '';
+        chevron.style.transform = 'rotate(90deg)';
+
+        // Load analysis (only first time)
+        const content = detailPanel.querySelector('.detail-content');
+        if (content.innerHTML === '') {
+          loadVelocityDetail(detailId, keyword, index);
+        }
+      } else {
+        // Close panel
+        detailPanel.style.display = 'none';
+        chevron.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    /**
+     * PHASE 2: Load detailed 5-year analysis
+     */
+    function loadVelocityDetail(detailId, keyword, index) {
+      const detailPanel = document.getElementById(detailId);
+      const loading = detailPanel.querySelector('.detail-loading');
+      const content = detailPanel.querySelector('.detail-content');
+
+      const departmentId = velocityDepartmentSelect.value;
+      const year1 = parseInt(velocityYear1Select.value);
+      const year2 = parseInt(velocityYear2Select.value);
+
+      // Get 5-year data
+      const yearData = get5YearKeywordData(keyword, departmentId);
+
+      if (yearData.length < 2) {
+        loading.innerHTML = `
+          <div class="text-center py-4">
+            <i data-lucide="alert-circle" class="h-12 w-12 text-amber-500 mx-auto mb-2"></i>
+            <p class="text-slate-600">Insufficient data for ${keyword}</p>
+            <p class="text-sm text-slate-500">Need at least 2 years of data</p>
+          </div>
+        `;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        return;
+      }
+
+      // Calculate metrics
+      const yoyVelocity = currentVelocityData[index].velocity;
+      const cagr = calculateCAGR(yearData);
+      const volatility = calculateVolatility(yearData);
+      const trendPattern = getTrendPattern(yearData, yoyVelocity, cagr);
+      const status = getStatusIndicator(keyword, yearData[yearData.length - 1].count, yoyVelocity);
+      const insights = generateInterpretation(keyword, yearData, yoyVelocity, cagr, volatility, trendPattern, status);
+
+      // Create unique canvas ID
+      const canvasId = `chart-${detailId}`;
+
+      // Render content
+      const cagrDisplay = cagr === Infinity ? '∞' : cagr === null ? 'N/A' : cagr.toFixed(1) + '%';
+      const years = yearData.map(d => d.year);
+      const counts = yearData.map(d => d.count);
+
+      content.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Left: Chart -->
+          <div>
+            <h5 class="text-sm font-semibold text-slate-700 mb-3">
+              <i data-lucide="trending-up" class="inline h-4 w-4"></i>
+              ${yearData.length}-Year Trajectory (${years[0]}-${years[years.length - 1]})
+            </h5>
+            <div class="bg-white border border-slate-200 rounded-lg p-4">
+              <canvas id="${canvasId}" style="max-height: 200px;"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: Metrics -->
+          <div>
+            <h5 class="text-sm font-semibold text-slate-700 mb-3">
+              <i data-lucide="activity" class="inline h-4 w-4"></i>
+              Multi-Dimensional Metrics
+            </h5>
+
+            <div class="space-y-3">
+              <!-- YoY Velocity -->
+              <div class="bg-white border border-slate-200 rounded-lg p-3">
+                <div class="text-xs text-slate-500 mb-1">YoY Velocity (${year1}→${year2})</div>
+                <div class="text-2xl font-bold text-blue-600">${yoyVelocity === 999999 ? '∞' : yoyVelocity.toFixed(1)}%</div>
+              </div>
+
+              <!-- CAGR -->
+              <div class="bg-white border border-slate-200 rounded-lg p-3">
+                <div class="text-xs text-slate-500 mb-1">CAGR (${yearData.length}-year)</div>
+                <div class="text-2xl font-bold text-purple-600">${cagrDisplay}</div>
+              </div>
+
+              <!-- Trend Pattern -->
+              <div class="bg-white border border-slate-200 rounded-lg p-3">
+                <div class="text-xs text-slate-500 mb-1">Trend Pattern</div>
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">${trendPattern.emoji}</span>
+                  <span class="text-lg font-semibold ${trendPattern.color}">${trendPattern.label}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-1">${trendPattern.description}</div>
+              </div>
+
+              <!-- Volatility -->
+              <div class="bg-white border border-slate-200 rounded-lg p-3">
+                <div class="text-xs text-slate-500 mb-1">Stability Index</div>
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-slate-700">${volatility.stars}</span>
+                  <span class="text-sm ${volatility.color}">${volatility.label}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-1">${volatility.description}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interpretation -->
+        <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <h5 class="text-sm font-semibold text-blue-900 mb-2">
+            <i data-lucide="lightbulb" class="inline h-4 w-4"></i>
+            Interpretation & Insights
+          </h5>
+          <ul class="space-y-1 text-sm text-blue-800">
+            ${insights.map(insight => `<li>• ${insight}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+
+      // Hide loading, show content
+      loading.style.display = 'none';
+      content.style.display = 'block';
+
+      // Refresh Lucide icons
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+
+      // Create chart
+      setTimeout(() => {
+        const ctx = document.getElementById(canvasId);
+        if (ctx && typeof Chart !== 'undefined') {
+          // Destroy existing chart if any
+          if (activeCharts[canvasId]) {
+            activeCharts[canvasId].destroy();
+          }
+
+          activeCharts[canvasId] = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: years,
+              datasets: [{
+                label: 'Papers per Year',
+                data: counts,
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                borderWidth: 2,
+                pointRadius: 4,
+                pointBackgroundColor: 'rgb(59, 130, 246)',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                tension: 0.3,
+                fill: true
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                  padding: 12,
+                  titleFont: { size: 14 },
+                  bodyFont: { size: 13 },
+                  callbacks: {
+                    label: function(context) {
+                      return `Papers: ${context.parsed.y}`;
+                    }
+                  }
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: {
+                    stepSize: Math.max(1, Math.ceil(Math.max(...counts) / 5)),
+                    font: { size: 11 }
+                  },
+                  grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                },
+                x: {
+                  ticks: { font: { size: 11 } },
+                  grid: { display: false }
+                }
+              }
+            }
+          });
+        }
+      }, 100);
+    }
+
+    // Make function global for onclick
+    window.toggleVelocityDetail = toggleVelocityDetail;
 
     /**
      * Export velocity data as CSV
