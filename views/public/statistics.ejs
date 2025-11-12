@@ -3684,9 +3684,11 @@ Artinya: Topik ini kehilangan banyak peminat. Bisa jadi teknologi/metode-nya sud
         const detailId = `velocity-detail-${index}`;
 
         return `
-          <tr class="hover:bg-slate-50 transition cursor-pointer border-b border-slate-100"
+          <tr class="velocity-row hover:bg-slate-50 transition cursor-pointer border-b border-slate-100"
               data-row-id="${rowId}"
-              onclick="toggleVelocityDetail('${detailId}', '${item.keyword.replace(/'/g, "\\'")}', ${index})">
+              data-detail-id="${detailId}"
+              data-keyword="${item.keyword}"
+              data-index="${index}">
             <td class="p-3 text-slate-500">
               <div class="flex items-center gap-2">
                 <i data-lucide="chevron-right" class="h-4 w-4 transition-transform" data-chevron="${detailId}"></i>
@@ -3747,6 +3749,34 @@ Artinya: Topik ini kehilangan banyak peminat. Bisa jadi teknologi/metode-nya sud
       if (typeof lucide !== 'undefined') {
         lucide.createIcons();
       }
+
+      // Setup event delegation for row clicks (CSP-compliant)
+      setupVelocityRowClickHandlers();
+    }
+
+    /**
+     * Setup event delegation for velocity row clicks (CSP-compliant)
+     */
+    function setupVelocityRowClickHandlers() {
+      // Remove existing listener if any
+      const existingHandler = velocityTableBody.getAttribute('data-click-handler');
+      if (existingHandler === 'attached') return;
+
+      velocityTableBody.addEventListener('click', function(e) {
+        // Find the closest velocity-row
+        const row = e.target.closest('.velocity-row');
+        if (!row) return;
+
+        const detailId = row.getAttribute('data-detail-id');
+        const keyword = row.getAttribute('data-keyword');
+        const index = parseInt(row.getAttribute('data-index'));
+
+        if (detailId && keyword !== null && !isNaN(index)) {
+          toggleVelocityDetail(detailId, keyword, index);
+        }
+      });
+
+      velocityTableBody.setAttribute('data-click-handler', 'attached');
     }
 
     /**
