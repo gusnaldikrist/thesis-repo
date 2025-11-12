@@ -964,7 +964,7 @@
 
       <!-- Velocity Controls -->
       <div class="mb-4 p-4 bg-gradient-to-r from-slate-50 to-amber-50 border border-slate-200 rounded-lg">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
           <!-- Comparison Year 1 -->
           <div>
             <label for="velocityYear1" class="block text-xs font-medium text-slate-700 mb-1">
@@ -1015,22 +1015,38 @@
             </select>
           </div>
 
+          <!-- PHASE 1: Min Sample Size Filter -->
+          <div>
+            <label for="velocityMinSample" class="block text-xs font-medium text-slate-700 mb-1">
+              Min Sample Size
+            </label>
+            <select
+              id="velocityMinSample"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-200"
+            >
+              <option value="1">All keywords</option>
+              <option value="3" selected>≥3 papers (recommended)</option>
+              <option value="5">≥5 papers (high confidence)</option>
+              <option value="10">≥10 papers (very high)</option>
+            </select>
+          </div>
+
           <!-- Velocity Filter -->
           <div>
             <label for="velocityFilter" class="block text-xs font-medium text-slate-700 mb-1">
-              Show
+              Velocity Tier
             </label>
             <select
               id="velocityFilter"
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-200"
             >
-              <option value="all">All Keywords</option>
-              <option value="explosive">🔥 Explosive Growth (>200%)</option>
-              <option value="hot">🔥 Hot Growth (100-200%)</option>
-              <option value="warm">📈 Growing (50-100%)</option>
-              <option value="stable">➡️ Stable (-50% to 50%)</option>
-              <option value="cooling">📉 Cooling (-50% to -100%)</option>
-              <option value="cold">❄️ Declining (<-50%)</option>
+              <option value="all">All Tiers</option>
+              <option value="explosive">🔥 Explosive (≥200%)</option>
+              <option value="hot">🔥 Hot (100-200%)</option>
+              <option value="warm">📈 Warm (50-100%)</option>
+              <option value="stable">➡️ Stable (-50 to 50%)</option>
+              <option value="cooling">📉 Cooling (-50 to -100%)</option>
+              <option value="cold">❄️ Cold (<-100%)</option>
             </select>
           </div>
         </div>
@@ -1038,7 +1054,7 @@
         <div class="mt-3 flex items-center justify-between">
           <p class="text-xs text-slate-500">
             <i data-lucide="info" class="inline h-3 w-3"></i>
-            Velocity = ((Current Year - Previous Year) / Previous Year) × 100%
+            Requires consecutive years (e.g., 2023→2024). Confidence: ★★★ High (≥15 avg) | ★★☆ Medium (5-15) | ★☆☆ Low (<5)
           </p>
           <button
             id="velocityCalculateBtn"
@@ -1094,6 +1110,8 @@
                 </th>
                 <th class="text-center p-3 font-semibold text-slate-700">Change</th>
                 <th class="text-center p-3 font-semibold text-slate-700">Velocity</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Confidence</th>
+                <th class="text-center p-3 font-semibold text-slate-700">Status</th>
                 <th class="text-center p-3 font-semibold text-slate-700">Trend</th>
               </tr>
             </thead>
@@ -3057,6 +3075,25 @@
         return;
       }
 
+      // PHASE 1 ENHANCEMENT: Validate consecutive years only
+      if (year2 - year1 !== 1) {
+        alert('⚠️ Year-over-Year Velocity Analysis\n\n' +
+              'This tool requires CONSECUTIVE years (e.g., 2023 → 2024).\n\n' +
+              '💡 Why?\n' +
+              'Comparing non-consecutive years (e.g., 2021 → 2024) hides intermediate trends ' +
+              'that could mislead strategic decisions.\n\n' +
+              'Example:\n' +
+              '• 2021: 10 papers\n' +
+              '• 2022: 3 papers (-70% crash!)\n' +
+              '• 2023: 12 papers (+300% recovery)\n' +
+              '• 2024: 15 papers (+25% growth)\n\n' +
+              'If you compare 2021→2024, you see +50% "stable growth".\n' +
+              'But reality shows crash then recovery!\n\n' +
+              '✅ Solution: Select consecutive years only.\n' +
+              'For long-term trends, view year-by-year progression.');
+        return;
+      }
+
       // Update year labels
       document.getElementById('velocityYear1Label').textContent = year1;
       document.getElementById('velocityYear2Label').textContent = year2;
@@ -3132,15 +3169,97 @@
     }
 
     /**
+     * PHASE 1: Get confidence level based on sample size
+     */
+    function getConfidenceLevel(count1, count2) {
+      const total = count1 + count2;
+      const avg = total / 2;
+
+      if (avg < 5) {
+        return {
+          stars: '★☆☆',
+          label: 'Low',
+          color: 'text-amber-600',
+          bgColor: 'bg-amber-50',
+          borderColor: 'border-amber-200',
+          tooltip: 'Small sample size - interpret with caution'
+        };
+      }
+      if (avg < 15) {
+        return {
+          stars: '★★☆',
+          label: 'Medium',
+          color: 'text-blue-600',
+          bgColor: 'bg-blue-50',
+          borderColor: 'border-blue-200',
+          tooltip: 'Moderate sample size - reliable trend'
+        };
+      }
+      return {
+        stars: '★★★',
+        label: 'High',
+        color: 'text-green-600',
+        bgColor: 'bg-green-50',
+        borderColor: 'border-green-200',
+        tooltip: 'Large sample size - high confidence'
+      };
+    }
+
+    /**
+     * PHASE 1: Get status indicator (saturation level)
+     */
+    function getStatusIndicator(keyword, count2, velocity) {
+      // SATURATED: High volume (≥20 papers)
+      if (count2 >= 20) {
+        return {
+          emoji: '🔴',
+          label: 'SATURATED',
+          color: 'text-red-600',
+          bgColor: 'bg-red-50',
+          borderColor: 'border-red-200',
+          advice: 'Highly competitive field'
+        };
+      }
+
+      // MATURE: Medium volume (10-19 papers) with moderate growth
+      if (count2 >= 10 && velocity < 100) {
+        return {
+          emoji: '🟡',
+          label: 'MATURE',
+          color: 'text-amber-600',
+          bgColor: 'bg-amber-50',
+          borderColor: 'border-amber-200',
+          advice: 'Established field'
+        };
+      }
+
+      // EMERGING: Growing field with room
+      return {
+        emoji: '🟢',
+        label: 'EMERGING',
+        color: 'text-green-600',
+        bgColor: 'bg-green-50',
+        borderColor: 'border-green-200',
+        advice: 'Good opportunity'
+      };
+    }
+
+    /**
      * Render velocity results
      */
     function renderVelocityResults(data) {
       const filter = velocityFilterSelect.value;
+      const minSample = parseInt(document.getElementById('velocityMinSample').value);
 
-      // Apply filter
-      let filteredData = data;
+      // PHASE 1: Apply min sample size filter
+      let filteredData = data.filter(item => {
+        const avg = (item.count1 + item.count2) / 2;
+        return avg >= minSample;
+      });
+
+      // Apply velocity tier filter
       if (filter !== 'all') {
-        filteredData = data.filter(item => {
+        filteredData = filteredData.filter(item => {
           const tier = getVelocityTier(item.velocity).tier;
           return tier === filter;
         });
@@ -3152,13 +3271,16 @@
       if (filteredData.length === 0) {
         velocityResults.style.display = 'none';
         velocityEmptyState.style.display = 'flex';
+        velocityEmptyState.querySelector('.text-lg').textContent = 'No Data Available';
+        velocityEmptyState.querySelector('.text-sm').textContent =
+          `No keywords match your filters. Try lowering the minimum sample size or changing velocity tier.`;
         return;
       }
 
       velocityResults.style.display = 'block';
       velocityEmptyState.style.display = 'none';
 
-      // Update summary stats
+      // Update summary stats (use original data, not filtered)
       const growing = data.filter(d => d.velocity > 0);
       const declining = data.filter(d => d.velocity < 0);
       const fastest = growing.length > 0 ? growing[0] : null;
@@ -3182,6 +3304,10 @@
         const tier = getVelocityTier(item.velocity);
         const velocityDisplay = item.velocity === 999999 ? '∞' : item.velocity.toFixed(1);
         const changeSign = item.change > 0 ? '+' : '';
+
+        // PHASE 1: Get confidence and status
+        const confidence = getConfidenceLevel(item.count1, item.count2);
+        const status = getStatusIndicator(item.keyword, item.count2, item.velocity);
 
         // Trend sparkline (simple arrow or bar)
         let trendIndicator = '';
@@ -3210,6 +3336,20 @@
             </td>
             <td class="p-3 text-center">
               <span class="font-bold ${tier.color}">${velocityDisplay}%</span>
+            </td>
+            <td class="p-3 text-center">
+              <div class="inline-flex items-center gap-1 px-2 py-1 rounded-full ${confidence.bgColor} border ${confidence.borderColor}">
+                <span class="text-xs font-semibold ${confidence.color}" title="${confidence.tooltip}">
+                  ${confidence.stars}
+                </span>
+                <span class="text-xs ${confidence.color}">${confidence.label}</span>
+              </div>
+            </td>
+            <td class="p-3 text-center">
+              <div class="inline-flex items-center gap-1 px-2 py-1 rounded-full ${status.bgColor} border ${status.borderColor}">
+                <span class="text-sm">${status.emoji}</span>
+                <span class="text-xs font-medium ${status.color}" title="${status.advice}">${status.label}</span>
+              </div>
             </td>
             <td class="p-3 text-center">
               <div class="flex flex-col items-center gap-1">
@@ -3256,6 +3396,16 @@
 
     if (velocityFilterSelect) {
       velocityFilterSelect.addEventListener('change', () => {
+        if (currentVelocityData.length > 0) {
+          renderVelocityResults(currentVelocityData);
+        }
+      });
+    }
+
+    // PHASE 1: Event listener for min sample size filter
+    const velocityMinSampleSelect = document.getElementById('velocityMinSample');
+    if (velocityMinSampleSelect) {
+      velocityMinSampleSelect.addEventListener('change', () => {
         if (currentVelocityData.length > 0) {
           renderVelocityResults(currentVelocityData);
         }
