@@ -2284,8 +2284,8 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-orange-300 text-orange-700 rounded-full text-sm shadow-sm hover:shadow transition group">
             <span class="font-medium">${keyword}</span>
             <button
-              onclick="window.removeKeywordTag('${keyword.replace(/'/g, "\\'")}')"
-              class="hover:bg-orange-100 rounded-full p-0.5 transition"
+              data-keyword="${keyword.replace(/"/g, '&quot;')}"
+              class="trend-tag-remove-btn hover:bg-orange-100 rounded-full p-0.5 transition"
               title="Remove ${keyword}"
             >
               <i data-lucide="x" class="h-3.5 w-3.5"></i>
@@ -2300,9 +2300,9 @@
       }
 
       /**
-       * Remove keyword tag (called from tag × button)
+       * Remove keyword tag
        */
-      window.removeKeywordTag = function(keyword) {
+      function removeKeywordTag(keyword) {
         // Find and uncheck the checkbox
         const checkboxes = document.querySelectorAll('#trendKeywordCheckboxList input[type="checkbox"]');
         checkboxes.forEach(cb => {
@@ -2313,8 +2313,7 @@
 
         // Update UI
         updateSelectionCounter();
-        renderSelectedTags();
-      };
+      }
 
       /**
        * Populate keyword checkbox list
@@ -2541,6 +2540,21 @@
             const yearFrom = trendYearFrom.value;
             const yearTo = trendYearTo.value;
             populateKeywordSelection(departmentId, yearFrom, yearTo, null, true);
+          }
+        });
+      }
+
+      // Event delegation for tag × buttons (CSP compliant)
+      const trendSelectedTagsContainer = document.getElementById('trendSelectedTagsContainer');
+      if (trendSelectedTagsContainer) {
+        trendSelectedTagsContainer.addEventListener('click', function(e) {
+          // Check if clicked element or its parent is the remove button
+          const removeBtn = e.target.closest('.trend-tag-remove-btn');
+          if (removeBtn) {
+            const keyword = removeBtn.getAttribute('data-keyword');
+            if (keyword) {
+              removeKeywordTag(keyword);
+            }
           }
         });
       }
