@@ -690,11 +690,11 @@
           </div>
         </div>
 
-        <!-- Keyword Selection (Multi-select) -->
+        <!-- Keyword Selection (Checkbox List) -->
         <div class="mb-3">
           <div class="flex items-center justify-between mb-2">
-            <label for="trendKeywordSelection" class="block text-xs font-medium text-slate-600">
-              Select Keywords to Display (max 7 for clarity)
+            <label class="block text-xs font-medium text-slate-600">
+              Select Keywords to Display
             </label>
 
             <!-- Top-N Control -->
@@ -724,17 +724,42 @@
             <i data-lucide="search" class="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400"></i>
           </div>
 
-          <select
-            id="trendKeywordSelection"
-            multiple
-            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-300 transition"
-            style="min-height: 100px;"
+          <!-- Checkbox List Container -->
+          <div
+            id="trendKeywordCheckboxList"
+            class="border border-slate-200 rounded-lg overflow-y-auto bg-white"
+            style="max-height: 200px;"
           >
-            <!-- Options will be populated dynamically by JavaScript -->
-          </select>
-          <p class="text-xs text-slate-500 mt-1">
+            <!-- Checkboxes will be populated dynamically by JavaScript -->
+            <div class="p-4 text-center text-sm text-slate-400">
+              Loading keywords...
+            </div>
+          </div>
+
+          <!-- Selection Counter & Actions -->
+          <div class="flex items-center justify-between mt-2">
+            <div class="flex items-center gap-2">
+              <span id="trendSelectionCounter" class="text-xs font-medium text-slate-700">
+                0 selected (max 7)
+              </span>
+              <button
+                id="trendSelectTop5Btn"
+                class="text-xs text-orange-600 hover:text-orange-700 underline"
+              >
+                Select Top 5
+              </button>
+            </div>
+            <button
+              id="trendClearAllBtn"
+              class="text-xs text-slate-600 hover:text-slate-800 underline"
+            >
+              Clear All
+            </button>
+          </div>
+
+          <p class="text-xs text-slate-500 mt-2">
             <i data-lucide="info" class="inline h-3 w-3"></i>
-            Hold Ctrl/Cmd to select multiple keywords. Click legend to toggle visibility.
+            Click checkboxes to select. Click legend on chart to toggle visibility.
           </p>
         </div>
 
@@ -2181,16 +2206,44 @@
       }
 
       /**
-       * Populate keyword selection dropdown
+       * Update selection counter
        */
-      function populateKeywordSelection(departmentId, yearFrom, yearTo, limit) {
+      function updateSelectionCounter() {
+        const checkboxes = document.querySelectorAll('#trendKeywordCheckboxList input[type="checkbox"]:checked');
+        const counter = document.getElementById('trendSelectionCounter');
+        const count = checkboxes.length;
+
+        counter.textContent = `${count} selected (max 7)`;
+
+        // Color code the counter
+        if (count === 0) {
+          counter.className = 'text-xs font-medium text-slate-400';
+        } else if (count > 7) {
+          counter.className = 'text-xs font-medium text-red-600';
+        } else {
+          counter.className = 'text-xs font-medium text-green-600';
+        }
+      }
+
+      /**
+       * Get selected keywords from checkboxes
+       */
+      function getSelectedKeywords() {
+        const checkboxes = document.querySelectorAll('#trendKeywordCheckboxList input[type="checkbox"]:checked');
+        return Array.from(checkboxes).map(cb => cb.value);
+      }
+
+      /**
+       * Populate keyword checkbox list
+       */
+      function populateKeywordSelection(departmentId, yearFrom, yearTo, limit, preserveSelections = true) {
         const topN = limit || parseInt(document.getElementById('trendTopN').value) || 50;
         const topKeywords = getTopKeywords(departmentId, yearFrom, yearTo, topN);
-        const keywordSelect = document.getElementById('trendKeywordSelection');
+        const checkboxList = document.getElementById('trendKeywordCheckboxList');
         const searchInput = document.getElementById('trendKeywordSearch');
 
-        // Clear existing options
-        keywordSelect.innerHTML = '';
+        // Save current selections before clearing
+        const currentSelections = preserveSelections ? getSelectedKeywords() : [];
 
         // Filter keywords based on search term
         const searchTerm = searchInput.value.toLowerCase();
@@ -2198,27 +2251,48 @@
           ? topKeywords.filter(kw => kw.keyword.toLowerCase().includes(searchTerm))
           : topKeywords;
 
-        // Add options
+        // Clear container
+        checkboxList.innerHTML = '';
+
+        // Show empty state if no keywords
+        if (filteredKeywords.length === 0) {
+          checkboxList.innerHTML = `
+            <div class="p-4 text-center text-sm text-slate-400">
+              ${searchTerm ? 'No keywords match your search' : 'No keywords available'}
+            </div>
+          `;
+          updateSelectionCounter();
+          return;
+        }
+
+        // Add checkboxes
         filteredKeywords.forEach((kw, index) => {
-          const option = document.createElement('option');
-          option.value = kw.keyword;
-          option.textContent = `${kw.keyword} (${kw.count})`;
+          const isChecked = currentSelections.includes(kw.keyword) ||
+                           (!preserveSelections && index < 5 && !searchTerm);
 
-          // Select top 5 by default (only on initial load or reset)
-          if (index < 5 && !searchTerm) {
-            option.selected = true;
-          }
+          const checkbox = document.createElement('label');
+          checkbox.className = 'flex items-center gap-2 px-3 py-2 hover:bg-orange-50 cursor-pointer border-b border-slate-100 last:border-b-0 transition';
+          checkbox.innerHTML = `
+            <input
+              type="checkbox"
+              value="${kw.keyword}"
+              ${isChecked ? 'checked' : ''}
+              class="rounded border-slate-300 text-orange-600 focus:ring-orange-500 focus:ring-2"
+            />
+            <span class="text-sm text-slate-700 flex-1">${kw.keyword}</span>
+            <span class="text-xs text-slate-500">(${kw.count})</span>
+          `;
 
-          keywordSelect.appendChild(option);
+          // Add click handler to checkbox
+          const input = checkbox.querySelector('input');
+          input.addEventListener('change', function() {
+            updateSelectionCounter();
+          });
+
+          checkboxList.appendChild(checkbox);
         });
 
-        // Show info if search has results
-        if (searchTerm && filteredKeywords.length === 0) {
-          const option = document.createElement('option');
-          option.textContent = 'No keywords match your search';
-          option.disabled = true;
-          keywordSelect.appendChild(option);
-        }
+        updateSelectionCounter();
       }
 
       /**
@@ -2228,7 +2302,6 @@
         const departmentId = document.getElementById('trendDepartmentFilter').value;
         const yearFrom = document.getElementById('trendYearFrom').value;
         const yearTo = document.getElementById('trendYearTo').value;
-        const keywordSelect = document.getElementById('trendKeywordSelection');
 
         // Validate year range
         if (yearFrom && yearTo && parseInt(yearTo) < parseInt(yearFrom)) {
@@ -2236,14 +2309,14 @@
           return;
         }
 
-        // Get selected keywords (max 7)
-        const selectedOptions = Array.from(keywordSelect.selectedOptions);
-        if (selectedOptions.length > 7) {
+        // Get selected keywords from checkboxes
+        const selectedKeywords = getSelectedKeywords();
+
+        // Validate selection count (max 7)
+        if (selectedKeywords.length > 7) {
           alert('Please select maximum 7 keywords for visual clarity');
           return;
         }
-
-        const selectedKeywords = selectedOptions.map(opt => opt.value);
 
         if (selectedKeywords.length === 0) {
           alert('Please select at least one keyword to display');
@@ -2268,14 +2341,15 @@
       const trendYearTo = document.getElementById('trendYearTo');
       const trendApplyFilter = document.getElementById('trendApplyFilter');
       const trendResetFilter = document.getElementById('trendResetFilter');
-      const trendKeywordSelection = document.getElementById('trendKeywordSelection');
+      const trendClearAllBtn = document.getElementById('trendClearAllBtn');
+      const trendSelectTop5Btn = document.getElementById('trendSelectTop5Btn');
 
-      // Populate keyword dropdown on department/year change
+      // Populate keyword list on department/year change (preserve selections)
       if (trendDepartmentFilter) {
         trendDepartmentFilter.addEventListener('change', function() {
           const yearFrom = trendYearFrom.value;
           const yearTo = trendYearTo.value;
-          populateKeywordSelection(this.value, yearFrom, yearTo);
+          populateKeywordSelection(this.value, yearFrom, yearTo, null, true);
         });
       }
 
@@ -2284,13 +2358,13 @@
         trendApplyFilter.addEventListener('click', applyTrendSectionFilter);
       }
 
-      // Enter key support for year inputs
+      // Enter key support for year inputs (preserve selections)
       if (trendYearFrom) {
         trendYearFrom.addEventListener('keypress', function(e) {
           if (e.key === 'Enter') {
             const departmentId = trendDepartmentFilter.value;
             const yearTo = trendYearTo.value;
-            populateKeywordSelection(departmentId, this.value, yearTo);
+            populateKeywordSelection(departmentId, this.value, yearTo, null, true);
           }
         });
       }
@@ -2300,7 +2374,7 @@
           if (e.key === 'Enter') {
             const departmentId = trendDepartmentFilter.value;
             const yearFrom = trendYearFrom.value;
-            populateKeywordSelection(departmentId, yearFrom, this.value);
+            populateKeywordSelection(departmentId, yearFrom, this.value, null, true);
           }
         });
       }
@@ -2316,13 +2390,33 @@
           document.getElementById('trendKeywordSearch').value = '';
           document.getElementById('trendTopN').value = '50';
 
-          // Re-populate with all keywords and re-apply
-          populateKeywordSelection('', '', '', 50);
+          // Re-populate with all keywords, select top 5 (preserveSelections=false)
+          populateKeywordSelection('', '', '', 50, false);
           applyTrendSectionFilter();
         });
       }
 
-      // Top-N control: Re-populate keyword list when changed
+      // Clear All button
+      if (trendClearAllBtn) {
+        trendClearAllBtn.addEventListener('click', function() {
+          const checkboxes = document.querySelectorAll('#trendKeywordCheckboxList input[type="checkbox"]');
+          checkboxes.forEach(cb => cb.checked = false);
+          updateSelectionCounter();
+        });
+      }
+
+      // Select Top 5 button
+      if (trendSelectTop5Btn) {
+        trendSelectTop5Btn.addEventListener('click', function() {
+          const checkboxes = document.querySelectorAll('#trendKeywordCheckboxList input[type="checkbox"]');
+          checkboxes.forEach((cb, index) => {
+            cb.checked = index < 5;
+          });
+          updateSelectionCounter();
+        });
+      }
+
+      // Top-N control: Re-populate keyword list when changed (preserve selections)
       const trendTopN = document.getElementById('trendTopN');
       if (trendTopN) {
         trendTopN.addEventListener('change', function() {
@@ -2331,11 +2425,11 @@
           const yearTo = trendYearTo.value;
           const limit = parseInt(this.value);
 
-          populateKeywordSelection(departmentId, yearFrom, yearTo, limit);
+          populateKeywordSelection(departmentId, yearFrom, yearTo, limit, true);
         });
       }
 
-      // Keyword Search: Filter options in real-time
+      // Keyword Search: Filter options in real-time (preserve selections)
       const trendKeywordSearch = document.getElementById('trendKeywordSearch');
       if (trendKeywordSearch) {
         trendKeywordSearch.addEventListener('input', function() {
@@ -2343,23 +2437,23 @@
           const yearFrom = trendYearFrom.value;
           const yearTo = trendYearTo.value;
 
-          populateKeywordSelection(departmentId, yearFrom, yearTo);
+          populateKeywordSelection(departmentId, yearFrom, yearTo, null, true);
         });
 
-        // Clear search on Escape key
+        // Clear search on Escape key (preserve selections)
         trendKeywordSearch.addEventListener('keydown', function(e) {
           if (e.key === 'Escape') {
             this.value = '';
             const departmentId = trendDepartmentFilter.value;
             const yearFrom = trendYearFrom.value;
             const yearTo = trendYearTo.value;
-            populateKeywordSelection(departmentId, yearFrom, yearTo);
+            populateKeywordSelection(departmentId, yearFrom, yearTo, null, true);
           }
         });
       }
 
-      // Initialize: populate keyword dropdown and show chart with default selection (top 5)
-      populateKeywordSelection('', '', '', 50);
+      // Initialize: populate keyword list and show chart with default selection (top 5)
+      populateKeywordSelection('', '', '', 50, false);
       applyTrendSectionFilter();
     }
   });
