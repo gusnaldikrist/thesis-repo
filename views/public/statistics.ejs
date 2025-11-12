@@ -713,6 +713,25 @@
             </div>
           </div>
 
+          <!-- Selected Keywords Tags Display -->
+          <div class="mb-3 p-3 bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-lg min-h-[80px]">
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-xs font-semibold text-slate-700">
+                Selected Keywords (<span id="trendTagCounter" class="text-orange-600">0</span>/7):
+              </div>
+              <button
+                id="trendClearTagsBtn"
+                class="text-xs text-slate-500 hover:text-orange-600 transition"
+                style="display: none;"
+              >
+                <i data-lucide="x-circle" class="inline h-3 w-3"></i> Clear All
+              </button>
+            </div>
+            <div id="trendSelectedTagsContainer" class="flex flex-wrap gap-2">
+              <span class="text-xs text-slate-400 italic">No keywords selected. Check boxes below to add.</span>
+            </div>
+          </div>
+
           <!-- Keyword Search Box -->
           <div class="relative mb-2">
             <input
@@ -2206,7 +2225,7 @@
       }
 
       /**
-       * Update selection counter
+       * Update selection counter and tags
        */
       function updateSelectionCounter() {
         const checkboxes = document.querySelectorAll('#trendKeywordCheckboxList input[type="checkbox"]:checked');
@@ -2223,6 +2242,9 @@
         } else {
           counter.className = 'text-xs font-medium text-green-600';
         }
+
+        // Update tags display
+        renderSelectedTags();
       }
 
       /**
@@ -2232,6 +2254,67 @@
         const checkboxes = document.querySelectorAll('#trendKeywordCheckboxList input[type="checkbox"]:checked');
         return Array.from(checkboxes).map(cb => cb.value);
       }
+
+      /**
+       * Render selected keywords as tags
+       */
+      function renderSelectedTags() {
+        const selectedKeywords = getSelectedKeywords();
+        const container = document.getElementById('trendSelectedTagsContainer');
+        const tagCounter = document.getElementById('trendTagCounter');
+        const clearTagsBtn = document.getElementById('trendClearTagsBtn');
+
+        // Update counter
+        tagCounter.textContent = selectedKeywords.length;
+
+        // Show/hide clear button
+        if (selectedKeywords.length > 0) {
+          clearTagsBtn.style.display = 'inline-block';
+        } else {
+          clearTagsBtn.style.display = 'none';
+        }
+
+        // Render tags
+        if (selectedKeywords.length === 0) {
+          container.innerHTML = '<span class="text-xs text-slate-400 italic">No keywords selected. Check boxes below to add.</span>';
+          return;
+        }
+
+        container.innerHTML = selectedKeywords.map(keyword => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-orange-300 text-orange-700 rounded-full text-sm shadow-sm hover:shadow transition group">
+            <span class="font-medium">${keyword}</span>
+            <button
+              onclick="window.removeKeywordTag('${keyword.replace(/'/g, "\\'")}')"
+              class="hover:bg-orange-100 rounded-full p-0.5 transition"
+              title="Remove ${keyword}"
+            >
+              <i data-lucide="x" class="h-3.5 w-3.5"></i>
+            </button>
+          </span>
+        `).join('');
+
+        // Re-render lucide icons
+        if (typeof lucide !== 'undefined') {
+          lucide.createIcons();
+        }
+      }
+
+      /**
+       * Remove keyword tag (called from tag × button)
+       */
+      window.removeKeywordTag = function(keyword) {
+        // Find and uncheck the checkbox
+        const checkboxes = document.querySelectorAll('#trendKeywordCheckboxList input[type="checkbox"]');
+        checkboxes.forEach(cb => {
+          if (cb.value === keyword) {
+            cb.checked = false;
+          }
+        });
+
+        // Update UI
+        updateSelectionCounter();
+        renderSelectedTags();
+      };
 
       /**
        * Populate keyword checkbox list
@@ -2412,6 +2495,16 @@
           checkboxes.forEach((cb, index) => {
             cb.checked = index < 5;
           });
+          updateSelectionCounter();
+        });
+      }
+
+      // Clear Tags button (in tags area)
+      const trendClearTagsBtn = document.getElementById('trendClearTagsBtn');
+      if (trendClearTagsBtn) {
+        trendClearTagsBtn.addEventListener('click', function() {
+          const checkboxes = document.querySelectorAll('#trendKeywordCheckboxList input[type="checkbox"]');
+          checkboxes.forEach(cb => cb.checked = false);
           updateSelectionCounter();
         });
       }
