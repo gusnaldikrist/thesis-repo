@@ -19,7 +19,104 @@
     </p>
   </header>
 
-  <!-- Methodology Distribution Section -->
+  <!-- Tab Navigation -->
+  <div class="mb-6">
+    <div class="border-b border-slate-200 bg-white rounded-t-xl">
+      <nav class="flex -mb-px" role="tablist">
+        <button
+          id="tab-overview"
+          class="stats-tab active flex items-center gap-2 px-6 py-3 text-sm font-medium border-b-2 border-purple-600 text-purple-600 transition-colors"
+          data-tab="overview"
+          role="tab"
+          aria-selected="true"
+        >
+          <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+          <span>Overview</span>
+        </button>
+        <button
+          id="tab-methodology"
+          class="stats-tab flex items-center gap-2 px-6 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
+          data-tab="methodology"
+          role="tab"
+          aria-selected="false"
+        >
+          <i data-lucide="trending-up" class="h-4 w-4"></i>
+          <span>Methodology Trends</span>
+        </button>
+        <button
+          id="tab-keywords"
+          class="stats-tab flex items-center gap-2 px-6 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
+          data-tab="keywords"
+          role="tab"
+          aria-selected="false"
+        >
+          <i data-lucide="hash" class="h-4 w-4"></i>
+          <span>Keyword Analysis</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Tab Content: Overview -->
+  <div id="content-overview" class="tab-content active">
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <!-- Total Theses Card -->
+      <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-purple-50 to-white p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100">
+            <i data-lucide="file-text" class="h-5 w-5 text-purple-600"></i>
+          </div>
+          <span class="text-xs font-medium text-purple-600 bg-purple-100 px-2 py-1 rounded-full">Total</span>
+        </div>
+        <h3 class="text-2xl font-bold text-slate-800 mb-1"><%= numberFormatter.format(totalMethodTheses) %></h3>
+        <p class="text-xs text-slate-600">Approved Theses</p>
+      </div>
+
+      <!-- Qualitative Card -->
+      <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-violet-50 to-white p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-100">
+            <i data-lucide="message-square" class="h-5 w-5 text-violet-600"></i>
+          </div>
+          <span class="text-xs font-medium text-violet-600 bg-violet-100 px-2 py-1 rounded-full">
+            <%= totalMethodTheses > 0 ? (((methodDist.QUALITATIVE || 0) / totalMethodTheses) * 100).toFixed(1) : 0 %>%
+          </span>
+        </div>
+        <h3 class="text-2xl font-bold text-slate-800 mb-1"><%= numberFormatter.format(methodDist.QUALITATIVE || 0) %></h3>
+        <p class="text-xs text-slate-600">Qualitative Research</p>
+      </div>
+
+      <!-- Quantitative Card -->
+      <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-cyan-50 to-white p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-100">
+            <i data-lucide="bar-chart-3" class="h-5 w-5 text-cyan-600"></i>
+          </div>
+          <span class="text-xs font-medium text-cyan-600 bg-cyan-100 px-2 py-1 rounded-full">
+            <%= totalMethodTheses > 0 ? (((methodDist.QUANTITATIVE || 0) / totalMethodTheses) * 100).toFixed(1) : 0 %>%
+          </span>
+        </div>
+        <h3 class="text-2xl font-bold text-slate-800 mb-1"><%= numberFormatter.format(methodDist.QUANTITATIVE || 0) %></h3>
+        <p class="text-xs text-slate-600">Quantitative Research</p>
+      </div>
+
+      <!-- Mixed Method Card -->
+      <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100">
+            <i data-lucide="git-merge" class="h-5 w-5 text-emerald-600"></i>
+          </div>
+          <span class="text-xs font-medium text-emerald-600 bg-emerald-100 px-2 py-1 rounded-full">
+            <%= totalMethodTheses > 0 ? (((methodDist.MIX_METHOD || 0) / totalMethodTheses) * 100).toFixed(1) : 0 %>%
+          </span>
+        </div>
+        <h3 class="text-2xl font-bold text-slate-800 mb-1"><%= numberFormatter.format(methodDist.MIX_METHOD || 0) %></h3>
+        <p class="text-xs text-slate-600">Mixed Method</p>
+      </div>
+    </div>
+
+    <!-- Methodology Distribution Section -->
   <section class="mb-8">
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div class="mb-6">
@@ -197,7 +294,11 @@
       <% } %>
     </div>
   </section>
+  </div>
+  <!-- End Tab Content: Overview -->
 
+  <!-- Tab Content: Methodology Trends -->
+  <div id="content-methodology" class="tab-content" style="display: none;">
   <!-- Methodology Evolution Section -->
   <%
     const evolutionData = methodologyEvolution || [];
@@ -338,7 +439,11 @@
       <% } %>
     </div>
   </section>
+  </div>
+  <!-- End Tab Content: Methodology Trends -->
 
+  <!-- Tab Content: Keyword Analysis -->
+  <div id="content-keywords" class="tab-content" style="display: none;">
   <!-- Popular Keywords Section -->
   <%
     const keywords = popularKeywords || [];
@@ -827,7 +932,10 @@
 
     </div>
   </section>
+  </div>
+  <!-- End Tab Content: Keyword Analysis -->
 </div>
+<!-- End Container -->
 
 <!-- Load Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
@@ -835,6 +943,77 @@
         crossorigin="anonymous"></script>
 
 <script>
+  // ===== Tab Switching Logic =====
+
+  // Track which tabs have been initialized to enable lazy loading
+  const initializedTabs = {
+    overview: false,
+    methodology: false,
+    keywords: false
+  };
+
+  /**
+   * Switch between tabs
+   */
+  function switchTab(tabName) {
+    // Update tab buttons
+    document.querySelectorAll('.stats-tab').forEach(btn => {
+      const isActive = btn.dataset.tab === tabName;
+      btn.classList.toggle('active', isActive);
+      btn.classList.toggle('border-purple-600', isActive);
+      btn.classList.toggle('text-purple-600', isActive);
+      btn.classList.toggle('border-transparent', !isActive);
+      btn.classList.toggle('text-slate-600', !isActive);
+      btn.setAttribute('aria-selected', isActive);
+    });
+
+    // Update tab content
+    document.querySelectorAll('.tab-content').forEach(content => {
+      const isActive = content.id === `content-${tabName}`;
+      content.style.display = isActive ? 'block' : 'none';
+      content.classList.toggle('active', isActive);
+    });
+
+    // Lazy load charts on first tab activation
+    if (!initializedTabs[tabName]) {
+      initializedTabs[tabName] = true;
+
+      if (tabName === 'overview') {
+        // Overview tab: Initialize methodology distribution chart (Task 1)
+        if (typeof initializeMethodologyChart === 'function') {
+          initializeMethodologyChart();
+        }
+      } else if (tabName === 'methodology') {
+        // Methodology tab: Initialize evolution chart (Task 2)
+        if (typeof initializeEvolutionChart === 'function') {
+          initializeEvolutionChart();
+        }
+      } else if (tabName === 'keywords') {
+        // Keywords tab: Initialize both keyword charts (Task 3 & 4)
+        if (typeof initializeKeywordsChart === 'function') {
+          initializeKeywordsChart();
+        }
+        if (typeof initializeKeywordsTrendChart === 'function') {
+          initializeKeywordsTrendChart();
+        }
+      }
+    }
+
+    // Refresh Lucide icons
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  }
+
+  // Attach event listeners to tab buttons
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.stats-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Initialize overview tab (default)
+    initializedTabs.overview = true;
+  });
 
   /**
    * Export Methodology Distribution Data as CSV
