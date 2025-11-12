@@ -1,0 +1,118 @@
+{
+  "timestamp": "2025-11-12T08:46:08.206Z",
+  "testType": "Partial Match Search",
+  "summary": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0,
+    "passRate": "100.0",
+    "status": "PASS"
+  },
+  "details": [
+    {
+      "test": "Full match: \"employee relations\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Partial match (first word): \"employee\" from \"employee relations\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Partial match (last word): \"relations\" from \"employee relations\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (2 matches)"
+    },
+    {
+      "test": "Substring match: \"rela\" from \"relations\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (2 matches)"
+    },
+    {
+      "test": "Full match: \"komunikasi internal\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Partial match (first word): \"komunikasi\" from \"komunikasi internal\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (5 matches)"
+    },
+    {
+      "test": "Partial match (last word): \"internal\" from \"komunikasi internal\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Substring match: \"komu\" from \"komunikasi\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (5 matches)"
+    },
+    {
+      "test": "Full match: \"sistem sosial\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Partial match (first word): \"sistem\" from \"sistem sosial\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Partial match (last word): \"sosial\" from \"sistem sosial\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (3 matches)"
+    },
+    {
+      "test": "Substring match: \"sosi\" from \"sosial\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (3 matches)"
+    },
+    {
+      "test": "Full match: \"engagement karyawan\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Partial match (first word): \"engagement\" from \"engagement karyawan\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Partial match (last word): \"karyawan\" from \"engagement karyawan\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Substring match: \"enga\" from \"engagement\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Full match: \"internal communication\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Partial match (first word): \"internal\" from \"internal communication\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (1 matches)"
+    },
+    {
+      "test": "Partial match (last word): \"communication\" from \"internal communication\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (5 matches)"
+    },
+    {
+      "test": "Substring match: \"comm\" from \"communication\"",
+      "status": "PASS",
+      "details": "Expected: Found, Actual: Found (5 matches)"
+    },
+    {
+      "test": "Case-insensitive search works correctly",
+      "status": "PASS",
+      "details": "Counts: 5, 5, 5, 5 - All same ✓"
+    }
+  ]
+}

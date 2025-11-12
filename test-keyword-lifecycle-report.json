@@ -1,0 +1,83 @@
+{
+  "timestamp": "2025-11-12T08:41:42.408Z",
+  "testKeyword": "employee relations",
+  "summary": {
+    "total": 14,
+    "passed": 12,
+    "failed": 2,
+    "passRate": "85.7",
+    "status": "FAIL"
+  },
+  "details": [
+    {
+      "test": "Total publications matches database count",
+      "status": "PASS",
+      "details": "Expected: 1, Got: 1"
+    },
+    {
+      "test": "First year matches earliest data point",
+      "status": "PASS",
+      "details": "Expected: 2014, Got: 2014"
+    },
+    {
+      "test": "Peak year matches year with highest count",
+      "status": "PASS",
+      "details": "Expected: 2014, Got: 2014"
+    },
+    {
+      "test": "Active years count is correct",
+      "status": "PASS",
+      "details": "Expected: 1, Got: 1"
+    },
+    {
+      "test": "Total years span is correct",
+      "status": "PASS",
+      "details": "Expected: 1, Got: 1"
+    },
+    {
+      "test": "Single year data (should be Emerging)",
+      "status": "PASS",
+      "details": "Expected: Emerging, Got: Emerging (Growth: 0.0%)"
+    },
+    {
+      "test": "High growth rate (should be Growing)",
+      "status": "PASS",
+      "details": "Expected: Growing, Got: Growing (Growth: 233.3%)"
+    },
+    {
+      "test": "Peak at most recent year (should be Peak)",
+      "status": "FAIL",
+      "details": "Expected: Peak, Got: Growing (Growth: 80.0%)"
+    },
+    {
+      "test": "Declining trend (should be Declining)",
+      "status": "PASS",
+      "details": "Expected: Declining, Got: Declining (Growth: -66.7%)"
+    },
+    {
+      "test": "Empty data returns null",
+      "status": "PASS",
+      "details": "Expected: null, Got: null"
+    },
+    {
+      "test": "Undefined data returns null",
+      "status": "PASS",
+      "details": "Expected: null, Got: null"
+    },
+    {
+      "test": "Data with gaps calculates active years correctly",
+      "status": "PASS",
+      "details": "Expected: 3, Got: 3"
+    },
+    {
+      "test": "Data with gaps calculates total years correctly",
+      "status": "PASS",
+      "details": "Expected: 5, Got: 5"
+    },
+    {
+      "test": "Very old data (>3 years) classified as Declining",
+      "status": "FAIL",
+      "details": "Expected: Declining, Got: Peak"
+    }
+  ]
+}
