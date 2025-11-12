@@ -1108,11 +1108,33 @@
                 <th class="text-center p-3 font-semibold text-slate-700">
                   <span id="velocityYear2Label">Curr Year</span>
                 </th>
-                <th class="text-center p-3 font-semibold text-slate-700">Change</th>
-                <th class="text-center p-3 font-semibold text-slate-700">Velocity</th>
-                <th class="text-center p-3 font-semibold text-slate-700">Confidence</th>
-                <th class="text-center p-3 font-semibold text-slate-700">Status</th>
-                <th class="text-center p-3 font-semibold text-slate-700">Trend</th>
+                <th class="text-center p-3 font-semibold text-slate-700">
+                  <span title="Selisih jumlah paper antara tahun sebelumnya dan tahun saat ini">Change</span>
+                </th>
+                <th class="text-center p-3 font-semibold text-slate-700">
+                  <span class="cursor-help border-b border-dotted border-slate-400"
+                        title="Persentase pertumbuhan/penurunan keyword dari tahun sebelumnya ke tahun ini. Nilai positif = meningkat, negatif = menurun.">
+                    Velocity
+                  </span>
+                </th>
+                <th class="text-center p-3 font-semibold text-slate-700">
+                  <span class="cursor-help border-b border-dotted border-slate-400"
+                        title="Tingkat kepercayaan data berdasarkan jumlah sampel. High (≥15 papers) = sangat reliable, Medium (5-14) = cukup reliable, Low (<5) = kurang reliable.">
+                    Confidence
+                  </span>
+                </th>
+                <th class="text-center p-3 font-semibold text-slate-700">
+                  <span class="cursor-help border-b border-dotted border-slate-400"
+                        title="Status penelitian keyword. EMERGING = peluang bagus (≤10 papers), MATURE = bidang mapan (10-19), SATURATED = sangat kompetitif (≥20).">
+                    Status
+                  </span>
+                </th>
+                <th class="text-center p-3 font-semibold text-slate-700">
+                  <span class="cursor-help border-b border-dotted border-slate-400"
+                        title="Visualisasi tren pertumbuhan. Panah ke atas = meningkat, horizontal = stabil, panah ke bawah = menurun.">
+                    Trend
+                  </span>
+                </th>
               </tr>
             </thead>
             <tbody id="velocityTableBody" class="divide-y divide-slate-100">
@@ -3177,31 +3199,28 @@
 
       if (avg < 5) {
         return {
-          stars: '★☆☆',
           label: 'Low',
-          color: 'text-amber-600',
+          color: 'text-amber-700',
           bgColor: 'bg-amber-50',
-          borderColor: 'border-amber-200',
-          tooltip: 'Small sample size - interpret with caution'
+          borderColor: 'border-amber-300',
+          tooltip: `Sampel kecil (avg: ${avg.toFixed(1)} papers) - interpretasi hati-hati`
         };
       }
       if (avg < 15) {
         return {
-          stars: '★★☆',
           label: 'Medium',
-          color: 'text-blue-600',
+          color: 'text-blue-700',
           bgColor: 'bg-blue-50',
-          borderColor: 'border-blue-200',
-          tooltip: 'Moderate sample size - reliable trend'
+          borderColor: 'border-blue-300',
+          tooltip: `Sampel sedang (avg: ${avg.toFixed(1)} papers) - cukup reliabel`
         };
       }
       return {
-        stars: '★★★',
         label: 'High',
-        color: 'text-green-600',
+        color: 'text-green-700',
         bgColor: 'bg-green-50',
-        borderColor: 'border-green-200',
-        tooltip: 'Large sample size - high confidence'
+        borderColor: 'border-green-300',
+        tooltip: `Sampel besar (avg: ${avg.toFixed(1)} papers) - sangat reliabel`
       };
     }
 
@@ -3212,35 +3231,38 @@
       // SATURATED: High volume (≥20 papers)
       if (count2 >= 20) {
         return {
-          emoji: '🔴',
-          label: 'SATURATED',
-          color: 'text-red-600',
+          dot: '●',
+          label: 'Saturated',
+          color: 'text-red-700',
+          dotColor: 'text-red-500',
           bgColor: 'bg-red-50',
-          borderColor: 'border-red-200',
-          advice: 'Highly competitive field'
+          borderColor: 'border-red-300',
+          advice: `Sangat kompetitif (${count2} papers) - pertimbangkan niche spesifik`
         };
       }
 
       // MATURE: Medium volume (10-19 papers) with moderate growth
       if (count2 >= 10 && velocity < 100) {
         return {
-          emoji: '🟡',
-          label: 'MATURE',
-          color: 'text-amber-600',
+          dot: '●',
+          label: 'Mature',
+          color: 'text-amber-700',
+          dotColor: 'text-amber-500',
           bgColor: 'bg-amber-50',
-          borderColor: 'border-amber-200',
-          advice: 'Established field'
+          borderColor: 'border-amber-300',
+          advice: `Bidang mapan (${count2} papers) - fokus pada inovasi`
         };
       }
 
       // EMERGING: Growing field with room
       return {
-        emoji: '🟢',
-        label: 'EMERGING',
-        color: 'text-green-600',
+        dot: '●',
+        label: 'Emerging',
+        color: 'text-green-700',
+        dotColor: 'text-green-500',
         bgColor: 'bg-green-50',
-        borderColor: 'border-green-200',
-        advice: 'Good opportunity'
+        borderColor: 'border-green-300',
+        advice: `Peluang bagus (${count2} papers) - ruang untuk berkembang`
       };
     }
 
@@ -3558,20 +3580,24 @@
         const confidence = getConfidenceLevel(item.count1, item.count2);
         const status = getStatusIndicator(item.keyword, item.count2, item.velocity);
 
-        // Trend sparkline (simple arrow or bar)
+        // Simplified trend indicator
         let trendIndicator = '';
-        if (item.velocity > 100) {
-          trendIndicator = '<span class="text-red-600">▲▲▲</span>';
-        } else if (item.velocity > 50) {
-          trendIndicator = '<span class="text-orange-600">▲▲</span>';
+        let trendTooltip = '';
+        if (item.velocity > 50) {
+          trendIndicator = '<span class="text-2xl text-green-600">↑</span>';
+          trendTooltip = `Tren naik kuat (+${velocityDisplay}%)`;
         } else if (item.velocity > 0) {
-          trendIndicator = '<span class="text-amber-600">▲</span>';
+          trendIndicator = '<span class="text-xl text-green-500">↗</span>';
+          trendTooltip = `Tren naik moderat (+${velocityDisplay}%)`;
+        } else if (item.velocity === 0) {
+          trendIndicator = '<span class="text-xl text-slate-400">→</span>';
+          trendTooltip = 'Tren stabil (0%)';
         } else if (item.velocity > -50) {
-          trendIndicator = '<span class="text-slate-400">▬</span>';
-        } else if (item.velocity > -100) {
-          trendIndicator = '<span class="text-blue-600">▼</span>';
+          trendIndicator = '<span class="text-xl text-red-500">↘</span>';
+          trendTooltip = `Tren turun moderat (${velocityDisplay}%)`;
         } else {
-          trendIndicator = '<span class="text-cyan-600">▼▼</span>';
+          trendIndicator = '<span class="text-2xl text-red-600">↓</span>';
+          trendTooltip = `Tren turun kuat (${velocityDisplay}%)`;
         }
 
         const rowId = `velocity-row-${index}`;
@@ -3597,23 +3623,21 @@
               <span class="font-bold ${tier.color}">${velocityDisplay}%</span>
             </td>
             <td class="p-3 text-center">
-              <div class="inline-flex items-center gap-1 px-2 py-1 rounded-full ${confidence.bgColor} border ${confidence.borderColor}">
-                <span class="text-xs font-semibold ${confidence.color}" title="${confidence.tooltip}">
-                  ${confidence.stars}
-                </span>
-                <span class="text-xs ${confidence.color}">${confidence.label}</span>
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg ${confidence.bgColor} border ${confidence.borderColor} cursor-help"
+                   title="${confidence.tooltip}">
+                <span class="text-sm font-semibold ${confidence.color}">${confidence.label}</span>
               </div>
             </td>
             <td class="p-3 text-center">
-              <div class="inline-flex items-center gap-1 px-2 py-1 rounded-full ${status.bgColor} border ${status.borderColor}">
-                <span class="text-sm">${status.emoji}</span>
-                <span class="text-xs font-medium ${status.color}" title="${status.advice}">${status.label}</span>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${status.bgColor} border ${status.borderColor} cursor-help"
+                   title="${status.advice}">
+                <span class="text-base ${status.dotColor}">${status.dot}</span>
+                <span class="text-sm font-medium ${status.color}">${status.label}</span>
               </div>
             </td>
             <td class="p-3 text-center">
-              <div class="flex flex-col items-center gap-1">
+              <div class="flex items-center justify-center cursor-help" title="${trendTooltip}">
                 ${trendIndicator}
-                <span class="text-xs ${tier.color}">${tier.label}</span>
               </div>
             </td>
           </tr>
