@@ -24,7 +24,7 @@ export const index = async (req, res, next) => {
     };
 
     // Fetch data
-    const [methodologyDist, basicStats, methodologyEvolution, popularKeywords, keywordsTrend, faculties, allThesesForKeywords, allThesesForMethodology, allThesesForEvolution] = await Promise.all([
+    const [methodologyDist, basicStats, methodologyEvolution, popularKeywords, keywordsTrend, faculties, allThesesForKeywords, allThesesForMethodology, allThesesForEvolution, allThesesForTrend] = await Promise.all([
       getMethodologyDistribution(filters),
       getBasicStats(),
       getMethodologyEvolution(filters),
@@ -87,6 +87,23 @@ export const index = async (req, res, next) => {
           departmentId: true,
           graduationYear: true
         }
+      }),
+      // Get ALL theses with keywords and year for trend filtering (Task 4)
+      prisma.thesis.findMany({
+        where: {
+          status: 'APPROVED',
+          graduationYear: { not: null },
+          OR: [
+            { keywords: { not: null } },
+            { keywordsEn: { not: null } }
+          ]
+        },
+        select: {
+          keywords: true,
+          keywordsEn: true,
+          departmentId: true,
+          graduationYear: true
+        }
       })
     ]);
 
@@ -103,7 +120,8 @@ export const index = async (req, res, next) => {
       researchMethods: RESEARCH_METHODS,
       allThesesForKeywords,
       allThesesForMethodology,
-      allThesesForEvolution
+      allThesesForEvolution,
+      allThesesForTrend
     });
   } catch (error) {
     console.error('Error rendering statistics page:', error);

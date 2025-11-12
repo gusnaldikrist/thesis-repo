@@ -631,31 +631,127 @@
         </div>
       </div>
 
-      <% if (hasTrendData) { %>
-        <!-- Info Box -->
-        <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-          <div class="flex items-start gap-2">
-            <i data-lucide="info" class="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0"></i>
-            <p class="text-sm text-blue-700">
-              Displaying the trend for the top <%= trendData.keywordTrends.length %> most popular keywords across <%= trendData.years.length %> years
-              (from <%= trendData.years[0] %> to <%= trendData.years[trendData.years.length - 1] %>)
-            </p>
+      <!-- Section-Specific Filter (Orange Theme) -->
+      <div class="mb-4 p-4 bg-gradient-to-r from-slate-50 to-orange-50 border border-slate-200 rounded-lg">
+        <h3 class="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+          <i data-lucide="filter" class="h-4 w-4 text-orange-600"></i>
+          Section Filter
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+          <!-- Department Filter -->
+          <div>
+            <label for="trendDepartmentFilter" class="block text-xs font-medium text-slate-600 mb-1">
+              Department
+            </label>
+            <select
+              id="trendDepartmentFilter"
+              class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-300 transition"
+            >
+              <option value="">All Departments</option>
+              <% faculties.forEach(faculty => { %>
+                <optgroup label="<%= faculty.name %>">
+                  <% faculty.departments.forEach(dept => { %>
+                    <option value="<%= dept.id %>"><%= dept.name %></option>
+                  <% }); %>
+                </optgroup>
+              <% }); %>
+            </select>
+          </div>
+
+          <!-- Year From -->
+          <div>
+            <label for="trendYearFrom" class="block text-xs font-medium text-slate-600 mb-1">
+              Year From
+            </label>
+            <input
+              type="number"
+              id="trendYearFrom"
+              placeholder="e.g., 2020"
+              class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-300 transition"
+              min="1900"
+              max="2100"
+            />
+          </div>
+
+          <!-- Year To -->
+          <div>
+            <label for="trendYearTo" class="block text-xs font-medium text-slate-600 mb-1">
+              Year To
+            </label>
+            <input
+              type="number"
+              id="trendYearTo"
+              placeholder="e.g., 2024"
+              class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-300 transition"
+              min="1900"
+              max="2100"
+            />
           </div>
         </div>
 
-        <div style="position: relative; height: 450px;">
-          <canvas id="keywordsTrendChart"></canvas>
+        <!-- Keyword Selection (Multi-select) -->
+        <div class="mb-3">
+          <label for="trendKeywordSelection" class="block text-xs font-medium text-slate-600 mb-1">
+            Select Keywords to Display (max 7 for clarity)
+          </label>
+          <select
+            id="trendKeywordSelection"
+            multiple
+            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-300 transition"
+            style="min-height: 100px;"
+          >
+            <!-- Options will be populated dynamically by JavaScript -->
+          </select>
+          <p class="text-xs text-slate-500 mt-1">
+            <i data-lucide="info" class="inline h-3 w-3"></i>
+            Hold Ctrl/Cmd to select multiple keywords. Default shows top 5 keywords.
+          </p>
         </div>
-      <% } else { %>
-        <!-- Empty State -->
-        <div class="flex flex-col items-center justify-center py-12 text-center">
-          <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 mb-4">
-            <i data-lucide="trending-up" class="h-10 w-10 text-slate-400"></i>
-          </div>
-          <p class="text-lg font-medium text-slate-600 mb-2">No Trend Data Available</p>
-          <p class="text-sm text-slate-500">Try adjusting your filters to see results</p>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-2">
+          <button
+            id="trendApplyFilter"
+            class="flex-1 sm:flex-initial px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition flex items-center justify-center gap-2"
+          >
+            <i data-lucide="check" class="h-4 w-4"></i>
+            Apply Filter
+          </button>
+          <button
+            id="trendResetFilter"
+            class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition flex items-center gap-2"
+          >
+            <i data-lucide="x" class="h-4 w-4"></i>
+            Reset
+          </button>
         </div>
-      <% } %>
+      </div>
+
+      <!-- Dynamic Info Box (will update based on filters) -->
+      <div id="trendInfoBox" class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg" style="display: none;">
+        <div class="flex items-start gap-2">
+          <i data-lucide="info" class="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0"></i>
+          <p id="trendInfoText" class="text-sm text-blue-700">
+            <!-- Will be populated by JavaScript -->
+          </p>
+        </div>
+      </div>
+
+      <!-- Chart Container -->
+      <div id="trendChartContainer" style="position: relative; height: 500px;">
+        <canvas id="keywordsTrendChart"></canvas>
+      </div>
+
+      <!-- Empty State -->
+      <div id="trendEmptyState" class="flex flex-col items-center justify-center py-12 text-center" style="display: none;">
+        <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 mb-4">
+          <i data-lucide="trending-up" class="h-10 w-10 text-slate-400"></i>
+        </div>
+        <p class="text-lg font-medium text-slate-600 mb-2">No Trend Data Available</p>
+        <p class="text-sm text-slate-500">Try adjusting your filters to see results</p>
+      </div>
+
     </div>
   </section>
 </div>
@@ -1746,14 +1842,25 @@
       }
     }
 
-    // Keywords Trend Over Time Chart
+    // ===== Task 4: Keywords Trend Over Time Chart with Section Filter =====
     const keywordsTrendChartEl = document.getElementById('keywordsTrendChart');
-    const hasTrendDataJS = <%= hasTrendData ? 'true' : 'false' %>;
+    const trendChartContainer = document.getElementById('trendChartContainer');
+    const trendEmptyState = document.getElementById('trendEmptyState');
+    const trendInfoBox = document.getElementById('trendInfoBox');
+    const trendInfoText = document.getElementById('trendInfoText');
+    let trendChart = null;
 
-    if (keywordsTrendChartEl && window.Chart && hasTrendDataJS) {
-      const trendDataJS = <%- JSON.stringify(trendData) %>;
+    if (keywordsTrendChartEl && window.Chart) {
+      // Get ALL theses data for client-side filtering
+      const allThesesForTrend = <%- JSON.stringify(allThesesForTrend || []) %>;
 
-      // Generate color palette for keywords (10 distinct colors)
+      // Stop words for filtering
+      const STOP_WORDS = new Set([
+        'the', 'is', 'at', 'which', 'on', 'and', 'or', 'in', 'to', 'of', 'a', 'an',
+        'untuk', 'dan', 'di', 'dari', 'yang', 'ke', 'dengan', 'pada', 'oleh'
+      ]);
+
+      // Color palette for keywords (10 distinct colors)
       const colorPalette = [
         { border: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.1)' },   // purple
         { border: '#0ea5e9', bg: 'rgba(14, 165, 233, 0.1)' },   // sky
@@ -1767,34 +1874,109 @@
         { border: '#a855f7', bg: 'rgba(168, 85, 247, 0.1)' }    // purple variant
       ];
 
-      // Prepare datasets
-      const datasets = trendDataJS.keywordTrends.map((trend, index) => {
-        const color = colorPalette[index % colorPalette.length];
+      /**
+       * Filter theses and get top keywords with their frequencies
+       */
+      function getTopKeywords(departmentId, yearFrom, yearTo, limit = 50) {
+        // Filter theses
+        const filteredTheses = allThesesForTrend.filter(thesis => {
+          if (departmentId && thesis.departmentId !== departmentId) return false;
+          if (yearFrom && thesis.graduationYear < parseInt(yearFrom)) return false;
+          if (yearTo && thesis.graduationYear > parseInt(yearTo)) return false;
+          return true;
+        });
 
-        return {
-          label: trend.keyword,
-          data: trend.counts,
-          borderColor: color.border,
-          backgroundColor: color.bg,
-          borderWidth: 2,
-          tension: 0.3,
-          pointRadius: 4,
-          pointHoverRadius: 6,
-          pointBackgroundColor: color.border,
-          pointBorderColor: '#fff',
-          pointBorderWidth: 2,
-          fill: false
-        };
-      });
+        // Aggregate all keywords
+        const keywordFrequency = new Map();
 
-      // Calculate Y-axis config
-      const allCounts = trendDataJS.keywordTrends.flatMap(t => t.counts);
-      const maxCount = Math.max(...allCounts);
-      const minCount = Math.min(...allCounts);
+        filteredTheses.forEach(thesis => {
+          const allKeywords = [thesis.keywords, thesis.keywordsEn]
+            .filter(Boolean)
+            .join(',')
+            .split(',')
+            .map(k => k.trim().toLowerCase())
+            .filter(k => k.length > 2 && !STOP_WORDS.has(k));
 
-      // Data Analyst approach: Calculate optimal Y-axis range
-      function calculateYAxisConfig(max) {
-        const bufferedMax = max * 1.15;
+          allKeywords.forEach(keyword => {
+            keywordFrequency.set(keyword, (keywordFrequency.get(keyword) || 0) + 1);
+          });
+        });
+
+        // Sort by frequency and return top N
+        return Array.from(keywordFrequency.entries())
+          .map(([keyword, count]) => ({ keyword, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, limit);
+      }
+
+      /**
+       * Filter theses and aggregate trend data for selected keywords
+       */
+      function filterAndAggregateTrend(departmentId, yearFrom, yearTo, selectedKeywords) {
+        // Filter theses
+        const filteredTheses = allThesesForTrend.filter(thesis => {
+          if (departmentId && thesis.departmentId !== departmentId) return false;
+          if (yearFrom && thesis.graduationYear < parseInt(yearFrom)) return false;
+          if (yearTo && thesis.graduationYear > parseInt(yearTo)) return false;
+          return true;
+        });
+
+        // Build year-keyword frequency map
+        const yearKeywordMap = new Map();
+
+        filteredTheses.forEach(thesis => {
+          const year = thesis.graduationYear;
+
+          if (!yearKeywordMap.has(year)) {
+            yearKeywordMap.set(year, new Map());
+          }
+
+          const yearMap = yearKeywordMap.get(year);
+
+          // Process keywords
+          const allKeywords = [thesis.keywords, thesis.keywordsEn]
+            .filter(Boolean)
+            .join(',')
+            .split(',')
+            .map(k => k.trim().toLowerCase())
+            .filter(k => k.length > 2 && !STOP_WORDS.has(k) && selectedKeywords.includes(k));
+
+          allKeywords.forEach(keyword => {
+            yearMap.set(keyword, (yearMap.get(keyword) || 0) + 1);
+          });
+        });
+
+        // Get sorted years
+        const years = Array.from(yearKeywordMap.keys()).sort((a, b) => a - b);
+
+        // Build trend data for each selected keyword
+        const keywordTrends = selectedKeywords.map(keyword => {
+          const counts = years.map(year => {
+            const yearMap = yearKeywordMap.get(year);
+            return yearMap ? (yearMap.get(keyword) || 0) : 0;
+          });
+
+          return {
+            keyword,
+            counts
+          };
+        });
+
+        return { years, keywordTrends };
+      }
+
+      /**
+       * Calculate optimal Y-axis range
+       */
+      function calculateYAxisConfig(trendData) {
+        if (!trendData.keywordTrends || trendData.keywordTrends.length === 0) {
+          return { min: 0, max: 10, stepSize: 2 };
+        }
+
+        const allCounts = trendData.keywordTrends.flatMap(t => t.counts);
+        const maxCount = Math.max(...allCounts);
+
+        const bufferedMax = maxCount * 1.15;
         let suggestedMax;
         let stepSize;
 
@@ -1818,109 +2000,270 @@
         return { min: 0, max: suggestedMax, stepSize };
       }
 
-      const yAxisConfig = calculateYAxisConfig(maxCount);
+      /**
+       * Create/update trend chart with filtered data
+       */
+      function createTrendChart(trendData) {
+        if (trendChart) {
+          trendChart.destroy();
+        }
 
-      new Chart(keywordsTrendChartEl, {
-        type: 'line',
-        data: {
-          labels: trendDataJS.years.map(y => y.toString()),
-          datasets: datasets
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: {
-            mode: 'index',
-            intersect: false
+        if (!trendData || trendData.years.length === 0 || trendData.keywordTrends.length === 0) {
+          // Show empty state
+          trendChartContainer.style.display = 'none';
+          trendEmptyState.style.display = 'flex';
+          trendInfoBox.style.display = 'none';
+          trendChart = null;
+          return;
+        }
+
+        // Show chart, hide empty state
+        trendChartContainer.style.display = 'block';
+        trendEmptyState.style.display = 'none';
+        trendInfoBox.style.display = 'block';
+
+        // Update info text
+        trendInfoText.textContent = `Displaying trend for ${trendData.keywordTrends.length} keyword${trendData.keywordTrends.length > 1 ? 's' : ''} across ${trendData.years.length} years (${trendData.years[0]} to ${trendData.years[trendData.years.length - 1]})`;
+
+        // Prepare datasets
+        const datasets = trendData.keywordTrends.map((trend, index) => {
+          const color = colorPalette[index % colorPalette.length];
+
+          return {
+            label: trend.keyword,
+            data: trend.counts,
+            borderColor: color.border,
+            backgroundColor: color.bg,
+            borderWidth: 2,
+            tension: 0.3,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: color.border,
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            fill: false
+          };
+        });
+
+        const yAxisConfig = calculateYAxisConfig(trendData);
+
+        trendChart = new Chart(keywordsTrendChartEl, {
+          type: 'line',
+          data: {
+            labels: trendData.years.map(y => y.toString()),
+            datasets: datasets
           },
-          scales: {
-            x: {
-              grid: {
-                display: false
-              },
-              ticks: {
-                maxRotation: 0,
-                autoSkip: true,
-                maxTicksLimit: 20
-              },
-              title: {
-                display: true,
-                text: 'Published Year',
-                font: {
-                  size: 12,
-                  weight: 'bold'
-                },
-                padding: { top: 10 }
-              }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+              mode: 'index',
+              intersect: false
             },
-            y: {
-              min: yAxisConfig.min,
-              max: yAxisConfig.max,
-              ticks: {
-                precision: 0,
-                stepSize: yAxisConfig.stepSize,
-                padding: 8
-              },
-              title: {
-                display: true,
-                text: 'Keyword Frequency',
-                font: {
-                  size: 12,
-                  weight: 'bold'
+            scales: {
+              x: {
+                grid: {
+                  display: false
                 },
-                padding: { bottom: 10 }
-              },
-              grid: {
-                color: 'rgba(0, 0, 0, 0.06)',
-                lineWidth: 1
-              }
-            }
-          },
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: {
-                boxWidth: 12,
-                padding: 15,
-                font: {
-                  size: 11
+                ticks: {
+                  maxRotation: 0,
+                  autoSkip: true,
+                  maxTicksLimit: 20
                 },
-                usePointStyle: true,
-                pointStyle: 'circle',
-                generateLabels: function(chart) {
-                  const datasets = chart.data.datasets;
-                  return datasets.map((dataset, i) => ({
-                    text: dataset.label,
-                    fillStyle: dataset.borderColor,
-                    strokeStyle: dataset.borderColor,
-                    lineWidth: 2,
-                    hidden: false,
-                    index: i
-                  }));
+                title: {
+                  display: true,
+                  text: 'Published Year',
+                  font: {
+                    size: 12,
+                    weight: 'bold'
+                  },
+                  padding: { top: 10 }
+                }
+              },
+              y: {
+                min: yAxisConfig.min,
+                max: yAxisConfig.max,
+                ticks: {
+                  precision: 0,
+                  stepSize: yAxisConfig.stepSize,
+                  padding: 8
+                },
+                title: {
+                  display: true,
+                  text: 'Keyword Frequency',
+                  font: {
+                    size: 12,
+                    weight: 'bold'
+                  },
+                  padding: { bottom: 10 }
+                },
+                grid: {
+                  color: 'rgba(0, 0, 0, 0.06)',
+                  lineWidth: 1
                 }
               }
             },
-            tooltip: {
-              backgroundColor: 'rgba(0, 0, 0, 0.8)',
-              padding: 12,
-              titleFont: {
-                size: 14,
-                weight: 'bold'
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  boxWidth: 12,
+                  padding: 15,
+                  font: {
+                    size: 11
+                  },
+                  usePointStyle: true,
+                  pointStyle: 'circle'
+                }
               },
-              bodyFont: {
-                size: 13
-              },
-              callbacks: {
-                label: function(context) {
-                  const label = context.dataset.label || '';
-                  const value = context.parsed.y || 0;
-                  return label + ': ' + value + ' occurrences';
+              tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                padding: 12,
+                titleFont: {
+                  size: 14,
+                  weight: 'bold'
+                },
+                bodyFont: {
+                  size: 13
+                },
+                callbacks: {
+                  label: function(context) {
+                    const label = context.dataset.label || '';
+                    const value = context.parsed.y || 0;
+                    return label + ': ' + value + ' occurrences';
+                  }
                 }
               }
             }
           }
+        });
+      }
+
+      /**
+       * Populate keyword selection dropdown
+       */
+      function populateKeywordSelection(departmentId, yearFrom, yearTo) {
+        const topKeywords = getTopKeywords(departmentId, yearFrom, yearTo, 50);
+        const keywordSelect = document.getElementById('trendKeywordSelection');
+
+        // Clear existing options
+        keywordSelect.innerHTML = '';
+
+        // Add options
+        topKeywords.forEach((kw, index) => {
+          const option = document.createElement('option');
+          option.value = kw.keyword;
+          option.textContent = `${kw.keyword} (${kw.count})`;
+
+          // Select top 5 by default
+          if (index < 5) {
+            option.selected = true;
+          }
+
+          keywordSelect.appendChild(option);
+        });
+      }
+
+      /**
+       * Apply Task 4 section filters
+       */
+      function applyTrendSectionFilter() {
+        const departmentId = document.getElementById('trendDepartmentFilter').value;
+        const yearFrom = document.getElementById('trendYearFrom').value;
+        const yearTo = document.getElementById('trendYearTo').value;
+        const keywordSelect = document.getElementById('trendKeywordSelection');
+
+        // Validate year range
+        if (yearFrom && yearTo && parseInt(yearTo) < parseInt(yearFrom)) {
+          alert('End year must be greater than or equal to start year');
+          return;
         }
-      });
+
+        // Get selected keywords (max 7)
+        const selectedOptions = Array.from(keywordSelect.selectedOptions);
+        if (selectedOptions.length > 7) {
+          alert('Please select maximum 7 keywords for visual clarity');
+          return;
+        }
+
+        const selectedKeywords = selectedOptions.map(opt => opt.value);
+
+        if (selectedKeywords.length === 0) {
+          alert('Please select at least one keyword to display');
+          return;
+        }
+
+        // Filter and aggregate data
+        const trendData = filterAndAggregateTrend(
+          departmentId,
+          yearFrom,
+          yearTo,
+          selectedKeywords
+        );
+
+        // Update chart
+        createTrendChart(trendData);
+      }
+
+      // Section filter event listeners
+      const trendDepartmentFilter = document.getElementById('trendDepartmentFilter');
+      const trendYearFrom = document.getElementById('trendYearFrom');
+      const trendYearTo = document.getElementById('trendYearTo');
+      const trendApplyFilter = document.getElementById('trendApplyFilter');
+      const trendResetFilter = document.getElementById('trendResetFilter');
+      const trendKeywordSelection = document.getElementById('trendKeywordSelection');
+
+      // Populate keyword dropdown on department/year change
+      if (trendDepartmentFilter) {
+        trendDepartmentFilter.addEventListener('change', function() {
+          const yearFrom = trendYearFrom.value;
+          const yearTo = trendYearTo.value;
+          populateKeywordSelection(this.value, yearFrom, yearTo);
+        });
+      }
+
+      // Apply button
+      if (trendApplyFilter) {
+        trendApplyFilter.addEventListener('click', applyTrendSectionFilter);
+      }
+
+      // Enter key support for year inputs
+      if (trendYearFrom) {
+        trendYearFrom.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            const departmentId = trendDepartmentFilter.value;
+            const yearTo = trendYearTo.value;
+            populateKeywordSelection(departmentId, this.value, yearTo);
+          }
+        });
+      }
+
+      if (trendYearTo) {
+        trendYearTo.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            const departmentId = trendDepartmentFilter.value;
+            const yearFrom = trendYearFrom.value;
+            populateKeywordSelection(departmentId, yearFrom, this.value);
+          }
+        });
+      }
+
+      // Reset button
+      if (trendResetFilter) {
+        trendResetFilter.addEventListener('click', function() {
+          trendDepartmentFilter.value = '';
+          trendYearFrom.value = '';
+          trendYearTo.value = '';
+
+          // Re-populate with all keywords and re-apply
+          populateKeywordSelection('', '', '');
+          applyTrendSectionFilter();
+        });
+      }
+
+      // Initialize: populate keyword dropdown and show chart with default selection (top 5)
+      populateKeywordSelection('', '', '');
+      applyTrendSectionFilter();
     }
   });
 </script>
