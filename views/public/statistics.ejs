@@ -692,9 +692,38 @@
 
         <!-- Keyword Selection (Multi-select) -->
         <div class="mb-3">
-          <label for="trendKeywordSelection" class="block text-xs font-medium text-slate-600 mb-1">
-            Select Keywords to Display (max 7 for clarity)
-          </label>
+          <div class="flex items-center justify-between mb-2">
+            <label for="trendKeywordSelection" class="block text-xs font-medium text-slate-600">
+              Select Keywords to Display (max 7 for clarity)
+            </label>
+
+            <!-- Top-N Control -->
+            <div class="flex items-center gap-2">
+              <label for="trendTopN" class="text-xs text-slate-600">Show top:</label>
+              <select
+                id="trendTopN"
+                class="px-2 py-1 text-xs border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-orange-300"
+              >
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+                <option value="50" selected>50</option>
+              </select>
+              <span class="text-xs text-slate-500">keywords</span>
+            </div>
+          </div>
+
+          <!-- Keyword Search Box -->
+          <div class="relative mb-2">
+            <input
+              type="text"
+              id="trendKeywordSearch"
+              placeholder="Search keywords..."
+              class="w-full pl-8 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-300 transition"
+            />
+            <i data-lucide="search" class="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400"></i>
+          </div>
+
           <select
             id="trendKeywordSelection"
             multiple
@@ -705,7 +734,7 @@
           </select>
           <p class="text-xs text-slate-500 mt-1">
             <i data-lucide="info" class="inline h-3 w-3"></i>
-            Hold Ctrl/Cmd to select multiple keywords. Default shows top 5 keywords.
+            Hold Ctrl/Cmd to select multiple keywords. Click legend to toggle visibility.
           </p>
         </div>
 
@@ -2114,6 +2143,18 @@
                   },
                   usePointStyle: true,
                   pointStyle: 'circle'
+                },
+                onClick: function(e, legendItem, legend) {
+                  // Interactive legend: toggle dataset visibility
+                  const index = legendItem.datasetIndex;
+                  const chart = legend.chart;
+                  const meta = chart.getDatasetMeta(index);
+
+                  // Toggle visibility
+                  meta.hidden = meta.hidden === null ? !chart.data.datasets[index].hidden : null;
+
+                  // Update chart
+                  chart.update();
                 }
               },
               tooltip: {
@@ -2142,26 +2183,42 @@
       /**
        * Populate keyword selection dropdown
        */
-      function populateKeywordSelection(departmentId, yearFrom, yearTo) {
-        const topKeywords = getTopKeywords(departmentId, yearFrom, yearTo, 50);
+      function populateKeywordSelection(departmentId, yearFrom, yearTo, limit) {
+        const topN = limit || parseInt(document.getElementById('trendTopN').value) || 50;
+        const topKeywords = getTopKeywords(departmentId, yearFrom, yearTo, topN);
         const keywordSelect = document.getElementById('trendKeywordSelection');
+        const searchInput = document.getElementById('trendKeywordSearch');
 
         // Clear existing options
         keywordSelect.innerHTML = '';
 
+        // Filter keywords based on search term
+        const searchTerm = searchInput.value.toLowerCase();
+        const filteredKeywords = searchTerm
+          ? topKeywords.filter(kw => kw.keyword.toLowerCase().includes(searchTerm))
+          : topKeywords;
+
         // Add options
-        topKeywords.forEach((kw, index) => {
+        filteredKeywords.forEach((kw, index) => {
           const option = document.createElement('option');
           option.value = kw.keyword;
           option.textContent = `${kw.keyword} (${kw.count})`;
 
-          // Select top 5 by default
-          if (index < 5) {
+          // Select top 5 by default (only on initial load or reset)
+          if (index < 5 && !searchTerm) {
             option.selected = true;
           }
 
           keywordSelect.appendChild(option);
         });
+
+        // Show info if search has results
+        if (searchTerm && filteredKeywords.length === 0) {
+          const option = document.createElement('option');
+          option.textContent = 'No keywords match your search';
+          option.disabled = true;
+          keywordSelect.appendChild(option);
+        }
       }
 
       /**
@@ -2255,14 +2312,54 @@
           trendYearFrom.value = '';
           trendYearTo.value = '';
 
+          // Clear search and reset top-N
+          document.getElementById('trendKeywordSearch').value = '';
+          document.getElementById('trendTopN').value = '50';
+
           // Re-populate with all keywords and re-apply
-          populateKeywordSelection('', '', '');
+          populateKeywordSelection('', '', '', 50);
           applyTrendSectionFilter();
         });
       }
 
+      // Top-N control: Re-populate keyword list when changed
+      const trendTopN = document.getElementById('trendTopN');
+      if (trendTopN) {
+        trendTopN.addEventListener('change', function() {
+          const departmentId = trendDepartmentFilter.value;
+          const yearFrom = trendYearFrom.value;
+          const yearTo = trendYearTo.value;
+          const limit = parseInt(this.value);
+
+          populateKeywordSelection(departmentId, yearFrom, yearTo, limit);
+        });
+      }
+
+      // Keyword Search: Filter options in real-time
+      const trendKeywordSearch = document.getElementById('trendKeywordSearch');
+      if (trendKeywordSearch) {
+        trendKeywordSearch.addEventListener('input', function() {
+          const departmentId = trendDepartmentFilter.value;
+          const yearFrom = trendYearFrom.value;
+          const yearTo = trendYearTo.value;
+
+          populateKeywordSelection(departmentId, yearFrom, yearTo);
+        });
+
+        // Clear search on Escape key
+        trendKeywordSearch.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') {
+            this.value = '';
+            const departmentId = trendDepartmentFilter.value;
+            const yearFrom = trendYearFrom.value;
+            const yearTo = trendYearTo.value;
+            populateKeywordSelection(departmentId, yearFrom, yearTo);
+          }
+        });
+      }
+
       // Initialize: populate keyword dropdown and show chart with default selection (top 5)
-      populateKeywordSelection('', '', '');
+      populateKeywordSelection('', '', '', 50);
       applyTrendSectionFilter();
     }
   });
