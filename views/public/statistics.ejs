@@ -3179,6 +3179,11 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
       // BUG FIX #2: Normalize search keyword for better matching
       const normalizedSearchKeyword = normalizeKeyword(keyword);
 
+      console.log('[Lifecycle Debug] Searching for:', keyword);
+      console.log('[Lifecycle Debug] Normalized to:', normalizedSearchKeyword);
+      console.log('[Lifecycle Debug] Years to search:', years);
+      console.log('[Lifecycle Debug] Total theses:', allThesesForLifecycle.length);
+
       years.forEach(year => {
         let thesesForYear = allThesesForLifecycle.filter(t => t.year === year);
 
@@ -3192,10 +3197,18 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
             .filter(Boolean)
             .join(',')
             .split(',')
-            .map(k => normalizeKeyword(k))  // BUG FIX #2: Normalize stored keywords too
-            .filter(k => k.length > 2 && !STOP_WORDS.has(k));
+            .map(k => normalizeKeyword(k))
+            .filter(k => k.length > 0);  // FIX: Changed from >2 to >0 to allow short acronyms
 
-          if (allKeywords.includes(normalizedSearchKeyword)) {
+          // Check if normalized search keyword is in STOP_WORDS
+          if (STOP_WORDS.has(normalizedSearchKeyword)) {
+            console.warn('[Lifecycle Debug] Search keyword is a stop word:', normalizedSearchKeyword);
+          }
+
+          // Only filter out stop words from thesis keywords, not the search term
+          const validKeywords = allKeywords.filter(k => !STOP_WORDS.has(k));
+
+          if (validKeywords.includes(normalizedSearchKeyword)) {
             count++;
           }
         });
@@ -3203,7 +3216,12 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
         lifecycleData.push({ year, count });
       });
 
-      return lifecycleData.filter(d => d.count > 0 || lifecycleData.some(x => x.count > 0));
+      console.log('[Lifecycle Debug] Lifecycle data:', lifecycleData);
+      console.log('[Lifecycle Debug] Total matches:', lifecycleData.reduce((sum, d) => sum + d.count, 0));
+
+      // Simplified filter logic: return all years if ANY year has data
+      const hasAnyData = lifecycleData.some(d => d.count > 0);
+      return hasAnyData ? lifecycleData : [];
     }
 
     /**
