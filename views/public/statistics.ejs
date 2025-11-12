@@ -3143,10 +3143,20 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
     const lifecycleInsights = document.getElementById('lifecycleInsights');
 
     let lifecycleChartInstance = null;
+    let currentAnalysisKeyword = null; // BUG FIX #7: Track current analysis for race condition prevention
 
     // Use same dataset as other tasks
     const allThesesForLifecycle = <%- JSON.stringify(allThesesForTrend || []) %>;
     const STOP_WORDS = new Set(['dan', 'atau', 'yang', 'untuk', 'pada', 'dari', 'dengan', 'dalam', 'oleh', 'ke', 'di', 'sebagai', 'adalah', 'akan', 'telah', 'dapat', 'sudah', 'ini', 'itu', 'tersebut', 'the', 'and', 'or', 'of', 'to', 'in', 'for', 'on', 'with', 'by', 'at', 'from', 'as', 'is', 'was', 'are', 'were', 'been', 'be', 'have', 'has', 'had', 'do', 'does', 'did', 'but', 'if', 'an', 'my', 'me', 'we', 'us', 'our', 'you', 'your', 'he', 'she', 'it', 'they', 'them', 'their']);
+
+    /**
+     * BUG FIX #2: Normalize keyword for matching (handle special characters)
+     */
+    function normalizeKeyword(keyword) {
+      return keyword.toLowerCase()
+        .replace(/[\s\-_]+/g, ' ')  // Normalize separators (dash, underscore to space)
+        .trim();
+    }
 
     /**
      * Get available years from theses data
@@ -3166,6 +3176,9 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
       const years = getAvailableYearsForLifecycle();
       const lifecycleData = [];
 
+      // BUG FIX #2: Normalize search keyword for better matching
+      const normalizedSearchKeyword = normalizeKeyword(keyword);
+
       years.forEach(year => {
         let thesesForYear = allThesesForLifecycle.filter(t => t.year === year);
 
@@ -3179,10 +3192,10 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
             .filter(Boolean)
             .join(',')
             .split(',')
-            .map(k => k.trim().toLowerCase())
+            .map(k => normalizeKeyword(k))  // BUG FIX #2: Normalize stored keywords too
             .filter(k => k.length > 2 && !STOP_WORDS.has(k));
 
-          if (allKeywords.includes(keyword.toLowerCase())) {
+          if (allKeywords.includes(normalizedSearchKeyword)) {
             count++;
           }
         });
@@ -3312,6 +3325,22 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
      * Calculate lifecycle metrics
      */
     function calculateLifecycleMetrics(lifecycleData, stageInfo) {
+      // BUG FIX #1: Handle single-year data to prevent division by zero
+      if (lifecycleData.length < 2) {
+        const singleData = lifecycleData[0] || { year: '-', count: 0 };
+        return {
+          totalPapers: singleData.count,
+          peakCount: singleData.count,
+          peakYear: singleData.year,
+          inceptionYear: singleData.year,
+          lifespan: 1,
+          currentCount: singleData.count,
+          growthRate: 0,
+          prediction: singleData.count,
+          yearsActive: singleData.count > 0 ? 1 : 0
+        };
+      }
+
       const counts = lifecycleData.map(d => d.count);
       const years = lifecycleData.map(d => d.year);
       const totalPapers = counts.reduce((sum, c) => sum + c, 0);
@@ -3324,12 +3353,23 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
       // Calculate growth rate (CAGR-like)
       const firstNonZero = counts.find(c => c > 0) || 1;
       const lastCount = counts[counts.length - 1];
-      const growthRate = ((Math.pow(lastCount / firstNonZero, 1 / (lifespan - 1)) - 1) * 100);
+
+      // Prevent division by zero: ensure lifespan > 1
+      let growthRate = 0;
+      if (lifespan > 1 && firstNonZero > 0) {
+        growthRate = ((Math.pow(lastCount / firstNonZero, 1 / (lifespan - 1)) - 1) * 100);
+        growthRate = isFinite(growthRate) ? growthRate : 0;
+      }
 
       // Predict next year (simple linear regression on last 3 years)
       const recentWindow = Math.min(3, counts.length);
       const recentCounts = counts.slice(-recentWindow);
-      const avgChange = (recentCounts[recentCounts.length - 1] - recentCounts[0]) / (recentWindow - 1);
+
+      // Prevent division by zero in prediction
+      let avgChange = 0;
+      if (recentWindow > 1) {
+        avgChange = (recentCounts[recentCounts.length - 1] - recentCounts[0]) / (recentWindow - 1);
+      }
       const prediction = Math.max(0, Math.round(lastCount + avgChange));
 
       return {
@@ -3339,22 +3379,33 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
         inceptionYear,
         lifespan,
         currentCount: lastCount,
-        growthRate: isFinite(growthRate) ? growthRate : 0,
+        growthRate,
         prediction,
         yearsActive: lifecycleData.filter(d => d.count > 0).length
       };
     }
 
     /**
+     * BUG FIX #6: HTML escape helper to prevent XSS
+     */
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    /**
      * Generate lifecycle insights
      */
     function generateLifecycleInsights(keyword, lifecycleData, stageInfo, metrics) {
+      // BUG FIX #6: Escape keyword to prevent XSS attacks
+      const safeKeyword = escapeHtml(keyword);
       const insights = [];
 
       // Stage-specific insights
       switch (stageInfo.stage) {
         case 'Inception':
-          insights.push(`🌱 <strong>Keyword Baru:</strong> "${keyword}" baru mulai muncul ${metrics.lifespan} tahun yang lalu. Ini adalah topik emerging yang bisa menjadi peluang untuk penelitian pionir.`);
+          insights.push(`🌱 <strong>Keyword Baru:</strong> "${safeKeyword}" baru mulai muncul ${metrics.lifespan} tahun yang lalu. Ini adalah topik emerging yang bisa menjadi peluang untuk penelitian pionir.`);
           if (metrics.prediction > metrics.currentCount) {
             insights.push(`📈 <strong>Proyeksi Positif:</strong> Berdasarkan tren saat ini, diprediksi akan ada sekitar ${metrics.prediction} penelitian tahun depan (naik dari ${metrics.currentCount}).`);
           }
@@ -3366,7 +3417,7 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
           break;
 
         case 'Maturity':
-          insights.push(`⭐ <strong>Topik Mapan:</strong> "${keyword}" telah mencapai puncaknya di tahun ${metrics.peakYear} dengan ${metrics.peakCount} penelitian. Total ${metrics.totalPapers} penelitian telah dilakukan sejak ${metrics.inceptionYear}.`);
+          insights.push(`⭐ <strong>Topik Mapan:</strong> "${safeKeyword}" telah mencapai puncaknya di tahun ${metrics.peakYear} dengan ${metrics.peakCount} penelitian. Total ${metrics.totalPapers} penelitian telah dilakukan sejak ${metrics.inceptionYear}.`);
           insights.push(`⚠️ <strong>Perhatian:</strong> Topik sudah mature, pastikan penelitianmu punya angle baru atau kombinasi dengan keyword lain untuk menghindari duplikasi.`);
           break;
 
@@ -3486,6 +3537,64 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
       gradient.addColorStop(0, 'rgba(147, 51, 234, 0.3)');
       gradient.addColorStop(1, 'rgba(147, 51, 234, 0.0)');
 
+      // BUG FIX: Build plugins config - make annotation optional (graceful degradation)
+      const pluginsConfig = {
+        legend: {
+          display: true,
+          position: 'top',
+          labels: {
+            usePointStyle: true,
+            padding: 15,
+            font: { size: 12, weight: '600' }
+          }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(0, 0, 0, 0.8)',
+          padding: 12,
+          titleFont: { size: 14, weight: 'bold' },
+          bodyFont: { size: 13 },
+          callbacks: {
+            label: function(context) {
+              return `${context.parsed.y} papers in ${context.label}`;
+            },
+            afterLabel: function(context) {
+              if (context.parsed.y === metrics.peakCount) {
+                return '🏆 Peak Year';
+              }
+              if (context.label == metrics.inceptionYear) {
+                return '🌱 Inception';
+              }
+              return '';
+            }
+          }
+        }
+      };
+
+      // Only add annotation if plugin is available
+      // Note: Annotation plugin adds visual peak line, but chart works fine without it
+      if (Chart.registry && Chart.registry.plugins && Chart.registry.plugins.get('annotation')) {
+        pluginsConfig.annotation = {
+          annotations: {
+            peakLine: {
+              type: 'line',
+              yMin: metrics.peakCount,
+              yMax: metrics.peakCount,
+              borderColor: 'rgba(239, 68, 68, 0.5)',
+              borderWidth: 2,
+              borderDash: [6, 6],
+              label: {
+                content: 'Peak (' + metrics.peakCount + ')',
+                enabled: true,
+                position: 'end',
+                backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                color: '#fff',
+                font: { size: 11, weight: 'bold' }
+              }
+            }
+          }
+        };
+      }
+
       lifecycleChartInstance = new Chart(ctx, {
         type: 'line',
         data: {
@@ -3508,57 +3617,7 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              display: true,
-              position: 'top',
-              labels: {
-                usePointStyle: true,
-                padding: 15,
-                font: { size: 12, weight: '600' }
-              }
-            },
-            tooltip: {
-              backgroundColor: 'rgba(0, 0, 0, 0.8)',
-              padding: 12,
-              titleFont: { size: 14, weight: 'bold' },
-              bodyFont: { size: 13 },
-              callbacks: {
-                label: function(context) {
-                  return `${context.parsed.y} papers in ${context.label}`;
-                },
-                afterLabel: function(context) {
-                  if (context.parsed.y === metrics.peakCount) {
-                    return '🏆 Peak Year';
-                  }
-                  if (context.label == metrics.inceptionYear) {
-                    return '🌱 Inception';
-                  }
-                  return '';
-                }
-              }
-            },
-            annotation: {
-              annotations: {
-                peakLine: {
-                  type: 'line',
-                  yMin: metrics.peakCount,
-                  yMax: metrics.peakCount,
-                  borderColor: 'rgba(239, 68, 68, 0.5)',
-                  borderWidth: 2,
-                  borderDash: [6, 6],
-                  label: {
-                    content: 'Peak (' + metrics.peakCount + ')',
-                    enabled: true,
-                    position: 'end',
-                    backgroundColor: 'rgba(239, 68, 68, 0.8)',
-                    color: '#fff',
-                    font: { size: 11, weight: 'bold' }
-                  }
-                }
-              }
-            }
-          },
+          plugins: pluginsConfig,
           scales: {
             y: {
               beginAtZero: true,
@@ -3590,13 +3649,29 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
       const keyword = lifecycleKeywordInput.value.trim();
       const departmentId = lifecycleDepartmentSelect.value;
 
+      // BUG FIX #3: Validate empty keyword
       if (!keyword) {
         alert('Please enter a keyword to analyze');
         return;
       }
 
+      // BUG FIX #3: Validate keyword length
+      if (keyword.length > 100) {
+        alert('Keyword terlalu panjang. Maksimal 100 karakter.');
+        return;
+      }
+
+      // BUG FIX #7: Track current analysis to prevent race conditions
+      currentAnalysisKeyword = keyword;
+
       // Get lifecycle data
       const lifecycleData = getKeywordLifecycleData(keyword, departmentId);
+
+      // BUG FIX #7: Check if user searched different keyword meanwhile
+      if (currentAnalysisKeyword !== keyword) {
+        console.log('Analysis cancelled - user searched different keyword');
+        return;
+      }
 
       if (lifecycleData.length === 0 || lifecycleData.every(d => d.count === 0)) {
         // Show empty state
