@@ -1109,29 +1109,60 @@
                   <span id="velocityYear2Label">Curr Year</span>
                 </th>
                 <th class="text-center p-3 font-semibold text-slate-700">
-                  <span title="Selisih jumlah paper antara tahun sebelumnya dan tahun saat ini">Change</span>
+                  <span class="cursor-help border-b border-dotted border-slate-400"
+                        title="Selisih jumlah skripsi/tesis antara tahun lama dan tahun baru.
+Contoh: Tahun lama = 10 skripsi, Tahun baru = 15 skripsi, maka Change = +5">Change</span>
                 </th>
                 <th class="text-center p-3 font-semibold text-slate-700">
                   <span class="cursor-help border-b border-dotted border-slate-400"
-                        title="Persentase pertumbuhan/penurunan keyword dari tahun sebelumnya ke tahun ini. Nilai positif = meningkat, negatif = menurun.">
+                        title="Seberapa cepat keyword ini bertambah atau berkurang dalam 1 tahun (dalam persen).
+
+• Angka positif (+) = keyword semakin banyak digunakan
+• Angka negatif (-) = keyword semakin jarang digunakan
+• Angka 0% = jumlahnya sama, tidak bertambah tidak berkurang
+• Simbol ∞% = keyword BARU yang tahun lalu belum ada sama sekali, tahun ini baru muncul
+
+Contoh cara baca:
++50% artinya jumlah skripsi dengan keyword ini naik 50% dari tahun lalu
+-30% artinya jumlah skripsi dengan keyword ini turun 30% dari tahun lalu">
                     Velocity
                   </span>
                 </th>
                 <th class="text-center p-3 font-semibold text-slate-700">
                   <span class="cursor-help border-b border-dotted border-slate-400"
-                        title="Tingkat kepercayaan data berdasarkan jumlah sampel. High (≥15 papers) = sangat reliable, Medium (5-14) = cukup reliable, Low (<5) = kurang reliable.">
+                        title="Seberapa yakin kita dengan data ini? Semakin banyak skripsi/tesis yang dihitung, semakin akurat hasilnya.
+
+• High = Banyak data (rata-rata 15 skripsi atau lebih) → Hasil sangat bisa dipercaya
+• Medium = Data cukup (rata-rata 5-14 skripsi) → Hasil cukup bisa dipercaya
+• Low = Data sedikit (rata-rata kurang dari 5 skripsi) → Hasil kurang akurat, hati-hati dalam mengambil kesimpulan
+
+Analogi: Seperti survei - semakin banyak orang yang ditanya, semakin akurat hasilnya.">
                     Confidence
                   </span>
                 </th>
                 <th class="text-center p-3 font-semibold text-slate-700">
                   <span class="cursor-help border-b border-dotted border-slate-400"
-                        title="Status penelitian keyword. EMERGING = peluang bagus (≤10 papers), MATURE = bidang mapan (10-19), SATURATED = sangat kompetitif (≥20).">
+                        title="Apakah topik keyword ini masih banyak peluang atau sudah terlalu ramai?
+
+• Emerging (Muncul) = Masih sedikit skripsi (10 atau kurang) → PELUANG BAGUS! Topik masih segar, belum banyak yang meneliti
+• Mature (Mapan) = Sudah lumayan banyak (10-19 skripsi) → Topik sudah dikenal, butuh ide inovatif agar beda dari yang lain
+• Saturated (Jenuh) = Sangat banyak (20 skripsi atau lebih) → Topik sudah sangat ramai, akan sulit mencari angle baru
+
+Gunakan info ini untuk memilih topik skripsi: pilih yang Emerging jika ingin topik yang belum banyak diteliti.">
                     Status
                   </span>
                 </th>
                 <th class="text-center p-3 font-semibold text-slate-700">
                   <span class="cursor-help border-b border-dotted border-slate-400"
-                        title="Visualisasi tren pertumbuhan. Panah ke atas = meningkat, horizontal = stabil, panah ke bawah = menurun.">
+                        title="Gambaran cepat apakah keyword ini sedang naik daun atau menurun popularitasnya.
+
+↑ (Panah atas besar) = Naik pesat! Keyword ini sedang sangat populer
+↗ (Panah diagonal naik) = Naik perlahan, mulai menarik perhatian
+→ (Panah horizontal) = Stabil, jumlahnya tidak berubah
+↘ (Panah diagonal turun) = Turun perlahan, mulai berkurang peminatnya
+↓ (Panah bawah besar) = Turun drastis, keyword ini kehilangan popularitas
+
+Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
                     Trend
                   </span>
                 </th>
@@ -3203,7 +3234,9 @@
           color: 'text-amber-700',
           bgColor: 'bg-amber-50',
           borderColor: 'border-amber-300',
-          tooltip: `Sampel kecil (avg: ${avg.toFixed(1)} papers) - interpretasi hati-hati`
+          tooltip: `Confidence: LOW - Data masih sedikit (rata-rata ${avg.toFixed(1)} skripsi dari 2 tahun).
+Artinya: Hasilnya bisa berubah drastis kalau ada beberapa skripsi baru. Jangan terlalu serius dengan angka velocity-nya, ini hanya gambaran kasar.
+Saran: Cari keyword dengan data lebih banyak untuk kesimpulan yang lebih kuat.`
         };
       }
       if (avg < 15) {
@@ -3212,7 +3245,9 @@
           color: 'text-blue-700',
           bgColor: 'bg-blue-50',
           borderColor: 'border-blue-300',
-          tooltip: `Sampel sedang (avg: ${avg.toFixed(1)} papers) - cukup reliabel`
+          tooltip: `Confidence: MEDIUM - Data cukup banyak (rata-rata ${avg.toFixed(1)} skripsi dari 2 tahun).
+Artinya: Hasilnya cukup bisa dipercaya, tapi masih bisa berubah sedikit.
+Saran: Angka velocity-nya sudah cukup akurat untuk dijadikan referensi.`
         };
       }
       return {
@@ -3220,7 +3255,9 @@
         color: 'text-green-700',
         bgColor: 'bg-green-50',
         borderColor: 'border-green-300',
-        tooltip: `Sampel besar (avg: ${avg.toFixed(1)} papers) - sangat reliabel`
+        tooltip: `Confidence: HIGH - Data sangat banyak (rata-rata ${avg.toFixed(1)} skripsi dari 2 tahun).
+Artinya: Hasilnya sangat akurat dan stabil. Angka velocity-nya bisa dipercaya.
+Saran: Data sebanyak ini memberi gambaran trend yang kuat dan konsisten.`
       };
     }
 
@@ -3237,7 +3274,11 @@
           dotColor: 'text-red-500',
           bgColor: 'bg-red-50',
           borderColor: 'border-red-300',
-          advice: `Sangat kompetitif (${count2} papers) - pertimbangkan niche spesifik`
+          advice: `Status: SATURATED (Jenuh) - Sudah ada ${count2} skripsi/tesis dengan keyword "${keyword}" tahun ini.
+
+Artinya: Topik ini SANGAT RAMAI! Sudah banyak sekali mahasiswa yang meneliti ini. Kalau kamu pilih topik ini, akan sulit untuk menemukan angle/sudut pandang yang benar-benar baru dan belum pernah dibahas orang lain.
+
+Saran: Kalau tetap mau pakai keyword ini, coba cari NICHE yang lebih spesifik. Misalnya jangan cuma "machine learning", tapi "machine learning untuk diagnosa penyakit langka" atau kombinasi dengan keyword lain yang lebih jarang.`
         };
       }
 
@@ -3250,7 +3291,11 @@
           dotColor: 'text-amber-500',
           bgColor: 'bg-amber-50',
           borderColor: 'border-amber-300',
-          advice: `Bidang mapan (${count2} papers) - fokus pada inovasi`
+          advice: `Status: MATURE (Mapan) - Ada ${count2} skripsi/tesis dengan keyword "${keyword}" tahun ini.
+
+Artinya: Topik ini sudah cukup populer dan dikenal. Bukan topik baru, tapi juga belum terlalu ramai. Masih ada ruang untuk mengembangkan penelitian, tapi harus lebih kreatif agar berbeda dari penelitian sebelumnya.
+
+Saran: Kalau pilih topik ini, pastikan kamu punya INOVASI atau PENDEKATAN BARU yang membedakan penelitianmu dari skripsi/tesis lain. Baca dulu penelitian yang sudah ada, lalu cari celah yang belum dibahas.`
         };
       }
 
@@ -3262,7 +3307,11 @@
         dotColor: 'text-green-500',
         bgColor: 'bg-green-50',
         borderColor: 'border-green-300',
-        advice: `Peluang bagus (${count2} papers) - ruang untuk berkembang`
+        advice: `Status: EMERGING (Muncul) - Baru ada ${count2} skripsi/tesis dengan keyword "${keyword}" tahun ini.
+
+Artinya: Topik ini masih SEGAR dan belum banyak yang meneliti! Ini PELUANG BAGUS untuk kamu. Dengan topik yang belum ramai, akan lebih mudah menemukan angle penelitian yang baru dan orisinal.
+
+Saran: Ini waktu yang tepat untuk mengambil topik ini! Kamu bisa jadi pelopor di kampus untuk topik ini. Tapi pastikan ada cukup referensi dan literatur pendukung ya, jangan sampai terlalu baru sehingga sulit mencari bahan bacaan.`
       };
     }
 
@@ -3521,6 +3570,8 @@
     function renderVelocityResults(data) {
       const filter = velocityFilterSelect.value;
       const minSample = parseInt(document.getElementById('velocityMinSample').value);
+      const year1 = parseInt(velocityYear1Select.value);
+      const year2 = parseInt(velocityYear2Select.value);
 
       // PHASE 1: Apply min sample size filter
       let filteredData = data.filter(item => {
@@ -3583,21 +3634,50 @@
         // Simplified trend indicator
         let trendIndicator = '';
         let trendTooltip = '';
-        if (item.velocity > 50) {
+
+        if (item.velocity === 999999) {
+          // New keyword (infinity)
           trendIndicator = '<span class="text-2xl text-green-600">↑</span>';
-          trendTooltip = `Tren naik kuat (+${velocityDisplay}%)`;
+          trendTooltip = `Trend: KEYWORD BARU! (∞%)
+
+Keyword "${item.keyword}" tidak ada sama sekali di tahun ${year1} (0 skripsi), tapi muncul di tahun ${year2} (${item.count2} skripsi).
+
+Artinya: Ini topik yang BARU BANGET mulai populer! Bisa jadi topik emerging yang sedang naik daun. Peluang bagus untuk mengambil topik yang fresh dan belum banyak diteliti.`;
+        } else if (item.velocity > 50) {
+          trendIndicator = '<span class="text-2xl text-green-600">↑</span>';
+          trendTooltip = `Trend: NAIK PESAT! (+${velocityDisplay}%)
+
+Keyword "${item.keyword}" mengalami lonjakan popularitas yang sangat kuat dari tahun ${year1} (${item.count1} skripsi) ke tahun ${year2} (${item.count2} skripsi).
+
+Artinya: Topik ini sedang BOOMING! Semakin banyak mahasiswa yang tertarik meneliti ini. Kalau kamu ambil topik ini sekarang, kamu ikut tren yang sedang naik. Tapi ingat, kalau terlalu banyak yang ambil, nanti bisa jadi saturated.`;
         } else if (item.velocity > 0) {
           trendIndicator = '<span class="text-xl text-green-500">↗</span>';
-          trendTooltip = `Tren naik moderat (+${velocityDisplay}%)`;
+          trendTooltip = `Trend: Naik Perlahan (+${velocityDisplay}%)
+
+Keyword "${item.keyword}" mengalami pertumbuhan moderat dari tahun ${year1} (${item.count1} skripsi) ke tahun ${year2} (${item.count2} skripsi).
+
+Artinya: Topik ini mulai menarik perhatian. Pertumbuhannya stabil dan tidak terlalu agresif. Ini bagus - artinya topik ini berkembang natural tanpa overhype. Peluang masih terbuka lebar.`;
         } else if (item.velocity === 0) {
           trendIndicator = '<span class="text-xl text-slate-400">→</span>';
-          trendTooltip = 'Tren stabil (0%)';
+          trendTooltip = `Trend: Stabil (0%)
+
+Keyword "${item.keyword}" memiliki jumlah yang sama persis di tahun ${year1} dan ${year2} (masing-masing ${item.count1} skripsi).
+
+Artinya: Tidak ada perubahan. Topik ini punya peminat yang konsisten - tidak naik, tidak turun. Kalau tertarik, topik ini aman karena demand-nya stabil.`;
         } else if (item.velocity > -50) {
           trendIndicator = '<span class="text-xl text-red-500">↘</span>';
-          trendTooltip = `Tren turun moderat (${velocityDisplay}%)`;
+          trendTooltip = `Trend: Turun Perlahan (${velocityDisplay}%)
+
+Keyword "${item.keyword}" mengalami penurunan moderat dari tahun ${year1} (${item.count1} skripsi) ke tahun ${year2} (${item.count2} skripsi).
+
+Artinya: Topik ini mulai kehilangan peminat. Bukan berarti topik jelek, mungkin saja sudah banyak yang meneliti dulu jadi sekarang mulai berkurang. Kalau tetap tertarik, masih bisa diambil tapi pastikan punya angle baru.`;
         } else {
           trendIndicator = '<span class="text-2xl text-red-600">↓</span>';
-          trendTooltip = `Tren turun kuat (${velocityDisplay}%)`;
+          trendTooltip = `Trend: TURUN DRASTIS! (${velocityDisplay}%)
+
+Keyword "${item.keyword}" mengalami penurunan yang sangat tajam dari tahun ${year1} (${item.count1} skripsi) ke tahun ${year2} (${item.count2} skripsi).
+
+Artinya: Topik ini kehilangan banyak peminat. Bisa jadi teknologi/metode-nya sudah outdated, atau sudah terlalu banyak yang meneliti dulu sehingga tidak menarik lagi. Pertimbangkan ulang kalau mau ambil topik ini.`;
         }
 
         const rowId = `velocity-row-${index}`;
