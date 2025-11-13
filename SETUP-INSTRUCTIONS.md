@@ -70,14 +70,14 @@ Setelah seed selesai, Anda akan melihat output:
    Departments: 2
    Lecturers: ~52
    Theses: 110
-   Thesis Files: 110
+   Thesis Files: 770 (7 files per thesis)
    Status: All APPROVED & Published
    Years: 2014-2024 (10 avg per year)
 
-🔒 Embargo Distribution:
-   PUBLIC: ~66 (60%)
-   EMBARGOED: ~33 (30%)
-   RESTRICTED: ~11 (10%)
+🔒 Embargo Distribution (per thesis):
+   PUBLIC: ~66 theses (60%)
+   EMBARGOED: ~33 theses (30%)
+   RESTRICTED: ~11 theses (10%)
 
 👤 Default Login Credentials:
    Super Admin: superadmin / password
@@ -92,7 +92,16 @@ Setelah seed selesai, Anda akan melihat output:
 
 ### Thesis Files dengan Embargo Settings
 
-Setiap thesis akan memiliki 1 file PDF dengan pengaturan embargo secara random:
+Setiap thesis akan memiliki **7 file PDF** yang terpisah per chapter:
+1. **COVER** - Cover & Approval Pages
+2. **CHAPTER_1** - Chapter 1: Introduction
+3. **CHAPTER_2** - Chapter 2: Literature Review
+4. **CHAPTER_3** - Chapter 3: Methodology
+5. **CHAPTER_4** - Chapter 4: Results
+6. **CHAPTER_5** - Chapter 5: Conclusion
+7. **BIBLIOGRAPHY** - Bibliography
+
+**Semua file dari 1 thesis menggunakan embargo setting yang sama** (random per thesis):
 
 **PUBLIC (60%):**
 - Akses terbuka untuk semua pengguna

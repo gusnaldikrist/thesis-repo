@@ -533,22 +533,35 @@ async function main() {
       // Create thesis file with random embargo settings
       const embargoSettings = generateEmbargoSettings();
 
-      await prisma.thesisFile.create({
-        data: {
-          thesisId: createdThesis.id,
-          fileType: 'FULL_TEXT',
-          label: 'Full Text PDF',
-          filename: `thesis_${thesis.npm}_${thesis.year}.pdf`,
-          originalFilename: `${thesis.studentName.replace(/\s+/g, '_')}_${thesis.year}.pdf`,
-          filePath: `/storage/theses/${thesis.year}/${thesis.npm}.pdf`,
-          fileSize: Math.floor(Math.random() * 5000000) + 1000000, // 1-6 MB
-          mimeType: 'application/pdf',
-          accessLevel: embargoSettings.accessLevel,
-          embargoUntil: embargoSettings.embargoUntil,
-          embargoReason: embargoSettings.embargoReason,
-          sequenceOrder: 1
-        }
-      });
+      // Create multiple thesis files (cover + chapters)
+      const fileTypes = [
+        { type: 'COVER', label: 'Cover & Approval', order: 1 },
+        { type: 'CHAPTER_1', label: 'Chapter 1 - Introduction', order: 2 },
+        { type: 'CHAPTER_2', label: 'Chapter 2 - Literature Review', order: 3 },
+        { type: 'CHAPTER_3', label: 'Chapter 3 - Methodology', order: 4 },
+        { type: 'CHAPTER_4', label: 'Chapter 4 - Results', order: 5 },
+        { type: 'CHAPTER_5', label: 'Chapter 5 - Conclusion', order: 6 },
+        { type: 'BIBLIOGRAPHY', label: 'Bibliography', order: 7 }
+      ];
+
+      for (const fileSpec of fileTypes) {
+        await prisma.thesisFile.create({
+          data: {
+            thesisId: createdThesis.id,
+            fileType: fileSpec.type,
+            label: fileSpec.label,
+            filename: `thesis_${thesis.npm}_${thesis.year}_${fileSpec.type.toLowerCase()}.pdf`,
+            originalFilename: `${thesis.studentName.replace(/\s+/g, '_')}_${thesis.year}_${fileSpec.type.toLowerCase()}.pdf`,
+            filePath: `/storage/theses/${thesis.year}/${thesis.npm}/${fileSpec.type.toLowerCase()}.pdf`,
+            fileSize: Math.floor(Math.random() * 2000000) + 500000, // 0.5-2.5 MB per chapter
+            mimeType: 'application/pdf',
+            accessLevel: embargoSettings.accessLevel,
+            embargoUntil: embargoSettings.embargoUntil,
+            embargoReason: embargoSettings.embargoReason,
+            sequenceOrder: fileSpec.order
+          }
+        });
+      }
 
       // Track embargo statistics
       embargoStats[embargoSettings.accessLevel]++;
@@ -570,19 +583,20 @@ async function main() {
   console.log(`   ✓ Created ${created} theses${errors > 0 ? ` (${errors} errors)` : ''}\n`);
 
   // Summary
+  const totalFiles = created * 7; // 7 files per thesis (cover + 5 chapters + bibliography)
   console.log('📊 Seed Summary:');
   console.log(`   Users: 2 (1 Super Admin, 1 Admin)`);
   console.log(`   Faculty: 1`);
   console.log(`   Departments: 2`);
   console.log(`   Lecturers: ${lecturerMap.size}`);
   console.log(`   Theses: ${created}`);
-  console.log(`   Thesis Files: ${created}`);
+  console.log(`   Thesis Files: ${totalFiles} (7 files per thesis)`);
   console.log('   Status: All APPROVED & Published');
   console.log(`   Years: 2014-2024 (${Math.round(created / 11)} avg per year)`);
-  console.log('\n🔒 Embargo Distribution:');
-  console.log(`   PUBLIC: ${embargoStats.PUBLIC} (${Math.round(embargoStats.PUBLIC / created * 100)}%)`);
-  console.log(`   EMBARGOED: ${embargoStats.EMBARGOED} (${Math.round(embargoStats.EMBARGOED / created * 100)}%)`);
-  console.log(`   RESTRICTED: ${embargoStats.RESTRICTED} (${Math.round(embargoStats.RESTRICTED / created * 100)}%)`);
+  console.log('\n🔒 Embargo Distribution (per thesis):');
+  console.log(`   PUBLIC: ${embargoStats.PUBLIC} theses (${Math.round(embargoStats.PUBLIC / created * 100)}%)`);
+  console.log(`   EMBARGOED: ${embargoStats.EMBARGOED} theses (${Math.round(embargoStats.EMBARGOED / created * 100)}%)`);
+  console.log(`   RESTRICTED: ${embargoStats.RESTRICTED} theses (${Math.round(embargoStats.RESTRICTED / created * 100)}%)`);
   console.log('\n👤 Default Login Credentials:');
   console.log('   Super Admin: superadmin / password');
   console.log('   Admin: admin / password');
