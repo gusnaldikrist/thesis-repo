@@ -126,6 +126,39 @@ function translateKeywords(keywordsId) {
   return translated.join(', ');
 }
 
+// Proper CSV parser that handles quotes
+function parseCSVLine(line) {
+  const fields = [];
+  let currentField = '';
+  let insideQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    const nextChar = line[i + 1];
+
+    if (char === '"') {
+      if (insideQuotes && nextChar === '"') {
+        // Escaped quote
+        currentField += '"';
+        i++; // Skip next quote
+      } else {
+        // Toggle quote state
+        insideQuotes = !insideQuotes;
+      }
+    } else if (char === ',' && !insideQuotes) {
+      // Field separator
+      fields.push(currentField.trim());
+      currentField = '';
+    } else {
+      currentField += char;
+    }
+  }
+
+  // Add last field
+  fields.push(currentField.trim());
+  return fields;
+}
+
 // Parse CSV and select thesis data
 function parseCSV(csvPath) {
   const content = fs.readFileSync(csvPath, 'utf-8');
@@ -143,14 +176,20 @@ function parseCSV(csvPath) {
   const theses = [];
   const lecturers = new Set();
 
+  console.log(`   Found header at line ${headerIdx + 1}`);
+
   // Parse data lines
+  let parsedCount = 0;
+  let validCount = 0;
+
   for (let i = headerIdx + 1; i < lines.length; i++) {
     const line = lines[i].trim();
     if (!line) continue;
 
-    // Basic CSV parse (handle quotes)
-    const parts = line.split(',');
-    if (parts.length < 10) continue;
+    parsedCount++;
+
+    // Proper CSV parse (handle quotes)
+    const parts = parseCSVLine(line);
 
     const year = parseInt(parts[0]);
     if (isNaN(year) || year < 2014 || year > 2024) continue;
@@ -159,7 +198,7 @@ function parseCSV(csvPath) {
       year: year,
       studentName: parts[1]?.trim() || '',
       npm: parts[2]?.trim() || '',
-      title: parts[3]?.replace(/^"|"$/g, '').trim() || '',
+      title: parts[3]?.trim() || '',
       method: parts[4]?.trim() || '',
       theory: parts[5]?.trim() || '',
       concentration: parts[6]?.trim() || '',
@@ -169,10 +208,13 @@ function parseCSV(csvPath) {
 
     if (thesis.title && thesis.studentName) {
       theses.push(thesis);
+      validCount++;
       if (thesis.advisor1) lecturers.add(thesis.advisor1);
       if (thesis.advisor2) lecturers.add(thesis.advisor2);
     }
   }
+
+  console.log(`   Parsed ${parsedCount} lines, found ${validCount} valid theses (2014-2024)`);
 
   return { theses, lecturers: Array.from(lecturers) };
 }
@@ -377,7 +419,15 @@ async function main() {
 
   // 4. Create Theses
   console.log('📖 Creating Theses...');
+  console.log(`   Total theses to create: ${selectedTheses.length}`);
+
+  if (selectedTheses.length === 0) {
+    console.log('   ⚠️  WARNING: No theses selected! Check CSV data and selection logic.');
+    console.log('   Skipping thesis creation...\n');
+  }
+
   let created = 0;
+  let errors = 0;
 
   for (const thesis of selectedTheses) {
     try {
@@ -433,11 +483,16 @@ async function main() {
         console.log(`   Progress: ${created}/${selectedTheses.length} theses created`);
       }
     } catch (error) {
-      console.error(`   ⚠️  Error creating thesis "${thesis.title}": ${error.message}`);
+      errors++;
+      console.error(`   ⚠️  Error creating thesis "${thesis.title.substring(0, 50)}..."`);
+      console.error(`      Error: ${error.message}`);
+      if (errors <= 3) {
+        console.error(`      Stack: ${error.stack?.split('\n')[0]}`);
+      }
     }
   }
 
-  console.log(`   ✓ Created ${created} theses\n`);
+  console.log(`   ✓ Created ${created} theses${errors > 0 ? ` (${errors} errors)` : ''}\n`);
 
   // Summary
   console.log('📊 Seed Summary:');
