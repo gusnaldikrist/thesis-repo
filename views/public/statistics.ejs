@@ -9,36 +9,14 @@
 %>
 
 <div class="container mx-auto">
-  <!-- Header with Language Switcher -->
-  <header class="mb-6 flex items-center justify-between">
-    <div>
-      <h1 class="text-2xl font-bold text-slate-800 mb-1" data-i18n="header.title">
-        Statistik Penelitian
-      </h1>
-      <p class="text-sm text-slate-600" data-i18n="header.subtitle">
-        Temukan tren penelitian dan pola metodologi
-      </p>
-    </div>
-
-    <!-- Language Switcher -->
-    <div class="flex items-center gap-2 p-1 bg-slate-100 rounded-lg border border-slate-200">
-      <button
-        id="langBtnID"
-        class="lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors bg-white text-purple-600 shadow-sm"
-        onclick="i18n.setLang('id')"
-        title="Bahasa Indonesia"
-      >
-        🇮🇩 ID
-      </button>
-      <button
-        id="langBtnEN"
-        class="lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors text-slate-600 hover:bg-slate-200"
-        onclick="i18n.setLang('en')"
-        title="English"
-      >
-        🇬🇧 EN
-      </button>
-    </div>
+  <!-- Page Header -->
+  <header class="mb-6">
+    <h1 class="text-2xl font-bold text-slate-800 mb-1" data-i18n="header.title">
+      Statistik Penelitian
+    </h1>
+    <p class="text-sm text-slate-600" data-i18n="header.subtitle">
+      Temukan tren penelitian dan pola metodologi
+    </p>
   </header>
 
   <!-- Tab Navigation -->
@@ -1415,7 +1393,12 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
   // ===== i18n (Internationalization) System =====
 
   const i18n = {
-    currentLang: localStorage.getItem('statsLang') || 'id', // Default: Indonesian
+    // Read language from URL parameter (e.g., ?lang=en)
+    currentLang: (() => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlLang = urlParams.get('lang');
+      return (urlLang === 'en' || urlLang === 'id') ? urlLang : 'id'; // Default: Indonesian
+    })(),
 
     translations: {
       // Indonesian Translations
@@ -1884,30 +1867,6 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
       return value;
     },
 
-    // Set language and save to localStorage
-    setLang: function(lang) {
-      if (this.translations[lang]) {
-        this.currentLang = lang;
-        localStorage.setItem('statsLang', lang);
-        this.updateLanguageSwitcher();
-        this.updateAllText();
-      }
-    },
-
-    // Update language switcher button styles
-    updateLanguageSwitcher: function() {
-      const langBtnID = document.getElementById('langBtnID');
-      const langBtnEN = document.getElementById('langBtnEN');
-
-      if (this.currentLang === 'id') {
-        langBtnID.className = 'lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors bg-white text-purple-600 shadow-sm';
-        langBtnEN.className = 'lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors text-slate-600 hover:bg-slate-200';
-      } else {
-        langBtnEN.className = 'lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors bg-white text-purple-600 shadow-sm';
-        langBtnID.className = 'lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors text-slate-600 hover:bg-slate-200';
-      }
-    },
-
     // Update all text elements on the page
     updateAllText: function() {
       // Update elements with data-i18n attribute
@@ -2006,8 +1965,7 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
 
   // Attach event listeners to tab buttons
   document.addEventListener('DOMContentLoaded', function() {
-    // Initialize i18n system
-    i18n.updateLanguageSwitcher();
+    // Initialize i18n system - read from URL parameter
     i18n.updateAllText();
 
     document.querySelectorAll('.stats-tab').forEach(btn => {
