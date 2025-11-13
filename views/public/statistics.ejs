@@ -99,10 +99,10 @@
           <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100">
             <i data-lucide="file-text" class="h-5 w-5 text-purple-600"></i>
           </div>
-          <span class="text-xs font-medium text-purple-600 bg-purple-100 px-2 py-1 rounded-full">Total</span>
+          <span class="text-xs font-medium text-purple-600 bg-purple-100 px-2 py-1 rounded-full" data-i18n="common.total">Total</span>
         </div>
         <h3 class="text-2xl font-bold text-slate-800 mb-1"><%= numberFormatter.format(totalMethodTheses) %></h3>
-        <p class="text-xs text-slate-600">Approved Theses</p>
+        <p class="text-xs text-slate-600" data-i18n="overview.approvedTheses">Tesis yang Disetujui</p>
       </div>
 
       <!-- Qualitative Card -->
@@ -116,7 +116,7 @@
           </span>
         </div>
         <h3 class="text-2xl font-bold text-slate-800 mb-1"><%= numberFormatter.format(methodDist.QUALITATIVE || 0) %></h3>
-        <p class="text-xs text-slate-600">Qualitative Research</p>
+        <p class="text-xs text-slate-600" data-i18n="overview.qualitativeResearch">Penelitian Kualitatif</p>
       </div>
 
       <!-- Quantitative Card -->
@@ -130,7 +130,7 @@
           </span>
         </div>
         <h3 class="text-2xl font-bold text-slate-800 mb-1"><%= numberFormatter.format(methodDist.QUANTITATIVE || 0) %></h3>
-        <p class="text-xs text-slate-600">Quantitative Research</p>
+        <p class="text-xs text-slate-600" data-i18n="overview.quantitativeResearch">Penelitian Kuantitatif</p>
       </div>
 
       <!-- Mixed Method Card -->
@@ -144,7 +144,7 @@
           </span>
         </div>
         <h3 class="text-2xl font-bold text-slate-800 mb-1"><%= numberFormatter.format(methodDist.MIX_METHOD || 0) %></h3>
-        <p class="text-xs text-slate-600">Mixed Method</p>
+        <p class="text-xs text-slate-600" data-i18n="overview.mixedMethod">Metode Campuran</p>
       </div>
     </div>
 
@@ -156,10 +156,10 @@
           <div>
             <h2 class="text-xl font-semibold text-slate-800">
               <i data-lucide="pie-chart" class="inline h-5 w-5 mr-2"></i>
-              <%= typeof t === 'function' ? t('statistics.methodologyDistribution', 'Research Methodology Distribution') : 'Research Methodology Distribution' %>
+              <span data-i18n="overview.methodologyDistribution">Distribusi Metodologi Penelitian</span>
             </h2>
-            <p class="mt-1 text-sm text-slate-600">
-              <%= typeof t === 'function' ? t('statistics.methodologyDistribution.desc', 'Distribution of research methodologies used in approved theses') : 'Distribution of research methodologies used in approved theses' %>
+            <p class="mt-1 text-sm text-slate-600" data-i18n="overview.methodologyDistributionDesc">
+              Distribusi metodologi penelitian yang digunakan dalam tesis yang disetujui
             </p>
           </div>
 
@@ -168,10 +168,11 @@
             <button
               id="exportMethodologyBtn"
               class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-green-600 hover:bg-green-50 border border-slate-200 rounded-lg transition whitespace-nowrap"
-              title="Export data as CSV"
+              data-i18n-title="common.exportTooltip"
+              title="Ekspor data sebagai CSV"
             >
               <i data-lucide="download" class="h-3.5 w-3.5"></i>
-              <span>Export CSV</span>
+              <span data-i18n="common.export">Ekspor CSV</span>
             </button>
           </div>
         </div>
@@ -182,21 +183,21 @@
         <div class="mb-4 p-4 bg-gradient-to-r from-slate-50 to-purple-50 border border-slate-200 rounded-lg">
           <div class="flex items-center gap-2 mb-3">
             <i data-lucide="filter" class="h-4 w-4 text-slate-600"></i>
-            <span class="text-sm font-semibold text-slate-700">Focus Analysis:</span>
-            <span class="text-xs text-slate-500">(Filter methodology independently)</span>
+            <span class="text-sm font-semibold text-slate-700" data-i18n="common.focusAnalysis">Fokus Analisis:</span>
+            <span class="text-xs text-slate-500" data-i18n="common.filterIndependently">(Filter secara independen)</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <!-- Department Filter -->
             <div>
-              <label for="methodologyDepartmentFilter" class="block text-xs font-medium text-slate-700 mb-1">
-                Department
+              <label for="methodologyDepartmentFilter" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="common.department">
+                Jurusan
               </label>
               <select
                 id="methodologyDepartmentFilter"
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-200"
               >
-                <option value="">All Departments</option>
+                <option value="" data-i18n="common.allDepartments">Semua Jurusan</option>
                 <% if (Array.isArray(faculties) && faculties.length > 0) { %>
                   <% faculties.forEach(faculty => { %>
                     <% if (faculty.departments && faculty.departments.length > 0) { %>
@@ -213,39 +214,41 @@
 
             <!-- Year From Filter -->
             <div>
-              <label for="methodologyYearFrom" class="block text-xs font-medium text-slate-700 mb-1">
-                From Year
+              <label for="methodologyYearFrom" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="common.fromYear">
+                Dari Tahun
               </label>
               <input
                 type="number"
                 id="methodologyYearFrom"
                 min="1900"
                 max="<%= new Date().getFullYear() %>"
-                placeholder="e.g., 2020"
+                data-i18n-placeholder="common.yearPlaceholder"
+                placeholder="contoh: 2020"
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-200"
               />
             </div>
 
             <!-- Year To Filter -->
             <div>
-              <label for="methodologyYearTo" class="block text-xs font-medium text-slate-700 mb-1">
-                To Year
+              <label for="methodologyYearTo" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="common.toYear">
+                Sampai Tahun
               </label>
               <input
                 type="number"
                 id="methodologyYearTo"
                 min="1900"
                 max="<%= new Date().getFullYear() %>"
-                placeholder="e.g., <%= new Date().getFullYear() %>"
+                data-i18n-placeholder="common.yearPlaceholder"
+                placeholder="contoh: <%= new Date().getFullYear() %>"
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-200"
               />
             </div>
           </div>
 
           <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
-            <p class="text-xs text-slate-500">
+            <p class="text-xs text-slate-500" data-i18n="overview.filterMethodology">
               <i data-lucide="info" class="inline h-3 w-3"></i>
-              Filter methodology distribution by specific department and year range
+              Filter distribusi metodologi berdasarkan jurusan dan rentang tahun tertentu
             </p>
             <div class="flex gap-2">
               <button
@@ -253,14 +256,14 @@
                 class="px-4 py-1.5 text-xs font-medium text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition"
               >
                 <i data-lucide="check" class="inline h-3 w-3 mr-1"></i>
-                Apply Filter
+                <span data-i18n="common.apply">Terapkan Filter</span>
               </button>
               <button
                 id="methodologyResetFilter"
                 class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
               >
                 <i data-lucide="x-circle" class="inline h-3 w-3 mr-1"></i>
-                Reset
+                <span data-i18n="common.reset">Reset</span>
               </button>
             </div>
           </div>
@@ -268,7 +271,7 @@
 
         <!-- Total Count Display -->
         <div class="mb-6 text-center">
-          <span class="text-sm text-slate-600">Total Approved Theses: </span>
+          <span class="text-sm text-slate-600" data-i18n="overview.totalApprovedTheses">Total Tesis yang Disetujui: </span>
           <span id="methodologyTotalCount" class="text-2xl font-bold text-indigo-600"><%= numberFormatter.format(totalMethodTheses) %></span>
         </div>
 
@@ -316,11 +319,11 @@
           <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 mb-4">
             <i data-lucide="pie-chart" class="h-10 w-10 text-slate-400"></i>
           </div>
-          <p class="text-lg font-medium text-slate-600 mb-2">
-            <%= typeof t === 'function' ? t('statistics.noData', 'No Data Available') : 'No Data Available' %>
+          <p class="text-lg font-medium text-slate-600 mb-2" data-i18n="emptyStates.noDataAvailable">
+            Tidak Ada Data Tersedia
           </p>
-          <p class="text-sm text-slate-500">
-            <%= typeof t === 'function' ? t('statistics.noData.desc', 'Try adjusting your filters to see results') : 'Try adjusting your filters to see results' %>
+          <p class="text-sm text-slate-500" data-i18n="emptyStates.tryAdjustingFilters">
+            Coba sesuaikan filter Anda untuk melihat hasil
           </p>
         </div>
       <% } %>
@@ -343,10 +346,10 @@
           <div>
             <h2 class="text-xl font-semibold text-slate-800">
               <i data-lucide="trending-up" class="inline h-5 w-5 mr-2"></i>
-              Methodology Evolution Over Time
+              <span data-i18n="methodology.evolutionTitle">Evolusi Metodologi Seiring Waktu</span>
             </h2>
-            <p class="mt-1 text-sm text-slate-600">
-              Trends in research methodology adoption across published years
+            <p class="mt-1 text-sm text-slate-600" data-i18n="methodology.evolutionDesc">
+              Tren adopsi metodologi penelitian di berbagai tahun publikasi
             </p>
           </div>
 
@@ -355,10 +358,11 @@
             <button
               id="exportEvolutionBtn"
               class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-green-600 hover:bg-green-50 border border-slate-200 rounded-lg transition whitespace-nowrap"
-              title="Export data as CSV"
+              data-i18n-title="common.exportTooltip"
+              title="Ekspor data sebagai CSV"
             >
               <i data-lucide="download" class="h-3.5 w-3.5"></i>
-              <span>Export CSV</span>
+              <span data-i18n="common.export">Ekspor CSV</span>
             </button>
           </div>
         </div>
@@ -369,21 +373,21 @@
         <div class="mb-4 p-4 bg-gradient-to-r from-slate-50 to-cyan-50 border border-slate-200 rounded-lg">
           <div class="flex items-center gap-2 mb-3">
             <i data-lucide="filter" class="h-4 w-4 text-slate-600"></i>
-            <span class="text-sm font-semibold text-slate-700">Focus Analysis:</span>
-            <span class="text-xs text-slate-500">(Filter evolution independently)</span>
+            <span class="text-sm font-semibold text-slate-700" data-i18n="common.focusAnalysis">Fokus Analisis:</span>
+            <span class="text-xs text-slate-500" data-i18n="common.filterIndependently">(Filter secara independen)</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <!-- Department Filter -->
             <div>
-              <label for="evolutionDepartmentFilter" class="block text-xs font-medium text-slate-700 mb-1">
-                Department
+              <label for="evolutionDepartmentFilter" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="common.department">
+                Jurusan
               </label>
               <select
                 id="evolutionDepartmentFilter"
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-200"
               >
-                <option value="">All Departments</option>
+                <option value="" data-i18n="common.allDepartments">Semua Jurusan</option>
                 <% if (Array.isArray(faculties) && faculties.length > 0) { %>
                   <% faculties.forEach(faculty => { %>
                     <% if (faculty.departments && faculty.departments.length > 0) { %>
@@ -400,39 +404,41 @@
 
             <!-- Year From Filter -->
             <div>
-              <label for="evolutionYearFrom" class="block text-xs font-medium text-slate-700 mb-1">
-                From Year
+              <label for="evolutionYearFrom" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="common.fromYear">
+                Dari Tahun
               </label>
               <input
                 type="number"
                 id="evolutionYearFrom"
                 min="1900"
                 max="<%= new Date().getFullYear() %>"
-                placeholder="e.g., 2020"
+                data-i18n-placeholder="common.yearPlaceholder"
+                placeholder="contoh: 2020"
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-200"
               />
             </div>
 
             <!-- Year To Filter -->
             <div>
-              <label for="evolutionYearTo" class="block text-xs font-medium text-slate-700 mb-1">
-                To Year
+              <label for="evolutionYearTo" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="common.toYear">
+                Sampai Tahun
               </label>
               <input
                 type="number"
                 id="evolutionYearTo"
                 min="1900"
                 max="<%= new Date().getFullYear() %>"
-                placeholder="e.g., <%= new Date().getFullYear() %>"
+                data-i18n-placeholder="common.yearPlaceholder"
+                placeholder="contoh: <%= new Date().getFullYear() %>"
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-200"
               />
             </div>
           </div>
 
           <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
-            <p class="text-xs text-slate-500">
+            <p class="text-xs text-slate-500" data-i18n="methodology.filterEvolution">
               <i data-lucide="info" class="inline h-3 w-3"></i>
-              Filter methodology evolution by specific department and year range
+              Filter evolusi metodologi berdasarkan jurusan dan rentang tahun tertentu
             </p>
             <div class="flex gap-2">
               <button
@@ -440,14 +446,14 @@
                 class="px-4 py-1.5 text-xs font-medium text-white bg-cyan-600 hover:bg-cyan-700 rounded-lg transition"
               >
                 <i data-lucide="check" class="inline h-3 w-3 mr-1"></i>
-                Apply Filter
+                <span data-i18n="common.apply">Terapkan Filter</span>
               </button>
               <button
                 id="evolutionResetFilter"
                 class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
               >
                 <i data-lucide="x-circle" class="inline h-3 w-3 mr-1"></i>
-                Reset
+                <span data-i18n="common.reset">Reset</span>
               </button>
             </div>
           </div>
@@ -455,8 +461,8 @@
 
         <div style="position: relative; height: 400px;" id="evolutionChartContainer">
           <canvas id="evolutionChart"></canvas>
-          <div id="evolutionEmptyState" class="flex items-center justify-center h-full text-slate-500 text-sm" style="display: none;">
-            No data available for selected filters
+          <div id="evolutionEmptyState" class="flex items-center justify-center h-full text-slate-500 text-sm" style="display: none;" data-i18n="emptyStates.noDataForFilters">
+            Tidak ada data tersedia untuk filter yang dipilih
           </div>
         </div>
       <% } else { %>
@@ -465,8 +471,8 @@
           <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 mb-4">
             <i data-lucide="trending-up" class="h-10 w-10 text-slate-400"></i>
           </div>
-          <p class="text-lg font-medium text-slate-600 mb-2">No Data Available</p>
-          <p class="text-sm text-slate-500">Try adjusting your filters to see results</p>
+          <p class="text-lg font-medium text-slate-600 mb-2" data-i18n="emptyStates.noDataAvailable">Tidak Ada Data Tersedia</p>
+          <p class="text-sm text-slate-500" data-i18n="emptyStates.tryAdjustingFilters">Coba sesuaikan filter Anda untuk melihat hasil</p>
         </div>
       <% } %>
     </div>
@@ -489,10 +495,10 @@
             <div>
               <h2 class="text-xl font-semibold text-slate-800">
                 <i data-lucide="hash" class="inline h-5 w-5 mr-2"></i>
-                Popular Research Keywords
+                <span data-i18n="keywords.popularKeywords">Kata Kunci Penelitian Populer</span>
               </h2>
-              <p class="mt-1 text-sm text-slate-600">
-                Most frequently used keywords across approved theses
+              <p class="mt-1 text-sm text-slate-600" data-i18n="keywords.popularKeywordsDesc">
+                Kata kunci yang paling sering digunakan di seluruh tesis yang disetujui
               </p>
             </div>
 
@@ -506,14 +512,14 @@
                   class="px-3 py-1.5 text-xs font-medium rounded bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition whitespace-nowrap"
                 >
                   <i data-lucide="cloud" class="inline h-3.5 w-3.5 mr-1"></i>
-                  Cloud
+                  <span data-i18n="keywords.viewCloud">Cloud</span>
                 </button>
                 <button
                   id="viewTable"
                   class="px-3 py-1.5 text-xs font-medium rounded bg-transparent text-slate-700 hover:bg-slate-200 transition whitespace-nowrap"
                 >
                   <i data-lucide="list" class="inline h-3.5 w-3.5 mr-1"></i>
-                  Table
+                  <span data-i18n="keywords.viewTable">Tabel</span>
                 </button>
               </div>
 
@@ -521,10 +527,11 @@
               <button
                 id="exportKeywordsBtn"
                 class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-green-600 hover:bg-green-50 border border-slate-200 rounded-lg transition whitespace-nowrap"
-                title="Export data as CSV"
+                data-i18n-title="common.exportTooltip"
+                title="Ekspor data sebagai CSV"
               >
                 <i data-lucide="download" class="h-3.5 w-3.5"></i>
-                Export CSV
+                <span data-i18n="common.export">Ekspor CSV</span>
               </button>
             </div>
             <% } %>
@@ -537,21 +544,21 @@
         <div class="mb-4 p-4 bg-gradient-to-r from-slate-50 to-indigo-50 border border-slate-200 rounded-lg">
           <div class="flex items-center gap-2 mb-3">
             <i data-lucide="filter" class="h-4 w-4 text-slate-600"></i>
-            <span class="text-sm font-semibold text-slate-700">Focus Analysis:</span>
-            <span class="text-xs text-slate-500">(Filter keywords independently)</span>
+            <span class="text-sm font-semibold text-slate-700" data-i18n="common.focusAnalysis">Fokus Analisis:</span>
+            <span class="text-xs text-slate-500" data-i18n="common.filterIndependently">(Filter secara independen)</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <!-- Department Filter -->
             <div>
-              <label for="keywordDepartmentFilter" class="block text-xs font-medium text-slate-700 mb-1">
-                Department
+              <label for="keywordDepartmentFilter" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="common.department">
+                Jurusan
               </label>
               <select
                 id="keywordDepartmentFilter"
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               >
-                <option value="">All Departments</option>
+                <option value="" data-i18n="common.allDepartments">Semua Jurusan</option>
                 <% if (Array.isArray(faculties) && faculties.length > 0) { %>
                   <% faculties.forEach(faculty => { %>
                     <% if (faculty.departments && faculty.departments.length > 0) { %>
@@ -568,39 +575,41 @@
 
             <!-- Year From Filter -->
             <div>
-              <label for="keywordYearFrom" class="block text-xs font-medium text-slate-700 mb-1">
-                From Year
+              <label for="keywordYearFrom" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="common.fromYear">
+                Dari Tahun
               </label>
               <input
                 type="number"
                 id="keywordYearFrom"
                 min="1900"
                 max="<%= new Date().getFullYear() %>"
-                placeholder="e.g., 2020"
+                data-i18n-placeholder="common.yearPlaceholder"
+                placeholder="contoh: 2020"
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               />
             </div>
 
             <!-- Year To Filter -->
             <div>
-              <label for="keywordYearTo" class="block text-xs font-medium text-slate-700 mb-1">
-                To Year
+              <label for="keywordYearTo" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="common.toYear">
+                Sampai Tahun
               </label>
               <input
                 type="number"
                 id="keywordYearTo"
                 min="1900"
                 max="<%= new Date().getFullYear() %>"
-                placeholder="e.g., <%= new Date().getFullYear() %>"
+                data-i18n-placeholder="common.yearPlaceholder"
+                placeholder="contoh: <%= new Date().getFullYear() %>"
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               />
             </div>
           </div>
 
           <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
-            <p class="text-xs text-slate-500">
+            <p class="text-xs text-slate-500" data-i18n="keywords.filterKeywords">
               <i data-lucide="info" class="inline h-3 w-3"></i>
-              Filter keywords by specific department and year range
+              Filter kata kunci berdasarkan jurusan dan rentang tahun tertentu
             </p>
             <div class="flex gap-2">
               <button
@@ -608,14 +617,14 @@
                 class="px-4 py-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition"
               >
                 <i data-lucide="check" class="inline h-3 w-3 mr-1"></i>
-                Apply Filter
+                <span data-i18n="common.apply">Terapkan Filter</span>
               </button>
               <button
                 id="keywordResetFilter"
                 class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
               >
                 <i data-lucide="x-circle" class="inline h-3 w-3 mr-1"></i>
-                Reset
+                <span data-i18n="common.reset">Reset</span>
               </button>
             </div>
           </div>
@@ -634,10 +643,10 @@
             <div class="flex items-start gap-2">
               <i data-lucide="alert-triangle" class="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0"></i>
               <div class="flex-1">
-                <p class="text-sm text-amber-800 font-medium">Limited data available</p>
+                <p class="text-sm text-amber-800 font-medium" data-i18n="keywords.limitedData">Data terbatas tersedia</p>
                 <p class="text-xs text-amber-700 mt-1">
-                  Only <%= keywords.length %> keyword<%= keywords.length === 1 ? '' : 's' %> found.
-                  Try adjusting the section filter above or reset to see all keywords.
+                  Hanya <%= keywords.length %> kata kunci ditemukan.
+                  <span data-i18n="keywords.tryAdjustingFilter">Coba sesuaikan filter bagian di atas atau reset untuk melihat semua kata kunci.</span>
                 </p>
               </div>
             </div>
@@ -649,13 +658,13 @@
           <div class="flex items-center gap-2 text-slate-600">
             <i data-lucide="hash" class="h-4 w-4"></i>
             <span>
-              Displaying <span class="font-semibold text-slate-800"><%= keywords.length %></span> keywords
-              <span class="text-slate-500">(<%= totalKeywordOccurrences.toLocaleString('id-ID') %> total occurrences)</span>
+              <span data-i18n="keywords.displaying">Menampilkan</span> <span class="font-semibold text-slate-800"><%= keywords.length %></span> <span data-i18n="keywords.keywords">kata kunci</span>
+              <span class="text-slate-500">(<%= totalKeywordOccurrences.toLocaleString('id-ID') %> <span data-i18n="keywords.totalOccurrences">total kemunculan</span>)</span>
             </span>
           </div>
           <div class="flex items-center gap-2 text-slate-500 text-xs">
             <i data-lucide="file-text" class="h-3 w-3"></i>
-            <span id="sampleSizeInfo">Analyzing <%= basicStats.totalTheses.toLocaleString('id-ID') %> theses</span>
+            <span id="sampleSizeInfo"><span data-i18n="keywords.analyzingTheses" data-i18n-params='{"count":"<%= basicStats.totalTheses %>"}'>Menganalisis <%= basicStats.totalTheses.toLocaleString('id-ID') %> tesis</span></span>
           </div>
         </div>
 
@@ -664,7 +673,7 @@
           <div class="flex items-center gap-4">
             <label class="text-sm font-medium text-slate-700 whitespace-nowrap">
               <i data-lucide="sliders-horizontal" class="inline h-4 w-4 mr-1"></i>
-              Min frequency:
+              <span data-i18n="keywords.minFrequency">Frekuensi minimum:</span>
             </label>
             <input
               type="range"
@@ -677,12 +686,12 @@
             >
             <div class="flex items-center gap-2 min-w-[80px]">
               <span id="minFreqValue" class="text-lg font-bold text-indigo-600">1</span>
-              <span class="text-xs text-slate-500">times</span>
+              <span class="text-xs text-slate-500" data-i18n="keywords.times">kali</span>
             </div>
           </div>
           <p class="mt-2 text-xs text-slate-500">
             <i data-lucide="info" class="inline h-3 w-3"></i>
-            Adjust to show only keywords appearing at least N times
+            <span data-i18n="keywords.adjustTooltip">Sesuaikan untuk menampilkan hanya kata kunci yang muncul setidaknya N kali</span>
           </p>
         </div>
 
@@ -694,12 +703,12 @@
           <!-- Legend -->
           <div class="mt-4 flex justify-center gap-6 text-xs text-slate-600">
             <div class="flex items-center gap-2">
-              <span class="text-2xl font-bold text-indigo-600">Large</span>
-              <span>= High frequency</span>
+              <span class="text-2xl font-bold text-indigo-600" data-i18n="keywords.large">Besar</span>
+              <span data-i18n="keywords.highFrequency">= Frekuensi tinggi</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-base font-medium text-slate-500">Small</span>
-              <span>= Low frequency</span>
+              <span class="text-base font-medium text-slate-500" data-i18n="keywords.small">Kecil</span>
+              <span data-i18n="keywords.lowFrequency">= Frekuensi rendah</span>
             </div>
           </div>
         </div>
@@ -710,10 +719,10 @@
             <table class="w-full text-sm">
               <thead class="bg-slate-50 border-b border-slate-200">
                 <tr>
-                  <th class="px-4 py-3 text-left font-semibold text-slate-700">Rank</th>
-                  <th class="px-4 py-3 text-left font-semibold text-slate-700">Keyword</th>
-                  <th class="px-4 py-3 text-right font-semibold text-slate-700">Frequency</th>
-                  <th class="px-4 py-3 text-right font-semibold text-slate-700">Percentage</th>
+                  <th class="px-4 py-3 text-left font-semibold text-slate-700" data-i18n="common.rank">Peringkat</th>
+                  <th class="px-4 py-3 text-left font-semibold text-slate-700" data-i18n="common.keyword">Kata Kunci</th>
+                  <th class="px-4 py-3 text-right font-semibold text-slate-700" data-i18n="common.frequency">Frekuensi</th>
+                  <th class="px-4 py-3 text-right font-semibold text-slate-700" data-i18n="common.percentage">Persentase</th>
                 </tr>
               </thead>
               <tbody id="keywordsTableBody" class="divide-y divide-slate-100">
@@ -728,8 +737,8 @@
           <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 mb-4">
             <i data-lucide="hash" class="h-10 w-10 text-slate-400"></i>
           </div>
-          <p class="text-lg font-medium text-slate-600 mb-2">No Keywords Available</p>
-          <p class="text-sm text-slate-500">Try adjusting your filters to see results</p>
+          <p class="text-lg font-medium text-slate-600 mb-2" data-i18n="emptyStates.noKeywordsAvailable">Tidak Ada Kata Kunci Tersedia</p>
+          <p class="text-sm text-slate-500" data-i18n="emptyStates.tryAdjustingFilters">Coba sesuaikan filter Anda untuk melihat hasil</p>
         </div>
       <% } %>
     </div>
@@ -747,10 +756,10 @@
           <div>
             <h2 class="text-xl font-semibold text-slate-800">
               <i data-lucide="trending-up" class="inline h-5 w-5 mr-2"></i>
-              Keywords Trend Over Time
+              <span data-i18n="keywords.keywordsTrendTitle">Tren Kata Kunci Seiring Waktu</span>
             </h2>
-            <p class="mt-1 text-sm text-slate-600">
-              Evolution of top research keywords across published years
+            <p class="mt-1 text-sm text-slate-600" data-i18n="keywords.keywordsTrendDesc">
+              Evolusi kata kunci penelitian teratas di berbagai tahun publikasi
             </p>
           </div>
 
@@ -759,10 +768,11 @@
             <button
               id="exportTrendBtn"
               class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-green-600 hover:bg-green-50 border border-slate-200 rounded-lg transition whitespace-nowrap"
-              title="Export data as CSV"
+              data-i18n-title="common.exportTooltip"
+              title="Ekspor data sebagai CSV"
             >
               <i data-lucide="download" class="h-3.5 w-3.5"></i>
-              <span>Export CSV</span>
+              <span data-i18n="common.export">Ekspor CSV</span>
             </button>
           </div>
         </div>
@@ -772,20 +782,20 @@
       <div class="mb-4 p-4 bg-gradient-to-r from-slate-50 to-orange-50 border border-slate-200 rounded-lg">
         <h3 class="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
           <i data-lucide="filter" class="h-4 w-4 text-orange-600"></i>
-          Section Filter
+          <span data-i18n="keywords.sectionFilter">Filter Bagian</span>
         </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
           <!-- Department Filter -->
           <div>
-            <label for="trendDepartmentFilter" class="block text-xs font-medium text-slate-600 mb-1">
-              Department
+            <label for="trendDepartmentFilter" class="block text-xs font-medium text-slate-600 mb-1" data-i18n="common.department">
+              Jurusan
             </label>
             <select
               id="trendDepartmentFilter"
               class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-300 transition"
             >
-              <option value="">All Departments</option>
+              <option value="" data-i18n="common.allDepartments">Semua Jurusan</option>
               <% faculties.forEach(faculty => { %>
                 <optgroup label="<%= faculty.name %>">
                   <% faculty.departments.forEach(dept => { %>
@@ -798,13 +808,14 @@
 
           <!-- Year From -->
           <div>
-            <label for="trendYearFrom" class="block text-xs font-medium text-slate-600 mb-1">
-              Year From
+            <label for="trendYearFrom" class="block text-xs font-medium text-slate-600 mb-1" data-i18n="keywords.yearFrom">
+              Tahun Dari
             </label>
             <input
               type="number"
               id="trendYearFrom"
-              placeholder="e.g., 2020"
+              data-i18n-placeholder="common.yearPlaceholder"
+              placeholder="contoh: 2020"
               class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-300 transition"
               min="1900"
               max="2100"
@@ -813,13 +824,14 @@
 
           <!-- Year To -->
           <div>
-            <label for="trendYearTo" class="block text-xs font-medium text-slate-600 mb-1">
-              Year To
+            <label for="trendYearTo" class="block text-xs font-medium text-slate-600 mb-1" data-i18n="keywords.yearTo">
+              Tahun Sampai
             </label>
             <input
               type="number"
               id="trendYearTo"
-              placeholder="e.g., 2024"
+              data-i18n-placeholder="common.yearPlaceholder"
+              placeholder="contoh: 2024"
               class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-300 transition"
               min="1900"
               max="2100"
@@ -830,13 +842,13 @@
         <!-- Keyword Selection (Checkbox List) -->
         <div class="mb-3">
           <div class="flex items-center justify-between mb-2">
-            <label class="block text-xs font-medium text-slate-600">
-              Select Keywords to Display
+            <label class="block text-xs font-medium text-slate-600" data-i18n="keywords.selectKeywords">
+              Pilih Kata Kunci untuk Ditampilkan
             </label>
 
             <!-- Top-N Control -->
             <div class="flex items-center gap-2">
-              <label for="trendTopN" class="text-xs text-slate-600">Show top:</label>
+              <label for="trendTopN" class="text-xs text-slate-600" data-i18n="keywords.showTop">Tampilkan teratas:</label>
               <select
                 id="trendTopN"
                 class="px-2 py-1 text-xs border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-orange-300"
@@ -846,7 +858,7 @@
                 <option value="30">30</option>
                 <option value="50" selected>50</option>
               </select>
-              <span class="text-xs text-slate-500">keywords</span>
+              <span class="text-xs text-slate-500" data-i18n="keywords.keywords">kata kunci</span>
             </div>
           </div>
 
@@ -854,18 +866,18 @@
           <div class="mb-3 p-3 bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-lg min-h-[80px]">
             <div class="flex items-center justify-between mb-2">
               <div class="text-xs font-semibold text-slate-700">
-                Selected Keywords (<span id="trendTagCounter" class="text-orange-600">0</span>/7):
+                <span data-i18n="keywords.selectedKeywords" data-i18n-params='{"count":""}'>Kata Kunci Terpilih</span> (<span id="trendTagCounter" class="text-orange-600">0</span>/7):
               </div>
               <button
                 id="trendClearTagsBtn"
                 class="text-xs text-slate-500 hover:text-orange-600 transition"
                 style="display: none;"
               >
-                <i data-lucide="x-circle" class="inline h-3 w-3"></i> Clear All
+                <i data-lucide="x-circle" class="inline h-3 w-3"></i> <span data-i18n="common.clearAll">Hapus Semua</span>
               </button>
             </div>
             <div id="trendSelectedTagsContainer" class="flex flex-wrap gap-2">
-              <span class="text-xs text-slate-400 italic">No keywords selected. Check boxes below to add.</span>
+              <span class="text-xs text-slate-400 italic" data-i18n="keywords.noKeywordsSelected">Tidak ada kata kunci yang dipilih. Centang kotak di bawah untuk menambahkan.</span>
             </div>
           </div>
 
@@ -874,7 +886,8 @@
             <input
               type="text"
               id="trendKeywordSearch"
-              placeholder="Search keywords..."
+              data-i18n-placeholder="keywords.searchKeywords"
+              placeholder="Cari kata kunci..."
               class="w-full pl-8 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-300 transition"
             />
             <i data-lucide="search" class="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400"></i>
@@ -887,35 +900,37 @@
             style="max-height: 200px;"
           >
             <!-- Checkboxes will be populated dynamically by JavaScript -->
-            <div class="p-4 text-center text-sm text-slate-400">
-              Loading keywords...
+            <div class="p-4 text-center text-sm text-slate-400" data-i18n="keywords.loadingKeywords">
+              Memuat kata kunci...
             </div>
           </div>
 
           <!-- Selection Counter & Actions -->
           <div class="flex items-center justify-between mt-2">
             <div class="flex items-center gap-2">
-              <span id="trendSelectionCounter" class="text-xs font-medium text-slate-700">
-                0 selected (max 7)
+              <span id="trendSelectionCounter" class="text-xs font-medium text-slate-700" data-i18n="keywords.nSelected" data-i18n-params='{"count":"0"}'>
+                0 dipilih (maks 7)
               </span>
               <button
                 id="trendSelectTop5Btn"
                 class="text-xs text-orange-600 hover:text-orange-700 underline"
+                data-i18n="keywords.selectTop5"
               >
-                Select Top 5
+                Pilih 5 Teratas
               </button>
             </div>
             <button
               id="trendClearAllBtn"
               class="text-xs text-slate-600 hover:text-slate-800 underline"
+              data-i18n="common.clearAll"
             >
-              Clear All
+              Hapus Semua
             </button>
           </div>
 
           <p class="text-xs text-slate-500 mt-2">
             <i data-lucide="info" class="inline h-3 w-3"></i>
-            Click checkboxes to select. Click legend on chart to toggle visibility.
+            <span data-i18n="keywords.clickToSelect">Klik kotak centang untuk memilih. Klik legenda pada chart untuk toggle visibilitas.</span>
           </p>
         </div>
 
@@ -926,14 +941,14 @@
             class="flex-1 sm:flex-initial px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition flex items-center justify-center gap-2"
           >
             <i data-lucide="check" class="h-4 w-4"></i>
-            Apply Filter
+            <span data-i18n="common.apply">Terapkan Filter</span>
           </button>
           <button
             id="trendResetFilter"
             class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition flex items-center gap-2"
           >
             <i data-lucide="x" class="h-4 w-4"></i>
-            Reset
+            <span data-i18n="common.reset">Reset</span>
           </button>
         </div>
       </div>
@@ -958,8 +973,8 @@
         <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 mb-4">
           <i data-lucide="trending-up" class="h-10 w-10 text-slate-400"></i>
         </div>
-        <p class="text-lg font-medium text-slate-600 mb-2">No Trend Data Available</p>
-        <p class="text-sm text-slate-500">Try adjusting your filters to see results</p>
+        <p class="text-lg font-medium text-slate-600 mb-2" data-i18n="emptyStates.noTrendData">Tidak Ada Data Tren Tersedia</p>
+        <p class="text-sm text-slate-500" data-i18n="emptyStates.tryAdjustingFilters">Coba sesuaikan filter Anda untuk melihat hasil</p>
       </div>
 
     </div>
@@ -977,10 +992,10 @@
           <div>
             <h2 class="text-xl font-semibold text-slate-800">
               <i data-lucide="activity" class="inline h-5 w-5 mr-2"></i>
-              Keyword Lifecycle Analysis
+              <span data-i18n="lifecycle.title">Analisis Lifecycle Kata Kunci</span>
             </h2>
-            <p class="mt-1 text-sm text-slate-600">
-              Long-term trajectory analysis showing keyword evolution from inception to maturity or decline
+            <p class="mt-1 text-sm text-slate-600" data-i18n="lifecycle.description">
+              Analisis trajektori jangka panjang yang menunjukkan evolusi kata kunci dari awal hingga matang atau menurun
             </p>
           </div>
         </div>
@@ -993,14 +1008,16 @@
           <div class="md:col-span-2">
             <label for="lifecycleKeyword" class="block text-xs font-medium text-slate-700 mb-1">
               <span class="cursor-help border-b border-dotted border-slate-400"
-                    title="Ketik keyword yang ingin dianalisis lifecycle-nya. Sistem akan menampilkan riwayat lengkap keyword dari pertama muncul hingga sekarang.">
-                Search Keyword
+                    title="Ketik keyword yang ingin dianalisis lifecycle-nya. Sistem akan menampilkan riwayat lengkap keyword dari pertama muncul hingga sekarang."
+                    data-i18n="lifecycle.searchKeyword">
+                Cari Kata Kunci
               </span>
             </label>
             <input
               type="text"
               id="lifecycleKeyword"
-              placeholder="e.g., machine learning, blockchain, IoT..."
+              data-i18n-placeholder="lifecycle.searchPlaceholder"
+              placeholder="contoh: machine learning, blockchain, IoT..."
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-200"
             />
           </div>
@@ -1017,7 +1034,7 @@
               id="lifecycleDepartment"
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-200"
             >
-              <option value="">Semua Jurusan</option>
+              <option value="" data-i18n="common.allDepartments">Semua Jurusan</option>
               <% if (Array.isArray(faculties) && faculties.length > 0) { %>
                 <% faculties.forEach(faculty => { %>
                   <% if (faculty.departments && faculty.departments.length > 0) { %>
@@ -1073,7 +1090,7 @@
           <h3 class="text-md font-semibold text-slate-800 mb-3 flex items-center gap-2 cursor-help"
               title="GRAFIK LIFECYCLE: Menampilkan jumlah penelitian yang menggunakan keyword ini dari tahun ke tahun. Grafik naik = topik semakin populer. Grafik turun = topik menurun. Garis merah putus-putus menunjukkan tahun puncak (peak).">
             <i data-lucide="trending-up" class="h-5 w-5 text-purple-600"></i>
-            Trajektori Lifecycle
+            <span data-i18n="lifecycle.trajectoryChart">Trajektori Lifecycle</span>
           </h3>
           <div id="lifecycleChartContainer" style="position: relative; height: 400px;">
             <canvas id="lifecycleChart"></canvas>
@@ -1115,10 +1132,10 @@
           <div>
             <h2 class="text-xl font-semibold text-slate-800">
               <i data-lucide="zap" class="inline h-5 w-5 mr-2"></i>
-              Keyword Growth Velocity
+              <span data-i18n="velocity.title">Kecepatan Pertumbuhan Kata Kunci</span>
             </h2>
-            <p class="mt-1 text-sm text-slate-600">
-              Year-over-year growth analysis showing trending and declining research topics
+            <p class="mt-1 text-sm text-slate-600" data-i18n="velocity.description">
+              Analisis pertumbuhan tahun-ke-tahun yang menunjukkan topik penelitian yang sedang tren dan menurun
             </p>
           </div>
 
@@ -1127,10 +1144,11 @@
             <button
               id="exportVelocityBtn"
               class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-green-600 hover:bg-green-50 border border-slate-200 rounded-lg transition whitespace-nowrap"
-              title="Export velocity data as CSV"
+              data-i18n-title="velocity.exportVelocity"
+              title="Ekspor data kecepatan sebagai CSV"
             >
               <i data-lucide="download" class="h-3.5 w-3.5"></i>
-              <span>Export CSV</span>
+              <span data-i18n="common.export">Ekspor CSV</span>
             </button>
           </div>
         </div>
@@ -1141,8 +1159,8 @@
         <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
           <!-- Comparison Year 1 -->
           <div>
-            <label for="velocityYear1" class="block text-xs font-medium text-slate-700 mb-1">
-              Previous Year
+            <label for="velocityYear1" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="velocity.previousYear">
+              Tahun Sebelumnya
             </label>
             <select
               id="velocityYear1"
@@ -1154,8 +1172,8 @@
 
           <!-- Comparison Year 2 -->
           <div>
-            <label for="velocityYear2" class="block text-xs font-medium text-slate-700 mb-1">
-              Current Year
+            <label for="velocityYear2" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="velocity.currentYear">
+              Tahun Saat Ini
             </label>
             <select
               id="velocityYear2"
@@ -1167,14 +1185,14 @@
 
           <!-- Department Filter -->
           <div>
-            <label for="velocityDepartment" class="block text-xs font-medium text-slate-700 mb-1">
-              Department
+            <label for="velocityDepartment" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="common.department">
+              Jurusan
             </label>
             <select
               id="velocityDepartment"
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-200"
             >
-              <option value="">All Departments</option>
+              <option value="" data-i18n="common.allDepartments">Semua Jurusan</option>
               <% if (Array.isArray(faculties) && faculties.length > 0) { %>
                 <% faculties.forEach(faculty => { %>
                   <% if (faculty.departments && faculty.departments.length > 0) { %>
@@ -1191,36 +1209,36 @@
 
           <!-- PHASE 1: Min Sample Size Filter -->
           <div>
-            <label for="velocityMinSample" class="block text-xs font-medium text-slate-700 mb-1">
-              Min Sample Size
+            <label for="velocityMinSample" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="velocity.minSampleSize">
+              Ukuran Sampel Minimum
             </label>
             <select
               id="velocityMinSample"
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-200"
             >
-              <option value="1">All keywords</option>
-              <option value="3" selected>≥3 papers (recommended)</option>
-              <option value="5">≥5 papers (high confidence)</option>
-              <option value="10">≥10 papers (very high)</option>
+              <option value="1" data-i18n="velocity.allKeywords">Semua kata kunci</option>
+              <option value="3" selected data-i18n="velocity.recommended">≥3 paper (direkomendasikan)</option>
+              <option value="5" data-i18n="velocity.highConfidence">≥5 paper (kepercayaan tinggi)</option>
+              <option value="10" data-i18n="velocity.veryHigh">≥10 paper (sangat tinggi)</option>
             </select>
           </div>
 
           <!-- Velocity Filter -->
           <div>
-            <label for="velocityFilter" class="block text-xs font-medium text-slate-700 mb-1">
-              Velocity Tier
+            <label for="velocityFilter" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="velocity.velocityTier">
+              Tingkat Kecepatan
             </label>
             <select
               id="velocityFilter"
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-200"
             >
-              <option value="all">All Tiers</option>
-              <option value="explosive">🔥 Explosive (≥200%)</option>
-              <option value="hot">🔥 Hot (100-200%)</option>
-              <option value="warm">📈 Warm (50-100%)</option>
-              <option value="stable">➡️ Stable (-50 to 50%)</option>
-              <option value="cooling">📉 Cooling (-50 to -100%)</option>
-              <option value="cold">❄️ Cold (<-100%)</option>
+              <option value="all" data-i18n="velocity.allTiers">Semua Tingkat</option>
+              <option value="explosive" data-i18n="velocity.explosive">🔥 Eksplosif (≥200%)</option>
+              <option value="hot" data-i18n="velocity.hot">🔥 Panas (100-200%)</option>
+              <option value="warm" data-i18n="velocity.warm">📈 Hangat (50-100%)</option>
+              <option value="stable" data-i18n="velocity.stable">➡️ Stabil (-50 sampai 50%)</option>
+              <option value="cooling" data-i18n="velocity.cooling">📉 Mendingin (-50 sampai -100%)</option>
+              <option value="cold" data-i18n="velocity.cold">❄️ Dingin (<-100%)</option>
             </select>
           </div>
         </div>
@@ -1228,14 +1246,14 @@
         <div class="mt-3 flex items-center justify-between">
           <p class="text-xs text-slate-500">
             <i data-lucide="info" class="inline h-3 w-3"></i>
-            Requires consecutive years (e.g., 2023→2024). Click any row for 5-year analysis with CAGR & volatility.
+            <span data-i18n="velocity.requiresConsecutive">Memerlukan tahun berturut-turut (contoh: 2023→2024). Klik baris apa pun untuk analisis 5 tahun dengan CAGR & volatilitas.</span>
           </p>
           <button
             id="velocityCalculateBtn"
             class="px-4 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition"
           >
             <i data-lucide="play-circle" class="inline h-3 w-3 mr-1"></i>
-            Calculate Velocity
+            <span data-i18n="velocity.calculateVelocity">Hitung Kecepatan</span>
           </button>
         </div>
       </div>
@@ -1245,27 +1263,27 @@
         <!-- Summary Stats -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <div class="p-4 bg-gradient-to-br from-red-50 to-white border border-red-200 rounded-lg">
-            <div class="text-xs text-slate-600 mb-1">Fastest Growing</div>
+            <div class="text-xs text-slate-600 mb-1" data-i18n="velocity.fastestGrowing">Tercepat Tumbuh</div>
             <div id="velocityFastestGrowing" class="text-lg font-bold text-red-600">-</div>
             <div id="velocityFastestGrowingRate" class="text-xs text-slate-500">-</div>
           </div>
 
           <div class="p-4 bg-gradient-to-br from-blue-50 to-white border border-blue-200 rounded-lg">
-            <div class="text-xs text-slate-600 mb-1">Fastest Declining</div>
+            <div class="text-xs text-slate-600 mb-1" data-i18n="velocity.fastestDeclining">Tercepat Menurun</div>
             <div id="velocityFastestDeclining" class="text-lg font-bold text-blue-600">-</div>
             <div id="velocityFastestDecliningRate" class="text-xs text-slate-500">-</div>
           </div>
 
           <div class="p-4 bg-gradient-to-br from-green-50 to-white border border-green-200 rounded-lg">
-            <div class="text-xs text-slate-600 mb-1">Total Growing</div>
+            <div class="text-xs text-slate-600 mb-1" data-i18n="velocity.totalGrowing">Total Tumbuh</div>
             <div id="velocityTotalGrowing" class="text-2xl font-bold text-green-600">-</div>
-            <div class="text-xs text-slate-500">keywords</div>
+            <div class="text-xs text-slate-500" data-i18n="keywords.keywords">kata kunci</div>
           </div>
 
           <div class="p-4 bg-gradient-to-br from-slate-50 to-white border border-slate-200 rounded-lg">
-            <div class="text-xs text-slate-600 mb-1">Total Declining</div>
+            <div class="text-xs text-slate-600 mb-1" data-i18n="velocity.totalDeclining">Total Menurun</div>
             <div id="velocityTotalDeclining" class="text-2xl font-bold text-slate-600">-</div>
-            <div class="text-xs text-slate-500">keywords</div>
+            <div class="text-xs text-slate-500" data-i18n="keywords.keywords">kata kunci</div>
           </div>
         </div>
 
@@ -1274,71 +1292,84 @@
           <table class="w-full text-sm">
             <thead class="bg-slate-50 border-b-2 border-slate-200">
               <tr>
-                <th class="text-left p-3 font-semibold text-slate-700">Rank</th>
-                <th class="text-left p-3 font-semibold text-slate-700">Keyword</th>
+                <th class="text-left p-3 font-semibold text-slate-700" data-i18n="common.rank">Peringkat</th>
+                <th class="text-left p-3 font-semibold text-slate-700" data-i18n="common.keyword">Kata Kunci</th>
                 <th class="text-center p-3 font-semibold text-slate-700">
-                  <span id="velocityYear1Label">Prev Year</span>
+                  <span id="velocityYear1Label" data-i18n="velocity.prevYear">Tahun Sblm</span>
                 </th>
                 <th class="text-center p-3 font-semibold text-slate-700">
-                  <span id="velocityYear2Label">Curr Year</span>
-                </th>
-                <th class="text-center p-3 font-semibold text-slate-700">
-                  <span class="cursor-help border-b border-dotted border-slate-400"
-                        title="Selisih jumlah skripsi/tesis antara tahun lama dan tahun baru.
-Contoh: Tahun lama = 10 skripsi, Tahun baru = 15 skripsi, maka Change = +5">Change</span>
+                  <span id="velocityYear2Label" data-i18n="velocity.currYear">Tahun Skrg</span>
                 </th>
                 <th class="text-center p-3 font-semibold text-slate-700">
                   <span class="cursor-help border-b border-dotted border-slate-400"
-                        title="Seberapa cepat keyword ini bertambah atau berkurang dalam 1 tahun (dalam persen).
+                        data-i18n-title="velocity.changeTooltip"
+                        title="Perubahan absolut dalam jumlah paper antara dua tahun.
 
-• Angka positif (+) = keyword semakin banyak digunakan
-• Angka negatif (-) = keyword semakin jarang digunakan
-• Angka 0% = jumlahnya sama, tidak bertambah tidak berkurang
-• Simbol ∞% = keyword BARU yang tahun lalu belum ada sama sekali, tahun ini baru muncul
+Contoh: Jika kata kunci muncul di 5 paper tahun lalu dan 8 paper tahun ini, perubahannya adalah +3.
 
-Contoh cara baca:
-+50% artinya jumlah skripsi dengan keyword ini naik 50% dari tahun lalu
--30% artinya jumlah skripsi dengan keyword ini turun 30% dari tahun lalu">
-                    Velocity
-                  </span>
+Angka positif = Pertumbuhan | Angka negatif = Penurunan"
+                        data-i18n="common.change">Perubahan</span>
                 </th>
                 <th class="text-center p-3 font-semibold text-slate-700">
                   <span class="cursor-help border-b border-dotted border-slate-400"
-                        title="Seberapa yakin kita dengan data ini? Semakin banyak skripsi/tesis yang dihitung, semakin akurat hasilnya.
+                        data-i18n-title="velocity.velocityTooltip"
+                        title="Persentase perubahan dalam popularitas kata kunci dari tahun sebelumnya ke tahun saat ini.
 
-• High = Banyak data (rata-rata 15 skripsi atau lebih) → Hasil sangat bisa dipercaya
-• Medium = Data cukup (rata-rata 5-14 skripsi) → Hasil cukup bisa dipercaya
-• Low = Data sedikit (rata-rata kurang dari 5 skripsi) → Hasil kurang akurat, hati-hati dalam mengambil kesimpulan
+Rumus: ((Tahun Saat Ini - Tahun Sebelumnya) / Tahun Sebelumnya) × 100%
 
-Analogi: Seperti survei - semakin banyak orang yang ditanya, semakin akurat hasilnya.">
-                    Confidence
-                  </span>
+Contoh:
+• +100% = Dua kali lipat (5 → 10 paper)
+• +50% = Naik setengahnya (10 → 15 paper)
+• -50% = Turun setengahnya (10 → 5 paper)
+
+Persentase tinggi menunjukkan momentum yang kuat (naik atau turun)."
+                        data-i18n="velocity.velocityLabel">Kecepatan</span>
                 </th>
                 <th class="text-center p-3 font-semibold text-slate-700">
                   <span class="cursor-help border-b border-dotted border-slate-400"
-                        title="Apakah topik keyword ini masih banyak peluang atau sudah terlalu ramai?
+                        data-i18n-title="velocity.confidenceTooltip"
+                        title="Seberapa dapat diandalkan metrik kecepatan berdasarkan ukuran sampel.
 
-• Emerging (Muncul) = Masih sedikit skripsi (10 atau kurang) → PELUANG BAGUS! Topik masih segar, belum banyak yang meneliti
-• Mature (Mapan) = Sudah lumayan banyak (10-19 skripsi) → Topik sudah dikenal, butuh ide inovatif agar beda dari yang lain
-• Saturated (Jenuh) = Sangat banyak (20 skripsi atau lebih) → Topik sudah sangat ramai, akan sulit mencari angle baru
+🟢 Tinggi (≥10 paper di tahun sebelumnya)
+   → Sangat dapat diandalkan, pola yang jelas
 
-Gunakan info ini untuk memilih topik skripsi: pilih yang Emerging jika ingin topik yang belum banyak diteliti.">
-                    Status
-                  </span>
+🟡 Sedang (5-9 paper)
+   → Cukup dapat diandalkan, tren yang masuk akal
+
+🔴 Rendah (<5 paper)
+   → Sampel kecil, perubahan mungkin kebetulan
+
+Sampel lebih besar = Kesimpulan lebih kuat."
+                        data-i18n="velocity.confidenceLabel">Kepercayaan</span>
                 </th>
                 <th class="text-center p-3 font-semibold text-slate-700">
                   <span class="cursor-help border-b border-dotted border-slate-400"
-                        title="Gambaran cepat apakah keyword ini sedang naik daun atau menurun popularitasnya.
+                        data-i18n-title="velocity.statusTooltip"
+                        title="Memprediksi fase adopsi kata kunci berdasarkan volume dan pertumbuhan.
 
-↑ (Panah atas besar) = Naik pesat! Keyword ini sedang sangat populer
+🔴 Muncul: Volume rendah (<5 paper) + Tumbuh pesat
+   → Topik baru yang mendapat daya tarik
+
+🟡 Matang: Volume sedang (5-20 paper) + Pertumbuhan stabil
+   → Topik mapan dengan minat yang konsisten
+
+🔵 Jenuh: Volume tinggi (>20 paper) + Pertumbuhan melambat/menurun
+   → Topik mapan, mungkin mencapai puncak"
+                        data-i18n="velocity.statusLabel">Status</span>
+                </th>
+                <th class="text-center p-3 font-semibold text-slate-700">
+                  <span class="cursor-help border-b border-dotted border-slate-400"
+                        data-i18n-title="velocity.trendTooltip"
+                        title="Gambaran cepat apakah kata kunci ini sedang naik daun atau menurun popularitasnya.
+
+↑ (Panah atas besar) = Naik pesat! Kata kunci ini sedang sangat populer
 ↗ (Panah diagonal naik) = Naik perlahan, mulai menarik perhatian
 → (Panah horizontal) = Stabil, jumlahnya tidak berubah
 ↘ (Panah diagonal turun) = Turun perlahan, mulai berkurang peminatnya
-↓ (Panah bawah besar) = Turun drastis, keyword ini kehilangan popularitas
+↓ (Panah bawah besar) = Turun drastis, kata kunci ini kehilangan popularitas
 
-Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
-                    Trend
-                  </span>
+Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
+                        data-i18n="velocity.trendLabel">Tren</span>
                 </th>
               </tr>
             </thead>
@@ -1353,8 +1384,8 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
           <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 mb-4">
             <i data-lucide="bar-chart-3" class="h-10 w-10 text-slate-400"></i>
           </div>
-          <p class="text-lg font-medium text-slate-600 mb-2">No Data Available</p>
-          <p class="text-sm text-slate-500">No keywords found for the selected years or filters</p>
+          <p class="text-lg font-medium text-slate-600 mb-2" data-i18n="velocity.noDataAvailable">Tidak Ada Data Tersedia</p>
+          <p class="text-sm text-slate-500" data-i18n="velocity.noKeywordsFound">Tidak ada kata kunci yang ditemukan untuk tahun atau filter yang dipilih</p>
         </div>
       </div>
 
@@ -1363,9 +1394,9 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
         <div class="flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 mb-4">
           <i data-lucide="zap" class="h-10 w-10 text-amber-600"></i>
         </div>
-        <p class="text-lg font-medium text-slate-600 mb-2">Calculate Keyword Velocity</p>
-        <p class="text-sm text-slate-500 max-w-md">
-          Select two years to compare and click "Calculate Velocity" to see which keywords are trending up or down
+        <p class="text-lg font-medium text-slate-600 mb-2" data-i18n="velocity.calculateKeywordVelocity">Hitung Kecepatan Kata Kunci</p>
+        <p class="text-sm text-slate-500 max-w-md" data-i18n="velocity.initialStateMessage">
+          Pilih dua tahun untuk dibandingkan dan klik "Hitung Kecepatan" untuk melihat kata kunci mana yang sedang tren naik atau turun
         </p>
       </div>
     </div>
