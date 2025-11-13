@@ -258,8 +258,29 @@ async function main() {
   const selectedTheses = selectThesesPerYear(theses);
   console.log(`   Selected ${selectedTheses.length} theses\n`);
 
-  // Create or find submitter user
-  console.log('👤 Creating/finding submitter user...');
+  // Create or find SUPER_ADMIN user
+  console.log('👤 Creating/finding users...');
+  let superAdmin = await prisma.user.findFirst({
+    where: { role: 'SUPER_ADMIN' }
+  });
+
+  if (!superAdmin) {
+    superAdmin = await prisma.user.create({
+      data: {
+        username: 'superadmin',
+        password: '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
+        role: 'SUPER_ADMIN',
+        name: 'Super Administrator',
+        email: 'superadmin@thesis.local',
+        isActive: true
+      }
+    });
+    console.log(`   ✓ Created Super Admin: ${superAdmin.name}`);
+  } else {
+    console.log(`   ✓ Found existing Super Admin: ${superAdmin.name}`);
+  }
+
+  // Create or find ADMIN user for submitter
   let submitter = await prisma.user.findFirst({
     where: { role: 'ADMIN' }
   });
@@ -275,8 +296,11 @@ async function main() {
         isActive: true
       }
     });
+    console.log(`   ✓ Created Admin: ${submitter.name}`);
+  } else {
+    console.log(`   ✓ Found existing Admin: ${submitter.name}`);
   }
-  console.log(`   ✓ Submitter: ${submitter.name}\n`);
+  console.log();
 
   // 1. Create Faculty
   console.log('🏛️  Creating Faculty...');
@@ -417,12 +441,16 @@ async function main() {
 
   // Summary
   console.log('📊 Seed Summary:');
+  console.log(`   Users: 2 (1 Super Admin, 1 Admin)`);
   console.log(`   Faculty: 1`);
   console.log(`   Departments: 2`);
   console.log(`   Lecturers: ${lecturerMap.size}`);
   console.log(`   Theses: ${created}`);
   console.log('   Status: All APPROVED & Published');
-  console.log(`   Years: 2014-2024 (${created / 11} avg per year)`);
+  console.log(`   Years: 2014-2024 (${Math.round(created / 11)} avg per year)`);
+  console.log('\n👤 Default Login Credentials:');
+  console.log('   Super Admin: superadmin / password');
+  console.log('   Admin: admin / password');
   console.log('\n✅ Seed completed successfully!');
 }
 
