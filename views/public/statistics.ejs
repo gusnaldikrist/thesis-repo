@@ -526,7 +526,7 @@
             <span class="text-xs text-slate-500" data-i18n="common.filterIndependently">(Filter secara independen)</span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
             <!-- Department Filter -->
             <div>
               <label for="keywordDepartmentFilter" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="common.department">
@@ -581,6 +581,24 @@
                 placeholder="contoh: <%= new Date().getFullYear() %>"
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               />
+            </div>
+
+            <!-- Language Filter -->
+            <div>
+              <label for="keywordLanguageFilter" class="block text-xs font-medium text-slate-700 mb-1">
+                <span data-i18n="common.languageSource">Sumber Bahasa</span>
+                <i data-lucide="help-circle" class="inline h-3 w-3 text-slate-400 ml-1 cursor-help"
+                   data-i18n-title="common.languageFilterTooltip"
+                   title="Pilih sumber keywords: Semua (ID+EN), hanya Indonesia, atau hanya English"></i>
+              </label>
+              <select
+                id="keywordLanguageFilter"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              >
+                <option value="all" data-i18n="common.allLanguages">Semua Bahasa (ID + EN)</option>
+                <option value="id" data-i18n="common.indonesianOnly">Bahasa Indonesia</option>
+                <option value="en" data-i18n="common.englishOnly">English</option>
+              </select>
             </div>
           </div>
 
@@ -763,7 +781,7 @@
           <span data-i18n="keywords.sectionFilter">Filter Bagian</span>
         </h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
           <!-- Department Filter -->
           <div>
             <label for="trendDepartmentFilter" class="block text-xs font-medium text-slate-600 mb-1" data-i18n="common.department">
@@ -814,6 +832,24 @@
               min="1900"
               max="2100"
             />
+          </div>
+
+          <!-- Language Filter -->
+          <div>
+            <label for="trendLanguageFilter" class="block text-xs font-medium text-slate-600 mb-1">
+              <span data-i18n="common.languageSource">Sumber Bahasa</span>
+              <i data-lucide="help-circle" class="inline h-3 w-3 text-slate-400 ml-1 cursor-help"
+                 data-i18n-title="common.languageFilterTooltip"
+                 title="Pilih sumber keywords: Semua (ID+EN), hanya Indonesia, atau hanya English"></i>
+            </label>
+            <select
+              id="trendLanguageFilter"
+              class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-300 transition"
+            >
+              <option value="all" data-i18n="common.allLanguages">Semua Bahasa (ID + EN)</option>
+              <option value="id" data-i18n="common.indonesianOnly">Bahasa Indonesia</option>
+              <option value="en" data-i18n="common.englishOnly">English</option>
+            </select>
           </div>
         </div>
 
@@ -994,7 +1030,7 @@
 
       <!-- Velocity Controls -->
       <div class="mb-4 p-4 bg-gradient-to-r from-slate-50 to-amber-50 border border-slate-200 rounded-lg">
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
           <!-- Comparison Year 1 -->
           <div>
             <label for="velocityYear1" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="velocity.previousYear">
@@ -1042,6 +1078,24 @@
                   <% } %>
                 <% }) %>
               <% } %>
+            </select>
+          </div>
+
+          <!-- Language Filter -->
+          <div>
+            <label for="velocityLanguageFilter" class="block text-xs font-medium text-slate-700 mb-1">
+              <span data-i18n="common.languageSource">Sumber Bahasa</span>
+              <i data-lucide="help-circle" class="inline h-3 w-3 text-slate-400 ml-1 cursor-help"
+                 data-i18n-title="common.languageFilterTooltip"
+                 title="Pilih sumber keywords: Semua (ID+EN), hanya Indonesia, atau hanya English"></i>
+            </label>
+            <select
+              id="velocityLanguageFilter"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-200"
+            >
+              <option value="all" data-i18n="common.allLanguages">Semua Bahasa (ID + EN)</option>
+              <option value="id" data-i18n="common.indonesianOnly">Bahasa Indonesia</option>
+              <option value="en" data-i18n="common.englishOnly">English</option>
             </select>
           </div>
 
@@ -1302,7 +1356,12 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
           year: 'Tahun',
           count: 'Jumlah',
           change: 'Perubahan',
-          trend: 'Tren'
+          trend: 'Tren',
+          languageSource: 'Sumber Bahasa',
+          allLanguages: 'Semua Bahasa (ID + EN)',
+          indonesianOnly: 'Bahasa Indonesia',
+          englishOnly: 'English',
+          languageFilterTooltip: 'Pilih sumber keywords: Semua (ID+EN) untuk melihat keywords gabungan, Bahasa Indonesia untuk keywords dari field Indonesia saja, atau English untuk keywords dari field English saja'
         },
 
         // Overview Tab
@@ -1491,7 +1550,12 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
           year: 'Year',
           count: 'Count',
           change: 'Change',
-          trend: 'Trend'
+          trend: 'Trend',
+          languageSource: 'Language Source',
+          allLanguages: 'All Languages (ID + EN)',
+          indonesianOnly: 'Indonesian Only',
+          englishOnly: 'English Only',
+          languageFilterTooltip: 'Choose keyword source: All (ID+EN) to see merged keywords, Indonesian Only for keywords from Indonesian field, or English Only for keywords from English field'
         },
 
         // Overview Tab
@@ -2703,9 +2767,37 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
       ]);
 
       /**
+       * Helper function to extract keywords from thesis based on language filter
+       * @param {Object} thesis - Thesis object with keywords and keywordsEn fields
+       * @param {string} languageFilter - 'all', 'id', or 'en'
+       * @returns {Array} Array of keywords
+       */
+      function extractKeywordsByLanguage(thesis, languageFilter = 'all') {
+        let keywordSource = [];
+
+        if (languageFilter === 'all') {
+          // Merge both Indonesian and English keywords
+          keywordSource = [thesis.keywords, thesis.keywordsEn];
+        } else if (languageFilter === 'id') {
+          // Indonesian keywords only
+          keywordSource = [thesis.keywords];
+        } else if (languageFilter === 'en') {
+          // English keywords only
+          keywordSource = [thesis.keywordsEn];
+        }
+
+        return keywordSource
+          .filter(Boolean)
+          .join(',')
+          .split(',')
+          .map(k => k.trim().toLowerCase())
+          .filter(k => k.length > 2 && !STOP_WORDS.has(k));
+      }
+
+      /**
        * Filter and aggregate keywords based on section filter
        */
-      function filterAndAggregateKeywords(departmentId, yearFrom, yearTo) {
+      function filterAndAggregateKeywords(departmentId, yearFrom, yearTo, languageFilter = 'all') {
         // Filter theses based on criteria
         const filteredTheses = allThesesData.filter(thesis => {
           // Department filter
@@ -2728,16 +2820,8 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
         const keywordFrequency = new Map();
 
         filteredTheses.forEach(thesis => {
-          // Process both Indonesian and English keywords
-          const allKeywords = [thesis.keywords, thesis.keywordsEn]
-            .filter(Boolean)
-            .join(',')
-            .split(',')
-            .map(k => k.trim().toLowerCase())
-            .filter(k => {
-              // Filter out empty strings, stop words, and very short keywords
-              return k.length > 2 && !STOP_WORDS.has(k);
-            });
+          // Extract keywords based on language filter
+          const allKeywords = extractKeywordsByLanguage(thesis, languageFilter);
 
           allKeywords.forEach(keyword => {
             keywordFrequency.set(keyword, (keywordFrequency.get(keyword) || 0) + 1);
@@ -2760,9 +2844,10 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
         const departmentId = document.getElementById('keywordDepartmentFilter').value;
         const yearFrom = document.getElementById('keywordYearFrom').value;
         const yearTo = document.getElementById('keywordYearTo').value;
+        const languageFilter = document.getElementById('keywordLanguageFilter').value;
 
         // Filter and aggregate
-        const filteredKeywords = filterAndAggregateKeywords(departmentId, yearFrom, yearTo);
+        const filteredKeywords = filterAndAggregateKeywords(departmentId, yearFrom, yearTo, languageFilter);
 
         // Update global keywordsData variable
         keywordsData.length = 0;
@@ -2847,6 +2932,8 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
           if (keywordDepartmentFilter) keywordDepartmentFilter.value = '';
           if (keywordYearFrom) keywordYearFrom.value = '';
           if (keywordYearTo) keywordYearTo.value = '';
+          const keywordLanguageFilter = document.getElementById('keywordLanguageFilter');
+          if (keywordLanguageFilter) keywordLanguageFilter.value = 'all';
 
           // Re-apply filter (which will show all data)
           applyKeywordSectionFilter();
@@ -2889,7 +2976,7 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
       /**
        * Filter theses and get top keywords with their frequencies
        */
-      function getTopKeywords(departmentId, yearFrom, yearTo, limit = 50) {
+      function getTopKeywords(departmentId, yearFrom, yearTo, languageFilter = 'all', limit = 50) {
         // Filter theses
         const filteredTheses = allThesesForTrend.filter(thesis => {
           if (departmentId && thesis.departmentId !== departmentId) return false;
@@ -2902,12 +2989,7 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
         const keywordFrequency = new Map();
 
         filteredTheses.forEach(thesis => {
-          const allKeywords = [thesis.keywords, thesis.keywordsEn]
-            .filter(Boolean)
-            .join(',')
-            .split(',')
-            .map(k => k.trim().toLowerCase())
-            .filter(k => k.length > 2 && !STOP_WORDS.has(k));
+          const allKeywords = extractKeywordsByLanguage(thesis, languageFilter);
 
           allKeywords.forEach(keyword => {
             keywordFrequency.set(keyword, (keywordFrequency.get(keyword) || 0) + 1);
@@ -2924,7 +3006,7 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
       /**
        * Filter theses and aggregate trend data for selected keywords
        */
-      function filterAndAggregateTrend(departmentId, yearFrom, yearTo, selectedKeywords) {
+      function filterAndAggregateTrend(departmentId, yearFrom, yearTo, selectedKeywords, languageFilter = 'all') {
         // Filter theses
         const filteredTheses = allThesesForTrend.filter(thesis => {
           if (departmentId && thesis.departmentId !== departmentId) return false;
@@ -2945,13 +3027,9 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
 
           const yearMap = yearKeywordMap.get(year);
 
-          // Process keywords
-          const allKeywords = [thesis.keywords, thesis.keywordsEn]
-            .filter(Boolean)
-            .join(',')
-            .split(',')
-            .map(k => k.trim().toLowerCase())
-            .filter(k => k.length > 2 && !STOP_WORDS.has(k) && selectedKeywords.includes(k));
+          // Process keywords with language filter
+          const allKeywords = extractKeywordsByLanguage(thesis, languageFilter)
+            .filter(k => selectedKeywords.includes(k));
 
           allKeywords.forEach(keyword => {
             yearMap.set(keyword, (yearMap.get(keyword) || 0) + 1);
@@ -3258,9 +3336,9 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
       /**
        * Populate keyword checkbox list
        */
-      function populateKeywordSelection(departmentId, yearFrom, yearTo, limit, preserveSelections = true) {
+      function populateKeywordSelection(departmentId, yearFrom, yearTo, limit, preserveSelections = true, languageFilter = 'all') {
         const topN = limit || parseInt(document.getElementById('trendTopN').value) || 50;
-        const topKeywords = getTopKeywords(departmentId, yearFrom, yearTo, topN);
+        const topKeywords = getTopKeywords(departmentId, yearFrom, yearTo, languageFilter, topN);
         const checkboxList = document.getElementById('trendKeywordCheckboxList');
         const searchInput = document.getElementById('trendKeywordSearch');
 
@@ -3324,6 +3402,7 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
         const departmentId = document.getElementById('trendDepartmentFilter').value;
         const yearFrom = document.getElementById('trendYearFrom').value;
         const yearTo = document.getElementById('trendYearTo').value;
+        const languageFilter = document.getElementById('trendLanguageFilter').value;
 
         // Validate year range
         if (yearFrom && yearTo && parseInt(yearTo) < parseInt(yearFrom)) {
@@ -3350,7 +3429,8 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
           departmentId,
           yearFrom,
           yearTo,
-          selectedKeywords
+          selectedKeywords,
+          languageFilter
         );
 
         // Update chart
@@ -3361,17 +3441,28 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
       const trendDepartmentFilter = document.getElementById('trendDepartmentFilter');
       const trendYearFrom = document.getElementById('trendYearFrom');
       const trendYearTo = document.getElementById('trendYearTo');
+      const trendLanguageFilter = document.getElementById('trendLanguageFilter');
       const trendApplyFilter = document.getElementById('trendApplyFilter');
       const trendResetFilter = document.getElementById('trendResetFilter');
       const trendClearAllBtn = document.getElementById('trendClearAllBtn');
       const trendSelectTop5Btn = document.getElementById('trendSelectTop5Btn');
 
-      // Populate keyword list on department/year change (preserve selections)
+      // Populate keyword list on department/year/language change (preserve selections)
       if (trendDepartmentFilter) {
         trendDepartmentFilter.addEventListener('change', function() {
           const yearFrom = trendYearFrom.value;
           const yearTo = trendYearTo.value;
-          populateKeywordSelection(this.value, yearFrom, yearTo, null, true);
+          const languageFilter = trendLanguageFilter.value;
+          populateKeywordSelection(this.value, yearFrom, yearTo, null, true, languageFilter);
+        });
+      }
+
+      if (trendLanguageFilter) {
+        trendLanguageFilter.addEventListener('change', function() {
+          const departmentId = trendDepartmentFilter.value;
+          const yearFrom = trendYearFrom.value;
+          const yearTo = trendYearTo.value;
+          populateKeywordSelection(departmentId, yearFrom, yearTo, null, true, this.value);
         });
       }
 
@@ -3386,7 +3477,8 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
           if (e.key === 'Enter') {
             const departmentId = trendDepartmentFilter.value;
             const yearTo = trendYearTo.value;
-            populateKeywordSelection(departmentId, this.value, yearTo, null, true);
+            const languageFilter = trendLanguageFilter.value;
+            populateKeywordSelection(departmentId, this.value, yearTo, null, true, languageFilter);
           }
         });
       }
@@ -3396,7 +3488,8 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
           if (e.key === 'Enter') {
             const departmentId = trendDepartmentFilter.value;
             const yearFrom = trendYearFrom.value;
-            populateKeywordSelection(departmentId, yearFrom, this.value, null, true);
+            const languageFilter = trendLanguageFilter.value;
+            populateKeywordSelection(departmentId, yearFrom, this.value, null, true, languageFilter);
           }
         });
       }
@@ -3407,13 +3500,14 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
           trendDepartmentFilter.value = '';
           trendYearFrom.value = '';
           trendYearTo.value = '';
+          trendLanguageFilter.value = 'all';
 
           // Clear search and reset top-N
           document.getElementById('trendKeywordSearch').value = '';
           document.getElementById('trendTopN').value = '50';
 
           // Re-populate with all keywords, select top 5 (preserveSelections=false)
-          populateKeywordSelection('', '', '', 50, false);
+          populateKeywordSelection('', '', '', 50, false, 'all');
           applyTrendSectionFilter();
         });
       }
@@ -3455,9 +3549,10 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
           const departmentId = trendDepartmentFilter.value;
           const yearFrom = trendYearFrom.value;
           const yearTo = trendYearTo.value;
+          const languageFilter = trendLanguageFilter.value;
           const limit = parseInt(this.value);
 
-          populateKeywordSelection(departmentId, yearFrom, yearTo, limit, true);
+          populateKeywordSelection(departmentId, yearFrom, yearTo, limit, true, languageFilter);
         });
       }
 
@@ -3468,8 +3563,9 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
           const departmentId = trendDepartmentFilter.value;
           const yearFrom = trendYearFrom.value;
           const yearTo = trendYearTo.value;
+          const languageFilter = trendLanguageFilter.value;
 
-          populateKeywordSelection(departmentId, yearFrom, yearTo, null, true);
+          populateKeywordSelection(departmentId, yearFrom, yearTo, null, true, languageFilter);
         });
 
         // Clear search on Escape key (preserve selections)
@@ -3579,7 +3675,7 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
     /**
      * Get keywords for a specific year and department
      */
-    function getKeywordsForYear(year, departmentId = '') {
+    function getKeywordsForYear(year, departmentId = '', languageFilter = 'all') {
       const filteredTheses = allThesesForVelocity.filter(thesis => {
         if (thesis.graduationYear !== parseInt(year)) return false;
         if (departmentId && thesis.departmentId !== departmentId) return false;
@@ -3589,12 +3685,7 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
       const keywordFrequency = new Map();
 
       filteredTheses.forEach(thesis => {
-        const allKeywords = [thesis.keywords, thesis.keywordsEn]
-          .filter(Boolean)
-          .join(',')
-          .split(',')
-          .map(k => k.trim().toLowerCase())
-          .filter(k => k.length > 2 && !STOP_WORDS.has(k));
+        const allKeywords = extractKeywordsByLanguage(thesis, languageFilter);
 
         allKeywords.forEach(keyword => {
           keywordFrequency.set(keyword, (keywordFrequency.get(keyword) || 0) + 1);
@@ -3611,6 +3702,7 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
       const year1 = parseInt(velocityYear1Select.value);
       const year2 = parseInt(velocityYear2Select.value);
       const departmentId = velocityDepartmentSelect.value;
+      const languageFilter = document.getElementById('velocityLanguageFilter').value;
 
       // Validation
       if (isNaN(year1) || isNaN(year2)) {
@@ -3647,8 +3739,8 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
       document.getElementById('velocityYear2Label').textContent = year2;
 
       // Get keywords for both years
-      const year1Keywords = getKeywordsForYear(year1, departmentId);
-      const year2Keywords = getKeywordsForYear(year2, departmentId);
+      const year1Keywords = getKeywordsForYear(year1, departmentId, languageFilter);
+      const year2Keywords = getKeywordsForYear(year2, departmentId, languageFilter);
 
       // Check if we have data for these years
       if (year1Keywords.size === 0 && year2Keywords.size === 0) {
@@ -3813,12 +3905,12 @@ Saran: Ini waktu yang tepat untuk mengambil topik ini! Kamu bisa jadi pelopor di
     /**
      * PHASE 2: Get 5-year keyword data for detailed analysis
      */
-    function get5YearKeywordData(keyword, departmentId = '') {
+    function get5YearKeywordData(keyword, departmentId = '', languageFilter = 'all') {
       const years = getAvailableYears().slice(0, 5); // Get last 5 years
       const yearData = [];
 
       years.forEach(year => {
-        const keywordMap = getKeywordsForYear(year, departmentId);
+        const keywordMap = getKeywordsForYear(year, departmentId, languageFilter);
         const count = keywordMap.get(keyword) || 0;
         yearData.push({ year, count });
       });
@@ -3972,31 +4064,20 @@ Saran: Ini waktu yang tepat untuk mengambil topik ini! Kamu bisa jadi pelopor di
     /**
      * PHASE 3: Calculate keyword co-occurrence
      */
-    function getRelatedKeywords(targetKeyword, departmentId = '', minCooccurrence = 3) {
+    function getRelatedKeywords(targetKeyword, departmentId = '', minCooccurrence = 3, languageFilter = 'all') {
       const cooccurrenceMap = new Map();
 
       // Filter theses that contain target keyword
       const relevantTheses = allThesesForVelocity.filter(thesis => {
         if (departmentId && thesis.departmentId !== departmentId) return false;
 
-        const allKeywords = [thesis.keywords, thesis.keywordsEn]
-          .filter(Boolean)
-          .join(',')
-          .split(',')
-          .map(k => k.trim().toLowerCase())
-          .filter(k => k.length > 2 && !STOP_WORDS.has(k));
-
+        const allKeywords = extractKeywordsByLanguage(thesis, languageFilter);
         return allKeywords.includes(targetKeyword.toLowerCase());
       });
 
       // Count co-occurrences
       relevantTheses.forEach(thesis => {
-        const allKeywords = [thesis.keywords, thesis.keywordsEn]
-          .filter(Boolean)
-          .join(',')
-          .split(',')
-          .map(k => k.trim().toLowerCase())
-          .filter(k => k.length > 2 && !STOP_WORDS.has(k));
+        const allKeywords = extractKeywordsByLanguage(thesis, languageFilter);
 
         allKeywords.forEach(kw => {
           if (kw !== targetKeyword.toLowerCase()) {
@@ -4323,11 +4404,12 @@ Artinya: Topik ini kehilangan banyak peminat. Bisa jadi teknologi/metode-nya sud
       const content = detailPanel.querySelector('.detail-content');
 
       const departmentId = velocityDepartmentSelect.value;
+      const languageFilter = document.getElementById('velocityLanguageFilter').value;
       const year1 = parseInt(velocityYear1Select.value);
       const year2 = parseInt(velocityYear2Select.value);
 
       // Get 5-year data
-      const yearData = get5YearKeywordData(keyword, departmentId);
+      const yearData = get5YearKeywordData(keyword, departmentId, languageFilter);
 
       if (yearData.length < 2) {
         loading.innerHTML = `
@@ -4426,7 +4508,7 @@ Artinya: Topik ini kehilangan banyak peminat. Bisa jadi teknologi/metode-nya sud
       `;
 
       // PHASE 3: Add related keywords and recommendations
-      const relatedData = getRelatedKeywords(keyword, departmentId);
+      const relatedData = getRelatedKeywords(keyword, departmentId, 3, languageFilter);
       const recommendations = getKeywordRecommendations(keyword, relatedData.related, currentVelocityData);
 
       if (relatedData.related.length > 0) {
