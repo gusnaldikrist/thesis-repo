@@ -3467,8 +3467,16 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
       const totalPapers = counts.reduce((sum, c) => sum + c, 0);
       const peakCount = Math.max(...counts);
       const peakYear = years[counts.indexOf(peakCount)];
-      const currentYear = years[years.length - 1];
-      const inceptionYear = years[0];
+
+      // BUG FIX: Get FIRST and LAST year WITH data (count > 0), not just array boundaries
+      // Problem: lifecycleData includes ALL years from database (with count: 0 for years without keyword)
+      // Example: "mojang jajaka" only in 2024, but array includes 2014-2024
+      // Wrong: inceptionYear = years[0] = 2014, currentYear = years[last] = 2024
+      // Correct: Both should be 2024 (first AND last year where keyword actually appears)
+      const yearsWithData = lifecycleData.filter(d => d.count > 0);
+      const inceptionYear = yearsWithData.length > 0 ? yearsWithData[0].year : years[0];
+      const currentYear = yearsWithData.length > 0 ? yearsWithData[yearsWithData.length - 1].year : years[years.length - 1];
+
       const lifespan = currentYear - inceptionYear + 1;
 
       // Calculate growth rate (CAGR-like)
