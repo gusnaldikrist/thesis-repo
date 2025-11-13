@@ -9,14 +9,36 @@
 %>
 
 <div class="container mx-auto">
-  <!-- Header -->
-  <header class="mb-6">
-    <h1 class="text-2xl font-bold text-slate-800 mb-1">
-      <%= typeof t === 'function' ? t('statistics.title', 'Research Statistics') : 'Research Statistics' %>
-    </h1>
-    <p class="text-sm text-slate-600">
-      <%= typeof t === 'function' ? t('statistics.subtitle', 'Discover research trends and methodology patterns') : 'Discover research trends and methodology patterns' %>
-    </p>
+  <!-- Header with Language Switcher -->
+  <header class="mb-6 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800 mb-1" data-i18n="header.title">
+        Statistik Penelitian
+      </h1>
+      <p class="text-sm text-slate-600" data-i18n="header.subtitle">
+        Temukan tren penelitian dan pola metodologi
+      </p>
+    </div>
+
+    <!-- Language Switcher -->
+    <div class="flex items-center gap-2 p-1 bg-slate-100 rounded-lg border border-slate-200">
+      <button
+        id="langBtnID"
+        class="lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors bg-white text-purple-600 shadow-sm"
+        onclick="i18n.setLang('id')"
+        title="Bahasa Indonesia"
+      >
+        🇮🇩 ID
+      </button>
+      <button
+        id="langBtnEN"
+        class="lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors text-slate-600 hover:bg-slate-200"
+        onclick="i18n.setLang('en')"
+        title="English"
+      >
+        🇬🇧 EN
+      </button>
+    </div>
   </header>
 
   <!-- Tab Navigation -->
@@ -31,7 +53,7 @@
           aria-selected="true"
         >
           <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
-          <span>Overview</span>
+          <span data-i18n="tabs.overview">Ringkasan</span>
         </button>
         <button
           id="tab-methodology"
@@ -41,7 +63,7 @@
           aria-selected="false"
         >
           <i data-lucide="trending-up" class="h-4 w-4"></i>
-          <span>Methodology Trends</span>
+          <span data-i18n="tabs.methodology">Tren Metodologi</span>
         </button>
         <button
           id="tab-popular"
@@ -51,7 +73,7 @@
           aria-selected="false"
         >
           <i data-lucide="star" class="h-4 w-4"></i>
-          <span>Popular Keywords</span>
+          <span data-i18n="tabs.popular">Kata Kunci Populer</span>
         </button>
         <button
           id="tab-advanced"
@@ -61,7 +83,7 @@
           aria-selected="false"
         >
           <i data-lucide="microscope" class="h-4 w-4"></i>
-          <span>Advanced Analysis</span>
+          <span data-i18n="tabs.advanced">Analisis Lanjutan</span>
         </button>
       </nav>
     </div>
@@ -1359,6 +1381,532 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
         crossorigin="anonymous"></script>
 
 <script>
+  // ===== i18n (Internationalization) System =====
+
+  const i18n = {
+    currentLang: localStorage.getItem('statsLang') || 'id', // Default: Indonesian
+
+    translations: {
+      // Indonesian Translations
+      id: {
+        // Tab Navigation
+        tabs: {
+          overview: 'Ringkasan',
+          methodology: 'Tren Metodologi',
+          popular: 'Kata Kunci Populer',
+          advanced: 'Analisis Lanjutan'
+        },
+
+        // Page Header
+        header: {
+          title: 'Statistik Penelitian',
+          subtitle: 'Temukan tren penelitian dan pola metodologi'
+        },
+
+        // Common UI Elements
+        common: {
+          export: 'Ekspor CSV',
+          exportTooltip: 'Ekspor data sebagai CSV',
+          apply: 'Terapkan Filter',
+          reset: 'Reset',
+          filter: 'Filter',
+          search: 'Cari',
+          loading: 'Memuat...',
+          total: 'Total',
+          department: 'Jurusan',
+          allDepartments: 'Semua Jurusan',
+          fromYear: 'Dari Tahun',
+          toYear: 'Sampai Tahun',
+          yearPlaceholder: 'contoh: 2020',
+          focusAnalysis: 'Fokus Analisis:',
+          filterIndependently: '(Filter secara independen)',
+          clearAll: 'Hapus Semua',
+          rank: 'Peringkat',
+          keyword: 'Kata Kunci',
+          frequency: 'Frekuensi',
+          percentage: 'Persentase',
+          year: 'Tahun',
+          count: 'Jumlah',
+          change: 'Perubahan',
+          trend: 'Tren'
+        },
+
+        // Overview Tab
+        overview: {
+          approvedTheses: 'Tesis yang Disetujui',
+          qualitativeResearch: 'Penelitian Kualitatif',
+          quantitativeResearch: 'Penelitian Kuantitatif',
+          mixedMethod: 'Metode Campuran',
+          methodologyDistribution: 'Distribusi Metodologi Penelitian',
+          methodologyDistributionDesc: 'Distribusi metodologi penelitian yang digunakan dalam tesis yang disetujui',
+          filterMethodology: 'Filter distribusi metodologi berdasarkan jurusan dan rentang tahun tertentu',
+          totalApprovedTheses: 'Total Tesis yang Disetujui:',
+          qualitative: 'Kualitatif',
+          quantitative: 'Kuantitatif',
+          mixedMethodLabel: 'Metode Campuran',
+          secondaryResearch: 'Penelitian Sekunder',
+          other: 'Lainnya'
+        },
+
+        // Methodology Tab
+        methodology: {
+          evolutionTitle: 'Evolusi Metodologi Seiring Waktu',
+          evolutionDesc: 'Tren adopsi metodologi penelitian di berbagai tahun publikasi',
+          filterEvolution: 'Filter evolusi metodologi berdasarkan jurusan dan rentang tahun tertentu',
+          publishedYear: 'Tahun Publikasi',
+          numberOfTheses: 'Jumlah Tesis'
+        },
+
+        // Popular Keywords Tab
+        keywords: {
+          popularKeywords: 'Kata Kunci Penelitian Populer',
+          popularKeywordsDesc: 'Kata kunci yang paling sering digunakan di seluruh tesis yang disetujui',
+          viewCloud: 'Cloud',
+          viewTable: 'Tabel',
+          filterKeywords: 'Filter kata kunci berdasarkan jurusan dan rentang tahun tertentu',
+          limitedData: 'Data terbatas tersedia',
+          onlyNKeywords: 'Hanya {count} kata kunci ditemukan.',
+          tryAdjustingFilter: 'Coba sesuaikan filter bagian di atas atau reset untuk melihat semua kata kunci.',
+          displaying: 'Menampilkan',
+          keywords: 'kata kunci',
+          totalOccurrences: 'total kemunculan',
+          analyzingTheses: 'Menganalisis {count} tesis',
+          minFrequency: 'Frekuensi minimum:',
+          times: 'kali',
+          adjustTooltip: 'Sesuaikan untuk menampilkan hanya kata kunci yang muncul setidaknya N kali',
+          large: 'Besar',
+          highFrequency: '= Frekuensi tinggi',
+          small: 'Kecil',
+          lowFrequency: '= Frekuensi rendah',
+          keywordsTrendTitle: 'Tren Kata Kunci Seiring Waktu',
+          keywordsTrendDesc: 'Evolusi kata kunci penelitian teratas di berbagai tahun publikasi',
+          sectionFilter: 'Filter Bagian',
+          yearFrom: 'Tahun Dari',
+          yearTo: 'Tahun Sampai',
+          selectKeywords: 'Pilih Kata Kunci untuk Ditampilkan',
+          showTop: 'Tampilkan teratas:',
+          selectedKeywords: 'Kata Kunci Terpilih ({count}/7):',
+          noKeywordsSelected: 'Tidak ada kata kunci yang dipilih. Centang kotak di bawah untuk menambahkan.',
+          searchKeywords: 'Cari kata kunci...',
+          loadingKeywords: 'Memuat kata kunci...',
+          nSelected: '{count} dipilih (maks 7)',
+          selectTop5: 'Pilih 5 Teratas',
+          clickToSelect: 'Klik kotak centang untuk memilih. Klik legenda pada chart untuk toggle visibilitas.',
+          keywordFrequency: 'Frekuensi Kata Kunci'
+        },
+
+        // Lifecycle Analysis
+        lifecycle: {
+          title: 'Analisis Lifecycle Kata Kunci',
+          description: 'Analisis trajektori jangka panjang yang menunjukkan evolusi kata kunci dari awal hingga matang atau menurun',
+          searchKeyword: 'Cari Kata Kunci',
+          searchPlaceholder: 'contoh: machine learning, blockchain, IoT...',
+          trajectoryChart: 'Trajektori Lifecycle',
+          researchPapers: 'Jumlah Penelitian',
+          stages: {
+            inception: 'Awal',
+            growth: 'Pertumbuhan',
+            maturity: 'Matang',
+            decline: 'Menurun',
+            obsolete: 'Usang',
+            stagnant: 'Stagnan',
+            plateau: 'Plateau',
+            insufficientData: 'Data Tidak Cukup'
+          },
+          stageDescriptions: {
+            inception: 'Kata kunci baru muncul, masih dalam tahap awal eksperimen dan eksplorasi',
+            growth: 'Kata kunci sedang berkembang pesat, semakin banyak peneliti yang tertarik',
+            maturity: 'Kata kunci mencapai puncak popularitas, stabil dengan volume penelitian tinggi',
+            decline: 'Kata kunci melewati masa puncak, mulai menurun popularitasnya',
+            obsolete: 'Kata kunci sudah tidak populer lagi, sangat jarang digunakan dalam penelitian',
+            stagnant: 'Kata kunci memiliki aktivitas rendah dan tidak menunjukkan tren yang jelas',
+            plateau: 'Kata kunci dalam fase transisi, menunggu arah perkembangan selanjutnya',
+            insufficientData: 'Membutuhkan setidaknya 2 tahun data untuk analisis lifecycle'
+          },
+          tryAdjustingSlider: 'Coba sesuaikan slider frekuensi minimum'
+        },
+
+        // Velocity Analysis
+        velocity: {
+          title: 'Kecepatan Pertumbuhan Kata Kunci',
+          description: 'Analisis pertumbuhan tahun-ke-tahun yang menunjukkan topik penelitian yang sedang tren dan menurun',
+          exportVelocity: 'Ekspor data kecepatan sebagai CSV',
+          previousYear: 'Tahun Sebelumnya',
+          currentYear: 'Tahun Saat Ini',
+          minSampleSize: 'Ukuran Sampel Minimum',
+          allKeywords: 'Semua kata kunci',
+          recommended: '≥3 paper (direkomendasikan)',
+          highConfidence: '≥5 paper (kepercayaan tinggi)',
+          veryHigh: '≥10 paper (sangat tinggi)',
+          velocityTier: 'Tingkat Kecepatan',
+          allTiers: 'Semua Tingkat',
+          explosive: '🔥 Eksplosif (≥200%)',
+          hot: '🔥 Panas (100-200%)',
+          warm: '📈 Hangat (50-100%)',
+          stable: '➡️ Stabil (-50 sampai 50%)',
+          cooling: '📉 Mendingin (-50 sampai -100%)',
+          cold: '❄️ Dingin (<-100%)',
+          requiresConsecutive: 'Memerlukan tahun berturut-turut (contoh: 2023→2024). Klik baris apa pun untuk analisis 5 tahun dengan CAGR & volatilitas.',
+          calculateVelocity: 'Hitung Kecepatan',
+          fastestGrowing: 'Tercepat Tumbuh',
+          fastestDeclining: 'Tercepat Menurun',
+          totalGrowing: 'Total Tumbuh',
+          totalDeclining: 'Total Menurun',
+          prevYear: 'Tahun Sblm',
+          currYear: 'Tahun Skrg',
+          changeTooltip: 'Perubahan absolut dalam jumlah paper antara dua tahun.\n\nContoh: Jika kata kunci muncul di 5 paper tahun lalu dan 8 paper tahun ini, perubahannya adalah +3.\n\nAngka positif = Pertumbuhan | Angka negatif = Penurunan',
+          velocityLabel: 'Kecepatan',
+          velocityTooltip: 'Persentase perubahan dalam popularitas kata kunci dari tahun sebelumnya ke tahun saat ini.\n\nRumus: ((Tahun Saat Ini - Tahun Sebelumnya) / Tahun Sebelumnya) × 100%\n\nContoh:\n• +100% = Dua kali lipat (5 → 10 paper)\n• +50% = Naik setengahnya (10 → 15 paper)\n• -50% = Turun setengahnya (10 → 5 paper)\n\nPersentase tinggi menunjukkan momentum yang kuat (naik atau turun).',
+          confidenceLabel: 'Kepercayaan',
+          confidenceTooltip: 'Seberapa dapat diandalkan metrik kecepatan berdasarkan ukuran sampel.\n\n🟢 Tinggi (≥10 paper di tahun sebelumnya)\n   → Sangat dapat diandalkan, pola yang jelas\n\n🟡 Sedang (5-9 paper)\n   → Cukup dapat diandalkan, tren yang masuk akal\n\n🔴 Rendah (<5 paper)\n   → Sampel kecil, perubahan mungkin kebetulan\n\nSampel lebih besar = Kesimpulan lebih kuat.',
+          statusLabel: 'Status',
+          statusTooltip: 'Memprediksi fase adopsi kata kunci berdasarkan volume dan pertumbuhan.\n\n🔴 Muncul: Volume rendah (<5 paper) + Tumbuh pesat\n   → Topik baru yang mendapat daya tarik\n\n🟡 Matang: Volume sedang (5-20 paper) + Pertumbuhan stabil\n   → Topik mapan dengan minat yang konsisten\n\n🔵 Jenuh: Volume tinggi (>20 paper) + Pertumbuhan melambat/menurun\n   → Topik mapan, mungkin mencapai puncak',
+          trendLabel: 'Tren',
+          trendTooltip: 'Gambaran cepat apakah kata kunci ini sedang naik daun atau menurun popularitasnya.\n\n↑ (Panah atas besar) = Naik pesat! Kata kunci ini sedang sangat populer\n↗ (Panah diagonal naik) = Naik perlahan, mulai menarik perhatian\n→ (Panah horizontal) = Stabil, jumlahnya tidak berubah\n↘ (Panah diagonal turun) = Turun perlahan, mulai berkurang peminatnya\n↓ (Panah bawah besar) = Turun drastis, kata kunci ini kehilangan popularitas\n\nArahkan kursor ke panah untuk melihat angka persentase lengkapnya.',
+          noDataAvailable: 'Tidak Ada Data Tersedia',
+          noKeywordsFound: 'Tidak ada kata kunci yang ditemukan untuk tahun atau filter yang dipilih',
+          calculateKeywordVelocity: 'Hitung Kecepatan Kata Kunci',
+          initialStateMessage: 'Pilih dua tahun untuk dibandingkan dan klik "Hitung Kecepatan" untuk melihat kata kunci mana yang sedang tren naik atau turun',
+          tiers: {
+            explosive: '🔥🔥🔥 Eksplosif',
+            hot: '🔥🔥 Panas',
+            warm: '🔥 Hangat',
+            stable: '➡️ Stabil',
+            cooling: '⬇️ Mendingin',
+            cold: '❄️❄️ Dingin'
+          },
+          confidence: {
+            low: 'Rendah',
+            medium: 'Sedang',
+            high: 'Tinggi'
+          },
+          status: {
+            emerging: 'Muncul',
+            mature: 'Matang',
+            saturated: 'Jenuh'
+          }
+        },
+
+        // Empty States
+        emptyStates: {
+          noDataAvailable: 'Tidak Ada Data Tersedia',
+          tryAdjustingFilters: 'Coba sesuaikan filter Anda untuk melihat hasil',
+          noKeywordsAvailable: 'Tidak Ada Kata Kunci Tersedia',
+          noTrendData: 'Tidak Ada Data Tren Tersedia',
+          noDataForFilters: 'Tidak ada data tersedia untuk filter yang dipilih'
+        },
+
+        // Chart Labels
+        charts: {
+          publishedYear: 'Tahun Publikasi',
+          numberOfTheses: 'Jumlah Tesis',
+          keywordFrequency: 'Frekuensi Kata Kunci',
+          researchPapers: 'Jumlah Penelitian',
+          papersPerYear: 'Paper per Tahun',
+          peakYear: '🏆 Tahun Puncak'
+        }
+      },
+
+      // English Translations
+      en: {
+        // Tab Navigation
+        tabs: {
+          overview: 'Overview',
+          methodology: 'Methodology Trends',
+          popular: 'Popular Keywords',
+          advanced: 'Advanced Analysis'
+        },
+
+        // Page Header
+        header: {
+          title: 'Research Statistics',
+          subtitle: 'Discover research trends and methodology patterns'
+        },
+
+        // Common UI Elements
+        common: {
+          export: 'Export CSV',
+          exportTooltip: 'Export data as CSV',
+          apply: 'Apply Filter',
+          reset: 'Reset',
+          filter: 'Filter',
+          search: 'Search',
+          loading: 'Loading...',
+          total: 'Total',
+          department: 'Department',
+          allDepartments: 'All Departments',
+          fromYear: 'From Year',
+          toYear: 'To Year',
+          yearPlaceholder: 'e.g., 2020',
+          focusAnalysis: 'Focus Analysis:',
+          filterIndependently: '(Filter independently)',
+          clearAll: 'Clear All',
+          rank: 'Rank',
+          keyword: 'Keyword',
+          frequency: 'Frequency',
+          percentage: 'Percentage',
+          year: 'Year',
+          count: 'Count',
+          change: 'Change',
+          trend: 'Trend'
+        },
+
+        // Overview Tab
+        overview: {
+          approvedTheses: 'Approved Theses',
+          qualitativeResearch: 'Qualitative Research',
+          quantitativeResearch: 'Quantitative Research',
+          mixedMethod: 'Mixed Method',
+          methodologyDistribution: 'Research Methodology Distribution',
+          methodologyDistributionDesc: 'Distribution of research methodologies used in approved theses',
+          filterMethodology: 'Filter methodology distribution by specific department and year range',
+          totalApprovedTheses: 'Total Approved Theses:',
+          qualitative: 'Qualitative',
+          quantitative: 'Quantitative',
+          mixedMethodLabel: 'Mixed Method',
+          secondaryResearch: 'Secondary Research',
+          other: 'Other'
+        },
+
+        // Methodology Tab
+        methodology: {
+          evolutionTitle: 'Methodology Evolution Over Time',
+          evolutionDesc: 'Trends in research methodology adoption across published years',
+          filterEvolution: 'Filter methodology evolution by specific department and year range',
+          publishedYear: 'Published Year',
+          numberOfTheses: 'Number of Theses'
+        },
+
+        // Popular Keywords Tab
+        keywords: {
+          popularKeywords: 'Popular Research Keywords',
+          popularKeywordsDesc: 'Most frequently used keywords across approved theses',
+          viewCloud: 'Cloud',
+          viewTable: 'Table',
+          filterKeywords: 'Filter keywords by specific department and year range',
+          limitedData: 'Limited data available',
+          onlyNKeywords: 'Only {count} keyword(s) found.',
+          tryAdjustingFilter: 'Try adjusting the section filter above or reset to see all keywords.',
+          displaying: 'Displaying',
+          keywords: 'keywords',
+          totalOccurrences: 'total occurrences',
+          analyzingTheses: 'Analyzing {count} theses',
+          minFrequency: 'Min frequency:',
+          times: 'times',
+          adjustTooltip: 'Adjust to show only keywords appearing at least N times',
+          large: 'Large',
+          highFrequency: '= High frequency',
+          small: 'Small',
+          lowFrequency: '= Low frequency',
+          keywordsTrendTitle: 'Keywords Trend Over Time',
+          keywordsTrendDesc: 'Evolution of top research keywords across published years',
+          sectionFilter: 'Section Filter',
+          yearFrom: 'Year From',
+          yearTo: 'Year To',
+          selectKeywords: 'Select Keywords to Display',
+          showTop: 'Show top:',
+          selectedKeywords: 'Selected Keywords ({count}/7):',
+          noKeywordsSelected: 'No keywords selected. Check boxes below to add.',
+          searchKeywords: 'Search keywords...',
+          loadingKeywords: 'Loading keywords...',
+          nSelected: '{count} selected (max 7)',
+          selectTop5: 'Select Top 5',
+          clickToSelect: 'Click checkboxes to select. Click legend on chart to toggle visibility.',
+          keywordFrequency: 'Keyword Frequency'
+        },
+
+        // Lifecycle Analysis
+        lifecycle: {
+          title: 'Keyword Lifecycle Analysis',
+          description: 'Long-term trajectory analysis showing keyword evolution from inception to maturity or decline',
+          searchKeyword: 'Search Keyword',
+          searchPlaceholder: 'e.g., machine learning, blockchain, IoT...',
+          trajectoryChart: 'Lifecycle Trajectory',
+          researchPapers: 'Research Papers',
+          stages: {
+            inception: 'Inception',
+            growth: 'Growth',
+            maturity: 'Maturity',
+            decline: 'Decline',
+            obsolete: 'Obsolete',
+            stagnant: 'Stagnant',
+            plateau: 'Plateau',
+            insufficientData: 'Insufficient Data'
+          },
+          stageDescriptions: {
+            inception: 'Keyword newly emerged, still in early experimentation and exploration phase',
+            growth: 'Keyword is rapidly growing, attracting more and more researchers',
+            maturity: 'Keyword reached peak popularity, stable with high research volume',
+            decline: 'Keyword passed its peak, declining in popularity',
+            obsolete: 'Keyword is no longer popular, very rarely used in research',
+            stagnant: 'Keyword has low activity and shows no clear trend',
+            plateau: 'Keyword in transitional phase, waiting for next development direction',
+            insufficientData: 'Need at least 2 years of data for lifecycle analysis'
+          },
+          tryAdjustingSlider: 'Try adjusting the minimum frequency slider'
+        },
+
+        // Velocity Analysis
+        velocity: {
+          title: 'Keyword Growth Velocity',
+          description: 'Year-over-year growth analysis showing trending and declining research topics',
+          exportVelocity: 'Export velocity data as CSV',
+          previousYear: 'Previous Year',
+          currentYear: 'Current Year',
+          minSampleSize: 'Min Sample Size',
+          allKeywords: 'All keywords',
+          recommended: '≥3 papers (recommended)',
+          highConfidence: '≥5 papers (high confidence)',
+          veryHigh: '≥10 papers (very high)',
+          velocityTier: 'Velocity Tier',
+          allTiers: 'All Tiers',
+          explosive: '🔥 Explosive (≥200%)',
+          hot: '🔥 Hot (100-200%)',
+          warm: '📈 Warm (50-100%)',
+          stable: '➡️ Stable (-50 to 50%)',
+          cooling: '📉 Cooling (-50 to -100%)',
+          cold: '❄️ Cold (<-100%)',
+          requiresConsecutive: 'Requires consecutive years (e.g., 2023→2024). Click any row for 5-year analysis with CAGR & volatility.',
+          calculateVelocity: 'Calculate Velocity',
+          fastestGrowing: 'Fastest Growing',
+          fastestDeclining: 'Fastest Declining',
+          totalGrowing: 'Total Growing',
+          totalDeclining: 'Total Declining',
+          prevYear: 'Prev Year',
+          currYear: 'Curr Year',
+          changeTooltip: 'Absolute change in paper count between two years.\n\nExample: If keyword appeared in 5 papers last year and 8 papers this year, the change is +3.\n\nPositive number = Growth | Negative number = Decline',
+          velocityLabel: 'Velocity',
+          velocityTooltip: 'Percentage change in keyword popularity from previous year to current year.\n\nFormula: ((Current Year - Previous Year) / Previous Year) × 100%\n\nExamples:\n• +100% = Doubled (5 → 10 papers)\n• +50% = Increased by half (10 → 15 papers)\n• -50% = Decreased by half (10 → 5 papers)\n\nHigh percentage shows strong momentum (up or down).',
+          confidenceLabel: 'Confidence',
+          confidenceTooltip: 'How reliable the velocity metric is based on sample size.\n\n🟢 High (≥10 papers in previous year)\n   → Very reliable, clear pattern\n\n🟡 Medium (5-9 papers)\n   → Fairly reliable, reasonable trend\n\n🔴 Low (<5 papers)\n   → Small sample, change may be coincidental\n\nLarger sample = Stronger conclusions.',
+          statusLabel: 'Status',
+          statusTooltip: 'Predicts keyword adoption phase based on volume and growth.\n\n🔴 Emerging: Low volume (<5 papers) + Growing fast\n   → New topic gaining traction\n\n🟡 Mature: Medium volume (5-20 papers) + Stable growth\n   → Established topic with consistent interest\n\n🔵 Saturated: High volume (>20 papers) + Slowing/declining growth\n   → Established topic, possibly peaked',
+          trendLabel: 'Trend',
+          trendTooltip: 'Quick overview of whether this keyword is trending up or down in popularity.\n\n↑ (Big up arrow) = Rising fast! This keyword is very popular\n↗ (Diagonal up) = Rising slowly, gaining attention\n→ (Horizontal) = Stable, no change in numbers\n↘ (Diagonal down) = Declining slowly, losing interest\n↓ (Big down arrow) = Declining drastically, losing popularity\n\nHover over arrow to see full percentage.',
+          noDataAvailable: 'No Data Available',
+          noKeywordsFound: 'No keywords found for the selected years or filters',
+          calculateKeywordVelocity: 'Calculate Keyword Velocity',
+          initialStateMessage: 'Select two years to compare and click "Calculate Velocity" to see which keywords are trending up or down',
+          tiers: {
+            explosive: '🔥🔥🔥 Explosive',
+            hot: '🔥🔥 Hot',
+            warm: '🔥 Warm',
+            stable: '➡️ Stable',
+            cooling: '⬇️ Cooling',
+            cold: '❄️❄️ Cold'
+          },
+          confidence: {
+            low: 'Low',
+            medium: 'Medium',
+            high: 'High'
+          },
+          status: {
+            emerging: 'Emerging',
+            mature: 'Mature',
+            saturated: 'Saturated'
+          }
+        },
+
+        // Empty States
+        emptyStates: {
+          noDataAvailable: 'No Data Available',
+          tryAdjustingFilters: 'Try adjusting your filters to see results',
+          noKeywordsAvailable: 'No Keywords Available',
+          noTrendData: 'No Trend Data Available',
+          noDataForFilters: 'No data available for selected filters'
+        },
+
+        // Chart Labels
+        charts: {
+          publishedYear: 'Published Year',
+          numberOfTheses: 'Number of Theses',
+          keywordFrequency: 'Keyword Frequency',
+          researchPapers: 'Research Papers',
+          papersPerYear: 'Papers per Year',
+          peakYear: '🏆 Peak Year'
+        }
+      }
+    },
+
+    // Get translation by key
+    t: function(key, params = {}) {
+      const keys = key.split('.');
+      let value = this.translations[this.currentLang];
+
+      for (const k of keys) {
+        value = value?.[k];
+      }
+
+      // If translation not found, return key itself
+      if (value === undefined) {
+        console.warn(`Translation not found: ${key}`);
+        return key;
+      }
+
+      // Replace parameters like {count} with actual values
+      if (typeof value === 'string' && Object.keys(params).length > 0) {
+        return value.replace(/\{(\w+)\}/g, (match, param) => {
+          return params[param] !== undefined ? params[param] : match;
+        });
+      }
+
+      return value;
+    },
+
+    // Set language and save to localStorage
+    setLang: function(lang) {
+      if (this.translations[lang]) {
+        this.currentLang = lang;
+        localStorage.setItem('statsLang', lang);
+        this.updateLanguageSwitcher();
+        this.updateAllText();
+      }
+    },
+
+    // Update language switcher button styles
+    updateLanguageSwitcher: function() {
+      const langBtnID = document.getElementById('langBtnID');
+      const langBtnEN = document.getElementById('langBtnEN');
+
+      if (this.currentLang === 'id') {
+        langBtnID.className = 'lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors bg-white text-purple-600 shadow-sm';
+        langBtnEN.className = 'lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors text-slate-600 hover:bg-slate-200';
+      } else {
+        langBtnEN.className = 'lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors bg-white text-purple-600 shadow-sm';
+        langBtnID.className = 'lang-btn px-3 py-1.5 text-xs font-medium rounded transition-colors text-slate-600 hover:bg-slate-200';
+      }
+    },
+
+    // Update all text elements on the page
+    updateAllText: function() {
+      // Update elements with data-i18n attribute
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const params = el.hasAttribute('data-i18n-params')
+          ? JSON.parse(el.getAttribute('data-i18n-params'))
+          : {};
+        el.textContent = this.t(key, params);
+      });
+
+      // Update elements with data-i18n-placeholder attribute
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        el.placeholder = this.t(key);
+      });
+
+      // Update elements with data-i18n-title attribute
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        el.title = this.t(key);
+      });
+
+      // Refresh any charts that need language update
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+  };
+
   // ===== Tab Switching Logic =====
 
   // Track which tabs have been initialized to enable lazy loading
@@ -1427,6 +1975,10 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
 
   // Attach event listeners to tab buttons
   document.addEventListener('DOMContentLoaded', function() {
+    // Initialize i18n system
+    i18n.updateLanguageSwitcher();
+    i18n.updateAllText();
+
     document.querySelectorAll('.stats-tab').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
