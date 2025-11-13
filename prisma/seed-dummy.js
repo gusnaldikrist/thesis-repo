@@ -1,0 +1,436 @@
+import { PrismaClient } from '@prisma/client';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const prisma = new PrismaClient();
+
+// Lorem ipsum generator
+const loremParagraphs = [
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+  'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+  'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.',
+  'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.',
+  'Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.',
+  'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident.',
+  'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae.',
+  'Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores alias consequatur aut perferendis doloribus asperiores repellat.'
+];
+
+function generateLoremAbstract(paragraphCount = 3) {
+  const selected = [];
+  for (let i = 0; i < paragraphCount; i++) {
+    const idx = Math.floor(Math.random() * loremParagraphs.length);
+    selected.push(loremParagraphs[idx]);
+  }
+  return selected.join('\n\n');
+}
+
+// Extract keywords from title (simple NLP)
+function extractKeywordsFromTitle(title, lang = 'id') {
+  // Remove quotes and special characters
+  const cleaned = title.replace(/["""():]/g, ' ').toLowerCase();
+
+  // Stop words to filter out
+  const stopWords = new Set([
+    // Indonesian
+    'yang', 'dan', 'di', 'dari', 'ke', 'pada', 'untuk', 'dengan', 'dalam', 'adalah',
+    'ini', 'itu', 'atau', 'oleh', 'sebagai', 'karena', 'tentang', 'antara', 'sebuah',
+    'suatu', 'tersebut', 'terhadap', 'setelah', 'kepada', 'akan', 'telah', 'dapat',
+    // English
+    'the', 'is', 'at', 'which', 'on', 'a', 'an', 'and', 'or', 'but', 'in', 'with',
+    'to', 'for', 'of', 'as', 'by', 'that', 'this', 'from', 'are', 'was', 'were',
+    // Common academic words
+    'studi', 'study', 'analisis', 'analysis', 'deskriptif', 'descriptive',
+    'kualitatif', 'qualitative', 'kuantitatif', 'quantitative', 'penelitian', 'research'
+  ]);
+
+  // Split and filter
+  const words = cleaned.split(/\s+/)
+    .filter(word => word.length > 3 && !stopWords.has(word))
+    .filter((word, idx, arr) => arr.indexOf(word) === idx) // unique
+    .slice(0, 6); // max 6 keywords
+
+  return words.join(', ');
+}
+
+// Translate key terms for English keywords
+function translateKeywords(keywordsId) {
+  const translations = {
+    'framing': 'framing',
+    'media': 'media',
+    'berita': 'news',
+    'online': 'online',
+    'sosial': 'social',
+    'komunikasi': 'communication',
+    'informasi': 'information',
+    'digital': 'digital',
+    'jurnalisme': 'journalism',
+    'televisi': 'television',
+    'internet': 'internet',
+    'publik': 'public',
+    'relations': 'relations',
+    'kampanye': 'campaign',
+    'politik': 'politics',
+    'tradisi': 'tradition',
+    'budaya': 'culture',
+    'masyarakat': 'society',
+    'dakwah': 'preaching',
+    'film': 'film',
+    'dokumenter': 'documentary',
+    'youtube': 'youtube',
+    'instagram': 'instagram',
+    'twitter': 'twitter',
+    'facebook': 'facebook',
+    'whatsapp': 'whatsapp',
+    'program': 'program',
+    'acara': 'event',
+    'pemberitaan': 'reporting',
+    'wacana': 'discourse',
+    'semiotika': 'semiotics',
+    'dramaturgi': 'dramaturgy',
+    'etnografi': 'ethnography',
+    'fenomenologi': 'phenomenology',
+    'branding': 'branding',
+    'citra': 'image',
+    'reputasi': 'reputation',
+    'strategi': 'strategy',
+    'pengelolaan': 'management',
+    'covid': 'covid',
+    'pandemi': 'pandemic',
+    'pembelajaran': 'learning',
+    'pendidikan': 'education',
+    'mahasiswa': 'student',
+    'remaja': 'teenager',
+    'generasi': 'generation',
+    'milenial': 'millennial',
+    'pemilihan': 'election',
+    'pemilu': 'election',
+    'bupati': 'regent',
+    'calon': 'candidate',
+    'partai': 'party',
+    'pencitraan': 'imaging',
+    'opini': 'opinion',
+    'persepsi': 'perception',
+    'kepuasan': 'satisfaction',
+    'efektivitas': 'effectiveness',
+    'pengaruh': 'influence',
+    'hubungan': 'relationship'
+  };
+
+  const words = keywordsId.split(', ');
+  const translated = words.map(word => translations[word.trim()] || word);
+  return translated.join(', ');
+}
+
+// Parse CSV and select thesis data
+function parseCSV(csvPath) {
+  const content = fs.readFileSync(csvPath, 'utf-8');
+  const lines = content.split('\n');
+
+  // Find header line (line with "Tahun,Nama Mahasiswa,...")
+  let headerIdx = 0;
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].startsWith('Tahun,Nama Mahasiswa')) {
+      headerIdx = i;
+      break;
+    }
+  }
+
+  const theses = [];
+  const lecturers = new Set();
+
+  // Parse data lines
+  for (let i = headerIdx + 1; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+
+    // Basic CSV parse (handle quotes)
+    const parts = line.split(',');
+    if (parts.length < 10) continue;
+
+    const year = parseInt(parts[0]);
+    if (isNaN(year) || year < 2014 || year > 2024) continue;
+
+    const thesis = {
+      year: year,
+      studentName: parts[1]?.trim() || '',
+      npm: parts[2]?.trim() || '',
+      title: parts[3]?.replace(/^"|"$/g, '').trim() || '',
+      method: parts[4]?.trim() || '',
+      theory: parts[5]?.trim() || '',
+      concentration: parts[6]?.trim() || '',
+      advisor1: parts[8]?.trim() || '',
+      advisor2: parts[9]?.trim() || ''
+    };
+
+    if (thesis.title && thesis.studentName) {
+      theses.push(thesis);
+      if (thesis.advisor1) lecturers.add(thesis.advisor1);
+      if (thesis.advisor2) lecturers.add(thesis.advisor2);
+    }
+  }
+
+  return { theses, lecturers: Array.from(lecturers) };
+}
+
+// Select 10 theses per year with spread across methods & departments
+function selectThesesPerYear(theses) {
+  const byYear = {};
+
+  // Group by year
+  theses.forEach(t => {
+    if (!byYear[t.year]) byYear[t.year] = [];
+    byYear[t.year].push(t);
+  });
+
+  const selected = [];
+
+  // For each year from 2014 to 2024
+  for (let year = 2014; year <= 2024; year++) {
+    const yearTheses = byYear[year] || [];
+    if (yearTheses.length === 0) continue;
+
+    // Separate by method
+    const qualitative = yearTheses.filter(t => t.method === 'Kualitatif');
+    const quantitative = yearTheses.filter(t => t.method === 'Kuantitatif');
+    const mixMethod = yearTheses.filter(t => t.method === 'Mix-method');
+
+    // Separate by concentration
+    const pr = yearTheses.filter(t => t.concentration === 'Public Relation');
+    const journalism = yearTheses.filter(t => t.concentration === 'Jurnalistik');
+
+    // Target distribution: 7 qualitative, 2 quantitative, 1 mix-method
+    // And 5 PR, 5 Journalism
+    const targets = [
+      { pool: qualitative.filter(t => t.concentration === 'Public Relation'), count: 3 },
+      { pool: qualitative.filter(t => t.concentration === 'Jurnalistik'), count: 4 },
+      { pool: quantitative.filter(t => t.concentration === 'Public Relation'), count: 1 },
+      { pool: quantitative.filter(t => t.concentration === 'Jurnalistik'), count: 1 },
+      { pool: mixMethod, count: 1 }
+    ];
+
+    // Select from each pool
+    const yearSelected = [];
+    targets.forEach(({ pool, count }) => {
+      if (pool.length > 0) {
+        // Shuffle and take count
+        const shuffled = pool.sort(() => Math.random() - 0.5);
+        yearSelected.push(...shuffled.slice(0, Math.min(count, pool.length)));
+      }
+    });
+
+    // If we don't have 10 yet, fill with random from remaining
+    if (yearSelected.length < 10) {
+      const remaining = yearTheses.filter(t => !yearSelected.includes(t));
+      const shuffled = remaining.sort(() => Math.random() - 0.5);
+      yearSelected.push(...shuffled.slice(0, 10 - yearSelected.length));
+    }
+
+    selected.push(...yearSelected.slice(0, 10)); // Max 10
+  }
+
+  return selected;
+}
+
+// Map research method
+function mapResearchMethod(method) {
+  if (method === 'Kualitatif') return 'QUALITATIVE';
+  if (method === 'Kuantitatif') return 'QUANTITATIVE';
+  if (method === 'Mix-method') return 'MIX_METHOD';
+  return 'QUALITATIVE'; // default
+}
+
+async function main() {
+  console.log('🌱 Starting seed process...\n');
+
+  // Parse CSV
+  console.log('📄 Parsing CSV data...');
+  const csvPath = path.join(__dirname, '..', 'data dummy.csv');
+  const { theses, lecturers: lecturerNames } = parseCSV(csvPath);
+  console.log(`   Found ${theses.length} theses and ${lecturerNames.length} unique lecturers\n`);
+
+  // Select 10 per year
+  console.log('🎲 Selecting 10 theses per year (2014-2024)...');
+  const selectedTheses = selectThesesPerYear(theses);
+  console.log(`   Selected ${selectedTheses.length} theses\n`);
+
+  // Create or find submitter user
+  console.log('👤 Creating/finding submitter user...');
+  let submitter = await prisma.user.findFirst({
+    where: { role: 'ADMIN' }
+  });
+
+  if (!submitter) {
+    submitter = await prisma.user.create({
+      data: {
+        username: 'admin',
+        password: '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
+        role: 'ADMIN',
+        name: 'System Admin',
+        email: 'admin@thesis.local',
+        isActive: true
+      }
+    });
+  }
+  console.log(`   ✓ Submitter: ${submitter.name}\n`);
+
+  // 1. Create Faculty
+  console.log('🏛️  Creating Faculty...');
+  const faculty = await prisma.faculty.create({
+    data: {
+      name: 'Fakultas Komunikasi dan Informasi',
+      nameEn: 'Faculty of Communication and Information',
+      code: 'FKI',
+      description: 'Fakultas yang menaungi program studi komunikasi',
+      isActive: true
+    }
+  });
+  console.log(`   ✓ Created: ${faculty.name}\n`);
+
+  // 2. Create Departments
+  console.log('📚 Creating Departments...');
+  const deptPR = await prisma.department.create({
+    data: {
+      facultyId: faculty.id,
+      name: 'Ilmu Komunikasi (Public Relations)',
+      nameEn: 'Communication Science (Public Relations)',
+      code: 'PR',
+      isActive: true
+    }
+  });
+  console.log(`   ✓ Created: ${deptPR.name}`);
+
+  const deptJournalism = await prisma.department.create({
+    data: {
+      facultyId: faculty.id,
+      name: 'Ilmu Komunikasi (Jurnalistik)',
+      nameEn: 'Communication Science (Journalism)',
+      code: 'JRN',
+      isActive: true
+    }
+  });
+  console.log(`   ✓ Created: ${deptJournalism.name}\n`);
+
+  // 3. Create Lecturers
+  console.log('👨‍🏫 Creating Lecturers...');
+  const lecturerMap = new Map();
+
+  for (const name of lecturerNames) {
+    if (!name || name.length < 3) continue;
+
+    // Format: displayName = "First Last", name = "Last, First"
+    const parts = name.split(' ');
+    const displayName = name;
+    const citationName = parts.length > 1
+      ? `${parts[parts.length - 1]}, ${parts.slice(0, -1).join(' ')}`
+      : name;
+
+    try {
+      const lecturer = await prisma.lecturer.create({
+        data: {
+          name: citationName,
+          displayName: displayName,
+          departmentId: null, // Not linked to department
+          isActive: true
+        }
+      });
+      lecturerMap.set(name, lecturer.id);
+    } catch (error) {
+      // Skip if duplicate
+      const existing = await prisma.lecturer.findFirst({
+        where: { displayName: displayName }
+      });
+      if (existing) {
+        lecturerMap.set(name, existing.id);
+      }
+    }
+  }
+  console.log(`   ✓ Created ${lecturerMap.size} lecturers\n`);
+
+  // 4. Create Theses
+  console.log('📖 Creating Theses...');
+  let created = 0;
+
+  for (const thesis of selectedTheses) {
+    try {
+      // Determine department
+      const departmentId = thesis.concentration === 'Public Relation'
+        ? deptPR.id
+        : deptJournalism.id;
+
+      // Extract keywords
+      const keywordsId = extractKeywordsFromTitle(thesis.title, 'id');
+      const keywordsEn = translateKeywords(keywordsId);
+
+      // Generate abstracts
+      const abstractId = generateLoremAbstract(3);
+      const abstractEn = generateLoremAbstract(3);
+
+      // Get advisor IDs
+      const advisor1Id = thesis.advisor1 ? lecturerMap.get(thesis.advisor1) : null;
+      const advisor2Id = thesis.advisor2 ? lecturerMap.get(thesis.advisor2) : null;
+
+      // Random defense date within graduation year
+      const defenseMonth = Math.floor(Math.random() * 12) + 1;
+      const defenseDay = Math.floor(Math.random() * 28) + 1;
+      const defenseDate = new Date(thesis.year, defenseMonth - 1, defenseDay);
+
+      await prisma.thesis.create({
+        data: {
+          departmentId: departmentId,
+          submitterId: submitter.id,
+          status: 'APPROVED',
+          researchMethod: mapResearchMethod(thesis.method),
+          title: thesis.title,
+          titleEn: thesis.title, // Same for now
+          authorName: thesis.studentName,
+          studentId: thesis.npm,
+          graduationYear: thesis.year,
+          defenseDate: defenseDate,
+          abstractId: abstractId,
+          abstractEn: abstractEn,
+          keywords: keywordsId,
+          keywordsEn: keywordsEn,
+          advisor1Id: advisor1Id,
+          advisor2Id: advisor2Id,
+          isPublished: true,
+          submittedAt: new Date(thesis.year, 0, 1),
+          reviewedAt: new Date(thesis.year, 1, 1),
+          reviewedById: submitter.id
+        }
+      });
+
+      created++;
+      if (created % 10 === 0) {
+        console.log(`   Progress: ${created}/${selectedTheses.length} theses created`);
+      }
+    } catch (error) {
+      console.error(`   ⚠️  Error creating thesis "${thesis.title}": ${error.message}`);
+    }
+  }
+
+  console.log(`   ✓ Created ${created} theses\n`);
+
+  // Summary
+  console.log('📊 Seed Summary:');
+  console.log(`   Faculty: 1`);
+  console.log(`   Departments: 2`);
+  console.log(`   Lecturers: ${lecturerMap.size}`);
+  console.log(`   Theses: ${created}`);
+  console.log('   Status: All APPROVED & Published');
+  console.log(`   Years: 2014-2024 (${created / 11} avg per year)`);
+  console.log('\n✅ Seed completed successfully!');
+}
+
+main()
+  .catch((e) => {
+    console.error('❌ Error during seed:', e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
