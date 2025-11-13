@@ -65,15 +65,54 @@ Seed script akan otomatis membuat 2 user:
 Setelah seed selesai, Anda akan melihat output:
 ```
 📊 Seed Summary:
+   Users: 2 (1 Super Admin, 1 Admin)
    Faculty: 1
    Departments: 2
    Lecturers: ~52
    Theses: 110
+   Thesis Files: 110
    Status: All APPROVED & Published
    Years: 2014-2024 (10 avg per year)
 
+🔒 Embargo Distribution:
+   PUBLIC: ~66 (60%)
+   EMBARGOED: ~33 (30%)
+   RESTRICTED: ~11 (10%)
+
+👤 Default Login Credentials:
+   Super Admin: superadmin / password
+   Admin: admin / password
+
 ✅ Seed completed successfully!
 ```
+
+---
+
+## Data yang Dihasilkan
+
+### Thesis Files dengan Embargo Settings
+
+Setiap thesis akan memiliki 1 file PDF dengan pengaturan embargo secara random:
+
+**PUBLIC (60%):**
+- Akses terbuka untuk semua pengguna
+- Tidak ada batasan embargo
+- Dapat didownload langsung
+
+**EMBARGOED (30%):**
+- Akses dibatasi hingga tanggal tertentu
+- Embargo duration: 6-24 bulan dari sekarang
+- Alasan embargo (random):
+  - Permintaan penulis untuk perlindungan data sensitif
+  - Mengandung data penelitian yang akan dipublikasikan di jurnal
+  - Berisi informasi yang belum dipatenkan
+  - Perlindungan privasi responden penelitian
+  - Menunggu publikasi hasil penelitian di konferensi internasional
+  - Data penelitian masih dalam tahap analisis lanjutan
+
+**RESTRICTED (10%):**
+- Akses terbatas berdasarkan kebijakan institusi
+- Memerlukan permission khusus
 
 ---
 

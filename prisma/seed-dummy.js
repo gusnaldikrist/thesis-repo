@@ -286,6 +286,50 @@ function mapResearchMethod(method) {
   return 'QUALITATIVE'; // default
 }
 
+// Generate random embargo settings
+function generateEmbargoSettings() {
+  const random = Math.random();
+
+  // 60% PUBLIC (no embargo)
+  if (random < 0.6) {
+    return {
+      accessLevel: 'PUBLIC',
+      embargoUntil: null,
+      embargoReason: null
+    };
+  }
+
+  // 30% EMBARGOED (with embargo date)
+  if (random < 0.9) {
+    // Random embargo duration: 6-24 months from now
+    const monthsToAdd = Math.floor(Math.random() * 18) + 6; // 6-24 months
+    const embargoDate = new Date();
+    embargoDate.setMonth(embargoDate.getMonth() + monthsToAdd);
+
+    const reasons = [
+      'Permintaan penulis untuk perlindungan data sensitif',
+      'Mengandung data penelitian yang akan dipublikasikan di jurnal',
+      'Berisi informasi yang belum dipatenkan',
+      'Perlindungan privasi responden penelitian',
+      'Menunggu publikasi hasil penelitian di konferensi internasional',
+      'Data penelitian masih dalam tahap analisis lanjutan'
+    ];
+
+    return {
+      accessLevel: 'EMBARGOED',
+      embargoUntil: embargoDate,
+      embargoReason: reasons[Math.floor(Math.random() * reasons.length)]
+    };
+  }
+
+  // 10% RESTRICTED (limited access)
+  return {
+    accessLevel: 'RESTRICTED',
+    embargoUntil: null,
+    embargoReason: 'Akses terbatas berdasarkan kebijakan institusi'
+  };
+}
+
 async function main() {
   console.log('🌱 Starting seed process...\n');
 
@@ -428,6 +472,11 @@ async function main() {
 
   let created = 0;
   let errors = 0;
+  let embargoStats = {
+    PUBLIC: 0,
+    EMBARGOED: 0,
+    RESTRICTED: 0
+  };
 
   for (const thesis of selectedTheses) {
     try {
@@ -453,7 +502,10 @@ async function main() {
       const defenseDay = Math.floor(Math.random() * 28) + 1;
       const defenseDate = new Date(thesis.year, defenseMonth - 1, defenseDay);
 
-      await prisma.thesis.create({
+      // Create thesis with published date
+      const publishedDate = new Date(thesis.year, 2, 1); // Published in March of graduation year
+
+      const createdThesis = await prisma.thesis.create({
         data: {
           departmentId: departmentId,
           submitterId: submitter.id,
@@ -471,12 +523,35 @@ async function main() {
           keywordsEn: keywordsEn,
           advisor1Id: advisor1Id,
           advisor2Id: advisor2Id,
-          isPublished: true,
+          publishedAt: publishedDate,
           submittedAt: new Date(thesis.year, 0, 1),
           reviewedAt: new Date(thesis.year, 1, 1),
           reviewedById: submitter.id
         }
       });
+
+      // Create thesis file with random embargo settings
+      const embargoSettings = generateEmbargoSettings();
+
+      await prisma.thesisFile.create({
+        data: {
+          thesisId: createdThesis.id,
+          fileType: 'FULL_TEXT',
+          label: 'Full Text PDF',
+          filename: `thesis_${thesis.npm}_${thesis.year}.pdf`,
+          originalFilename: `${thesis.studentName.replace(/\s+/g, '_')}_${thesis.year}.pdf`,
+          filePath: `/storage/theses/${thesis.year}/${thesis.npm}.pdf`,
+          fileSize: Math.floor(Math.random() * 5000000) + 1000000, // 1-6 MB
+          mimeType: 'application/pdf',
+          accessLevel: embargoSettings.accessLevel,
+          embargoUntil: embargoSettings.embargoUntil,
+          embargoReason: embargoSettings.embargoReason,
+          sequenceOrder: 1
+        }
+      });
+
+      // Track embargo statistics
+      embargoStats[embargoSettings.accessLevel]++;
 
       created++;
       if (created % 10 === 0) {
@@ -501,8 +576,13 @@ async function main() {
   console.log(`   Departments: 2`);
   console.log(`   Lecturers: ${lecturerMap.size}`);
   console.log(`   Theses: ${created}`);
+  console.log(`   Thesis Files: ${created}`);
   console.log('   Status: All APPROVED & Published');
   console.log(`   Years: 2014-2024 (${Math.round(created / 11)} avg per year)`);
+  console.log('\n🔒 Embargo Distribution:');
+  console.log(`   PUBLIC: ${embargoStats.PUBLIC} (${Math.round(embargoStats.PUBLIC / created * 100)}%)`);
+  console.log(`   EMBARGOED: ${embargoStats.EMBARGOED} (${Math.round(embargoStats.EMBARGOED / created * 100)}%)`);
+  console.log(`   RESTRICTED: ${embargoStats.RESTRICTED} (${Math.round(embargoStats.RESTRICTED / created * 100)}%)`);
   console.log('\n👤 Default Login Credentials:');
   console.log('   Super Admin: superadmin / password');
   console.log('   Admin: admin / password');
