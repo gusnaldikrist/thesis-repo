@@ -250,9 +250,12 @@ npm run dev
 
 ### 3. Lecturers (~52)
 - Extracted dari data CSV asli
+- **Nama di-normalize ke Title Case** (hindari duplikat karena perbedaan case)
+  - Contoh: "JOHN DOE", "john doe", "John Doe" → semua jadi "John Doe"
 - `departmentId = null` (tidak dikaitkan dengan jurusan)
 - Format citation: "Last, First"
 - Format display: "First Last"
+- **Case-insensitive duplicate check** saat create lecturer
 
 ### 4. Theses (110)
 - **Period:** 2014-2024 (10 theses per year)

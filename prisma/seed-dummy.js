@@ -126,6 +126,25 @@ function translateKeywords(keywordsId) {
   return translated.join(', ');
 }
 
+// Normalize name to Title Case (avoid duplicates from case differences)
+function normalizeName(name) {
+  if (!name) return '';
+
+  // Trim and convert to title case
+  return name.trim()
+    .toLowerCase()
+    .split(' ')
+    .map(word => {
+      if (word.length === 0) return word;
+      // Handle special cases like "van", "de", "bin", etc.
+      const lowerCaseWords = ['van', 'de', 'bin', 'binti', 'al'];
+      if (lowerCaseWords.includes(word)) return word;
+
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(' ');
+}
+
 // Proper CSV parser that handles quotes
 function parseCSVLine(line) {
   const fields = [];
@@ -194,6 +213,10 @@ function parseCSV(csvPath) {
     const year = parseInt(parts[0]);
     if (isNaN(year) || year < 2014 || year > 2024) continue;
 
+    // Normalize advisor names to avoid case-sensitive duplicates
+    const advisor1 = normalizeName(parts[8] || '');
+    const advisor2 = normalizeName(parts[9] || '');
+
     const thesis = {
       year: year,
       studentName: parts[1]?.trim() || '',
@@ -202,15 +225,15 @@ function parseCSV(csvPath) {
       method: parts[4]?.trim() || '',
       theory: parts[5]?.trim() || '',
       concentration: parts[6]?.trim() || '',
-      advisor1: parts[8]?.trim() || '',
-      advisor2: parts[9]?.trim() || ''
+      advisor1: advisor1,
+      advisor2: advisor2
     };
 
     if (thesis.title && thesis.studentName) {
       theses.push(thesis);
       validCount++;
-      if (thesis.advisor1) lecturers.add(thesis.advisor1);
-      if (thesis.advisor2) lecturers.add(thesis.advisor2);
+      if (advisor1) lecturers.add(advisor1);
+      if (advisor2) lecturers.add(advisor2);
     }
   }
 
@@ -428,38 +451,52 @@ async function main() {
   // 3. Create Lecturers
   console.log('👨‍🏫 Creating Lecturers...');
   const lecturerMap = new Map();
+  let createdCount = 0;
+  let skippedCount = 0;
 
   for (const name of lecturerNames) {
     if (!name || name.length < 3) continue;
 
     // Format: displayName = "First Last", name = "Last, First"
     const parts = name.split(' ');
-    const displayName = name;
+    const displayName = name; // Already normalized from CSV parsing
     const citationName = parts.length > 1
       ? `${parts[parts.length - 1]}, ${parts.slice(0, -1).join(' ')}`
       : name;
 
-    try {
-      const lecturer = await prisma.lecturer.create({
-        data: {
-          name: citationName,
-          displayName: displayName,
-          departmentId: null, // Not linked to department
-          isActive: true
+    // Check if lecturer already exists (case-insensitive)
+    const existing = await prisma.lecturer.findFirst({
+      where: {
+        displayName: {
+          equals: displayName,
+          mode: 'insensitive'
         }
-      });
-      lecturerMap.set(name, lecturer.id);
-    } catch (error) {
-      // Skip if duplicate
-      const existing = await prisma.lecturer.findFirst({
-        where: { displayName: displayName }
-      });
-      if (existing) {
-        lecturerMap.set(name, existing.id);
+      }
+    });
+
+    if (existing) {
+      // Lecturer already exists, use existing ID
+      lecturerMap.set(name, existing.id);
+      skippedCount++;
+    } else {
+      // Create new lecturer
+      try {
+        const lecturer = await prisma.lecturer.create({
+          data: {
+            name: citationName,
+            displayName: displayName,
+            departmentId: null, // Not linked to department
+            isActive: true
+          }
+        });
+        lecturerMap.set(name, lecturer.id);
+        createdCount++;
+      } catch (error) {
+        console.error(`   ⚠️  Error creating lecturer "${name}": ${error.message}`);
       }
     }
   }
-  console.log(`   ✓ Created ${lecturerMap.size} lecturers\n`);
+  console.log(`   ✓ Created ${createdCount} lecturers${skippedCount > 0 ? ` (${skippedCount} already existed)` : ''}\n`);
 
   // 4. Create Theses
   console.log('📖 Creating Theses...');
