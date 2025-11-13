@@ -3623,6 +3623,34 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya."
       'untuk', 'dan', 'di', 'dari', 'yang', 'ke', 'dengan', 'pada', 'oleh'
     ]);
 
+    /**
+     * Helper function to extract keywords from thesis based on language filter
+     * @param {Object} thesis - Thesis object with keywords and keywordsEn fields
+     * @param {string} languageFilter - 'all', 'id', or 'en'
+     * @returns {Array} Array of keywords
+     */
+    function extractKeywordsByLanguage(thesis, languageFilter = 'all') {
+      let keywordSource = [];
+
+      if (languageFilter === 'all') {
+        // Merge both Indonesian and English keywords
+        keywordSource = [thesis.keywords, thesis.keywordsEn];
+      } else if (languageFilter === 'id') {
+        // Indonesian keywords only
+        keywordSource = [thesis.keywords];
+      } else if (languageFilter === 'en') {
+        // English keywords only
+        keywordSource = [thesis.keywordsEn];
+      }
+
+      return keywordSource
+        .filter(Boolean)
+        .join(',')
+        .split(',')
+        .map(k => k.trim().toLowerCase())
+        .filter(k => k.length > 2 && !STOP_WORDS.has(k));
+    }
+
     // Store current velocity data for export
     let currentVelocityData = [];
 
