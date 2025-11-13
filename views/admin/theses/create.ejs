@@ -1,0 +1,531 @@
+<%
+  const formMode = mode === 'edit' ? 'edit' : 'create';
+  const isEdit = formMode === 'edit';
+  const heading = isEdit ? 'Edit Thesis' : 'Add New Thesis';
+  const introText = isEdit
+    ? 'Update thesis metadata. Saved changes are reflected immediately across the repository.'
+    : 'Create a thesis record on behalf of a student and populate the essential metadata. After saving, you can upload the required PDFs from the file management view.';
+  const formActionUrl = formAction || '/admin/theses';
+  const formHttpMethod = formMethod || 'POST';
+  const methodOverrideValue = typeof formMethodOverride !== 'undefined' ? formMethodOverride : (isEdit ? 'PUT' : null);
+  const submitLabel = isEdit ? 'Save changes' : 'Save & manage files';
+  const helperText = isEdit
+    ? 'After saving you will remain on this page. Use the actions above to open the file manager if additional uploads are required.'
+    : 'After saving, you will be redirected to the file manager to upload the required documents.';
+%>
+<section class="space-y-8">
+  <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold text-slate-800"><%= heading %></h1>
+        <p class="mt-1 text-sm text-slate-600"><%= introText %></p>
+        <% if (isEdit && thesisMeta) { %>
+          <dl class="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-3">
+            <div>
+              <dt class="font-semibold text-slate-600">Current status</dt>
+              <dd class="mt-0.5 uppercase tracking-wide"><%= thesisMeta.status %></dd>
+            </div>
+            <% if (thesisMeta.department) { %>
+              <div>
+                <dt class="font-semibold text-slate-600">Department</dt>
+                <dd class="mt-0.5"><%= thesisMeta.department %></dd>
+              </div>
+            <% } %>
+            <% if (thesisMeta.faculty) { %>
+              <div>
+                <dt class="font-semibold text-slate-600">Faculty</dt>
+                <dd class="mt-0.5"><%= thesisMeta.faculty %></dd>
+              </div>
+            <% } %>
+          </dl>
+        <% } %>
+      </div>
+      <a
+        href="/admin/theses"
+        class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-500 transition hover:border-indigo-200 hover:text-indigo-600"
+      >
+        <i data-lucide="arrow-left" class="h-4 w-4"></i>
+        Back to listing
+      </a>
+    </div>
+  </div>
+
+  <% if (Object.keys(validationErrors || {}).length) { %>
+    <div class="rounded-2xl border border-rose-200 bg-rose-50 px-6 py-4 text-sm text-rose-700 shadow-sm">
+      <div class="flex items-start gap-3">
+        <i data-lucide="x-circle" class="mt-0.5 h-4 w-4"></i>
+        <div>
+          <p class="font-semibold">Please correct the highlighted fields below.</p>
+          <ul class="mt-2 list-disc space-y-1 pl-5 text-xs">
+            <% Object.entries(validationErrors).forEach(([key, message]) => { %>
+              <li><%= message %></li>
+            <% }) %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <form method="<%= formHttpMethod %>" action="<%= formActionUrl %>" class="space-y-8">
+    <%- include('../../partials/csrf') %>
+    <% if (methodOverrideValue) { %>
+      <input type="hidden" name="_method" value="<%= methodOverrideValue %>" />
+    <% } %>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-800">Thesis Details</h2>
+        <div class="mt-4 space-y-4 text-sm">
+          <div>
+            <label for="title" class="mb-1 block font-medium text-slate-600">Title (ID)</label>
+            <input
+              id="title"
+              name="title"
+              value="<%= formData.title %>"
+              required
+              class="w-full rounded-lg border <%= validationErrors.title ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+              placeholder="Judul skripsi dalam Bahasa Indonesia"
+            />
+            <p class="mt-1 text-xs text-rose-500"><%= validationErrors.title || '' %></p>
+          </div>
+          <div>
+            <label for="titleEn" class="mb-1 block font-medium text-slate-600">Title (EN)</label>
+            <input
+              id="titleEn"
+              name="titleEn"
+              value="<%= formData.titleEn %>"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:border-indigo-500 focus:ring-indigo-200 focus:outline-none"
+              placeholder="Optional translated title"
+            />
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="authorName" class="mb-1 block font-medium text-slate-600">Author name</label>
+              <input
+                id="authorName"
+                name="authorName"
+                value="<%= formData.authorName %>"
+                required
+                class="w-full rounded-lg border <%= validationErrors.authorName ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+                placeholder="Nama mahasiswa"
+              />
+              <p class="mt-1 text-xs text-rose-500"><%= validationErrors.authorName || '' %></p>
+            </div>
+            <div>
+              <label for="studentId" class="mb-1 block font-medium text-slate-600">Student ID / NIM</label>
+              <input
+                id="studentId"
+                name="studentId"
+                value="<%= formData.studentId %>"
+                required
+                class="w-full rounded-lg border <%= validationErrors.studentId ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+                placeholder="190234567"
+              />
+              <p class="mt-1 text-xs text-rose-500"><%= validationErrors.studentId || '' %></p>
+            </div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="departmentId" class="mb-1 block font-medium text-slate-600">Department</label>
+              <select
+                id="departmentId"
+                name="departmentId"
+                class="w-full rounded-lg border <%= validationErrors.departmentId ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+                required
+              >
+                <option value="">Select department</option>
+                <% faculties.forEach((faculty) => { %>
+                  <optgroup label="<%= faculty.name %>">
+                    <% faculty.departments.forEach((department) => { %>
+                      <option value="<%= department.id %>" <%= formData.departmentId === department.id ? 'selected' : '' %>>
+                        <%= department.name %>
+                      </option>
+                    <% }) %>
+                  </optgroup>
+                <% }) %>
+              </select>
+              <p class="mt-1 text-xs text-rose-500"><%= validationErrors.departmentId || '' %></p>
+            </div>
+            <div>
+              <label for="graduationYear" class="mb-1 block font-medium text-slate-600">Graduation year</label>
+              <input
+                id="graduationYear"
+                name="graduationYear"
+                type="number"
+                min="1900"
+                max="2100"
+                value="<%= formData.graduationYear %>"
+                class="w-full rounded-lg border <%= validationErrors.graduationYear ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+                placeholder="e.g. 2025"
+                required
+              />
+              <p class="mt-1 text-xs text-rose-500"><%= validationErrors.graduationYear || '' %></p>
+            </div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="researchMethod" class="mb-1 block font-medium text-slate-600">Research method</label>
+              <select
+                id="researchMethod"
+                name="researchMethod"
+                class="w-full rounded-lg border <%= validationErrors.researchMethod ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+                required
+              >
+                <option value="">Select method</option>
+                <% researchMethods.forEach((method) => { %>
+                  <option value="<%= method.value %>" <%= formData.researchMethod === method.value ? 'selected' : '' %>>
+                    <%= method.label %>
+                  </option>
+                <% }) %>
+              </select>
+              <p class="mt-1 text-xs text-rose-500"><%= validationErrors.researchMethod || '' %></p>
+            </div>
+          </div>
+          <div>
+            <label for="defenseDate" class="mb-1 block font-medium text-slate-600">Defense date (optional)</label>
+            <input
+              id="defenseDate"
+              name="defenseDate"
+              type="date"
+              value="<%= formData.defenseDate %>"
+              class="w-full rounded-lg border <%= validationErrors.defenseDate ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+            />
+            <p class="mt-1 text-xs text-rose-500"><%= validationErrors.defenseDate || '' %></p>
+          </div>
+        </div>
+      </div>
+
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-800">Abstract & Keywords</h2>
+      <p class="mt-1 text-sm text-slate-600">
+        Provide Indonesian and English abstracts (500 – 2000 characters) and author keywords to power RIS exports and search.
+      </p>
+      <div class="mt-4 space-y-4 text-sm">
+        <div>
+          <label for="abstractId" class="mb-1 block font-medium text-slate-600">
+            Abstract (ID)
+            <span class="ml-1 text-xs font-normal text-slate-500">(Optional)</span>
+          </label>
+          <textarea
+            id="abstractId"
+            name="abstractId"
+            rows="4"
+            minlength="500"
+            maxlength="2000"
+            class="w-full rounded-lg border <%= validationErrors.abstractId ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none"
+            placeholder="Abstrak Bahasa Indonesia (Opsional)"
+          ><%= formData.abstractId %></textarea>
+          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.abstractId || '' %></p>
+        </div>
+        <div>
+          <label for="abstractEn" class="mb-1 block font-medium text-slate-600">
+            Abstract (EN)
+            <span class="ml-1 text-xs font-normal text-slate-500">(Optional)</span>
+          </label>
+          <textarea
+            id="abstractEn"
+            name="abstractEn"
+            rows="4"
+            minlength="500"
+            maxlength="2000"
+            class="w-full rounded-lg border <%= validationErrors.abstractEn ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none"
+            placeholder="English abstract (Optional)"
+          ><%= formData.abstractEn %></textarea>
+          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.abstractEn || '' %></p>
+        </div>
+        <div>
+          <label for="keywords" class="mb-1 block font-medium text-slate-600">Keywords (ID)</label>
+          <input
+            id="keywords"
+            name="keywords"
+            type="text"
+            value="<%= formData.keywords %>"
+            maxlength="500"
+            required
+            class="w-full rounded-lg border <%= validationErrors.keywords ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+            placeholder="Ketik keyword dan tekan Enter..."
+          />
+          <p class="mt-1 text-xs text-slate-500">
+            Ketik keyword lalu tekan <strong>Enter</strong> untuk menambahkan tag. Klik tombol × untuk menghapus tag.
+          </p>
+          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywords || '' %></p>
+        </div>
+        <div>
+          <label for="keywordsEn" class="mb-1 block font-medium text-slate-600">Keywords (EN)</label>
+          <input
+            id="keywordsEn"
+            name="keywordsEn"
+            type="text"
+            value="<%= formData.keywordsEn %>"
+            maxlength="500"
+            class="w-full rounded-lg border <%= validationErrors.keywordsEn ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+            placeholder="Type keyword and press Enter..."
+          />
+          <p class="mt-1 text-xs text-slate-500">
+            Type keyword then press <strong>Enter</strong> to add tag. Click × button to remove tag.
+          </p>
+          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywordsEn || '' %></p>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-800">Advisor &amp; Examiner Assignments</h2>
+      <p class="mt-1 text-sm text-slate-600">
+        Select the supervising lecturers so they appear in the RIS citation. Leave optional slots blank if not applicable.
+      </p>
+      <div class="mt-4 space-y-4 text-sm">
+        <div>
+          <label for="advisor1Id" class="mb-1 block font-medium text-slate-600">Main advisor (required)</label>
+          <select
+            id="advisor1Id"
+            name="advisor1Id"
+            required
+            class="w-full rounded-lg border <%= validationErrors.advisor1Id ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+          >
+            <option value="">Select lecturer</option>
+            <% lecturers.forEach((lecturer) => { %>
+              <option value="<%= lecturer.id %>" <%= formData.advisor1Id === lecturer.id ? 'selected' : '' %>>
+                <%= lecturer.label %>
+              </option>
+            <% }) %>
+          </select>
+          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.advisor1Id || '' %></p>
+        </div>
+        <div>
+          <label for="advisor2Id" class="mb-1 block font-medium text-slate-600">Co-advisor (optional)</label>
+          <select
+            id="advisor2Id"
+            name="advisor2Id"
+            class="w-full rounded-lg border <%= validationErrors.advisor2Id ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+          >
+            <option value="">No co-advisor</option>
+            <% lecturers.forEach((lecturer) => { %>
+              <option value="<%= lecturer.id %>" <%= formData.advisor2Id === lecturer.id ? 'selected' : '' %>>
+                <%= lecturer.label %>
+              </option>
+            <% }) %>
+          </select>
+          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.advisor2Id || '' %></p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label for="examiner1Id" class="mb-1 block font-medium text-slate-600">Examiner 1 (optional)</label>
+            <select
+              id="examiner1Id"
+              name="examiner1Id"
+              class="w-full rounded-lg border <%= validationErrors.examiner1Id ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+            >
+              <option value="">No examiner</option>
+              <% lecturers.forEach((lecturer) => { %>
+                <option value="<%= lecturer.id %>" <%= formData.examiner1Id === lecturer.id ? 'selected' : '' %>>
+                  <%= lecturer.label %>
+                </option>
+              <% }) %>
+            </select>
+            <p class="mt-1 text-xs text-rose-500"><%= validationErrors.examiner1Id || '' %></p>
+          </div>
+          <div>
+            <label for="examiner2Id" class="mb-1 block font-medium text-slate-600">Examiner 2 (optional)</label>
+            <select
+              id="examiner2Id"
+              name="examiner2Id"
+              class="w-full rounded-lg border <%= validationErrors.examiner2Id ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+            >
+              <option value="">No examiner</option>
+              <% lecturers.forEach((lecturer) => { %>
+                <option value="<%= lecturer.id %>" <%= formData.examiner2Id === lecturer.id ? 'selected' : '' %>>
+                  <%= lecturer.label %>
+                </option>
+              <% }) %>
+            </select>
+            <p class="mt-1 text-xs text-rose-500"><%= validationErrors.examiner2Id || '' %></p>
+          </div>
+          <div>
+            <label for="examiner3Id" class="mb-1 block font-medium text-slate-600">Examiner 3 (optional)</label>
+            <select
+              id="examiner3Id"
+              name="examiner3Id"
+              class="w-full rounded-lg border <%= validationErrors.examiner3Id ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+            >
+              <option value="">No examiner</option>
+              <% lecturers.forEach((lecturer) => { %>
+                <option value="<%= lecturer.id %>" <%= formData.examiner3Id === lecturer.id ? 'selected' : '' %>>
+                  <%= lecturer.label %>
+                </option>
+              <% }) %>
+            </select>
+            <p class="mt-1 text-xs text-rose-500"><%= validationErrors.examiner3Id || '' %></p>
+          </div>
+        </div>
+      </div>
+      <% if (validationErrors.lecturerAssignments) { %>
+        <p class="mt-3 text-xs font-medium text-rose-600"><%= validationErrors.lecturerAssignments %></p>
+      <% } %>
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-slate-800">Next steps</h2>
+          <p class="mt-1 text-sm text-slate-600"><%= helperText %></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          >
+            <i data-lucide="save" class="h-4 w-4"></i>
+            <%= submitLabel %>
+          </button>
+          <a
+            href="/admin/theses"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-200"
+          >
+            Cancel
+          </a>
+        </div>
+      </div>
+    </div>
+  </form>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Initialize Choices.js for all lecturer select elements
+    if (typeof Choices !== 'undefined') {
+      const lecturerSelects = [
+        'advisor1Id',
+        'advisor2Id',
+        'examiner1Id',
+        'examiner2Id',
+        'examiner3Id'
+      ];
+
+      lecturerSelects.forEach((selectId) => {
+        const element = document.getElementById(selectId);
+        if (element) {
+          const hasError = element.classList.contains('border-rose-400');
+
+          const choicesInstance = new Choices(element, {
+            searchEnabled: true,
+            searchPlaceholderValue: 'Search lecturer...',
+            itemSelectText: 'Click to select',
+            noResultsText: 'No lecturers found',
+            noChoicesText: 'No lecturers available',
+            shouldSort: false,
+            removeItemButton: false,
+            fuseOptions: {
+              includeScore: true,
+              threshold: 0.3,
+              distance: 1000,
+              keys: ['label', 'value']
+            }
+          });
+
+          // Custom word-boundary search filter
+          element.addEventListener('search', function(event) {
+            const searchTerm = event.detail.value;
+            if (!searchTerm || searchTerm.trim() === '') return;
+
+            const search = searchTerm.toLowerCase().trim();
+
+            // Get all choices from the store
+            const allChoices = choicesInstance._store.choices;
+
+            // Filter choices based on word boundaries
+            allChoices.forEach(function(choice) {
+              // Skip the empty/placeholder option
+              if (!choice.value || choice.value === '') {
+                choice.active = true;
+                return;
+              }
+
+              const text = choice.label.toLowerCase();
+              const words = text.split(/[\s,()]+/);
+
+              // Check if any word starts with the search term
+              const hasMatch = words.some(function(word) {
+                return word.startsWith(search);
+              });
+
+              // Mark as active or inactive based on match
+              choice.active = hasMatch;
+            });
+
+            // Force re-render of the dropdown
+            choicesInstance._renderChoices();
+          }, true);
+
+          // Add error class if validation error exists
+          if (hasError) {
+            const choicesContainer = element.closest('.choices');
+            if (choicesContainer) {
+              choicesContainer.classList.add('is-error');
+            }
+          }
+        }
+      });
+
+      // Initialize Choices.js for keywords in tags mode (without autocomplete)
+      const initializeKeywordsInput = (inputId, lang) => {
+        const element = document.getElementById(inputId);
+        if (!element) return;
+
+        // Get initial value and split into array
+        const initialValue = element.value || '';
+        const initialItems = initialValue
+          .split(',')
+          .map(kw => kw.trim())
+          .filter(kw => kw.length > 0);
+
+        const hasError = element.classList.contains('border-rose-400');
+
+        // Initialize Choices.js in tags mode WITHOUT autocomplete
+        const choicesInstance = new Choices(element, {
+          delimiter: ',',
+          editItems: true,
+          removeItemButton: true,
+          duplicateItemsAllowed: false,
+          addItems: true,
+          addItemText: (value) => lang === 'en' ? `Press Enter to add "${value}"` : `Tekan Enter untuk tambah "${value}"`,
+          maxItemCount: -1,
+          searchEnabled: false,
+          searchChoices: false,
+          placeholderValue: lang === 'en' ? 'Type keyword and press Enter...' : 'Ketik keyword dan tekan Enter...',
+          itemSelectText: '',
+          shouldSort: false
+        });
+
+        // Set initial items if exist
+        if (initialItems.length > 0) {
+          choicesInstance.setValue(initialItems);
+        }
+
+        // Add error class if validation error exists
+        if (hasError) {
+          const choicesContainer = element.closest('.choices');
+          if (choicesContainer) {
+            choicesContainer.classList.add('is-error');
+          }
+        }
+
+        // Before form submit, ensure the hidden input has comma-separated values
+        const form = element.closest('form');
+        if (form) {
+          form.addEventListener('submit', () => {
+            const selectedItems = choicesInstance.getValue(true);
+            if (Array.isArray(selectedItems)) {
+              element.value = selectedItems.join(', ');
+            }
+          });
+        }
+      };
+
+      // Initialize both keywords inputs
+      initializeKeywordsInput('keywords', 'id');
+      initializeKeywordsInput('keywordsEn', 'en');
+    }
+  });
+</script>

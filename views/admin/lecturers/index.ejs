@@ -1,0 +1,151 @@
+<% const hasLecturers = Array.isArray(lecturers) && lecturers.length > 0; %>
+<section class="space-y-6">
+  <style>
+    [x-cloak] {
+      display: none !important;
+    }
+  </style>
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-800">Lecturer Management</h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Manage lecturer records, validate RIS-formatted names, and keep contact information up to date.
+      </p>
+    </div>
+    <a
+      href="/admin/lecturers/create"
+      class="inline-flex items-center justify-center rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
+    >
+      + Add New Lecturer
+    </a>
+  </div>
+
+  <div x-data="{ query: '' }" class="space-y-4">
+    <div class="relative">
+      <label for="lecturer-search" class="sr-only">Search lecturers</label>
+      <input
+        id="lecturer-search"
+        x-model="query"
+        type="search"
+        placeholder="Search by name or NIDN..."
+        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+      />
+      <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+          <path
+            fill-rule="evenodd"
+            d="M9 3.5a5.5 5.5 0 1 0 3.88 9.48l3.12 3.12a.75.75 0 1 0 1.06-1.06l-3.12-3.12A5.5 5.5 0 0 0 9 3.5ZM4.5 9a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0Z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-600">
+          <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <tr>
+              <th scope="col" class="px-6 py-3">NIDN</th>
+              <th scope="col" class="px-6 py-3">Name</th>
+              <th scope="col" class="hidden px-6 py-3 sm:table-cell">Email</th>
+              <th scope="col" class="hidden px-6 py-3 md:table-cell">Department</th>
+              <th scope="col" class="px-6 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white" x-cloak>
+            <% if (!hasLecturers) { %>
+              <tr>
+                <td colspan="5" class="px-6 py-12 text-center">
+                  <div class="mx-auto flex max-w-sm flex-col items-center justify-center space-y-3">
+                    <svg class="h-12 w-12 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <p class="text-sm font-medium text-slate-500">No lecturers found</p>
+                    <p class="text-xs text-slate-400">Add lecturers to start building your supervision roster.</p>
+                  </div>
+                </td>
+              </tr>
+            <% } else { %>
+              <% lecturers.forEach((lecturer) => { %>
+                <% const departmentName = lecturer.department ? lecturer.department.name : ''; %>
+                <tr
+                  class="transition hover:bg-slate-50"
+                  x-show="query.trim() === '' || <%= JSON.stringify([
+                    lecturer.nidn || '',
+                    lecturer.name || '',
+                    lecturer.email || '',
+                    departmentName
+                  ]) %>.some(value => value && value.toLowerCase().includes(query.toLowerCase()))"
+                >
+                  <td class="whitespace-nowrap px-6 py-4 font-mono text-xs text-slate-500"><%= lecturer.nidn || '—' %></td>
+                  <td class="px-6 py-4">
+                    <div class="font-medium text-slate-800"><%= lecturer.name %></div>
+                    <div class="mt-1 text-xs text-slate-500 sm:hidden"><%= lecturer.email || '—' %></div>
+                  </td>
+                  <td class="hidden whitespace-nowrap px-6 py-4 text-slate-600 sm:table-cell"><%= lecturer.email || '—' %></td>
+                  <td class="hidden whitespace-nowrap px-6 py-4 text-slate-600 md:table-cell"><%= departmentName || 'Unassigned' %></td>
+                  <td class="whitespace-nowrap px-6 py-4 text-right">
+                    <div class="flex items-center justify-end gap-3 text-sm">
+                      <a
+                        href="/admin/lecturers/<%= lecturer.id %>/edit"
+                        class="inline-flex items-center justify-center rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-600 transition hover:border-indigo-400 hover:text-indigo-500"
+                      >
+                        Edit
+                      </a>
+                      <form
+                        method="POST"
+                        action="/admin/lecturers/<%= lecturer.id %>"
+                        class="relative"
+                        x-data="{ open: false, loading: false }"
+                      >
+                        <%- include('../../partials/csrf') %>
+                        <input type="hidden" name="_method" value="DELETE" />
+                        <button
+                          type="button"
+                          class="inline-flex items-center justify-center rounded-md border border-transparent bg-rose-600 px-3 py-1.5 font-medium text-white transition hover:bg-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
+                          @click.prevent="open = true"
+                        >
+                          Delete
+                        </button>
+                        <div
+                          x-cloak
+                          x-show="open"
+                          @click.away="open = false"
+                          class="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-4 text-left shadow-xl"
+                        >
+                          <p class="text-sm font-semibold text-slate-800">Are you sure? This cannot be undone.</p>
+                          <p class="mt-1 text-xs text-slate-600">
+                            Deleting this lecturer will permanently remove them from the system.
+                          </p>
+                          <div class="mt-4 flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              class="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-800"
+                              @click="open = false"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="submit"
+                              class="inline-flex items-center justify-center rounded-md bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
+                              :class="{ 'cursor-not-allowed opacity-70': loading }"
+                              :disabled="loading"
+                              @click="loading = true"
+                            >
+                              Confirm
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<%
+  const currentLocale = typeof locale === 'string' ? locale : 'id';
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
+  const fallbackTitle = translate('errors.generic', 'Something went wrong');
+  const pageTitle = typeof title === 'string' && title.length ? title : fallbackTitle;
+  const fullTitle = `${pageTitle} | ${translate('app.shortName', 'Thesis Repository')}`;
+  const fallbackMessage = translate('errors.generic_message', 'An unexpected error has occurred. Please try again later.');
+  const messageText = typeof message === 'string' && message.length ? translate(message, message) : fallbackMessage;
+%>
+<html lang="<%= currentLocale %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= fullTitle %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-100 flex items-center justify-center p-6">
+    <div class="w-full max-w-xl">
+      <div class="bg-white shadow-xl rounded-xl px-8 py-10 text-center">
+        <p class="text-sm font-semibold uppercase tracking-wide text-indigo-500">
+          <%= statusCode || 500 %> <%= translate('errors.generic', 'Something went wrong') %>
+        </p>
+        <h1 class="mt-2 text-3xl font-bold text-slate-900">
+          <%= pageTitle %>
+        </h1>
+        <p class="mt-4 text-base text-slate-600">
+          <%= messageText %>
+        </p>
+        <a
+          href="/"
+          class="mt-8 inline-flex items-center justify-center rounded-md bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
+        >
+          <%= translate('errors.back_home', 'Back to home') %>
+        </a>
+      </div>
+    </div>
+  </body>
+</html>

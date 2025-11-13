@@ -1,0 +1,27 @@
+<%
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
+  const crumbs = Array.isArray(breadcrumbs) ? breadcrumbs.filter(Boolean) : [];
+%>
+<% if (crumbs.length > 0) { %>
+  <nav class="flex items-center text-xs text-slate-600" aria-label="Breadcrumb">
+    <ol class="flex flex-wrap items-center gap-2">
+      <% crumbs.forEach((crumb, index) => { %>
+        <% const isLast = index === crumbs.length - 1; %>
+        <% const labelValue = typeof crumb?.label === 'string' ? translate(crumb.label, crumb.label) : crumb?.label; %>
+        <% const fallbackLabel = translate('breadcrumbs.untitled', 'Untitled'); %>
+        <li class="inline-flex items-center gap-2">
+          <% if (index !== 0) { %>
+            <i data-lucide="chevron-right" class="h-3 w-3 text-slate-400"></i>
+          <% } %>
+          <% if (crumb?.href && !isLast) { %>
+            <a href="<%= crumb.href %>" class="rounded px-1.5 py-0.5 text-slate-600 transition hover:bg-slate-100 hover:text-slate-800">
+              <%= labelValue || fallbackLabel %>
+            </a>
+          <% } else { %>
+            <span class="rounded px-1.5 py-0.5 font-semibold text-slate-800"><%= labelValue || fallbackLabel %></span>
+          <% } %>
+        </li>
+      <% }); %>
+    </ol>
+  </nav>
+<% } %>

@@ -1,0 +1,50 @@
+<%
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
+  const currentPage = Number(page || 1);
+  const lastPage = Number(totalPages || 1);
+  const safePageParam = typeof pageParam === 'string' && pageParam.length ? pageParam : 'page';
+  const safeBaseUrl = typeof baseUrl === 'string' ? baseUrl : '';
+  const safeQuery = query && typeof query === 'object' ? query : {};
+  const makeUrl =
+    typeof createPageUrl === 'function'
+      ? createPageUrl
+      : (targetPage) => {
+          const params = new URLSearchParams(safeQuery);
+          params.set(safePageParam, targetPage);
+          const queryString = params.toString();
+          return queryString ? `${safeBaseUrl}?${queryString}` : safeBaseUrl;
+        };
+%>
+<% if (lastPage > 1) { %>
+  <nav class="mt-8 flex items-center justify-between" aria-label="Pagination">
+    <a
+      href="<%= currentPage > 1 ? makeUrl(currentPage - 1) : '#' %>"
+      class="inline-flex items-center gap-1 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-800 <%= currentPage === 1 ? 'pointer-events-none opacity-40' : '' %>"
+      aria-disabled="<%= currentPage === 1 %>"
+    >
+      <span aria-hidden="true">&larr;</span>
+      <%= translate('pagination.previous', 'Previous') %>
+    </a>
+    <ul class="flex items-center gap-2 text-sm font-medium">
+      <% for (let i = 1; i <= lastPage; i += 1) { %>
+        <li>
+          <a
+            href="<%= makeUrl(i) %>"
+            class="inline-flex min-w-[2.5rem] items-center justify-center rounded-md border px-3 py-2 transition <%= i === currentPage ? 'border-indigo-500 bg-indigo-500 text-white shadow' : 'border-slate-200 text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600' %>"
+            aria-current="<%= i === currentPage ? 'page' : 'false' %>"
+          >
+            <%= i %>
+          </a>
+        </li>
+      <% } %>
+    </ul>
+    <a
+      href="<%= currentPage < lastPage ? makeUrl(currentPage + 1) : '#' %>"
+      class="inline-flex items-center gap-1 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-800 <%= currentPage === lastPage ? 'pointer-events-none opacity-40' : '' %>"
+      aria-disabled="<%= currentPage === lastPage %>"
+    >
+      <%= translate('pagination.next', 'Next') %>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </nav>
+<% } %>

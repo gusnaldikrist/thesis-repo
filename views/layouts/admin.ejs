@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<% const currentLocale = typeof locale === 'string' ? locale : 'id'; %>
+<% const adminSiteName = typeof t === 'function' ? t('app.adminName', 'Admin Panel | Thesis Repository') : 'Admin Panel | Thesis Repository'; %>
+<% const adminPageTitle = title ? `${title} | ${typeof t === 'function' ? t('app.shortName', 'Thesis Repository') : 'Thesis Repository'}` : adminSiteName; %>
+<html lang="<%= currentLocale %>" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= adminPageTitle %></title>
+    <% const csrfMetaToken = typeof csrfToken === 'function' ? csrfToken() : (csrfTokenValue || ''); %>
+    <% if (csrfMetaToken) { %>
+      <meta name="csrf-token" content="<%= csrfMetaToken %>" />
+    <% } %>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js@11.0.2/public/assets/styles/choices.min.css">
+    <style>
+      /* Custom Choices.js styling to match Tailwind form inputs */
+      .choices {
+        margin-bottom: 0;
+        font-size: 0.875rem;
+      }
+
+      .choices__inner {
+        background-color: white;
+        border: 1px solid rgb(203 213 225);
+        border-radius: 0.5rem;
+        padding: 0.625rem 1rem;
+        min-height: 2.75rem;
+        font-size: 0.875rem;
+        color: rgb(30 41 59);
+      }
+
+      .choices__inner:focus,
+      .choices.is-focused .choices__inner,
+      .choices.is-open .choices__inner {
+        border-color: rgb(99 102 241);
+        box-shadow: 0 0 0 3px rgb(99 102 241 / 0.1);
+        outline: none;
+      }
+
+      .choices__list--dropdown {
+        border: 1px solid rgb(203 213 225);
+        border-radius: 0.5rem;
+        background-color: white;
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        margin-top: 0.25rem;
+        overflow: hidden;
+      }
+
+      .choices__list--dropdown .choices__item {
+        padding: 0.625rem 1rem;
+        font-size: 0.875rem;
+        color: rgb(51 65 85);
+      }
+
+      .choices__list--dropdown .choices__item--selectable.is-highlighted {
+        background-color: rgb(224 231 255);
+        color: rgb(30 41 59);
+      }
+
+      .choices__input {
+        background-color: transparent;
+        font-size: 0.875rem;
+        color: rgb(30 41 59);
+        padding: 0;
+        margin-bottom: 0;
+      }
+
+      .choices__input::placeholder {
+        color: rgb(148 163 184);
+      }
+
+      .choices__placeholder {
+        color: rgb(148 163 184);
+        opacity: 1;
+      }
+
+      .choices[data-type*="select-one"] .choices__inner {
+        padding-bottom: 0.625rem;
+      }
+
+      .choices__list--single {
+        padding: 0;
+      }
+
+      .choices__item {
+        color: rgb(30 41 59);
+      }
+
+      /* Error state styling */
+      .choices.is-error .choices__inner {
+        border-color: rgb(244 63 94);
+      }
+
+      .choices.is-error .choices__inner:focus,
+      .choices.is-error.is-focused .choices__inner {
+        border-color: rgb(244 63 94);
+        box-shadow: 0 0 0 3px rgb(244 63 94 / 0.1);
+      }
+    </style>
+    <script defer src="https://unpkg.com/alpinejs@3.13.1/dist/cdn.min.js"></script>
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/choices.js@11.0.2/public/assets/scripts/choices.min.js"></script>
+    <% if (csrfMetaToken) { %>
+      <script>
+        window.csrfToken = '<%= csrfMetaToken %>';
+        window.getCsrfToken = function () {
+          if (window.csrfToken) {
+            return window.csrfToken;
+          }
+          const meta = document.querySelector('meta[name="csrf-token"]');
+          return meta ? meta.getAttribute('content') || '' : '';
+        };
+      </script>
+    <% } %>
+    <script>
+      document.documentElement.classList.add('js-enabled');
+    </script>
+  </head>
+  <body class="min-h-full bg-slate-50 text-slate-800 antialiased">
+    <% const resolvedTitle = pageTitle || title || (typeof t === 'function' ? t('navigation.dashboard', 'Dashboard') : 'Dashboard'); %>
+    <% const pendingCount = typeof pendingReviewCount === 'number' ? pendingReviewCount : (stats?.pendingReviews ?? 0) ?? 0; %>
+    <div x-data="{ sidebarOpen: false }" class="flex min-h-screen">
+      <div
+        x-show="sidebarOpen"
+        x-transition.opacity
+        class="fixed inset-0 z-30 bg-slate-900/20 backdrop-blur-sm lg:hidden"
+        @click="sidebarOpen = false"
+      ></div>
+      <%- include('../partials/admin-sidebar', { currentPath, currentUrl, pendingReviewCount: pendingCount, currentUser }) %>
+      <div class="flex min-h-screen flex-1 flex-col">
+        <%- include('../partials/admin-topbar', { pageTitle: resolvedTitle, pendingReviewCount: pendingCount, currentUser }) %>
+        <main class="relative flex-1 bg-slate-50 text-slate-800">
+          <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
+            <%- include('../partials/flash', { flash }) %>
+            <%- include('../partials/breadcrumbs', { breadcrumbs }) %>
+            <div class="mt-6">
+              <%- body %>
+            </div>
+          </div>
+        </main>
+
+        <!-- Admin Footer -->
+        <footer class="mt-auto border-t border-slate-200 bg-white">
+          <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
+            <div class="flex flex-col items-center justify-between gap-3 text-sm text-slate-500 sm:flex-row">
+              <% const footerYear = new Date().getFullYear(); %>
+              <% const footerSiteName = typeof branding !== 'undefined' && branding?.universityName ? branding.universityName : 'Thesis Repository System'; %>
+              <p>© <%= footerYear %> <%= footerSiteName %>. All rights reserved.</p>
+              <nav class="flex items-center gap-4">
+                <a href="/" class="transition hover:text-slate-700" target="_blank" rel="noopener noreferrer">
+                  <i data-lucide="external-link" class="inline h-3.5 w-3.5" aria-hidden="true"></i>
+                  View Public Site
+                </a>
+              </nav>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div
+      id="page-loading-overlay"
+      class="pointer-events-none fixed inset-0 z-[100] hidden items-center justify-center bg-white/90 backdrop-blur"
+    >
+      <div class="flex flex-col items-center gap-3 text-slate-800">
+        <svg class="h-8 w-8 animate-spin text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+        </svg>
+        <p class="text-sm font-medium"><%= typeof t === 'function' ? t('admin.loading', 'Loading, please wait…') : 'Loading, please wait…' %></p>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('alpine:init', () => {
+        document.body.classList.add('alpine-ready');
+      });
+
+      const initLucide = () => {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      };
+
+      const showOverlay = () => {
+        const overlay = document.getElementById('page-loading-overlay');
+        if (overlay && overlay.classList.contains('hidden')) {
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        initLucide();
+        const credentialsFallback = document.getElementById('generated-credentials-fallback');
+        if (credentialsFallback && typeof window.Alpine === 'object') {
+          credentialsFallback.remove();
+        }
+
+        let lucideRefreshPending = false;
+        const scheduleLucideRefresh = () => {
+          if (lucideRefreshPending) {
+            return;
+          }
+          lucideRefreshPending = true;
+          requestAnimationFrame(() => {
+            lucideRefreshPending = false;
+            initLucide();
+          });
+        };
+
+        const reinitObserver = new MutationObserver(scheduleLucideRefresh);
+        reinitObserver.observe(document.body, { childList: true, subtree: true });
+
+        const anchors = Array.from(document.querySelectorAll('a[href]'));
+        anchors.forEach((anchor) => {
+          anchor.addEventListener('click', (event) => {
+            const href = anchor.getAttribute('href');
+            const target = anchor.getAttribute('target');
+            const download = anchor.hasAttribute('download');
+            if (
+              !href ||
+              href.startsWith('#') ||
+              href.startsWith('javascript:') ||
+              download ||
+              (target && target !== '_self') ||
+              event.defaultPrevented
+            ) {
+              return;
+            }
+            showOverlay();
+          });
+        });
+
+        document.addEventListener('submit', (event) => {
+          const submitter = event.submitter;
+          if (!submitter || event.defaultPrevented) {
+            return;
+          }
+
+          if (submitter.dataset.skipLoading === 'true') {
+            return;
+          }
+
+          if (submitter.tagName === 'BUTTON') {
+            const originalWidth = submitter.getBoundingClientRect().width;
+            submitter.style.width = `${originalWidth}px`;
+            submitter.classList.add('cursor-not-allowed', 'opacity-80');
+            submitter.disabled = true;
+            const labelText = submitter.dataset.loadingLabel || submitter.textContent.trim() || 'Processing';
+            submitter.innerHTML = `
+              <span class="flex items-center justify-center gap-2">
+                <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+                <span>${labelText}</span>
+              </span>
+            `;
+          } else if (submitter.disabled !== undefined) {
+            submitter.disabled = true;
+            if (submitter.classList) {
+              submitter.classList.add('cursor-not-allowed', 'opacity-80');
+            }
+          }
+
+          showOverlay();
+        });
+
+        window.addEventListener('beforeunload', () => {
+          showOverlay();
+        });
+      });
+
+      (function () {
+        const bindLinkedSelects = () => {
+          const facultySelects = document.querySelectorAll('[data-linked-department]');
+          facultySelects.forEach((facultySelect) => {
+            const targetId = facultySelect.getAttribute('data-linked-department');
+            if (!targetId) return;
+
+            const departmentSelect = document.getElementById(targetId);
+            if (!departmentSelect) return;
+
+            const options = Array.from(departmentSelect.options);
+
+            const applyFilter = (resetValue = false) => {
+              const facultyId = facultySelect.value;
+              let hasVisibleSelection = false;
+
+              options.forEach((option) => {
+                if (!option.value) {
+                  option.hidden = false;
+                  return;
+                }
+
+                const optionFaculty = option.getAttribute('data-faculty-id') || '';
+                const match = !facultyId || optionFaculty === facultyId;
+                option.hidden = !match;
+
+                if (match && option.value === departmentSelect.value) {
+                  hasVisibleSelection = true;
+                }
+              });
+
+              if (!hasVisibleSelection) {
+                departmentSelect.value = '';
+              }
+            };
+
+            facultySelect.addEventListener('change', () => {
+              applyFilter(true);
+            });
+
+            // Ensure options reflect initial state on load
+            applyFilter(false);
+          });
+        };
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', bindLinkedSelects);
+        } else {
+          bindLinkedSelects();
+        }
+      })();
+    </script>
+  </body>
+</html>

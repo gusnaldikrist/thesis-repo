@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<% const currentLocale = typeof locale === 'string' ? locale : 'id'; %>
+<% const numberLocale = currentLocale === 'id' ? 'id-ID' : 'en-US'; %>
+<% const brandingData = branding || {}; %>
+<% const defaultSiteName = typeof t === 'function' ? t('app.name', 'University Thesis Repository') : 'University Thesis Repository'; %>
+<% const defaultShortName = typeof t === 'function' ? t('app.shortName', 'Thesis Repository') : 'Thesis Repository'; %>
+<% const defaultMotto = typeof t === 'function'
+  ? t(
+      'app.hero.title',
+      'Discover groundbreaking research across every faculty.'
+    )
+  : 'Discover groundbreaking research across every faculty.';
+%>
+<% const defaultHeroSubheading = typeof t === 'function'
+  ? t(
+      'app.hero.subtitle',
+      'Explore approved theses, monitor trending research, and dive into scholarly works through a modern discovery experience.'
+    )
+  : 'Explore approved theses, monitor trending research, and dive into scholarly works through a modern discovery experience.';
+%>
+<% const siteName = brandingData.universityName?.trim() || defaultSiteName; %>
+<% const shortName = brandingData.universityName?.trim() || defaultShortName; %>
+<% const motto = brandingData.motto?.trim() || defaultMotto; %>
+<% const heroSubheading = brandingData.heroSubheading?.trim() || defaultHeroSubheading; %>
+<% const logoUrl = brandingData.logoUrl || null; %>
+<% const logoMime = brandingData.logoMime || null; %>
+<% const pageMeta = typeof meta !== 'undefined' && meta && typeof meta === 'object' ? meta : {}; %>
+<% const defaultTitle = title ? `${title} | ${shortName}` : siteName; %>
+<% const metaTitle = pageMeta.title || defaultTitle; %>
+<% const metaDescription = pageMeta.description || (typeof t === 'function' ? t('app.metaDescription', 'University thesis repository with advanced search and open access to scholarly works.') : 'University thesis repository with advanced search and open access to scholarly works.'); %>
+<html lang="<%= currentLocale %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= metaTitle %></title>
+    <% if (pageMeta.description) { %>
+      <meta name="description" content="<%= pageMeta.description %>" />
+    <% } else { %>
+      <meta name="description" content="<%= metaDescription %>" />
+    <% } %>
+    <% if (Array.isArray(pageMeta.keywords) && pageMeta.keywords.length) { %>
+      <meta name="keywords" content="<%= pageMeta.keywords.join(', ') %>" />
+    <% } %>
+    <% if (pageMeta.canonical) { %>
+      <link rel="canonical" href="<%= pageMeta.canonical %>" />
+    <% } %>
+    <% if (pageMeta.openGraph && typeof pageMeta.openGraph === 'object') { %>
+      <% Object.entries(pageMeta.openGraph).forEach(([property, value]) => { %>
+        <% if (Array.isArray(value)) { %>
+          <% value.forEach((item) => { %>
+            <meta property="og:<%= property %>" content="<%= item %>" />
+        <% }) %>
+        <% } else if (typeof value !== 'undefined' && value !== null) { %>
+          <meta property="og:<%= property %>" content="<%= value %>" />
+        <% } %>
+      <% }); %>
+    <% } %>
+    <% if (pageMeta.twitter && typeof pageMeta.twitter === 'object') { %>
+      <% Object.entries(pageMeta.twitter).forEach(([name, value]) => { %>
+        <% if (typeof value !== 'undefined' && value !== null) { %>
+          <meta name="twitter:<%= name %>" content="<%= value %>" />
+        <% } %>
+      <% }); %>
+    <% } %>
+    <% if (pageMeta.structuredData) { %>
+      <script type="application/ld+json">
+        <%= pageMeta.structuredData %>
+      </script>
+    <% } %>
+    <% const csrfMetaToken = typeof csrfToken === 'function' ? csrfToken() : (csrfTokenValue || ''); %>
+    <% if (csrfMetaToken) { %>
+      <meta name="csrf-token" content="<%= csrfMetaToken %>" />
+    <% } %>
+    <% if (logoUrl) { %>
+      <link rel="icon" href="<%= logoUrl %>" <%= logoMime ? `type="${logoMime}"` : '' %> />
+    <% } else { %>
+      <link rel="icon" href="/favicon.ico" />
+    <% } %>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+      @supports (padding: env(safe-area-inset-bottom)) {
+        .safe-bottom {
+          padding-bottom: env(safe-area-inset-bottom);
+        }
+      }
+
+      @media (max-width: 767px) {
+        .mobile-nav-scroll-lock {
+          overflow: hidden;
+          position: fixed;
+          width: 100%;
+        }
+      }
+
+      .nav-dropdown summary {
+        list-style: none;
+      }
+
+      .nav-dropdown summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .nav-dropdown-menu {
+        display: none;
+      }
+
+      .nav-dropdown[open] .nav-dropdown-menu {
+        display: block;
+      }
+
+      .nav-dropdown[open] [data-nav-icon] {
+        transform: rotate(180deg);
+      }
+
+    </style>
+    <script defer src="/js/pdf-preview.js"></script>
+    <script defer src="/js/main.js"></script>
+    <% if (csrfMetaToken) { %>
+      <script>
+        window.csrfToken = '<%= csrfMetaToken %>';
+        window.getCsrfToken = function () {
+          if (window.csrfToken) {
+            return window.csrfToken;
+          }
+    const tokenMeta = document.querySelector('meta[name="csrf-token"]');
+    return tokenMeta ? tokenMeta.getAttribute('content') || '' : '';
+        };
+      </script>
+    <% } %>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+    <% const localesList = Array.isArray(availableLocales) && availableLocales.length ? availableLocales : ['id', 'en']; %>
+    <div
+      class="flex min-h-screen flex-col"
+      x-data="{ mobileOpen: false, searchOpen: false }"
+      x-on:mobile-nav-open.window="mobileOpen = true"
+      x-on:mobile-nav-close.window="mobileOpen = false"
+      :class="{ 'mobile-nav-scroll-lock': mobileOpen }"
+    >
+      <div
+        id="mobile-navigation-backdrop"
+        class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm md:hidden"
+        data-mobile-menu-close
+        @click="mobileOpen = false"
+      ></div>
+      <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+        <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:justify-between">
+          <div class="flex items-center justify-between gap-6">
+            <a href="/" class="flex items-center gap-3">
+              <% if (logoUrl) { %>
+                <span class="inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white p-1 shadow-sm">
+                  <img src="<%= logoUrl %>" alt="<%= siteName %> logo" class="h-full w-full object-contain" />
+                </span>
+              <% } else { %>
+                <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-xl font-semibold text-indigo-600">TR</span>
+              <% } %>
+              <span class="flex flex-col">
+                <span class="text-base font-semibold text-slate-900"><%= siteName %></span>
+                <span class="text-sm text-slate-500"><%= motto %></span>
+              </span>
+            </a>
+            <div class="flex items-center gap-2 md:hidden">
+              <button
+                type="button"
+                class="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600"
+                @click="searchOpen = !searchOpen"
+                :aria-expanded="searchOpen.toString()"
+                aria-controls="mobile-search"
+                aria-label="<%= typeof t === 'function' ? t('app.searchLabel', 'Search theses') : 'Search theses' %>"
+              >
+                <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600"
+                data-mobile-menu-toggle
+                @click="mobileOpen = true"
+                aria-label="<%= typeof t === 'function' ? t('admin.topbar.toggle', 'Toggle navigation menu') : 'Toggle navigation menu' %>"
+              >
+                <i data-lucide="menu" class="h-5 w-5" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div class="hidden flex-col gap-4 md:flex md:flex-row md:items-center md:gap-6">
+            <nav class="flex flex-col gap-3 text-sm font-medium text-slate-600 md:flex-row md:items-center md:gap-6">
+              <a href="/" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.home', 'Home') : 'Home' %></a>
+              <details class="relative nav-dropdown">
+                <summary
+                  class="inline-flex cursor-pointer items-center gap-1 text-left transition hover:text-indigo-600"
+                  aria-haspopup="true"
+                >
+                  <%= typeof t === 'function' ? t('navigation.browse', 'Browse') : 'Browse' %>
+                  <i data-lucide="chevron-down" class="h-4 w-4 transition-transform" aria-hidden="true" data-nav-icon></i>
+                </summary>
+                <div
+                  class="nav-dropdown-menu absolute left-0 top-full z-[60] mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+                >
+                  <a
+                    href="/browse/faculties"
+                    class="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600"
+                    ><%= typeof t === 'function' ? t('navigation.browse_faculty', 'By Faculty') : 'By Faculty' %></a
+                  >
+                  <a
+                    href="/browse/years"
+                    class="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600"
+                    ><%= typeof t === 'function' ? t('navigation.browse_year', 'By Year') : 'By Year' %></a
+                  >
+                  <a
+                    href="/browse/methods"
+                    class="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600"
+                    ><%= typeof t === 'function' ? t('navigation.browse_method', 'By Method') : 'By Method' %></a
+                  >
+                </div>
+              </details>
+              <% if (Array.isArray(activeServices) && activeServices.length > 0) { %>
+              <details class="relative nav-dropdown">
+                <summary
+                  class="inline-flex cursor-pointer items-center gap-1 text-left transition hover:text-indigo-600"
+                  aria-haspopup="true"
+                >
+                  <%= typeof t === 'function' ? t('app.footer.services', 'Services') : 'Services' %>
+                  <i data-lucide="chevron-down" class="h-4 w-4 transition-transform" aria-hidden="true" data-nav-icon></i>
+                </summary>
+                <div
+                  class="nav-dropdown-menu absolute left-0 top-full z-[60] mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+                >
+                  <% activeServices.forEach((service) => { %>
+                    <a
+                      href="/services/<%= service.slug %>"
+                      class="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600"
+                      ><%= service.title %></a
+                    >
+                  <% }) %>
+                  <div class="my-1 border-t border-slate-200"></div>
+                  <a
+                    href="/services"
+                    class="block rounded-lg px-3 py-2 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50"
+                    ><%= typeof t === 'function' ? t('app.footer.viewAllServices', 'View All Services') : 'View All Services' %></a
+                  >
+                </div>
+              </details>
+              <% } else { %>
+              <a href="/services" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('app.footer.services', 'Services') : 'Services' %></a>
+              <% } %>
+              <a href="/search" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></a>
+              <a href="/statistics" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.statistics', 'Statistics') : 'Statistics' %></a>
+            </nav>
+            <form action="/search" method="get" class="relative w-full md:w-72">
+              <label for="site-search" class="sr-only"><%= typeof t === 'function' ? t('app.searchLabel', 'Search theses') : 'Search theses' %></label>
+              <% const searchPlaceholder = typeof t === 'function' ? t('app.searchPlaceholder', 'Search theses...') : 'Search theses...'; %>
+              <input
+                id="site-search"
+                type="search"
+                name="q"
+                placeholder="<%= searchPlaceholder %>"
+                value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+                class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-700 shadow-sm transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
+              </span>
+            </form>
+            <div class="flex items-center gap-1 text-sm font-medium text-slate-500" role="group" aria-label="<%= typeof t === 'function' ? t('language.label', 'Language') : 'Language' %>">
+              <% localesList.forEach((langCode, index) => { %>
+                <% const isActive = langCode === currentLocale; %>
+                <% const label = typeof languageName === 'function' ? languageName(langCode) : langCode.toUpperCase(); %>
+                <% const langHref = typeof buildLangUrl === 'function' ? buildLangUrl(langCode) : `?lang=${langCode}`; %>
+                <a
+                  href="<%= langHref %>"
+                  class="rounded-full px-3 py-1 transition <%= isActive ? 'border border-indigo-200 bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-indigo-50 hover:text-indigo-600' %>"
+                  aria-current="<%= isActive ? 'true' : 'false' %>"
+                >
+                  <%= label %>
+                </a>
+                <% if (index < localesList.length - 1) { %>
+                  <span class="text-slate-300">|</span>
+                <% } %>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+        <div
+          id="mobile-search"
+          x-cloak
+          x-show="searchOpen"
+          x-transition
+          class="mx-auto mt-3 w-full max-w-6xl px-4 md:hidden"
+        >
+          <form action="/search" method="get" class="relative">
+            <label for="mobile-site-search" class="sr-only"><%= typeof t === 'function' ? t('app.searchLabel', 'Search theses') : 'Search theses' %></label>
+            <% const mobileSearchPlaceholder = typeof t === 'function' ? t('app.searchPlaceholder', 'Search theses...') : 'Search theses...'; %>
+            <input
+              id="mobile-site-search"
+              type="search"
+              name="q"
+              placeholder="<%= mobileSearchPlaceholder %>"
+              value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+              class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-base text-slate-700 shadow-sm transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            />
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+              <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
+            </span>
+          </form>
+        </div>
+      </header>
+      <main class="flex-1">
+        <div class="mx-auto w-full max-w-6xl px-4 py-10 pb-24 md:pb-12">
+          <%- include('../partials/flash', { flash }) %>
+          <%- body %>
+        </div>
+      </main>
+      <footer id="footer">
+        <div class="footer-body border-t border-zinc-200 bg-white py-12">
+          <div class="container mx-auto w-full max-w-6xl px-4">
+            <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+              <% const footerContact = (typeof contact !== 'undefined' && contact) || (typeof globalContact !== 'undefined' && globalContact) || null; %>
+
+              <!-- Brand & Address Column -->
+              <div class="space-y-4">
+                <h3 class="text-xl font-bold text-zinc-900"><%= siteName %></h3>
+                <address class="not-italic text-sm leading-relaxed text-zinc-600">
+                  <% if (footerContact && footerContact.address) { %>
+                    <span class="whitespace-pre-line"><%= footerContact.address %></span><br>
+                  <% } else { %>
+                    <span><%= typeof t === 'function' ? t('app.contact.address', 'Jl. Akademia No. 1, Indonesia') : 'Jl. Akademia No. 1, Indonesia' %></span><br>
+                  <% } %>
+                  <% if (footerContact && footerContact.phone) { %>
+                    <span class="mt-2 inline-block"><%= typeof t === 'function' ? t('app.footer.phone', 'Telepon') : 'Telepon' %>: <a href="tel:<%= footerContact.phone.replace(/[^0-9+]/g, '') %>" class="hover:text-zinc-900"><%= footerContact.phone %></a></span><br>
+                  <% } %>
+                  <% if (footerContact && footerContact.email) { %>
+                    <span>E-mail: <a href="mailto:<%= footerContact.email %>" class="hover:text-zinc-900"><%= footerContact.email %></a></span>
+                  <% } %>
+                </address>
+              </div>
+
+              <!-- Services Column -->
+              <div>
+                <div class="mb-4">
+                  <h3 class="text-base font-bold uppercase tracking-wide text-zinc-900"><%= typeof t === 'function' ? t('app.footer.services', 'Services') : 'Services' %></h3>
+                </div>
+                <ul class="space-y-2.5 text-sm text-zinc-700">
+                  <% if (Array.isArray(activeServices) && activeServices.length > 0) { %>
+                    <% activeServices.slice(0, 6).forEach((service) => { %>
+                      <li><a href="/services/<%= service.slug %>" class="transition hover:text-zinc-900 hover:underline"><%= service.title %></a></li>
+                    <% }) %>
+                    <% if (activeServices.length > 6) { %>
+                      <li><a href="/services" class="font-semibold text-zinc-900 transition hover:underline"><%= typeof t === 'function' ? t('app.footer.viewAllServices', 'View All Services') : 'View All Services' %> →</a></li>
+                    <% } %>
+                  <% } else { %>
+                    <li><a href="/" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.home', 'Home') : 'Home' %></a></li>
+                    <li><a href="/search" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></a></li>
+                  <% } %>
+                </ul>
+              </div>
+
+              <!-- Browse Column -->
+              <div>
+                <div class="mb-4">
+                  <h3 class="footer-serif text-base font-bold uppercase tracking-wide text-zinc-900"><%= typeof t === 'function' ? t('app.footer.browse', 'BROWSE') : 'BROWSE' %></h3>
+                </div>
+                <ul class="footer-sans space-y-2.5 text-sm text-zinc-700">
+                  <li><a href="/browse/faculties" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_faculty', 'By Faculty') : 'By Faculty' %></a></li>
+                  <li><a href="/browse/years" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_year', 'By Year') : 'By Year' %></a></li>
+                  <li><a href="/browse/methods" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_method', 'By Method') : 'By Method' %></a></li>
+                  <li><a href="/search" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></a></li>
+                  <li><a href="/browse/recent" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_recent', 'Recent Theses') : 'Recent Theses' %></a></li>
+                  <li><a href="/browse/popular" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('navigation.browse_popular', 'Popular Theses') : 'Popular Theses' %></a></li>
+                </ul>
+              </div>
+
+              <!-- Quick Access Column -->
+              <div>
+                <div class="mb-4">
+                  <h3 class="footer-serif text-base font-bold uppercase tracking-wide text-zinc-900"><%= typeof t === 'function' ? t('app.footer.quickAccess', 'QUICK ACCESS') : 'QUICK ACCESS' %></h3>
+                </div>
+                <ul class="footer-sans space-y-2.5 text-sm text-zinc-700">
+                  <li><a href="/about" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('app.footer.about', 'About Repository') : 'About Repository' %></a></li>
+                  <li><a href="/contact" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('app.footer.contact', 'Contact') : 'Contact' %></a></li>
+                  <li><a href="/services" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('app.footer.services', 'Services') : 'Services' %></a></li>
+                  <li><a href="/faq" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('app.footer.faq', 'FAQ') : 'FAQ' %></a></li>
+                  <li><a href="/statistics" class="transition hover:text-zinc-900 hover:underline"><%= typeof t === 'function' ? t('app.footer.statistics', 'Statistics') : 'Statistics' %></a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Copyright Bar -->
+        <div class="footer-copyright border-t border-zinc-200 bg-zinc-50 py-6">
+          <div class="container mx-auto w-full max-w-6xl px-4">
+            <div class="flex flex-col items-center justify-between gap-4 md:flex-row">
+              <% const currentYear = new Date().getFullYear(); %>
+              <p class="footer-sans text-sm text-zinc-600">
+                <%= typeof t === 'function' ? t('app.footer.copyright', `© ${currentYear} ${siteName}`, { year: currentYear, name: siteName }) : `© ${currentYear} ${siteName}` %>
+              </p>
+              <nav class="footer-sans flex flex-wrap items-center gap-4 text-sm text-zinc-600">
+                <a href="/about" class="transition hover:text-zinc-900"><%= typeof t === 'function' ? t('app.footer.about', 'About') : 'About' %></a>
+                <span class="text-zinc-300">|</span>
+                <a href="/contact" class="transition hover:text-zinc-900"><%= typeof t === 'function' ? t('app.footer.contact', 'Contact') : 'Contact' %></a>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <div
+      id="mobile-navigation-panel"
+      class="fixed inset-y-0 right-0 z-50 w-80 max-w-full translate-x-full transform border-l border-slate-200 bg-white px-6 py-8 shadow-xl transition duration-200 ease-in-out md:hidden"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="flex items-center justify-between">
+        <div class="flex flex-col">
+          <span class="text-sm font-semibold text-slate-400"><%= typeof t === 'function' ? t('navigation.menu', 'Menu') : 'Menu' %></span>
+          <span class="text-lg font-semibold text-slate-900"><%= siteName %></span>
+        </div>
+        <button
+          type="button"
+          class="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-indigo-200 hover:text-indigo-600"
+          data-mobile-menu-close
+          @click="mobileOpen = false"
+        >
+          <span class="sr-only"><%= typeof t === 'function' ? t('actions.close', 'Close') : 'Close' %></span>
+          <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <nav class="mt-8 space-y-6">
+        <div class="space-y-3">
+          <a href="/" class="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-600">
+            <i data-lucide="home" class="h-5 w-5 text-indigo-500" aria-hidden="true"></i>
+            <span><%= typeof t === 'function' ? t('navigation.home', 'Home') : 'Home' %></span>
+          </a>
+          <a href="/search" class="flex items-center gap-3 rounded-xl px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-600">
+            <i data-lucide="search" class="h-5 w-5 text-indigo-500" aria-hidden="true"></i>
+            <span><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></span>
+          </a>
+          <a href="/statistics" class="flex items-center gap-3 rounded-xl px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-600">
+            <i data-lucide="bar-chart-3" class="h-5 w-5 text-indigo-500" aria-hidden="true"></i>
+            <span><%= typeof t === 'function' ? t('navigation.statistics', 'Statistics') : 'Statistics' %></span>
+          </a>
+          <a href="/faq" class="flex items-center gap-3 rounded-xl px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-600">
+            <i data-lucide="help-circle" class="h-5 w-5 text-indigo-500" aria-hidden="true"></i>
+            <span><%= typeof t === 'function' ? t('app.footer.faq', 'FAQ') : 'FAQ' %></span>
+          </a>
+        </div>
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('navigation.browse', 'Browse') : 'Browse' %></p>
+          <div class="flex flex-col gap-2 text-sm font-medium text-slate-600">
+            <a href="/browse/faculties" class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 transition hover:border-indigo-200 hover:text-indigo-600">
+              <span><%= typeof t === 'function' ? t('navigation.browse_faculty', 'By Faculty') : 'By Faculty' %></span>
+              <i data-lucide="building" class="h-4 w-4" aria-hidden="true"></i>
+            </a>
+            <a href="/browse/years" class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 transition hover:border-indigo-200 hover:text-indigo-600">
+              <span><%= typeof t === 'function' ? t('navigation.browse_year', 'By Year') : 'By Year' %></span>
+              <i data-lucide="calendar" class="h-4 w-4" aria-hidden="true"></i>
+            </a>
+            <a href="/browse/methods" class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 transition hover:border-indigo-200 hover:text-indigo-600">
+              <span><%= typeof t === 'function' ? t('navigation.browse_method', 'By Method') : 'By Method' %></span>
+              <i data-lucide="flask-conical" class="h-4 w-4" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('app.footer.services', 'Services') : 'Services' %></p>
+          <% if (Array.isArray(activeServices) && activeServices.length > 0) { %>
+          <div class="flex flex-col gap-2 text-sm font-medium text-slate-600">
+            <% activeServices.forEach((service) => { %>
+              <a href="/services/<%= service.slug %>" class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 transition hover:border-indigo-200 hover:text-indigo-600">
+                <span><%= service.title %></span>
+                <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+              </a>
+            <% }) %>
+          </div>
+          <% } else { %>
+          <a href="/services" class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600">
+            <span><%= typeof t === 'function' ? t('app.footer.viewAllServices', 'View All Services') : 'View All Services' %></span>
+            <i data-lucide="layers" class="h-4 w-4" aria-hidden="true"></i>
+          </a>
+          <% } %>
+        </div>
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-400"><%= typeof t === 'function' ? t('language.label', 'Language') : 'Language' %></p>
+          <div class="flex flex-wrap gap-2">
+            <% localesList.forEach((langCode) => { %>
+              <% const isActive = langCode === currentLocale; %>
+              <% const label = typeof languageName === 'function' ? languageName(langCode) : langCode.toUpperCase(); %>
+              <% const langHref = typeof buildLangUrl === 'function' ? buildLangUrl(langCode) : `?lang=${langCode}`; %>
+              <a
+                href="<%= langHref %>"
+                class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition <%= isActive ? 'border-indigo-200 bg-indigo-50 text-indigo-600' : 'border-slate-200 text-slate-500 hover:border-indigo-200 hover:text-indigo-600' %>"
+              >
+                <i data-lucide="globe" class="h-4 w-4" aria-hidden="true"></i>
+                <span><%= label %></span>
+              </a>
+            <% }); %>
+          </div>
+        </div>
+      </nav>
+      <div class="mt-8 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+        <p><%= typeof t === 'function' ? t('app.mobileHint', 'Browse the repository easily on your device.') : 'Browse the repository easily on your device.' %></p>
+      </div>
+    </div>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      });
+    </script>
+  </body>
+</html>

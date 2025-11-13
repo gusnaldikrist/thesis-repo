@@ -1,0 +1,727 @@
+<%
+  // Ambil locale
+  const currentLocale = typeof locale === 'string' ? locale : 'id';
+
+  // Ambil informasi thesis
+  const thesisTitle = thesis.title || '';
+  const thesisTitleEn = thesis.titleEn || '';
+  const authorName = thesis.authorName || '';
+  const studentId = thesis.studentId || '';
+  const departmentId = thesis.departmentId || '';
+  const departmentName = thesis.departmentName || '';
+  const facultyId = thesis.facultyId || '';
+  const facultyName = thesis.facultyName || '';
+  const graduationYear = thesis.graduationYear || '';
+  const viewCount = Number(thesis.viewCount || 0);
+  const downloadCount = Number(thesis.downloadCount || 0);
+  const fileCount = Array.isArray(thesis.files) ? thesis.files.length : 0;
+  const abstractId = thesis.abstractId || '';
+  const abstractEn = thesis.abstractEn || '';
+  const keywords = Array.isArray(thesis.keywords) ? thesis.keywords : [];
+  const keywordsEn = Array.isArray(thesis.keywordsEn) ? thesis.keywordsEn : [];
+  const committee = Array.isArray(thesis.committee) ? thesis.committee : [];
+  const files = Array.isArray(thesis.files) ? thesis.files : [];
+%>
+
+<style>
+  .serif-text {
+    font-family: 'Inter', sans-serif;
+  }
+
+  .academic-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 3rem;
+  }
+
+  @media (max-width: 1024px) {
+    .academic-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+
+  .file-item {
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+  }
+
+  .file-item:hover {
+    border-left-color: #4f46e5;
+    background-color: #eef2ff;
+    transform: translateX(2px);
+  }
+
+  .file-item.restricted {
+    opacity: 0.7;
+  }
+
+  .file-item.restricted:hover {
+    opacity: 0.9;
+    border-left-color: #f59e0b;
+  }
+
+  .metadata-item {
+    border-bottom: 1px solid #e0e7ff;
+    padding: 0.75rem 0;
+  }
+
+  .metadata-item:last-child {
+    border-bottom: none;
+  }
+
+  .keyword-tag {
+    transition: all 0.2s ease;
+  }
+
+  .keyword-tag:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(79, 70, 229, 0.2);
+  }
+
+  .committee-card {
+    transition: all 0.2s ease;
+  }
+
+  .committee-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+  }
+
+  .tab-button {
+    transition: all 0.2s ease;
+  }
+
+  .tab-button.active {
+    color: #4f46e5;
+  }
+
+  .tab-button:not(.active) {
+    color: #9ca3af;
+  }
+
+  .contact-info {
+    background: linear-gradient(to right, #fef3c7, #fef9e7);
+    border: 1px solid #fde68a;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .status-badge {
+    animation: pulse 3s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+  }
+</style>
+
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+  <!-- Header Section -->
+  <header class="mb-8 sm:mb-12">
+    <div class="mb-4 flex flex-wrap items-center gap-2 sm:mb-6 sm:gap-3">
+      <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600"><%= t('thesis.detail.label', 'Thesis') %></span>
+      <% if (thesis.researchMethodLabel) { %>
+      <span class="status-badge inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-1.5 text-sm font-semibold text-white shadow-md">
+        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+        </svg>
+        <%= thesis.researchMethodLabel %>
+      </span>
+      <% } else { %>
+      <span class="status-badge inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600 px-3 py-1 text-xs font-semibold text-white">
+        <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+        </svg>
+        <%= t('thesis.detail.status.approved') %>
+      </span>
+      <% } %>
+    </div>
+
+    <h1 class="mb-3 text-2xl font-light leading-tight text-gray-900 sm:text-3xl lg:text-4xl">
+      <%= thesisTitle %>
+    </h1>
+    <% if (thesisTitleEn) { %>
+    <p class="mb-6 text-base italic text-gray-600 sm:mb-8 sm:text-lg">
+      <%= thesisTitleEn %>
+    </p>
+    <% } %>
+
+    <!-- Author and Metadata -->
+    <div class="mb-3">
+      <p class="text-sm text-gray-900 sm:text-base">
+        <% if (authorName) { %>
+        <a href="/search?q=<%= encodeURIComponent(authorName) %>" class="font-semibold transition-colors hover:text-indigo-600"><%= authorName %></a>
+        <% } %>
+        <% if (graduationYear) { %>
+        (<a href="/search?year=<%= graduationYear %>" class="transition-colors hover:text-indigo-600"><%= graduationYear %></a>)
+        <% } %>
+        <% if (departmentName || facultyName) { %>
+          <% if (departmentName) { %>
+          <a href="/search?department=<%= departmentId %>" class="transition-colors hover:text-indigo-600"><%= departmentName %></a>
+          <% } %>
+          <% if (departmentName && facultyName) { %>, <% } %>
+          <% if (facultyName) { %>
+          <a href="/search?faculty=<%= facultyId %>" class="transition-colors hover:text-indigo-600"><%= facultyName %></a>
+          <% } %>
+        <% } %>
+      </p>
+    </div>
+  </header>
+
+  <!-- Citation Section -->
+  <section class="mb-8 sm:mb-10">
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+      <div class="mb-4 flex flex-col gap-3">
+        <div>
+          <h3 class="text-base font-semibold text-slate-900">
+            <%= t('thesis.detail.citation.title', 'How to Cite') %>
+            <span class="ml-2 inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-700/10">APA 7th</span>
+          </h3>
+          <p class="mt-0.5 text-sm text-slate-500">
+            <%= t('thesis.detail.citation.subtitle', 'Use this format for academic references') %>
+          </p>
+        </div>
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <button
+            class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
+            data-copy-citation
+            data-citation="<%= thesis.citation.replace(/<[^>]*>/g, '').replace(/&/g, '&amp;').replace(/"/g, '&quot;') %>"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            <span><%= t('thesis.detail.citation.copyCitation', 'Copy Citation') %></span>
+          </button>
+          <button
+            class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
+            data-export-ris
+            data-export-url="<%= thesis.exportRisUrl %>"
+            data-export-name="<%= thesis.slug || thesis.id %>"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span><%= t('thesis.detail.citation.exportRIS', 'Export RIS') %></span>
+          </button>
+        </div>
+      </div>
+      <div class="overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-3 sm:p-4">
+        <p class="break-words font-mono text-xs leading-relaxed text-slate-800 sm:text-sm">
+          <%- thesis.citation %>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Grid -->
+  <div class="academic-grid">
+    <!-- Main Content -->
+    <main class="space-y-12">
+      <!-- Abstract Section -->
+      <section>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-light text-gray-900"><%= t('thesis.detail.sections.abstract', 'Abstract') %></h2>
+          <% if (abstractEn && abstractId) { %>
+          <div class="flex items-center gap-2 text-xs">
+            <button class="tab-button active px-2 py-1 font-medium text-indigo-600 hover:text-indigo-700 transition" data-tab="abstract-id">
+              <%= t('thesis.detail.abstractLanguage.id') %>
+            </button>
+            <span class="text-gray-300">|</span>
+            <button class="tab-button px-2 py-1 font-medium text-gray-400 hover:text-gray-600 transition" data-tab="abstract-en">
+              <%= t('thesis.detail.abstractLanguage.en') %>
+            </button>
+          </div>
+          <% } %>
+        </div>
+        <div class="space-y-4">
+          <% if (abstractId) { %>
+          <div id="abstract-id" class="tab-content active">
+            <div class="prose prose-lg max-w-none">
+              <p class="text-gray-700 leading-relaxed" style="font-size: 1rem; line-height: 1.7;">
+                <%- abstractId.replace(/\n/g, '<br/>') %>
+              </p>
+            </div>
+          </div>
+          <% } %>
+          <% if (abstractEn) { %>
+          <div id="abstract-en" class="tab-content <%= abstractId ? '' : 'active' %>">
+            <div class="prose prose-lg max-w-none">
+              <p class="text-gray-700 leading-relaxed" style="font-size: 1rem; line-height: 1.7;">
+                <%- abstractEn.replace(/\n/g, '<br/>') %>
+              </p>
+            </div>
+          </div>
+          <% } %>
+          <% if (!abstractId && !abstractEn) { %>
+          <p class="text-gray-600 italic"><%= t('thesis.detail.messages.abstractNotAvailable') %></p>
+          <% } %>
+        </div>
+      </section>
+
+      <!-- Keywords Section -->
+      <section>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-light text-gray-900"><%= t('thesis.detail.sections.keywords', 'Keywords') %></h2>
+          <% if (keywords.length > 0 && keywordsEn.length > 0) { %>
+          <div class="flex items-center gap-2 text-xs">
+            <button class="tab-button active px-2 py-1 font-medium text-indigo-600 hover:text-indigo-700 transition" data-tab="keywords-id">
+              <%= t('thesis.detail.abstractLanguage.id') %>
+            </button>
+            <span class="text-gray-300">|</span>
+            <button class="tab-button px-2 py-1 font-medium text-gray-400 hover:text-gray-600 transition" data-tab="keywords-en">
+              <%= t('thesis.detail.abstractLanguage.en') %>
+            </button>
+          </div>
+          <% } %>
+        </div>
+        <div class="space-y-4">
+          <% if (keywords.length > 0) { %>
+          <div id="keywords-id" class="tab-content active">
+            <div class="flex flex-wrap gap-3">
+              <% keywords.forEach(keyword => { %>
+              <a href="<%= keyword.href %>" class="keyword-tag px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 text-blue-700 rounded-full text-sm font-medium cursor-pointer hover:from-blue-100 hover:to-indigo-100 transition-colors">
+                <%= keyword.label %>
+              </a>
+              <% }) %>
+            </div>
+          </div>
+          <% } %>
+          <% if (keywordsEn.length > 0) { %>
+          <div id="keywords-en" class="tab-content <%= keywords.length > 0 ? '' : 'active' %>">
+            <div class="flex flex-wrap gap-3">
+              <% keywordsEn.forEach(keyword => { %>
+              <a href="<%= keyword.href %>" class="keyword-tag px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 text-blue-700 rounded-full text-sm font-medium cursor-pointer hover:from-blue-100 hover:to-indigo-100 transition-colors">
+                <%= keyword.label %>
+              </a>
+              <% }) %>
+            </div>
+          </div>
+          <% } %>
+          <% if (keywords.length === 0 && keywordsEn.length === 0) { %>
+          <span class="px-4 py-2 bg-gray-100 text-gray-500 rounded-full text-sm font-medium">
+            <%= t('thesis.detail.messages.keywordsNotAvailable') %>
+          </span>
+          <% } %>
+        </div>
+      </section>
+
+      <!-- Thesis Files Section -->
+      <section>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-light text-gray-900"><%= t('thesis.detail.sections.files', 'Thesis Files') %></h2>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-gray-500"><%= fileCount %> <%= t('thesis.detail.stats.files') %></span>
+            <%
+            let hasRestricted = false;
+            let hasPublic = false;
+            files.forEach(file => {
+              if (file.accessLevel === 'RESTRICTED') {
+                hasRestricted = true;
+              } else if (file.publicAccess && file.publicAccess.status === 'PUBLIC') {
+                hasPublic = true;
+              }
+            });
+            %>
+            <% if (hasRestricted && hasPublic) { %>
+            <span class="px-3 py-1 bg-gradient-to-r from-amber-100 to-yellow-100 border border-amber-300 text-amber-800 text-xs rounded-full font-semibold">
+              <%= t('thesis.detail.files.mixedAccess', 'Mixed Access') %>
+            </span>
+            <% } else if (hasRestricted) { %>
+            <span class="px-3 py-1 bg-gradient-to-r from-amber-100 to-yellow-100 border border-amber-300 text-amber-800 text-xs rounded-full font-semibold">
+              🔒 <%= t('thesis.detail.files.restricted', 'Restricted') %>
+            </span>
+            <% } else { %>
+            <span class="px-3 py-1 bg-gradient-to-r from-emerald-100 to-green-100 border border-emerald-300 text-emerald-800 text-xs rounded-full font-semibold">
+              ✓ <%= t('thesis.detail.files.publicAccess', 'Public Access') %>
+            </span>
+            <% } %>
+          </div>
+        </div>
+
+        <%
+        let hasEmbargo = false;
+        let embargoReason = '';
+        files.forEach(file => {
+          if (file.embargoUntilLabel) {
+            hasEmbargo = true;
+            if (file.embargoReason) {
+              embargoReason = file.embargoReason;
+            }
+          }
+        });
+        if (hasEmbargo) {
+        %>
+        <!-- Access Notice -->
+        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-500 rounded-md p-4 mb-6">
+          <p class="text-sm text-blue-900 font-medium">
+            <svg class="w-5 h-5 inline mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2h-1V9z" clip-rule="evenodd"/>
+            </svg>
+            <%= t('thesis.detail.files.restrictedNotice', 'Some files are restricted. Contact library for access to restricted chapters.') %>
+          </p>
+        </div>
+        <% } %>
+
+        <!-- Files Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <% if (files.length > 0) { %>
+          <% files.forEach(file => { %>
+          <%
+          let fileStatus = 'public';
+          let isRestricted = false;
+          if (file.accessLevel === 'RESTRICTED') {
+            fileStatus = 'restricted';
+            isRestricted = true;
+          } else if (file.publicAccess && file.publicAccess.status === 'EMBARGOED_ACTIVE') {
+            fileStatus = 'embargoed';
+            isRestricted = true;
+          }
+          %>
+          <div class="file-item <%= isRestricted ? 'restricted' : '' %> bg-white border border-gray-200 rounded-lg p-4">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-indigo-100 to-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-gray-900 truncate"><%= file.label %></p>
+                <p class="text-xs text-gray-500"><%= file.sizeLabel %> • <%= t('thesis.detail.files.pdfLabel', 'PDF') %></p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <% if (isRestricted) { %>
+              <span class="px-3 py-1 bg-gradient-to-r from-amber-100 to-yellow-100 border border-amber-300 text-amber-800 text-xs rounded-full font-semibold">
+                🔒 <%= t('thesis.detail.files.restricted', 'Restricted') %>
+              </span>
+              <a href="/contact?subject=<%= encodeURIComponent(`Request access for ${file.label}`) %>" class="text-xs text-amber-600 hover:text-amber-800 font-semibold hover:underline">
+                <%= t('thesis.detail.files.requestAccess', 'Request Access') %>
+              </a>
+              <% } else { %>
+              <span class="px-3 py-1 bg-gradient-to-r from-emerald-100 to-green-100 border border-emerald-300 text-emerald-800 text-xs rounded-full font-semibold">
+                ✓ <%= t('thesis.detail.files.public', 'Public') %>
+              </span>
+              <a href="<%= file.downloadUrl %>" class="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline" target="_blank">
+                <%= t('thesis.detail.files.download', 'Download') %>
+              </a>
+              <% } %>
+            </div>
+            <% if (isRestricted) { %>
+            <div class="contact-info mt-3">
+              <p class="text-xs text-amber-900">
+                <strong><%= t('thesis.detail.files.contact', 'Contact') %>:</strong> <%= t('thesis.detail.files.library', 'Library') %> • <%= typeof contact !== 'undefined' && contact && contact.email ? contact.email : 'library@university.edu' %>
+              </p>
+            </div>
+            <% } %>
+          </div>
+          <% }) %>
+          <% } else { %>
+          <div class="col-span-2 border border-gray-200 rounded-xl p-8 text-center">
+            <p class="text-sm text-gray-500"><%= t('thesis.detail.messages.filesNotAvailable') %></p>
+          </div>
+          <% } %>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sidebar -->
+    <aside class="space-y-8">
+      <!-- Academic Committee -->
+      <div class="bg-gradient-to-br from-emerald-50 to-green-50 border border-emerald-200 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">
+          <svg class="w-5 h-5 inline mr-2 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+          </svg>
+          <%= t('thesis.detail.sections.committee') %>
+        </h3>
+        <div class="space-y-3">
+          <% if (committee.length > 0) { %>
+          <% committee.forEach(member => { %>
+          <div class="committee-card bg-white border border-emerald-200 rounded-lg p-3 transition-all hover:border-emerald-400">
+            <a href="/search?q=<%= encodeURIComponent(member.name) %>" class="block">
+              <div class="flex flex-col gap-2">
+                <div class="flex-1">
+                  <p class="font-semibold text-gray-900 text-sm hover:text-emerald-700 transition-colors">
+                    <%= member.name %>
+                    <svg class="inline h-3 w-3 ml-1 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                  </p>
+                  <% if (member.department) { %>
+                  <p class="text-xs text-gray-600 mt-0.5 break-words"><%= member.department %></p>
+                  <% } %>
+                </div>
+                <span class="inline-flex items-center self-start px-2.5 py-1 bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs rounded-full font-semibold">
+                  <%= typeof t === 'function' ? t(member.role, member.role) : member.role %>
+                </span>
+              </div>
+            </a>
+          </div>
+          <% }) %>
+          <% } else { %>
+          <p class="text-gray-600 text-center py-4 text-sm"><%= t('thesis.detail.messages.committeeNotAvailable') %></p>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Thesis Details -->
+      <div class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">
+          <svg class="w-5 h-5 inline mr-2 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2h-1V9z" clip-rule="evenodd"/>
+          </svg>
+          <%= t('thesis.detail.sections.thesisDetails', 'Thesis Details') %>
+        </h3>
+        <div class="space-y-3">
+          <% if (departmentName) { %>
+          <div class="metadata-item">
+            <div class="flex flex-col gap-1 text-sm">
+              <span class="text-gray-600"><%= t('thesis.detail.metadata.department', 'Department') %></span>
+              <span class="font-semibold text-gray-900 break-words"><%= departmentName %></span>
+            </div>
+          </div>
+          <% } %>
+          <% if (graduationYear) { %>
+          <div class="metadata-item">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-600"><%= t('thesis.detail.metadata.year', 'Year') %></span>
+              <span class="font-semibold text-gray-900"><%= graduationYear %></span>
+            </div>
+          </div>
+          <% } %>
+          <% if (thesis.publishedAt) { %>
+          <div class="metadata-item">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-600"><%= t('thesis.detail.metadata.published', 'Published') %></span>
+              <span class="font-semibold text-gray-900"><%= new Date(thesis.publishedAt).toLocaleDateString(currentLocale === 'id' ? 'id-ID' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %></span>
+            </div>
+          </div>
+          <% } %>
+          <div class="metadata-item">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-600">
+                <svg class="w-4 h-4 inline mr-1 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                  <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                </svg>
+                <%= t('thesis.detail.metadata.views', 'Views') %>
+              </span>
+              <span class="font-bold text-blue-700"><%= viewCount.toLocaleString(currentLocale === 'id' ? 'id-ID' : 'en-US') %></span>
+            </div>
+          </div>
+          <div class="metadata-item">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-600">
+                <svg class="w-4 h-4 inline mr-1 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                </svg>
+                <%= t('thesis.detail.metadata.downloads', 'Downloads') %>
+              </span>
+              <span class="font-bold text-green-700"><%= downloadCount.toLocaleString(currentLocale === 'id' ? 'id-ID' : 'en-US') %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const ensureToastContainer = () => {
+      let container = document.querySelector('[data-toast-container]');
+      if (!container) {
+        container = document.createElement('div');
+        container.setAttribute('data-toast-container', '');
+        container.className = 'fixed top-5 right-5 z-[9999] space-y-2';
+        document.body.appendChild(container);
+      }
+      return container;
+    };
+
+    const showToast = (message, type = 'success') => {
+      const container = ensureToastContainer();
+      const toast = document.createElement('div');
+      const baseClasses =
+        'pointer-events-auto flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-lg transition';
+      const tone =
+        type === 'error'
+          ? 'bg-rose-500 text-white'
+          : type === 'info'
+          ? 'bg-indigo-500 text-white'
+          : 'bg-emerald-500 text-white';
+      toast.className = `${baseClasses} ${tone} opacity-0 translate-y-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => {
+          toast.remove();
+        }, 250);
+      }, 3200);
+    };
+
+    const setButtonLoading = (button, loading) => {
+      if (!button) {
+        return;
+      }
+
+      if (loading) {
+        if (!button.dataset.originalLabel) {
+          button.dataset.originalLabel = button.innerHTML;
+        }
+        button.disabled = true;
+        button.classList.add('opacity-70', 'cursor-wait');
+        button.innerHTML =
+          '<span class="flex items-center gap-2"><span class="inline-flex h-3 w-3 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600"></span>Loading…</span>';
+      } else {
+        button.disabled = false;
+        button.classList.remove('opacity-70', 'cursor-wait');
+        if (button.dataset.originalLabel) {
+          button.innerHTML = button.dataset.originalLabel;
+          delete button.dataset.originalLabel;
+        }
+      }
+    };
+
+    const parseFilename = (header) => {
+      if (!header) {
+        return null;
+      }
+
+      const encodedMatch = /filename\*=UTF-8''([^;]+)/i.exec(header);
+      if (encodedMatch && encodedMatch[1]) {
+        try {
+          return decodeURIComponent(encodedMatch[1]);
+        } catch (error) {
+          return encodedMatch[1];
+        }
+      }
+
+      const quotedMatch = /filename="?([^";]+)"?/i.exec(header);
+      return quotedMatch && quotedMatch[1] ? quotedMatch[1] : null;
+    };
+
+    // Tab functionality
+    document.querySelectorAll('.tab-button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tabName = btn.dataset.tab;
+
+        // Update button states for the same section
+        const section = btn.closest('section');
+        section.querySelectorAll('.tab-button').forEach(b => {
+          b.classList.remove('active', 'text-indigo-600');
+          b.classList.add('text-gray-400');
+        });
+        btn.classList.add('active', 'text-indigo-600');
+        btn.classList.remove('text-gray-400');
+
+        // Update content
+        section.querySelectorAll('.tab-content').forEach(content => {
+          content.classList.remove('active');
+        });
+        const targetContent = section.querySelector(`#${tabName}`);
+        if (targetContent) {
+          targetContent.classList.add('active');
+        }
+      });
+    });
+
+    const copyCitationBtn = document.querySelector('[data-copy-citation]');
+    if (copyCitationBtn) {
+      copyCitationBtn.addEventListener('click', async () => {
+        const citation = copyCitationBtn.getAttribute('data-citation');
+        try {
+          await navigator.clipboard.writeText(citation);
+          showToast('Citation copied to clipboard!');
+        } catch (error) {
+          showToast('Unable to copy citation. Please copy manually.', 'error');
+        }
+      });
+    }
+
+    const exportRisBtn = document.querySelector('[data-export-ris]');
+    if (exportRisBtn) {
+      exportRisBtn.addEventListener('click', async () => {
+        const exportUrl = exportRisBtn.getAttribute('data-export-url');
+        if (!exportUrl) {
+          showToast('RIS export is unavailable.', 'error');
+          return;
+        }
+
+        if (!window.fetch) {
+          window.location.href = exportUrl;
+          showToast('Citation download started');
+          return;
+        }
+
+        setButtonLoading(exportRisBtn, true);
+        try {
+          const csrfToken = typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : window.csrfToken || '';
+          const response = await fetch(exportUrl, {
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+              ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+            }
+          });
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || 'Download failed');
+          }
+
+          const blob = await response.blob();
+          const disposition = response.headers.get('content-disposition');
+          let filename = parseFilename(disposition);
+          if (!filename) {
+            const fallback = exportRisBtn.getAttribute('data-export-name') || 'thesis';
+            filename = `${fallback.replace(/[^a-z0-9-_]/gi, '_')}.ris`;
+          }
+
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1200);
+
+          showToast('Citation downloaded successfully!');
+        } catch (error) {
+          showToast('Unable to download citation. Please try again.', 'error');
+        } finally {
+          setButtonLoading(exportRisBtn, false);
+        }
+      });
+    }
+  });
+</script>

@@ -1,0 +1,65 @@
+{
+  "testName": "TEST 6: Loading State",
+  "timestamp": "2025-11-13T01:17:08.599Z",
+  "totalTests": 7,
+  "passed": 7,
+  "failed": 0,
+  "passRate": "100.0",
+  "loadingStateChecks": [
+    {
+      "testNumber": 1,
+      "name": "Button Disables on Click",
+      "passed": true,
+      "details": "Button should be disabled immediately when analysis starts",
+      "evidence": "disabled = true"
+    },
+    {
+      "testNumber": 2,
+      "name": "Spinner Icon Displayed",
+      "passed": true,
+      "details": "Loading spinner/icon should be shown during analysis",
+      "evidence": "animate-spin"
+    },
+    {
+      "testNumber": 3,
+      "name": "Button Text Changes to \"Menganalisis...\"",
+      "passed": true,
+      "details": "Button text should change to \"Menganalisis...\" during loading",
+      "evidence": "menganalisis"
+    },
+    {
+      "testNumber": 4,
+      "name": "Click Handler Exists",
+      "passed": true,
+      "details": "Button should have click event handler",
+      "evidence": "lifecycleAnalyzeBtn.addEventListener"
+    },
+    {
+      "testNumber": 5,
+      "name": "Button Re-enables After Analysis",
+      "passed": true,
+      "details": "Button should re-enable after analysis completes",
+      "evidence": "disabled = false"
+    },
+    {
+      "testNumber": 6,
+      "name": "Button Text Returns to \"Analisis Lifecycle\"",
+      "passed": true,
+      "details": "Button text should return to original state after completion",
+      "evidence": "analisis lifecycle"
+    },
+    {
+      "testNumber": 7,
+      "name": "Error Handling Re-enables Button",
+      "passed": true,
+      "details": "Button should re-enable even if analysis fails",
+      "evidence": "finally"
+    }
+  ],
+  "missingFeatures": [],
+  "summary": "PASS: Loading state implemented (7/7 features, 100.0%)",
+  "recommendations": [
+    "Loading state fully implemented - excellent UX"
+  ],
+  "uxScore": 100
+}

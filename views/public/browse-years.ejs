@@ -1,0 +1,94 @@
+<%
+  const hasYears = Array.isArray(years) && years.length > 0;
+%>
+
+<div class="space-y-10">
+  <section class="rounded-3xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 p-8 text-white shadow-xl">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <div class="space-y-2">
+        <p class="text-sm uppercase tracking-[0.35em] text-emerald-100">Browse Repository</p>
+        <h1 class="text-3xl font-bold lg:text-4xl">Theses by Graduation Year</h1>
+        <p class="max-w-3xl text-sm text-emerald-50">
+          Follow the academic journey across time. Select a graduation year to explore the theses published in that period,
+          complete with faculty highlights and detailed records.
+        </p>
+      </div>
+      <div class="grid gap-4 text-sm">
+        <div class="rounded-2xl bg-white/10 px-6 py-4 text-emerald-50">
+          <p class="text-xs uppercase tracking-wide text-emerald-100">Available Years</p>
+          <p class="text-2xl font-semibold"><%= hasYears ? years.length : 0 %></p>
+        </div>
+        <div class="rounded-2xl bg-white/10 px-6 py-4 text-emerald-50">
+          <p class="text-xs uppercase tracking-wide text-emerald-100">Status</p>
+          <p class="text-2xl font-semibold"><%= offline ? 'Offline mode' : 'Live data' %></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <% if (offline) { %>
+    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-700">
+      <div class="flex items-start gap-3">
+        <i data-lucide="alert-triangle" class="mt-1 h-5 w-5" aria-hidden="true"></i>
+        <div>
+          <p class="font-semibold">Offline mode</p>
+          <p class="text-sm">Database connectivity is unavailable. Year information may be incomplete.</p>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (!hasYears) { %>
+    <div class="rounded-3xl border border-dashed border-slate-200 bg-white p-12 text-center text-slate-500">
+      <i data-lucide="calendar-x" class="mx-auto mb-4 h-12 w-12 text-slate-300" aria-hidden="true"></i>
+      <p class="text-lg font-semibold text-slate-800">No graduation years available yet</p>
+      <p class="mt-2 text-sm">Once theses are published, they will appear here grouped by year.</p>
+    </div>
+  <% } else { %>
+    <section class="space-y-6">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-xl font-semibold text-slate-900">Timeline of academic achievements</h2>
+          <p class="text-sm text-slate-500">Newest graduation years are highlighted at the top.</p>
+        </div>
+        <p class="text-sm text-slate-500">Showing <%= years.length %> graduation years</p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <% years.forEach((entry) => { %>
+          <article class="flex h-full flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-md">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-2xl font-semibold text-slate-900"><%= entry.year %></h3>
+                <p class="text-xs uppercase tracking-wide text-slate-400">Graduation year</p>
+              </div>
+              <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                <i data-lucide="book-open" class="h-4 w-4" aria-hidden="true"></i>
+                <span><%= entry.thesisCountLabel %> theses</span>
+              </span>
+            </div>
+            <p class="text-sm text-slate-500">
+              Discover the theses approved in <span class="font-medium text-slate-700"><%= entry.year %></span>.
+            </p>
+            <div class="mt-auto">
+              <a
+                href="/browse/years/<%= entry.year %>"
+                class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600"
+              >
+                <span>View theses</span>
+                <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </section>
+  <% } %>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  });
+</script>

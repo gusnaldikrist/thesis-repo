@@ -1,0 +1,145 @@
+<%
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
+  const path = typeof currentPath === 'string' ? currentPath : '/';
+  const url = typeof currentUrl === 'string' ? currentUrl : path;
+  const pendingCount = typeof pendingReviewCount === 'number' ? pendingReviewCount : 0;
+  const isActive = (matcher) => {
+    if (typeof matcher === 'string') {
+      return path.startsWith(matcher);
+    }
+    if (Array.isArray(matcher)) {
+      return matcher.some((item) => path.startsWith(item));
+    }
+    return false;
+  };
+  const userSectionActive = path.startsWith('/admin/users');
+  const adminActive = userSectionActive;
+  const embargoActive = path.startsWith('/admin/embargo');
+  const iconClass = (active) => (active ? 'text-sky-600' : 'text-slate-500 group-hover:text-indigo-500');
+%>
+<aside
+  class="fixed inset-y-0 left-0 z-40 w-72 transform bg-white shadow-lg border-r border-slate-200 transition-all duration-300 lg:static lg:translate-x-0"
+  :class="{ '-translate-x-full': !sidebarOpen, 'translate-x-0': sidebarOpen }"
+  aria-label="<%= translate('admin.panel', 'Admin Panel') %>"
+>
+  <div class="flex h-full flex-col overflow-y-auto px-6 py-8">
+    <div class="flex items-center gap-3 text-lg font-semibold text-slate-800">
+      <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-emerald-500 text-lg text-white shadow-md">TR</span>
+      <div>
+        <p><%= translate('admin.sidebar.brand', 'Thesis Admin') %></p>
+        <p class="text-xs font-normal text-slate-500"><%= translate('admin.sidebar.brandTag', 'Repository Console') %></p>
+      </div>
+    </div>
+    <nav class="mt-10 flex-1 space-y-6 text-sm">
+      <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-400"><%= translate('admin.sidebar.overview', 'Overview') %></p>
+        <a
+          href="/admin/dashboard"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/dashboard') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="home" class="h-4 w-4 <%= iconClass(isActive('/admin/dashboard')) %>"></i>
+          <span class="<%= isActive('/admin/dashboard') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('navigation.dashboard', 'Dashboard') %></span>
+        </a>
+      </div>
+
+      <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-400"><%= translate('admin.sidebar.master_data', 'Master Data') %></p>
+        <a
+          href="/admin/faculties"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/faculties') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="building" class="h-4 w-4 <%= iconClass(isActive('/admin/faculties')) %>"></i>
+          <span class="<%= isActive('/admin/faculties') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.faculties', 'Faculties') %></span>
+        </a>
+        <a
+          href="/admin/departments"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/departments') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="folder" class="h-4 w-4 <%= iconClass(isActive('/admin/departments')) %>"></i>
+          <span class="<%= isActive('/admin/departments') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.departments', 'Departments') %></span>
+        </a>
+        <a
+          href="/admin/lecturers"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/lecturers') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="users" class="h-4 w-4 <%= iconClass(isActive('/admin/lecturers')) %>"></i>
+          <span class="<%= isActive('/admin/lecturers') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.lecturers', 'Lecturers') %></span>
+        </a>
+      </div>
+
+      <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-400">Content Management</p>
+        <a
+          href="/admin/services"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/services') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="layers" class="h-4 w-4 <%= iconClass(isActive('/admin/services')) %>"></i>
+          <span class="<%= isActive('/admin/services') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>">Services</span>
+        </a>
+        <a
+          href="/admin/faqs"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/faqs') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="help-circle" class="h-4 w-4 <%= iconClass(isActive('/admin/faqs')) %>"></i>
+          <span class="<%= isActive('/admin/faqs') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>">FAQs</span>
+        </a>
+      </div>
+
+      <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-400"><%= translate('admin.sidebar.user_management', 'User Management') %></p>
+        <a
+          href="/admin/users"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= adminActive ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="users" class="h-4 w-4 <%= iconClass(adminActive) %>"></i>
+          <span class="<%= adminActive ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.users', 'Users') %></span>
+        </a>
+      </div>
+
+      <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-400"><%= translate('admin.sidebar.thesis_management', 'Thesis Management') %></p>
+        <a
+          href="/admin/theses"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/theses') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="book" class="h-4 w-4 <%= iconClass(isActive('/admin/theses')) %>"></i>
+          <span class="<%= isActive('/admin/theses') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.all_theses', 'All Theses') %></span>
+        </a>
+        <a
+          href="/admin/embargo/report"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= embargoActive ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="lock" class="h-4 w-4 <%= iconClass(embargoActive) %>"></i>
+          <span class="<%= embargoActive ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.embargo_monitor', 'Embargo Monitor') %></span>
+        </a>
+      </div>
+
+      <div class="space-y-1">
+        <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-400"><%= translate('admin.sidebar.insights', 'Insights') %></p>
+        <a
+          href="/admin/statistics"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/statistics') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="bar-chart-3" class="h-4 w-4 <%= iconClass(isActive('/admin/statistics')) %>"></i>
+          <span class="<%= isActive('/admin/statistics') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.statistics', 'Statistics') %></span>
+        </a>
+        <a
+          href="/admin/settings"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/settings') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="settings" class="h-4 w-4 <%= iconClass(isActive('/admin/settings')) %>"></i>
+          <span class="<%= isActive('/admin/settings') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.settings', 'Settings') %></span>
+        </a>
+      </div>
+    </nav>
+    <div class="border-t border-slate-200 pt-6">
+      <a
+        href="/logout"
+        class="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
+      >
+        <i data-lucide="log-out" class="h-4 w-4 text-rose-500 group-hover:text-rose-600"></i>
+        <span><%= translate('admin.sidebar.logout', 'Logout') %></span>
+      </a>
+    </div>
+  </div>
+</aside>

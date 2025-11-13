@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<%
+  const currentLocale = typeof locale === 'string' ? locale : 'id';
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
+  const headingTitle = typeof title === 'string' && title.length ? title : translate('auth.login.title', 'Sign in to your account');
+  const fullTitle = `${headingTitle} | ${translate('app.shortName', 'Thesis Repository')}`;
+%>
+<html lang="<%= currentLocale %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= fullTitle %></title>
+    <% const csrfMetaToken = typeof csrfToken === 'function' ? csrfToken() : (csrfTokenValue || ''); %>
+    <% if (csrfMetaToken) { %>
+      <meta name="csrf-token" content="<%= csrfMetaToken %>" />
+    <% } %>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </head>
+  <body class="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-100/60 to-white flex items-center justify-center p-4 sm:p-10">
+    <div class="w-full max-w-md">
+      <div class="bg-white shadow-xl rounded-3xl px-8 py-10" x-data="loginForm()" x-init="init()">
+        <h1 class="text-2xl font-semibold text-center text-slate-800 mb-2">
+          <%= headingTitle %>
+        </h1>
+        <p class="mb-6 text-center text-sm text-slate-500">
+          <%= translate('auth.login.subtitle', 'Access the thesis repository administration tools.') %>
+        </p>
+        <% if (flash?.error) { %>
+        <div class="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+          <p><%= translate(flash.error, flash.error) %></p>
+        </div>
+        <% } %>
+        <% if (flash?.success) { %>
+        <div class="mb-4 rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-700">
+          <p><%= translate(flash.success, flash.success) %></p>
+        </div>
+        <% } %>
+        <form action="/login" method="POST" class="space-y-5" @submit.prevent="handleSubmit($event)">
+          <%- include('../partials/csrf') %>
+          <div>
+            <label for="username" class="block text-sm font-medium text-slate-700"><%= translate('auth.login.username', 'Username') %></label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              required
+              autocomplete="username"
+              x-model.trim="form.username"
+              @blur="validateField('username')"
+              @input="clearError('username')"
+              x-ref="username"
+              :class="{
+                'border-rose-400 focus:border-rose-500 focus:ring-rose-300': errors.username,
+                'border-slate-300': !errors.username
+              }"
+              class="mt-1 w-full rounded border px-3 py-2 text-slate-900 focus:outline-none focus:ring-2"
+            />
+            <p x-show="errors.username" x-text="errors.username" class="mt-1 text-xs font-medium text-rose-500"></p>
+          </div>
+          <div>
+            <label for="password" class="block text-sm font-medium text-slate-700"><%= translate('auth.login.password', 'Password') %></label>
+            <div class="relative">
+              <input
+                :type="showPassword ? 'text' : 'password'"
+                id="password"
+                name="password"
+                required
+                autocomplete="current-password"
+                x-model.trim="form.password"
+                @blur="validateField('password')"
+                @input="clearError('password')"
+                x-ref="password"
+                :class="{
+                  'border-rose-400 focus:border-rose-500 focus:ring-rose-300': errors.password,
+                  'border-slate-300': !errors.password
+                }"
+                class="mt-1 w-full rounded border px-3 py-2 pr-10 text-slate-900 focus:outline-none focus:ring-2"
+              />
+              <button
+                type="button"
+                @click="togglePassword()"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none"
+                :aria-label="showPassword ? 'Hide password' : 'Show password'"
+              >
+                <svg x-show="!showPassword" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <svg x-show="showPassword" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                </svg>
+              </button>
+            </div>
+            <p x-show="errors.password" x-text="errors.password" class="mt-1 text-xs font-medium text-rose-500"></p>
+          </div>
+          <button
+            type="submit"
+            :disabled="submitting"
+            class="w-full rounded-full bg-indigo-600 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            <span x-show="!submitting"><%= translate('auth.login.submit', 'Sign In') %></span>
+            <span x-show="submitting" class="flex items-center justify-center gap-2 text-sm">
+              <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
+              </svg>
+              <span><%= translate('app.loading', 'Processing...') %></span>
+            </span>
+          </button>
+        </form>
+      </div>
+      <p class="mt-6 text-center text-sm text-slate-500">
+        <% const currentYear = new Date().getFullYear(); %>
+        <%= translate('app.footer.copyright', '', { year: currentYear }) %>
+      </p>
+    </div>
+    <script>
+      <% if (csrfMetaToken) { %>
+        window.csrfToken = '<%= csrfMetaToken %>';
+        window.getCsrfToken = function () {
+          if (window.csrfToken) {
+            return window.csrfToken;
+          }
+          const meta = document.querySelector('meta[name="csrf-token"]');
+          return meta ? meta.getAttribute('content') || '' : '';
+        };
+      <% } %>
+      document.addEventListener('alpine:init', () => {
+        Alpine.data('loginForm', () => ({
+          form: {
+            username: '',
+            password: ''
+          },
+          errors: {},
+          submitting: false,
+          showPassword: false,
+          init() {
+            if (this.$refs.username) {
+              this.$refs.username.focus();
+            }
+          },
+          togglePassword() {
+            this.showPassword = !this.showPassword;
+          },
+          clearError(field) {
+            if (this.errors[field]) {
+              this.errors[field] = '';
+            }
+          },
+          validateField(field) {
+            if (field === 'username') {
+              if (!this.form.username || this.form.username.length < 3) {
+                this.errors.username = 'Username must be at least 3 characters long.';
+              }
+            }
+            if (field === 'password') {
+              if (!this.form.password || this.form.password.length < 6) {
+                this.errors.password = 'Password must be at least 6 characters long.';
+              }
+            }
+          },
+          validate() {
+            this.errors = {};
+            this.validateField('username');
+            this.validateField('password');
+            return Object.values(this.errors).every((value) => !value);
+          },
+          handleSubmit(event) {
+            if (!this.validate()) {
+              event.preventDefault();
+              if (this.errors.username && this.$refs.username) {
+                this.$refs.username.focus();
+              } else if (this.errors.password && this.$refs.password) {
+                this.$refs.password.focus();
+              }
+              return false;
+            }
+            this.submitting = true;
+            event.target.submit();
+            return true;
+          }
+        }));
+      });
+    </script>
+  </body>
+</html>

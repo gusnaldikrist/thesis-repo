@@ -1,0 +1,415 @@
+{
+  "app": {
+    "name": "University Thesis Repository",
+    "tagline": "Empowering academic discovery",
+    "shortName": "Thesis Repository",
+    "adminName": "Admin Panel | Thesis Repository",
+    "searchPlaceholder": "Search theses...",
+    "searchLabel": "Search theses",
+    "metaDescription": "University thesis repository with advanced search and open access to scholarly works.",
+    "footer": {
+      "explore": "Explore",
+      "browse": "Browse",
+      "connect": "Connect",
+      "quickAccess": "Quick Access",
+      "about": "About Repository",
+      "contact": "Contact",
+      "services": "Services",
+      "viewAllServices": "View All Services",
+      "faq": "FAQ",
+      "statistics": "Statistics",
+      "hours": "Opening Hours",
+      "phone": "Phone",
+      "terms": "Terms of Use",
+      "privacy": "Privacy Policy",
+      "stats": "{{count}} theses archived",
+      "copyright": "© {{year}} University Thesis Repository. All rights reserved."
+    },
+    "contact": {
+      "email": "library@university.edu",
+      "phone": "+62 123 4567 890",
+      "address": "Jl. Akademia No. 1, Indonesia"
+    }
+  },
+  "navigation": {
+    "home": "Home",
+    "browse": "Browse",
+    "browse_faculty": "By Faculty",
+    "browse_year": "By Year",
+    "browse_method": "By Method",
+    "browse_recent": "Recent Theses",
+    "browse_popular": "Popular Theses",
+    "advanced_search": "Advanced Search",
+    "statistics": "Statistics",
+    "about": "About",
+    "login": "Login",
+    "logout": "Logout",
+    "dashboard": "Dashboard"
+  },
+  "language": {
+    "label": "Language",
+    "id": "ID",
+    "en": "EN"
+  },
+  "buttons": {
+    "submit": "Submit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "next": "Next",
+    "previous": "Previous",
+    "close": "Close",
+    "loading": "Processing",
+    "copy": "Copy",
+    "view": "View",
+    "download": "Download"
+  },
+  "flash": {
+    "dismiss": "Dismiss notification"
+  },
+  "breadcrumbs": {
+    "untitled": "Untitled"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "admin": {
+    "panel": "Admin Panel",
+    "loading": "Loading, please wait…",
+    "sidebar": {
+      "overview": "Overview",
+      "dashboard": "Dashboard",
+      "master_data": "Master Data",
+      "faculties": "Faculties",
+      "departments": "Departments",
+      "lecturers": "Lecturers",
+      "user_management": "User Management",
+      "users": "Users",
+      "thesis_management": "Thesis Management",
+      "review_queue": "Review Queue",
+      "embargo_monitor": "Embargo Monitor",
+      "all_theses": "All Theses",
+      "insights": "Insights",
+      "statistics": "Statistics",
+      "settings": "Settings",
+      "logout": "Logout",
+      "brand": "Thesis Admin",
+      "brandTag": "Repository Console"
+    },
+    "topbar": {
+      "toggle": "Toggle navigation menu",
+      "signed_in_as": "Signed in as",
+      "profile_settings": "Profile & Settings",
+      "notifications": "Pending review notifications"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in to your account",
+      "subtitle": "Access the thesis repository administration tools.",
+      "username": "Username",
+      "password": "Password",
+      "submit": "Sign In"
+    }
+  },
+  "errors": {
+    "403": {
+      "title": "Access denied",
+      "description": "You don't have permission to access this page."
+    },
+    "404": {
+      "title": "Page not found",
+      "description": "The page you are looking for was not found."
+    },
+    "500": {
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred. Please try again later."
+    },
+    "duplicate": "Duplicate entry. This record already exists.",
+    "validation": "Validation failed.",
+    "file_size_limit": "File size exceeds limit.",
+    "upload_failed": "File upload failed.",
+    "csrf": "Security verification failed. Please refresh the page and try again.",
+    "csrf_title": "Security check failed",
+    "go_back": "Go back",
+    "back_home": "Back to home",
+    "contact_support": "If you believe this is a mistake, please contact the administrator.",
+    "explore_repository": "Explore the repository",
+    "try_again": "If the problem persists, please try again later or contact support.",
+    "generic": "Something went wrong",
+    "generic_message": "An unexpected error has occurred. Please try again later.",
+    "status": {
+      "forbidden": "403 Forbidden",
+      "not_found": "404 Not Found",
+      "server": "500 Server Error",
+      "generic": "Error"
+    }
+  },
+  "homepage": {
+    "hero": {
+      "searchPlaceholder": "Search by title, abstract, or keywords...",
+      "searchButton": "Search"
+    },
+    "stats": {
+      "totalTheses": "Total Theses",
+      "faculties": "Total Faculties",
+      "departments": "Total Departments"
+    },
+    "sections": {
+      "recentAdditions": "Recent Additions",
+      "mostViewed": "Most Viewed",
+      "viewMore": "View more"
+    },
+    "thesis": {
+      "by": "By",
+      "supervisor": "Supervisors",
+      "viewDetail": "View Details",
+      "notAvailable": "Program not available"
+    },
+    "messages": {
+      "noTheses": "No theses to display in this section.",
+      "noRecentTheses": "Newly approved theses will appear here once available.",
+      "noViewedTheses": "Engagement insights will appear here once theses accumulate views."
+    }
+  },
+  "thesis": {
+    "detail": {
+      "label": "Thesis",
+      "status": {
+        "approved": "APPROVED & PUBLISHED",
+        "restricted": "Restricted"
+      },
+      "citation": {
+        "title": "How to Cite",
+        "subtitle": "Use this format for academic references",
+        "copyCitation": "Copy Citation",
+        "exportRIS": "Export RIS"
+      },
+      "sections": {
+        "abstract": "Abstract",
+        "keywords": "Keywords",
+        "files": "Thesis Files",
+        "quickActions": "Quick Actions",
+        "committee": "Academic Committee",
+        "thesisDetails": "Thesis Details"
+      },
+      "committee": {
+        "mainAdvisor": "Main Advisor",
+        "coAdvisor": "Co-Advisor",
+        "examiner1": "Examiner 1",
+        "examiner2": "Examiner 2",
+        "examiner3": "Examiner 3"
+      },
+      "metadata": {
+        "department": "Department",
+        "year": "Year",
+        "method": "Research Method",
+        "published": "Published",
+        "views": "Views",
+        "downloads": "Downloads"
+      },
+      "files": {
+        "mixedAccess": "Mixed Access",
+        "restricted": "Restricted",
+        "publicAccess": "Public Access",
+        "public": "Public",
+        "pdfLabel": "PDF",
+        "download": "Download",
+        "requestAccess": "Request Access",
+        "contact": "Contact",
+        "library": "Library",
+        "restrictedNotice": "Some files are restricted. Contact library for access to restricted chapters."
+      },
+      "stats": {
+        "views": "Views",
+        "downloads": "Downloads",
+        "files": "Files"
+      },
+      "abstractLanguage": {
+        "id": "ID",
+        "en": "EN"
+      },
+      "buttons": {
+        "exportRis": "Export RIS",
+        "copyCitation": "Copy Citation",
+        "copyLink": "Copy Link",
+        "report": "Report"
+      },
+      "messages": {
+        "abstractNotAvailable": "Abstract is not available.",
+        "keywordsNotAvailable": "No keywords available",
+        "committeeNotAvailable": "Committee information is not available",
+        "filesNotAvailable": "No files available",
+        "allFilesRestricted": "All files are restricted until {{date}}",
+        "citationCopied": "Citation copied successfully",
+        "citationCopyFailed": "Unable to copy citation. Please copy manually.",
+        "citationDownloaded": "Citation downloaded successfully",
+        "citationDownloadFailed": "Unable to download citation. Please try again.",
+        "linkCopied": "Link copied successfully",
+        "linkCopyFailed": "Unable to copy link.",
+        "risUnavailable": "RIS export is unavailable."
+      },
+      "fileInfo": {
+        "count": "{{count}} files",
+        "fileType": "PDF"
+      }
+    }
+  },
+  "about": {
+    "title": "About the Repository",
+    "mission": "Our mission is to preserve, organize, and provide open access to the scholarly research produced by the students and faculty of our university.",
+    "noContent": "No description available at the moment.",
+    "services": {
+      "title": "Our Services",
+      "default": "Service information will appear here once configured."
+    },
+    "assistance": {
+      "title": "Need Assistance?",
+      "text": "Visit the <a href=\"{{contactLink}}\" class=\"font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700\">contact page</a> to reach our staff. We can help with repository access, submission guidance, or statistical reports."
+    }
+  },
+  "offline": {
+    "title": "Offline Mode",
+    "about": "About content is temporarily unavailable because the database connection is offline.",
+    "contact": "Contact information is temporarily unavailable because the database connection is offline."
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "We're here to help. Reach out to us through any of the channels below, or visit us in person.",
+    "getInTouch": "Get in Touch",
+    "getInTouchSubtitle": "Our team is ready to assist with your inquiries.",
+    "fields": {
+      "address": "Address",
+      "phone": "Phone",
+      "email": "Email",
+      "hours": "Opening Hours"
+    },
+    "defaults": {
+      "addressNotAvailable": "Address information not available.",
+      "hoursNotAvailable": "Operating hours not available."
+    }
+  },
+  "services": {
+    "title": "Services",
+    "description": "Explore available services to support your academic and research needs.",
+    "externalService": "External service",
+    "visitService": "Visit Service",
+    "backToServices": "Back to Services",
+    "lastUpdated": "Last updated",
+    "empty": {
+      "title": "No Services Available",
+      "description": "Check back later for updates on available services."
+    }
+  },
+  "search": {
+    "title": "Search Theses",
+    "header": {
+      "label": "Search Repository",
+      "resultsFor": "Results for \"{query}\"",
+      "filteredResults": "Filtered results",
+      "discoverWorks": "Discover scholarly works",
+      "description": "Explore approved theses across faculties and departments. Use filters to refine your search and discover the most relevant research.",
+      "searchPlaceholder": "Search theses by title, abstract, or keywords...",
+      "searchLabel": "Search theses",
+      "searchButton": "Search"
+    },
+    "filters": {
+      "title": "Refine results",
+      "faculty": "Faculty",
+      "department": "Department",
+      "graduationYear": "Graduation Year",
+      "researchMethod": "Research Method",
+      "allYears": "All years",
+      "applyFilters": "Apply filters",
+      "clearFilters": "Clear filters",
+      "filtersButton": "Filters",
+      "closeFilters": "Close filters",
+      "count": {
+        "theses": "{{count}} theses"
+      }
+    },
+    "results": {
+      "found": "Found <strong>{{count}}</strong> result{{plural}}",
+      "foundWithQuery": "for \"{{query}}\"",
+      "foundWithFilters": "with current filters",
+      "showing": "Showing {{start}} – {{end}} of {{total}} results",
+      "sortBy": "Sort by",
+      "classOf": "Class of {{year}}",
+      "published": "Published {{date}}",
+      "method": "Method: {{method}}",
+      "views": "{{count}} views",
+      "downloads": "{{count}} downloads",
+      "noAbstract": "No abstract preview available."
+    },
+    "sort": {
+      "relevance": "Relevance",
+      "newest": "Newest First",
+      "oldest": "Oldest First",
+      "title": "Title A-Z",
+      "views": "Most Viewed"
+    },
+    "emptyState": {
+      "noSearch": {
+        "title": "Start exploring the repository",
+        "description": "Enter keywords such as research topics, advisor names, or graduation years to find the thesis you need."
+      },
+      "noResults": {
+        "title": "No results found",
+        "titleWithQuery": "No results found for \"{{query}}\"",
+        "description": "Try different keywords, check spelling, or broaden the filters.",
+        "suggestions": "Suggestions:",
+        "suggestionItems": {
+          "keyword": "Search by keyword or topic (e.g., \"data mining\")",
+          "author": "Try author names or advisor names",
+          "faculty": "Browse all theses by faculty",
+          "method": "Browse by research method via method filters"
+        }
+      }
+    },
+    "activeFilters": {
+      "faculty": "{{name}}",
+      "department": "{{name}} ({{faculty}})",
+      "year": "Graduation Year {{year}}",
+      "method": "Method: {{method}}"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "ariaLabel": "Search results pages"
+    }
+  },
+  "statistics": {
+    "pageTitle": "Research Statistics",
+    "title": "Research Statistics",
+    "subtitle": "Discover research trends and methodology patterns",
+    "totalTheses": "Total Approved Theses",
+    "totalKeywords": "Total Unique Keywords",
+    "withKeywords": "Theses with Keywords",
+    "filters": "Filters",
+    "methodologyDistribution": "Research Methodology Distribution",
+    "methodologyDistribution.desc": "Distribution of research methodologies used in approved theses",
+    "noData": "No Data Available",
+    "noData.desc": "Try adjusting your filters to see results",
+    "filter": {
+      "faculty": "Faculty",
+      "allFaculties": "All Faculties",
+      "department": "Department",
+      "allDepartments": "All Departments",
+      "yearFrom": "From Year",
+      "yearFromPlaceholder": "e.g., 2020",
+      "yearTo": "To Year",
+      "yearToPlaceholder": "e.g., 2024"
+    },
+    "info": {
+      "title": "About This Data",
+      "desc": "Statistics are based on approved theses only. Data is cached for 10 minutes to ensure optimal performance."
+    }
+  },
+  "researchMethods": {
+    "QUALITATIVE": "Qualitative",
+    "QUANTITATIVE": "Quantitative",
+    "MIX_METHOD": "Mixed Method",
+    "SECONDARY_RESEARCH": "Secondary Research",
+    "OTHER": "Other"
+  }
+}

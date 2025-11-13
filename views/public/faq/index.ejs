@@ -1,0 +1,141 @@
+<% const hasFaqs = Array.isArray(faqs) && faqs.length > 0; %>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Lato:wght@400;700&display=swap');
+  .faq-serif {
+    font-family: 'Merriweather', serif;
+  }
+  .faq-sans {
+    font-family: 'Lato', sans-serif;
+  }
+</style>
+
+<div class="mx-auto max-w-4xl px-4 py-12">
+  <!-- Simple Header -->
+  <header class="mb-10 border-b border-zinc-200 pb-8">
+    <h1 class="faq-serif text-3xl font-bold text-zinc-900">Frequently Asked Questions</h1>
+    <p class="faq-sans mt-3 text-base text-zinc-600">
+      Find answers to common questions about our thesis repository system.
+    </p>
+  </header>
+
+  <% if (!hasFaqs) { %>
+    <!-- Simple Empty State -->
+    <div class="rounded-lg border border-zinc-200 bg-zinc-50 px-8 py-12 text-center">
+      <i data-lucide="help-circle" class="mx-auto h-12 w-12 text-zinc-400"></i>
+      <h3 class="faq-serif mt-4 text-lg font-semibold text-zinc-700">No FAQs Available</h3>
+      <p class="faq-sans mt-2 text-sm text-zinc-500">
+        Check back later for frequently asked questions.
+      </p>
+    </div>
+  <% } else { %>
+    <!-- FAQ Accordion -->
+    <div class="space-y-3" x-data="{ openItem: null }">
+      <% faqs.forEach((faq, index) => { %>
+        <article class="rounded-lg border border-zinc-200 bg-white">
+          <button
+            type="button"
+            @click="openItem = openItem === <%= index %> ? null : <%= index %>"
+            class="flex w-full items-start justify-between gap-4 px-6 py-4 text-left transition hover:bg-zinc-50"
+          >
+            <div class="flex-1">
+              <h2 class="faq-serif text-lg font-semibold text-zinc-900">
+                <%= faq.question %>
+              </h2>
+            </div>
+            <div class="flex-shrink-0">
+              <i
+                data-lucide="chevron-down"
+                class="h-5 w-5 text-zinc-400 transition-transform"
+                :class="{ 'rotate-180': openItem === <%= index %> }"
+              ></i>
+            </div>
+          </button>
+
+          <div
+            x-show="openItem === <%= index %>"
+            x-collapse
+            class="border-t border-zinc-100"
+          >
+            <div class="faq-sans prose prose-zinc max-w-none px-6 py-4 text-sm text-zinc-700">
+              <%- faq.answer %>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<!-- Alpine Collapse Plugin -->
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  });
+</script>
+
+<style>
+  /* Tailwind Prose styles for FAQ answers */
+  .prose {
+    color: rgb(63 63 70);
+  }
+  .prose p {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .prose p:first-child {
+    margin-top: 0;
+  }
+  .prose p:last-child {
+    margin-bottom: 0;
+  }
+  .prose strong {
+    color: rgb(24 24 27);
+    font-weight: 600;
+  }
+  .prose a {
+    color: rgb(24 24 27);
+    text-decoration: underline;
+    font-weight: 500;
+  }
+  .prose a:hover {
+    color: rgb(63 63 70);
+  }
+  .prose ul,
+  .prose ol {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding-left: 1.625rem;
+  }
+  .prose ul {
+    list-style-type: disc;
+  }
+  .prose ol {
+    list-style-type: decimal;
+  }
+  .prose li {
+    margin-top: 0.375rem;
+    margin-bottom: 0.375rem;
+  }
+  .prose h1,
+  .prose h2,
+  .prose h3 {
+    color: rgb(24 24 27);
+    font-weight: 600;
+    margin-top: 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .prose h1 {
+    font-size: 1.25rem;
+  }
+  .prose h2 {
+    font-size: 1.125rem;
+  }
+  .prose h3 {
+    font-size: 1rem;
+  }
+</style>

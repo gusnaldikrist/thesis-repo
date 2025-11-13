@@ -1,0 +1,412 @@
+{
+  "app": {
+    "name": "Repository Skripsi Universitas",
+    "tagline": "Mendukung penemuan akademik",
+    "shortName": "Repository Skripsi",
+    "adminName": "Panel Admin | Repository Skripsi",
+    "searchPlaceholder": "Cari skripsi...",
+    "searchLabel": "Cari skripsi",
+    "metaDescription": "Repository skripsi universitas dengan pencarian lanjutan dan akses terbuka untuk karya ilmiah.",
+    "footer": {
+      "explore": "Jelajah",
+      "browse": "Telusuri",
+      "connect": "Terhubung",
+      "quickAccess": "Akses Cepat",
+      "about": "Tentang Repository",
+      "contact": "Kontak",
+      "services": "Layanan",
+      "viewAllServices": "Lihat Semua Layanan",
+      "faq": "FAQ",
+      "statistics": "Statistik",
+      "hours": "Jam Pelayanan",
+      "phone": "Telepon",
+      "terms": "Syarat Penggunaan",
+      "privacy": "Kebijakan Privasi",
+      "stats": "{{count}} skripsi tersimpan",
+      "copyright": "© {{year}} Repository Skripsi Universitas. Seluruh hak cipta."
+    },
+    "contact": {
+      "email": "library@university.edu",
+      "phone": "+62 123 4567 890",
+      "address": "Jl. Akademia No. 1, Indonesia"
+    }
+  },
+  "navigation": {
+    "home": "Beranda",
+    "browse": "Jelajah",
+    "browse_faculty": "Berdasarkan Fakultas",
+    "browse_year": "Berdasarkan Tahun",
+    "browse_method": "Berdasarkan Metode",
+    "browse_recent": "Skripsi Terbaru",
+    "browse_popular": "Skripsi Populer",
+    "advanced_search": "Pencarian Lanjutan",
+    "statistics": "Statistik",
+    "about": "Tentang",
+    "login": "Masuk",
+    "logout": "Keluar",
+    "dashboard": "Dasbor"
+  },
+  "language": {
+    "label": "Bahasa",
+    "id": "ID",
+    "en": "EN"
+  },
+  "buttons": {
+    "submit": "Kirim",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "next": "Lanjut",
+    "previous": "Sebelumnya",
+    "close": "Tutup",
+    "loading": "Memproses",
+    "copy": "Salin",
+    "view": "Lihat",
+    "download": "Unduh"
+  },
+  "flash": {
+    "dismiss": "Tutup notifikasi"
+  },
+  "breadcrumbs": {
+    "untitled": "Tanpa Judul"
+  },
+  "pagination": {
+    "previous": "Sebelumnya",
+    "next": "Berikutnya"
+  },
+  "admin": {
+    "panel": "Panel Admin",
+    "loading": "Memuat, mohon tunggu…",
+    "sidebar": {
+      "overview": "Ringkasan",
+      "dashboard": "Dasbor",
+      "master_data": "Data Master",
+      "faculties": "Fakultas",
+      "departments": "Departemen",
+      "lecturers": "Dosen",
+      "user_management": "Kelola Pengguna",
+      "users": "Pengguna",
+      "thesis_management": "Kelola Skripsi",
+      "review_queue": "Antrian Review",
+      "embargo_monitor": "Monitor Embargo",
+      "all_theses": "Semua Skripsi",
+      "insights": "Insight",
+      "statistics": "Statistik",
+      "settings": "Pengaturan",
+      "logout": "Keluar",
+      "brand": "Thesis Admin",
+      "brandTag": "Konsol Repository"
+    },
+    "topbar": {
+      "toggle": "Tampilkan menu navigasi",
+      "signed_in_as": "Masuk sebagai",
+      "profile_settings": "Profil & Pengaturan",
+      "notifications": "Notifikasi review menunggu"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Masuk ke akun Anda",
+      "subtitle": "Akses alat administrasi repository skripsi.",
+      "username": "Nama Pengguna",
+      "password": "Kata Sandi",
+      "submit": "Masuk"
+    }
+  },
+  "errors": {
+    "403": {
+      "title": "Akses ditolak",
+      "description": "Anda tidak memiliki izin untuk mengakses halaman ini."
+    },
+    "404": {
+      "title": "Halaman tidak ditemukan",
+      "description": "Halaman yang Anda cari tidak ditemukan."
+    },
+    "500": {
+      "title": "Terjadi kesalahan",
+      "description": "Terjadi kesalahan tak terduga. Silakan coba beberapa saat lagi."
+    },
+    "duplicate": "Data duplikat. Data ini sudah ada.",
+    "validation": "Validasi gagal.",
+    "file_size_limit": "Ukuran file melebihi batas.",
+    "upload_failed": "Gagal mengunggah file.",
+    "csrf": "Verifikasi keamanan gagal. Silakan segarkan halaman dan coba lagi.",
+    "csrf_title": "Pemeriksaan keamanan gagal",
+    "go_back": "Kembali",
+    "back_home": "Kembali ke beranda",
+    "contact_support": "Jika menurut Anda ini kesalahan, hubungi administrator.",
+    "explore_repository": "Jelajahi repositori",
+    "try_again": "Jika masalah berlanjut, coba lagi nanti atau hubungi dukungan.",
+    "generic": "Terjadi kesalahan",
+    "generic_message": "Terjadi kesalahan tak terduga. Silakan coba lagi nanti.",
+    "status": {
+      "forbidden": "403 Tidak Diizinkan",
+      "not_found": "404 Tidak Ditemukan",
+      "server": "500 Kesalahan Server",
+      "generic": "Kesalahan"
+    }
+  },
+  "homepage": {
+    "hero": {
+      "searchPlaceholder": "Cari berdasarkan judul, abstrak, atau kata kunci...",
+      "searchButton": "Cari"
+    },
+    "stats": {
+      "totalTheses": "Total Skripsi",
+      "faculties": "Total Fakultas",
+      "departments": "Total Departemen"
+    },
+    "sections": {
+      "recentAdditions": "Tambahan Terbaru",
+      "mostViewed": "Paling Banyak Dilihat",
+      "viewMore": "Lihat lebih banyak"
+    },
+    "thesis": {
+      "by": "Oleh",
+      "supervisor": "Dosen",
+      "viewDetail": "Lihat Detail",
+      "notAvailable": "Program tidak tersedia"
+    },
+    "messages": {
+      "noTheses": "Tidak ada skripsi untuk ditampilkan di bagian ini.",
+      "noRecentTheses": "Skripsi yang baru disetujui akan muncul di sini setelah tersedia.",
+      "noViewedTheses": "Wawasan keterlibatan akan muncul di sini setelah skripsi mengumpulkan tampilan."
+    }
+  },
+  "thesis": {
+    "detail": {
+      "label": "Skripsi",
+      "status": {
+        "approved": "DISETUJUI & DIPUBLIKASIKAN",
+        "restricted": "Terbatas"
+      },
+      "citation": {
+        "title": "Cara Mengutip",
+        "subtitle": "Gunakan format ini untuk referensi akademik",
+        "copyCitation": "Salin Sitasi",
+        "exportRIS": "Ekspor RIS"
+      },
+      "sections": {
+        "abstract": "Abstrak",
+        "keywords": "Kata Kunci",
+        "files": "File Skripsi",
+        "quickActions": "Aksi Cepat",
+        "committee": "Dosen Terkait",
+        "thesisDetails": "Detail Skripsi"
+      },
+      "committee": {
+        "mainAdvisor": "Dosen Pembimbing Utama",
+        "coAdvisor": "Dosen Pembimbing Pendamping",
+        "examiner1": "Penguji 1",
+        "examiner2": "Penguji 2",
+        "examiner3": "Penguji 3"
+      },
+      "metadata": {
+        "department": "Departemen",
+        "year": "Tahun",
+        "method": "Metode Penelitian",
+        "published": "Dipublikasikan",
+        "views": "Dilihat",
+        "downloads": "Unduhan"
+      },
+      "files": {
+        "mixedAccess": "Akses Campuran",
+        "restricted": "Terbatas",
+        "publicAccess": "Akses Publik",
+        "public": "Publik",
+        "pdfLabel": "PDF",
+        "download": "Unduh",
+        "requestAccess": "Minta Akses",
+        "contact": "Kontak",
+        "library": "Perpustakaan",
+        "restrictedNotice": "Beberapa file dibatasi. Hubungi perpustakaan untuk akses ke bab yang dibatasi."
+      },
+      "stats": {
+        "views": "Dilihat",
+        "downloads": "Unduhan",
+        "files": "File"
+      },
+      "abstractLanguage": {
+        "id": "ID",
+        "en": "EN"
+      },
+      "buttons": {
+        "exportRis": "Ekspor RIS",
+        "copyCitation": "Salin Sitasi",
+        "copyLink": "Salin Tautan",
+        "report": "Laporkan"
+      },
+      "messages": {
+        "abstractNotAvailable": "Abstrak tidak tersedia.",
+        "keywordsNotAvailable": "Tidak ada kata kunci",
+        "committeeNotAvailable": "Informasi komite tidak tersedia",
+        "filesNotAvailable": "Tidak ada file tersedia",
+        "allFilesRestricted": "Semua file dibatasi hingga {{date}}",
+        "citationCopied": "Sitasi berhasil disalin",
+        "citationCopyFailed": "Tidak dapat menyalin sitasi. Silakan salin secara manual.",
+        "citationDownloaded": "Sitasi berhasil diunduh",
+        "citationDownloadFailed": "Tidak dapat mengunduh sitasi. Silakan coba lagi.",
+        "linkCopied": "Tautan berhasil disalin",
+        "linkCopyFailed": "Tidak dapat menyalin tautan.",
+        "risUnavailable": "Ekspor RIS tidak tersedia."
+      },
+      "fileInfo": {
+        "count": "{{count}} file",
+        "fileType": "PDF"
+      }
+    }
+  },
+  "about": {
+    "title": "Tentang Repositori",
+    "mission": "Misi kami adalah melestarikan, mengorganisir, dan menyediakan akses terbuka ke penelitian ilmiah yang dihasilkan oleh mahasiswa dan dosen universitas kami.",
+    "noContent": "Belum ada deskripsi tersedia saat ini.",
+    "services": {
+      "title": "Layanan Kami",
+      "default": "Informasi layanan akan muncul di sini setelah dikonfigurasi."
+    },
+    "assistance": {
+      "title": "Butuh Bantuan?",
+      "text": "Kunjungi <a href=\"{{contactLink}}\" class=\"font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700\">halaman kontak</a> untuk menghubungi staf kami. Kami dapat membantu dengan akses repositori, panduan pengajuan, atau laporan statistik."
+    }
+  },
+  "offline": {
+    "title": "Mode Offline",
+    "about": "Konten tentang sementara tidak tersedia karena koneksi database offline.",
+    "contact": "Informasi kontak sementara tidak tersedia karena koneksi database offline."
+  },
+  "contact": {
+    "title": "Hubungi Kami",
+    "subtitle": "Kami siap membantu Anda. Hubungi kami melalui salah satu saluran di bawah ini, atau kunjungi kami secara langsung.",
+    "getInTouch": "Mari Terhubung",
+    "getInTouchSubtitle": "Tim kami siap membantu pertanyaan Anda.",
+    "fields": {
+      "address": "Alamat",
+      "phone": "Telepon",
+      "email": "Email",
+      "hours": "Jam Operasional"
+    },
+    "defaults": {
+      "addressNotAvailable": "Informasi alamat tidak tersedia.",
+      "hoursNotAvailable": "Jam operasional tidak tersedia."
+    }
+  },
+  "services": {
+    "title": "Layanan",
+    "description": "Jelajahi layanan yang tersedia untuk mendukung kebutuhan akademik dan penelitian Anda.",
+    "externalService": "Layanan eksternal",
+    "visitService": "Kunjungi Layanan",
+    "backToServices": "Kembali ke Layanan",
+    "lastUpdated": "Terakhir diperbarui",
+    "empty": {
+      "title": "Tidak Ada Layanan Tersedia",
+      "description": "Periksa kembali nanti untuk pembaruan layanan yang tersedia."
+    }
+  },
+  "search": {
+    "title": "Cari Skripsi",
+    "header": {
+      "label": "Repositori Pencarian",
+      "resultsFor": "Hasil untuk \"{query}\"",
+      "filteredResults": "Hasil yang difilter",
+      "discoverWorks": "Temukan karya ilmiah",
+      "description": "Jelajahi skripsi yang telah disetujui dari berbagai fakultas dan departemen. Gunakan filter untuk menyempurnakan pencarian Anda dan temukan penelitian yang paling relevan.",
+      "searchPlaceholder": "Cari skripsi berdasarkan judul, abstrak, atau kata kunci...",
+      "searchLabel": "Cari skripsi",
+      "searchButton": "Cari"
+    },
+    "filters": {
+      "title": "Sempurnakan hasil",
+      "faculty": "Fakultas",
+      "department": "Departemen",
+      "graduationYear": "Tahun Kelulusan",
+      "researchMethod": "Metode Penelitian",
+      "allYears": "Semua tahun",
+      "applyFilters": "Terapkan filter",
+      "clearFilters": "Hapus filter",
+      "filtersButton": "Filter",
+      "closeFilters": "Tutup filter",
+      "count": {
+        "theses": "{{count}} skripsi"
+      }
+    },
+    "results": {
+      "found": "Ditemukan <strong>{{count}}</strong> hasil",
+      "foundWithQuery": "untuk \"{{query}}\"",
+      "foundWithFilters": "dengan filter saat ini",
+      "showing": "Menampilkan {{start}} – {{end}} dari {{total}} hasil",
+      "sortBy": "Urutkan berdasarkan",
+      "classOf": "Angkatan {{year}}",
+      "published": "Dipublikasikan {{date}}",
+      "method": "Metode: {{method}}",
+      "views": "{{count}} kali dilihat",
+      "downloads": "{{count}} unduhan",
+      "noAbstract": "Tidak ada pratinjau abstrak tersedia."
+    },
+    "sort": {
+      "relevance": "Relevansi",
+      "newest": "Terbaru Dahulu",
+      "oldest": "Terlama Dahulu",
+      "title": "Judul A-Z",
+      "views": "Paling Banyak Dilihat"
+    },
+    "emptyState": {
+      "noSearch": {
+        "title": "Mulai jelajahi repositori",
+        "description": "Masukkan kata kunci seperti topik penelitian, nama dosen, atau tahun kelulusan untuk menemukan skripsi yang Anda butuhkan."
+      },
+      "noResults": {
+        "title": "Tidak ada hasil ditemukan",
+        "titleWithQuery": "Tidak ada hasil ditemukan untuk \"{{query}}\"",
+        "description": "Coba kata kunci yang berbeda, periksa ejaan, atau perluas filter.",
+        "suggestions": "Saran:",
+        "suggestionItems": {
+          "keyword": "Cari berdasarkan kata kunci atau topik (misalnya, \"data mining\")",
+          "author": "Coba nama penulis atau nama dosen",
+          "faculty": "Jelajahi semua skripsi berdasarkan fakultas",
+          "method": "Jelajahi berdasarkan metode penelitian melalui filter metode"
+        }
+      }
+    },
+    "activeFilters": {
+      "faculty": "{{name}}",
+      "department": "{{name}} ({{faculty}})",
+      "year": "Tahun Kelulusan {{year}}",
+      "method": "Metode: {{method}}"
+    },
+    "pagination": {
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
+      "ariaLabel": "Halaman hasil pencarian"
+    }
+  },
+  "statistics": {
+    "pageTitle": "Statistik Riset",
+    "title": "Statistik Riset",
+    "subtitle": "Temukan tren riset dan pola metodologi",
+    "totalTheses": "Total Skripsi Disetujui",
+    "totalKeywords": "Total Kata Kunci Unik",
+    "filters": "Filter",
+    "methodologyDistribution": "Distribusi Metodologi Penelitian",
+    "noData": "Tidak Ada Data",
+    "filter": {
+      "faculty": "Fakultas",
+      "allFaculties": "Semua Fakultas",
+      "department": "Departemen",
+      "allDepartments": "Semua Departemen",
+      "yearFrom": "Dari Tahun",
+      "yearFromPlaceholder": "mis., 2020",
+      "yearTo": "Sampai Tahun",
+      "yearToPlaceholder": "mis., 2024"
+    },
+    "info": {
+      "title": "Tentang Data Ini",
+      "desc": "Statistik berdasarkan skripsi yang disetujui saja. Data di-cache selama 10 menit untuk performa optimal."
+    }
+  },
+  "researchMethods": {
+    "QUALITATIVE": "Kualitatif",
+    "QUANTITATIVE": "Kuantitatif",
+    "MIX_METHOD": "Mix-Method",
+    "SECONDARY_RESEARCH": "Riset Sekunder",
+    "OTHER": "Lainnya"
+  }
+}

@@ -1,0 +1,158 @@
+<% const hasFaqs = Array.isArray(faqs) && faqs.length > 0; %>
+<section class="space-y-8">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Lato:wght@400;700&display=swap');
+    [x-cloak] {
+      display: none !important;
+    }
+    .font-serif {
+      font-family: 'Merriweather', serif;
+    }
+  </style>
+
+  <!-- Header -->
+  <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+    <div>
+      <h1 class="font-serif text-3xl font-medium text-zinc-900 md:text-4xl">FAQ Management</h1>
+      <p class="mt-2 text-base text-zinc-600">
+        Manage frequently asked questions. Active FAQs will appear on the public FAQ page.
+      </p>
+    </div>
+    <div class="flex-shrink-0">
+      <a
+        href="/admin/faqs/create"
+        class="inline-flex items-center justify-center whitespace-nowrap rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+      >
+        <i data-lucide="plus" class="mr-2 h-4 w-4"></i>
+        Add New FAQ
+      </a>
+    </div>
+  </div>
+
+  <% if (!hasFaqs) { %>
+    <!-- Empty State -->
+    <div class="rounded-lg border-2 border-dashed border-zinc-200 bg-white">
+      <div class="px-6 py-24 text-center">
+        <div class="mx-auto flex max-w-sm flex-col items-center justify-center space-y-4">
+          <i data-lucide="help-circle" class="h-14 w-14 text-zinc-300"></i>
+          <div class="space-y-1">
+            <p class="text-base font-medium text-zinc-600">No FAQs found</p>
+            <p class="text-sm text-zinc-500">Create your first FAQ to get started.</p>
+          </div>
+          <div class="pt-2">
+            <a
+              href="/admin/faqs/create"
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+            >
+              <i data-lucide="plus" class="mr-2 h-4 w-4"></i>
+              Create FAQ
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% } else { %>
+    <!-- FAQs Table -->
+    <div class="overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-zinc-200 text-left text-sm text-zinc-700">
+          <thead class="bg-zinc-50">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-600">Order</th>
+              <th scope="col" class="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-600">Question</th>
+              <th scope="col" class="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-600">Status</th>
+              <th scope="col" class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-zinc-600">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-200 bg-white">
+            <% faqs.forEach((faq) => { %>
+              <tr class="transition hover:bg-zinc-50">
+                <td class="whitespace-nowrap px-6 py-4 font-mono text-xs text-zinc-500">
+                  <%= faq.displayOrder %>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="font-medium text-zinc-900"><%= faq.question %></div>
+                  <% if (faq.answer && faq.answer.length > 100) { %>
+                    <div class="mt-1 text-xs text-zinc-500">
+                      <%= faq.answer.substring(0, 100).replace(/<[^>]*>/g, '') %>...
+                    </div>
+                  <% } %>
+                </td>
+                <td class="whitespace-nowrap px-6 py-4">
+                  <% if (faq.isActive) { %>
+                    <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                      <i data-lucide="check-circle-2" class="mr-1 h-3 w-3"></i>
+                      Active
+                    </span>
+                  <% } else { %>
+                    <span class="inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600">
+                      <i data-lucide="circle" class="mr-1 h-3 w-3"></i>
+                      Inactive
+                    </span>
+                  <% } %>
+                </td>
+                <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+                  <div class="flex items-center justify-end gap-2">
+                    <a
+                      href="/admin/faqs/<%= faq.id %>/edit"
+                      class="inline-flex items-center gap-1 text-zinc-600 hover:text-zinc-900"
+                    >
+                      <i data-lucide="pencil" class="h-4 w-4"></i>
+                      <span class="sr-only">Edit</span>
+                    </a>
+                    <form
+                      method="POST"
+                      action="/admin/faqs/<%= faq.id %>/delete"
+                      class="relative inline"
+                      x-data="{ open: false, loading: false }"
+                      @submit="loading = true"
+                    >
+                      <%- include('../../partials/csrf') %>
+                      <button
+                        type="button"
+                        @click.prevent="open = true"
+                        class="inline-flex items-center gap-1 text-red-600 hover:text-red-800"
+                      >
+                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        <span class="sr-only">Delete</span>
+                      </button>
+                      <div
+                        x-show="open"
+                        @click.away="open = false"
+                        x-cloak
+                        class="fixed z-50 w-72 rounded-lg border border-zinc-200 bg-white p-4 shadow-xl"
+                        style="right: 2rem; top: 50%; transform: translateY(-50%);"
+                      >
+                        <p class="mb-2 text-sm font-semibold text-zinc-900">Confirm Deletion</p>
+                        <p class="mb-4 text-xs text-zinc-600">
+                          Are you sure you want to delete this FAQ? This action cannot be undone.
+                        </p>
+                        <div class="flex gap-2">
+                          <button
+                            type="button"
+                            @click="open = false"
+                            class="flex-1 rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            :disabled="loading"
+                            class="flex-1 rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-red-700 disabled:opacity-50"
+                          >
+                            <span x-show="!loading">Delete</span>
+                            <span x-show="loading" x-cloak>Deleting...</span>
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</section>
