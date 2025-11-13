@@ -3576,7 +3576,10 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
         }
       } else if (metrics.lifespan >= 5 && metrics.yearsActive < 5) {
         // Long span but few active years - sporadic interest
-        insights.push(`⚡ <strong>Minat Sporadis:</strong> Keyword ini muncul pertama kali ${metrics.lifespan} tahun lalu, namun hanya aktif di ${metrics.yearsActive} tahun. Topik mungkin muncul-tenggelam sesuai tren.`);
+        // BUG FIX: Use inceptionYear instead of lifespan for "tahun lalu"
+        const currentYear = new Date().getFullYear();
+        const yearsAgo = currentYear - metrics.inceptionYear;
+        insights.push(`⚡ <strong>Minat Sporadis:</strong> Keyword ini pertama kali muncul di tahun ${metrics.inceptionYear} (${yearsAgo} tahun lalu), namun hanya aktif di ${metrics.yearsActive} dari ${metrics.lifespan} tahun. Topik mungkin muncul-tenggelam sesuai tren.`);
       }
 
       return insights;
