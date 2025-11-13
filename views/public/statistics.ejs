@@ -3309,17 +3309,48 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
       }
 
       const counts = lifecycleData.map(d => d.count);
+      const years = lifecycleData.map(d => d.year);
       const maxCount = Math.max(...counts);
       const maxIndex = counts.indexOf(maxCount);
       const currentCount = counts[counts.length - 1];
       const totalYears = lifecycleData.length;
+      const lastYear = years[years.length - 1];
+
+      // BUG FIX #2: Early detection for outdated/obsolete keywords
+      // Check if keyword hasn't been used recently (stale data)
+      const currentYear = new Date().getFullYear();
+      const yearsSinceLastUse = currentYear - lastYear;
+
+      // Very outdated (5+ years) - classify as Obsolete immediately
+      if (yearsSinceLastUse > 5) {
+        return {
+          stage: 'Obsolete',
+          color: 'text-red-700',
+          bgColor: 'bg-red-50',
+          borderColor: 'border-red-300',
+          icon: 'x-circle',
+          description: `Keyword sudah tidak populer lagi, terakhir digunakan ${yearsSinceLastUse} tahun lalu`
+        };
+      }
+
+      // Old but not obsolete (3-5 years) - classify as Decline
+      if (yearsSinceLastUse > 3) {
+        return {
+          stage: 'Decline',
+          color: 'text-amber-700',
+          bgColor: 'bg-amber-50',
+          borderColor: 'border-amber-300',
+          icon: 'trending-down',
+          description: `Keyword melewati masa puncak, tidak ada aktivitas penelitian dalam ${yearsSinceLastUse} tahun terakhir`
+        };
+      }
 
       // Calculate recent trend (last 3 years or available years)
       const recentWindow = Math.min(3, counts.length);
       const recentCounts = counts.slice(-recentWindow);
       const recentTrend = recentCounts[recentCounts.length - 1] - recentCounts[0];
 
-      // Stage detection logic
+      // Stage detection logic (with corrected priority)
 
       // INCEPTION: Early stage, low volume (≤3 papers), growing
       if (maxCount <= 3 && totalYears <= 2) {
@@ -3333,7 +3364,24 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
         };
       }
 
-      // GROWTH: Increasing trend, not yet peaked
+      // BUG FIX #1: Check MATURITY (peak) BEFORE Growth
+      // MATURITY: At or near peak, stable
+      const nearPeak = currentCount >= maxCount * 0.8;
+      const isStable = Math.abs(recentTrend) <= 2;
+      const atPeakYear = maxIndex >= counts.length - 2; // Peak at last 2 years
+
+      if ((nearPeak && isStable && currentCount >= 5) || (atPeakYear && currentCount >= 5)) {
+        return {
+          stage: 'Maturity',
+          color: 'text-blue-700',
+          bgColor: 'bg-blue-50',
+          borderColor: 'border-blue-300',
+          icon: 'activity',
+          description: 'Keyword mencapai puncak popularitas, stabil dengan volume penelitian tinggi'
+        };
+      }
+
+      // GROWTH: Increasing trend, not yet peaked (checked AFTER maturity)
       if (maxIndex === counts.length - 1 && recentTrend > 0 && currentCount >= 2) {
         return {
           stage: 'Growth',
@@ -3342,20 +3390,6 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
           borderColor: 'border-green-300',
           icon: 'trending-up',
           description: 'Keyword sedang berkembang pesat, semakin banyak peneliti yang tertarik'
-        };
-      }
-
-      // MATURITY: At or near peak, stable
-      const nearPeak = currentCount >= maxCount * 0.8;
-      const isStable = Math.abs(recentTrend) <= 2;
-      if (nearPeak && isStable && currentCount >= 5) {
-        return {
-          stage: 'Maturity',
-          color: 'text-blue-700',
-          bgColor: 'bg-blue-50',
-          borderColor: 'border-blue-300',
-          icon: 'activity',
-          description: 'Keyword mencapai puncak popularitas, stabil dengan volume penelitian tinggi'
         };
       }
 
