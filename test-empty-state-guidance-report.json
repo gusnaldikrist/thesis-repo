@@ -1,0 +1,68 @@
+{
+  "testName": "TEST 7: Empty State Guidance",
+  "timestamp": "2025-11-13T01:21:36.365Z",
+  "totalTests": 6,
+  "passed": 6,
+  "failed": 0,
+  "passRate": "100.0",
+  "emptyStateChecks": [
+    {
+      "testNumber": 1,
+      "name": "Title \"Data Tidak Ditemukan\" Present",
+      "passed": true,
+      "details": "Empty state should have clear title",
+      "evidence": "Data Tidak Ditemukan"
+    },
+    {
+      "testNumber": 2,
+      "name": "Empty State Section Exists",
+      "passed": true,
+      "details": "Empty state container should be present",
+      "evidence": "lifecycleEmptyState"
+    },
+    {
+      "testNumber": 3,
+      "name": "Tips Panel Visible",
+      "passed": true,
+      "details": "Tips section should be visible in empty state",
+      "evidence": "Tips"
+    },
+    {
+      "testNumber": 4,
+      "name": "Empty State Icon Present",
+      "passed": true,
+      "details": "Visual indicator (icon) should be present",
+      "evidence": "search-x"
+    },
+    {
+      "testNumber": 5,
+      "name": "Contains 4+ Tips",
+      "passed": true,
+      "details": "Found 8 tips (≥4 required)",
+      "evidence": "• Coba ejaan berbeda (misalnya \"machine learning\" vs \"machinelearning\"); • Gunakan keyword yang lebih umum (misalnya \"komunikasi\" bukan \"komunikasi interpersonal\")"
+    },
+    {
+      "testNumber": 6,
+      "name": "Tips Are Actionable",
+      "passed": true,
+      "details": "6/8 tips are actionable (75%)",
+      "evidence": "• Coba ejaan berbeda (misalnya \"machine learning\" vs \"machinelearning\")"
+    }
+  ],
+  "tipsFound": [
+    "• Coba ejaan berbeda (misalnya \"machine learning\" vs \"machinelearning\")",
+    "• Gunakan keyword yang lebih umum (misalnya \"komunikasi\" bukan \"komunikasi interpersonal\")",
+    "• Cek apakah keyword ada di daftar penelitian yang tersedia",
+    "• Coba tanpa memfilter jurusan (pilih \"Semua Jurusan\")",
+    "Coba ejaan berbeda (misalnya \"machine learning\" vs \"machinelearning\")",
+    "Gunakan keyword yang lebih umum (misalnya \"komunikasi\" bukan \"komunikasi interpersonal\")",
+    "Cek apakah keyword ada di daftar penelitian yang tersedia",
+    "Coba tanpa memfilter jurusan (pilih \"Semua Jurusan\")"
+  ],
+  "summary": "PASS: Empty state provides helpful guidance (6/6 checks, 8 tips)",
+  "recommendations": [
+    "Empty state provides excellent guidance"
+  ],
+  "tipsCount": 8,
+  "actionableRatio": 75
+}

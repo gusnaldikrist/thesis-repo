@@ -1,0 +1,89 @@
+{
+  "testName": "TEST 4: Tooltip Completeness",
+  "timestamp": "2025-11-13T01:05:57.505Z",
+  "totalTests": 9,
+  "passed": 9,
+  "failed": 0,
+  "passRate": "100.0",
+  "tooltips": [
+    {
+      "testNumber": 1,
+      "name": "Search Box Tooltip",
+      "passed": true,
+      "details": "Found informative tooltip (46 chars)",
+      "tooltipContent": "> Search Keyword </span> </label> <input type="
+    },
+    {
+      "testNumber": 2,
+      "name": "Department Dropdown Tooltip",
+      "passed": true,
+      "details": "Found informative tooltip (38 chars)",
+      "tooltipContent": "> Jurusan </span> </label> <select id="
+    },
+    {
+      "testNumber": 3,
+      "name": "Analisis Lifecycle Button Tooltip",
+      "passed": true,
+      "details": "Found informative tooltip (152 chars)",
+      "tooltipContent": "Klik untuk menganalisis lifecycle keyword yang Anda cari. Analisis akan menampilkan fase lifecycle, metrik penting, chart perkembangan, dan rekomendasi."
+    },
+    {
+      "testNumber": 4,
+      "name": "Stage Badge Tooltips (Awal Mula/Pertumbuhan/etc)",
+      "passed": true,
+      "details": "Found informative tooltip (41 chars)",
+      "tooltipContent": "cycleStageBadge.innerHTML = ` <div class="
+    },
+    {
+      "testNumber": 5,
+      "name": "Metric Card 1: Tahun Pertama Muncul",
+      "passed": true,
+      "details": "Found informative tooltip (30 chars)",
+      "tooltipContent": "i awal dari lifecycle keyword."
+    },
+    {
+      "testNumber": 6,
+      "name": "Metric Card 2: Tahun Puncak",
+      "passed": true,
+      "details": "Found informative tooltip (29 chars)",
+      "tooltipContent": "mulai menurun popularitasnya."
+    },
+    {
+      "testNumber": 7,
+      "name": "Metric Card 3: Total Penelitian",
+      "passed": true,
+      "details": "Found informative tooltip (30 chars)",
+      "tooltipContent": "yak, semakin populer topiknya."
+    },
+    {
+      "testNumber": 8,
+      "name": "Metric Card 4: Tingkat Pertumbuhan (CAGR)",
+      "passed": true,
+      "details": "Found informative tooltip (49 chars)",
+      "tooltipContent": "dengan metode CAGR (Compound Annual Growth Rate)."
+    },
+    {
+      "testNumber": 9,
+      "name": "Chart Title \"Trajektori Lifecycle\" Tooltip",
+      "passed": true,
+      "details": "Found informative tooltip (50 chars)",
+      "tooltipContent": "merah putus-putus menunjukkan tahun puncak (peak)."
+    }
+  ],
+  "tooltipContents": {
+    "Search Box Tooltip": "> Search Keyword </span> </label> <input type=",
+    "Department Dropdown Tooltip": "> Jurusan </span> </label> <select id=",
+    "Analisis Lifecycle Button Tooltip": "Klik untuk menganalisis lifecycle keyword yang Anda cari. Analisis akan menampilkan fase lifecycle, metrik penting, chart perkembangan, dan rekomendasi.",
+    "Stage Badge Tooltips (Awal Mula/Pertumbuhan/etc)": "cycleStageBadge.innerHTML = ` <div class=",
+    "Metric Card 1: Tahun Pertama Muncul": "i awal dari lifecycle keyword.",
+    "Metric Card 2: Tahun Puncak": "mulai menurun popularitasnya.",
+    "Metric Card 3: Total Penelitian": "yak, semakin populer topiknya.",
+    "Metric Card 4: Tingkat Pertumbuhan (CAGR)": "dengan metode CAGR (Compound Annual Growth Rate).",
+    "Chart Title \"Trajektori Lifecycle\" Tooltip": "merah putus-putus menunjukkan tahun puncak (peak)."
+  },
+  "summary": "PASS: 9/9 tooltips present (100.0%) - Meets requirement ≥8/9",
+  "recommendations": [
+    "All tooltips present and informative - excellent UX design"
+  ],
+  "averageTooltipLength": 51.666666666666664
+}
