@@ -212,6 +212,8 @@ const applyTemplateVariables = (value, variables = {}) => {
 
 app.use((req, res, next) => {
   const langParam = typeof req.query?.lang === 'string' ? req.query.lang : null;
+
+  // If lang parameter is explicitly provided, set locale and cookie
   if (langParam && availableLocales.includes(langParam) && typeof req.setLocale === 'function') {
     req.setLocale(langParam);
     const baseCookie = `language=${langParam}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax`;
@@ -230,6 +232,9 @@ app.use((req, res, next) => {
         res.setHeader('Set-Cookie', cookieValue);
       }
     }
+  } else if (!langParam && typeof req.setLocale === 'function') {
+    // If no lang parameter provided, enforce default locale (ignore cookie for consistency)
+    req.setLocale('id');
   }
 
   const currentLocale =
