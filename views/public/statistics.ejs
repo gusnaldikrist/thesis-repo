@@ -22,10 +22,10 @@
   <!-- Tab Navigation -->
   <div class="mb-6">
     <div class="border-b border-slate-200 bg-white rounded-t-xl">
-      <nav class="flex -mb-px" role="tablist">
+      <nav class="flex flex-wrap -mb-px" role="tablist">
         <button
           id="tab-overview"
-          class="stats-tab active flex items-center gap-2 px-6 py-3 text-sm font-medium border-b-2 border-purple-600 text-purple-600 transition-colors"
+          class="stats-tab active flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 border-purple-600 text-purple-600 transition-colors"
           data-tab="overview"
           role="tab"
           aria-selected="true"
@@ -35,7 +35,7 @@
         </button>
         <button
           id="tab-methodology"
-          class="stats-tab flex items-center gap-2 px-6 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
+          class="stats-tab flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
           data-tab="methodology"
           role="tab"
           aria-selected="false"
@@ -44,14 +44,24 @@
           <span>Methodology Trends</span>
         </button>
         <button
-          id="tab-keywords"
-          class="stats-tab flex items-center gap-2 px-6 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
-          data-tab="keywords"
+          id="tab-popular"
+          class="stats-tab flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
+          data-tab="popular"
           role="tab"
           aria-selected="false"
         >
-          <i data-lucide="hash" class="h-4 w-4"></i>
-          <span>Keyword Analysis</span>
+          <i data-lucide="star" class="h-4 w-4"></i>
+          <span>Popular Keywords</span>
+        </button>
+        <button
+          id="tab-advanced"
+          class="stats-tab flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
+          data-tab="advanced"
+          role="tab"
+          aria-selected="false"
+        >
+          <i data-lucide="microscope" class="h-4 w-4"></i>
+          <span>Advanced Analysis</span>
         </button>
       </nav>
     </div>
@@ -442,8 +452,8 @@
   </div>
   <!-- End Tab Content: Methodology Trends -->
 
-  <!-- Tab Content: Keyword Analysis -->
-  <div id="content-keywords" class="tab-content" style="display: none;">
+  <!-- Tab Content: Popular Keywords -->
+  <div id="content-popular" class="tab-content" style="display: none;">
   <!-- Popular Keywords Section -->
   <%
     const keywords = popularKeywords || [];
@@ -932,7 +942,11 @@
 
     </div>
   </section>
+  </div>
+  <!-- End Tab Content: Popular Keywords -->
 
+  <!-- Tab Content: Advanced Analysis -->
+  <div id="content-advanced" class="tab-content" style="display: none;">
   <!-- Keyword Lifecycle Analysis Section (Task 7) -->
   <section class="mb-8">
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -1335,7 +1349,7 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
     </div>
   </section>
   </div>
-  <!-- End Tab Content: Keyword Analysis -->
+  <!-- End Tab Content: Advanced Analysis -->
 </div>
 <!-- End Container -->
 
@@ -1351,7 +1365,8 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
   const initializedTabs = {
     overview: false,
     methodology: false,
-    keywords: false
+    popular: false,
+    advanced: false
   };
 
   /**
@@ -1390,14 +1405,17 @@ Arahkan kursor ke panah untuk melihat angka persentase lengkapnya.">
         if (typeof initializeEvolutionChart === 'function') {
           initializeEvolutionChart();
         }
-      } else if (tabName === 'keywords') {
-        // Keywords tab: Initialize both keyword charts (Task 3 & 4)
+      } else if (tabName === 'popular') {
+        // Popular Keywords tab: Initialize keyword charts (Task 3 & 4)
         if (typeof initializeKeywordsChart === 'function') {
           initializeKeywordsChart();
         }
         if (typeof initializeKeywordsTrendChart === 'function') {
           initializeKeywordsTrendChart();
         }
+      } else if (tabName === 'advanced') {
+        // Advanced Analysis tab: Task 7 & 12 handle their own initialization
+        // No special initialization needed here
       }
     }
 
