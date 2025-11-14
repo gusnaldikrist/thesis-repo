@@ -9,7 +9,7 @@ import {
 } from '../constants/researchMethods.js';
 import { deleteFile } from '../utils/fileHandler.js';
 
-const THESIS_STATUSES = ['DRAFT', 'APPROVED', 'REJECTED'];
+const THESIS_STATUSES = ['DRAFT', 'APPROVED'];
 const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
 const nullIfEmpty = (value) => {
   const sanitized = sanitize(value);
