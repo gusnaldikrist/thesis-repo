@@ -38,3 +38,5 @@ prisma/*.db
 
 # Gemini/Claude settings
 .claude/
+!.claude/agent.md
+!.claude/claude.md
