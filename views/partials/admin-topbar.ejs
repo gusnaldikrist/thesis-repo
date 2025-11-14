@@ -62,18 +62,6 @@
         </div>
       </div>
 
-      <a
-        href="/admin/review"
-        class="relative inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-indigo-300 hover:text-indigo-500 hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-white"
-        aria-label="<%= translate('admin.topbar.notifications', 'Pending review notifications') %>"
-      >
-        <i data-lucide="bell" class="h-5 w-5"></i>
-        <% if (pendingCount > 0) { %>
-          <span class="absolute -right-1 -top-1 inline-flex min-h-[1.25rem] min-w-[1.25rem] items-center justify-center rounded-full bg-rose-500 px-1 text-[0.65rem] font-semibold text-white shadow-md">
-            <%= pendingCount > 99 ? '99+' : pendingCount %>
-          </span>
-        <% } %>
-      </a>
       <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
         <button
           type="button"
