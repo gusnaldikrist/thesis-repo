@@ -127,25 +127,45 @@ const renderWithLayout = (res, view, payload = {}) => {
 
 export const index = async (req, res, next) => {
   try {
-    const faculties = await prisma.faculty.findMany({
-      include: {
-        _count: {
-          select: { departments: true }
-        }
-      },
-      orderBy: { name: 'asc' }
-    });
+    const page = parseInt(req.query.page, 10) || 1;
+    const perPage = 10;
+    const skip = (page - 1) * perPage;
+
+    const [faculties, total] = await Promise.all([
+      prisma.faculty.findMany({
+        include: {
+          _count: {
+            select: { departments: true }
+          }
+        },
+        orderBy: { name: 'asc' },
+        skip,
+        take: perPage
+      }),
+      prisma.faculty.count()
+    ]);
+
+    const totalPages = Math.ceil(total / perPage);
 
     return renderWithLayout(res, 'admin/faculties/index', {
       pageTitle: 'Faculties',
-      faculties: faculties.map(serializeFaculty)
+      faculties: faculties.map(serializeFaculty),
+      pagination: {
+        currentPage: page,
+        totalPages,
+        total,
+        perPage,
+        hasNext: page < totalPages,
+        hasPrev: page > 1
+      }
     });
   } catch (error) {
     if (isPrismaUnavailable(error)) {
       applyImmediateFlash(res, 'warning', 'Database client is unavailable; faculty data cannot be loaded in this environment.');
       return renderWithLayout(res, 'admin/faculties/index', {
         pageTitle: 'Faculties',
-        faculties: []
+        faculties: [],
+        pagination: { currentPage: 1, totalPages: 0, total: 0, perPage: 10, hasNext: false, hasPrev: false }
       });
     }
 

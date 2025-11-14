@@ -3,7 +3,7 @@ import { optionalImport } from '../utils/moduleLoader.js';
 import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache } from '../services/cacheService.js';
 import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 const DEFAULT_SORT = 'relevance';
 const SORT_OPTIONS = new Set(['relevance', 'newest', 'oldest', 'title', 'views']);
 
@@ -660,7 +660,7 @@ const search = async (req, res, next) => {
   const searchIn = req.query.searchIn && ['all', 'title', 'abstract', 'keywords', 'author'].includes(req.query.searchIn)
     ? req.query.searchIn
     : 'all';
-  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
   const cacheKey = buildCacheKey(
     'search',
     locale,

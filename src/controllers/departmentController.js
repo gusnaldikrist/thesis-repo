@@ -129,21 +129,41 @@ const serializeFacultyGroup = (faculty) => ({
 
 export const index = async (req, res, next) => {
   try {
-    const faculties = await prisma.faculty.findMany({
-      include: {
-        departments: {
-          include: {
-            _count: { select: { theses: true } }
-          },
-          orderBy: { name: 'asc' }
-        }
-      },
-      orderBy: { name: 'asc' }
-    });
+    const page = parseInt(req.query.page, 10) || 1;
+    const perPage = 10;
+    const skip = (page - 1) * perPage;
+
+    const [departments, total, faculties] = await Promise.all([
+      prisma.department.findMany({
+        include: {
+          faculty: { select: { id: true, name: true, nameEn: true } },
+          _count: { select: { theses: true } }
+        },
+        orderBy: { name: 'asc' },
+        skip,
+        take: perPage
+      }),
+      prisma.department.count(),
+      prisma.faculty.findMany({
+        select: { id: true, name: true, nameEn: true },
+        orderBy: { name: 'asc' }
+      })
+    ]);
+
+    const totalPages = Math.ceil(total / perPage);
 
     return renderWithLayout(res, 'admin/departments/index', {
       title: 'Department Management',
-      faculties: faculties.map(serializeFacultyGroup)
+      departments: departments.map(serializeDepartment),
+      faculties,
+      pagination: {
+        currentPage: page,
+        totalPages,
+        total,
+        perPage,
+        hasNext: page < totalPages,
+        hasPrev: page > 1
+      }
     });
   } catch (error) {
     if (isPrismaUnavailable(error)) {
@@ -154,7 +174,9 @@ export const index = async (req, res, next) => {
       );
       return renderWithLayout(res, 'admin/departments/index', {
         title: 'Department Management',
-        faculties: []
+        departments: [],
+        faculties: [],
+        pagination: { currentPage: 1, totalPages: 0, total: 0, perPage: 10, hasNext: false, hasPrev: false }
       });
     }
 

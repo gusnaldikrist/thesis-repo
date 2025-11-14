@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<% const currentLocale = typeof locale === 'string' ? locale : 'id'; %>
+<% const currentLocale = typeof locale === 'string' ? locale : 'en'; %>
 <% const numberLocale = currentLocale === 'id' ? 'id-ID' : 'en-US'; %>
 <% const brandingData = branding || {}; %>
 <% const defaultSiteName = typeof t === 'function' ? t('app.name', 'University Thesis Repository') : 'University Thesis Repository'; %>
@@ -134,7 +134,7 @@
     <% } %>
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
-    <% const localesList = Array.isArray(availableLocales) && availableLocales.length ? availableLocales : ['id', 'en']; %>
+    <% const localesList = Array.isArray(availableLocales) && availableLocales.length ? availableLocales : ['en', 'id']; %>
     <div
       class="flex min-h-screen flex-col"
       x-data="{ mobileOpen: false, searchOpen: false }"

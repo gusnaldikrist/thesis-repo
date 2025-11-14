@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<% const currentLocale = typeof locale === 'string' ? locale : 'id'; %>
+<% const currentLocale = typeof locale === 'string' ? locale : 'en'; %>
 <% const adminSiteName = typeof t === 'function' ? t('app.adminName', 'Admin Panel | Thesis Repository') : 'Admin Panel | Thesis Repository'; %>
 <% const adminPageTitle = title ? `${title} | ${typeof t === 'function' ? t('app.shortName', 'Thesis Repository') : 'Thesis Repository'}` : adminSiteName; %>
 <html lang="<%= currentLocale %>" class="h-full">

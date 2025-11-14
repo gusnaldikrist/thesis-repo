@@ -12,7 +12,7 @@ const localesDirectory = path.join(__dirname, '..', 'locales');
 
 i18n.configure({
   locales: ['id', 'en'],
-  defaultLocale: 'id',
+  defaultLocale: 'en',
   directory: localesDirectory,
   cookie: 'language',
   queryParameter: 'lang',

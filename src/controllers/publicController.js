@@ -359,7 +359,7 @@ const buildDepartmentResult = (thesis) => {
 export const index = async (req, res, next) => {
   console.log('🏠 Homepage accessed');
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
   const cacheKey = buildCacheKey('public', 'home', locale);
   console.log('🔑 Cache key:', cacheKey);
 
@@ -606,7 +606,7 @@ export const index = async (req, res, next) => {
 
 export const browseFaculties = async (req, res, next) => {
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
   const cacheKey = buildCacheKey('public', 'faculties', locale);
 
   try {
@@ -671,7 +671,7 @@ export const browseFaculties = async (req, res, next) => {
 
 export const browseYears = async (req, res, next) => {
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
   const cacheKey = buildCacheKey('public', 'years', locale);
 
   try {
@@ -724,7 +724,7 @@ export const browseYears = async (req, res, next) => {
 
 export const browseMethods = async (req, res, next) => {
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
   const cacheKey = buildCacheKey('public', 'methods', locale);
 
   try {
@@ -784,7 +784,7 @@ export const facultyDetail = async (req, res, next) => {
   }
 
   try {
-    const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+    const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
     const cacheKey = buildCacheKey('public', 'faculty', facultyId, locale);
     const cachedPayload = await getRemoteCache(cacheKey);
     if (cachedPayload) {
@@ -902,7 +902,7 @@ export const departmentDetail = async (req, res, next) => {
   const selectedYear = parseYearFilter(req.query.year);
   const sort = normalizeSort(req.query.sort);
   const PAGE_SIZE = 12;
-  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
   const cacheKey = buildCacheKey('public', 'department', departmentId, locale, selectedYear ?? 'all', sort, initialPage);
 
   const buildOrderBy = () => {
@@ -1116,7 +1116,7 @@ export const yearDetail = async (req, res, next) => {
   const selectedDepartment = parseIdentifier(req.query.department);
   const page = parsePositiveInt(req.query.page, 1);
   const sort = normalizeYearSort(req.query.sort);
-  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'id';
+  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
   const cacheKey = buildCacheKey(
     'public',
     'year-detail',

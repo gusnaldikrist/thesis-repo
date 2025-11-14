@@ -319,18 +319,32 @@
         <hr class="border-slate-200" />
 
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <p class="text-sm text-slate-600">
+          <div class="text-sm text-slate-600">
             <%
               const currentLocale = typeof locale === 'string' ? locale : 'en';
               const countNum = Number(totalCount) || 0;
               const pluralSuffix = countNum === 1 ? '' : 's';
+              const startNum = Number(start) || 0;
+              const endNum = Number(end) || 0;
             %>
-            <% if (currentLocale === 'id') { %>
-              Ditemukan <span class="font-semibold text-slate-900"><%= countNum.toLocaleString('id-ID') %></span> hasil
+            <% if (countNum > 0) { %>
+              <% if (currentLocale === 'id') { %>
+                Menampilkan <span class="font-semibold text-slate-900"><%= startNum.toLocaleString('id-ID') %></span>
+                sampai <span class="font-semibold text-slate-900"><%= endNum.toLocaleString('id-ID') %></span>
+                dari <span class="font-semibold text-slate-900"><%= countNum.toLocaleString('id-ID') %></span> hasil
+              <% } else { %>
+                Showing <span class="font-semibold text-slate-900"><%= startNum.toLocaleString('en-US') %></span>
+                to <span class="font-semibold text-slate-900"><%= endNum.toLocaleString('en-US') %></span>
+                of <span class="font-semibold text-slate-900"><%= countNum.toLocaleString('en-US') %></span> result<%= pluralSuffix %>
+              <% } %>
             <% } else { %>
-              Found <span class="font-semibold text-slate-900"><%= countNum.toLocaleString('en-US') %></span> result<%= pluralSuffix %>
+              <% if (currentLocale === 'id') { %>
+                Ditemukan <span class="font-semibold text-slate-900">0</span> hasil
+              <% } else { %>
+                Found <span class="font-semibold text-slate-900">0</span> results
+              <% } %>
             <% } %>
-          </p>
+          </div>
           <div class="flex items-stretch gap-3">
             <div class="relative z-10 flex items-center gap-3">
               <label for="sort" class="shrink-0 text-sm font-medium text-slate-600"><%= typeof t === 'function' ? t('search.results.sortBy', 'Sort by') : 'Sort by' %></label>

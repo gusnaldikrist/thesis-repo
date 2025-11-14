@@ -139,16 +139,35 @@ const ensureUniqueIdentifiers = async ({ nidn, email, excludeId }) => {
 
 export const index = async (req, res, next) => {
   try {
-    const lecturers = await prisma.lecturer.findMany({
-      include: {
-        department: { select: { id: true, name: true } }
-      },
-      orderBy: { name: 'asc' }
-    });
+    const page = parseInt(req.query.page, 10) || 1;
+    const perPage = 10;
+    const skip = (page - 1) * perPage;
+
+    const [lecturers, total] = await Promise.all([
+      prisma.lecturer.findMany({
+        include: {
+          department: { select: { id: true, name: true } }
+        },
+        orderBy: { name: 'asc' },
+        skip,
+        take: perPage
+      }),
+      prisma.lecturer.count()
+    ]);
+
+    const totalPages = Math.ceil(total / perPage);
 
     return renderWithLayout(res, 'admin/lecturers/index', {
       pageTitle: 'Lecturers',
-      lecturers: lecturers.map(serializeLecturer)
+      lecturers: lecturers.map(serializeLecturer),
+      pagination: {
+        currentPage: page,
+        totalPages,
+        total,
+        perPage,
+        hasNext: page < totalPages,
+        hasPrev: page > 1
+      }
     });
   } catch (error) {
     if (isPrismaUnavailable(error)) {
@@ -159,7 +178,8 @@ export const index = async (req, res, next) => {
       );
       return renderWithLayout(res, 'admin/lecturers/index', {
         pageTitle: 'Lecturers',
-        lecturers: []
+        lecturers: [],
+        pagination: { currentPage: 1, totalPages: 0, total: 0, perPage: 10, hasNext: false, hasPrev: false }
       });
     }
 

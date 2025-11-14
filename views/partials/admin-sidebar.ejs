@@ -24,7 +24,6 @@
 >
   <div class="flex h-full flex-col overflow-y-auto px-6 py-8">
     <div class="flex items-center gap-3 text-lg font-semibold text-slate-800">
-      <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-emerald-500 text-lg text-white shadow-md">TR</span>
       <div>
         <p><%= translate('admin.sidebar.brand', 'Thesis Admin') %></p>
         <p class="text-xs font-normal text-slate-500"><%= translate('admin.sidebar.brandTag', 'Repository Console') %></p>
@@ -62,7 +61,7 @@
           href="/admin/lecturers"
           class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/lecturers') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
         >
-          <i data-lucide="users" class="h-4 w-4 <%= iconClass(isActive('/admin/lecturers')) %>"></i>
+          <i data-lucide="graduation-cap" class="h-4 w-4 <%= iconClass(isActive('/admin/lecturers')) %>"></i>
           <span class="<%= isActive('/admin/lecturers') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.lecturers', 'Lecturers') %></span>
         </a>
       </div>
@@ -91,7 +90,7 @@
           href="/admin/users"
           class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= adminActive ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
         >
-          <i data-lucide="users" class="h-4 w-4 <%= iconClass(adminActive) %>"></i>
+          <i data-lucide="user-cog" class="h-4 w-4 <%= iconClass(adminActive) %>"></i>
           <span class="<%= adminActive ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.users', 'Users') %></span>
         </a>
       </div>

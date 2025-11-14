@@ -234,11 +234,11 @@ app.use((req, res, next) => {
     }
   } else if (!langParam && typeof req.setLocale === 'function') {
     // If no lang parameter provided, enforce default locale (ignore cookie for consistency)
-    req.setLocale('id');
+    req.setLocale('en');
   }
 
   const currentLocale =
-    typeof req.getLocale === 'function' ? req.getLocale() : availableLocales[0] || 'id';
+    typeof req.getLocale === 'function' ? req.getLocale() : availableLocales[0] || 'en';
   const rawTranslate =
     typeof req.__ === 'function'
       ? (phrase, ...args) => req.__(phrase, ...args)

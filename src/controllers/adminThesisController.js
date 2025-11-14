@@ -342,6 +342,9 @@ export const index = async (req, res, next) => {
 
   const rawStatus = typeof req.query?.status === 'string' ? req.query.status.toUpperCase() : '';
   const searchTerm = typeof req.query?.search === 'string' ? req.query.search.trim() : '';
+  const page = parseInt(req.query.page, 10) || 1;
+  const perPage = 10;
+  const skip = (page - 1) * perPage;
 
   const where = {};
 
@@ -362,7 +365,7 @@ export const index = async (req, res, next) => {
   }
 
   try {
-    const [theses, groupedStatuses] = await Promise.all([
+    const [theses, total, groupedStatuses] = await Promise.all([
       prisma.thesis.findMany({
         where,
         include: {
@@ -388,8 +391,10 @@ export const index = async (req, res, next) => {
           { submittedAt: 'desc' },
           { updatedAt: 'desc' }
         ],
-        take: 100
+        skip,
+        take: perPage
       }),
+      prisma.thesis.count({ where }),
       prisma.thesis.groupBy({
         by: ['status'],
         _count: {
@@ -426,6 +431,7 @@ export const index = async (req, res, next) => {
     }));
 
     const totalTheses = statusCounts.reduce((accumulator, entry) => accumulator + entry.count, 0);
+    const totalPages = Math.ceil(total / perPage);
 
     return layoutRenderer(
       'admin/theses/index',
@@ -440,7 +446,15 @@ export const index = async (req, res, next) => {
         filterStatus: THESIS_STATUSES.includes(rawStatus) ? rawStatus : '',
         searchTerm,
         theses: formattedTheses,
-        totalTheses
+        totalTheses,
+        pagination: {
+          currentPage: page,
+          totalPages,
+          total,
+          perPage,
+          hasNext: page < totalPages,
+          hasPrev: page > 1
+        }
       },
       'layouts/admin'
     );
