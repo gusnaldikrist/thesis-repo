@@ -1,40 +1,22 @@
-<section class="space-y-8" x-data="{ releasing: false, releaseFileId: null }">
+<section class="space-y-8" x-data="{
+  releasing: false,
+  releaseFileId: null,
+  confirmModal: false,
+  confirmFileId: null,
+  confirmFileName: '',
+  confirmThesisTitle: ''
+}">
+  <style>
+    [x-cloak] {
+      display: none !important;
+    }
+  </style>
   <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
     <div>
-      <%- include('../partials/breadcrumbs', { breadcrumbs }) %>
-      <h1 class="mt-4 text-3xl font-semibold text-slate-800">Embargo Management</h1>
+      <h1 class="text-3xl font-semibold text-slate-800">Embargo Management</h1>
       <p class="mt-2 text-sm text-slate-600">
         Monitor embargoed thesis files, review upcoming releases, and trigger manual publication when appropriate.
       </p>
-    </div>
-    <div class="flex flex-wrap gap-3">
-      <form method="post" action="/admin/embargo/release-expired" @submit="releasing = true">
-        <%- include('../partials/csrf') %>
-        <button
-          type="submit"
-          class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-emerald-400"
-          :disabled="releasing"
-        >
-          <svg
-            class="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8 8 0 104.582 9" />
-          </svg>
-          <span x-text="releasing ? 'Releasing…' : 'Release Expired Files'"></span>
-        </button>
-      </form>
-      <a
-        href="/admin/review"
-        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:text-slate-800"
-      >
-        <i data-lucide="clipboard-list" class="h-4 w-4"></i>
-        Back to Review Queue
-      </a>
     </div>
   </div>
 
@@ -87,7 +69,8 @@
         <p class="mt-2 text-sm text-slate-600">There are currently no embargoed files in the repository.</p>
       </div>
     <% } else { %>
-      <div class="overflow-x-auto">
+      <!-- Desktop Table View (hidden on mobile) -->
+      <div class="hidden overflow-x-auto lg:block">
         <table class="min-w-full divide-y divide-slate-200">
           <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
@@ -164,25 +147,14 @@
                 </td>
                 <td class="px-6 py-4 text-right align-top">
                   <div class="flex flex-col items-end gap-2">
-                    <form
-                      method="post"
-                      action="/admin/embargo/files/<%= file.id %>/release"
-                      @submit.prevent="
-                        releaseFileId = '<%= file.id %>';
-                        if (confirm('Release this file to the public?')) {
-                          $event.target.submit();
-                        }
-                      "
+                    <button
+                      type="button"
+                      @click="confirmModal = true; confirmFileId = '<%= file.id %>'; confirmFileName = '<%= file.fileLabel %>'; confirmThesisTitle = `<%= file.thesisTitle.replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`;"
+                      class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                     >
-                      <%- include('../partials/csrf') %>
-                      <button
-                        type="submit"
-                        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                      >
-                        <i data-lucide="unlock" class="h-3.5 w-3.5"></i>
-                        Release Now
-                      </button>
-                    </form>
+                      <i data-lucide="unlock" class="h-3.5 w-3.5"></i>
+                      Release Now
+                    </button>
                     <% if (file.thesisId) { %>
                       <a
                         href="/admin/review/<%= file.thesisId %>"
@@ -199,6 +171,277 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Mobile Card View (visible on mobile only) -->
+      <div class="space-y-4 p-4 lg:hidden">
+        <% embargoedFiles.forEach((file) => { %>
+          <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+            <!-- Thesis Title -->
+            <div class="mb-3">
+              <h3 class="font-semibold text-slate-800"><%= file.thesisTitle %></h3>
+              <% if (file.thesisTitleEn) { %>
+                <p class="mt-1 text-xs text-slate-500"><%= file.thesisTitleEn %></p>
+              <% } %>
+            </div>
+
+            <!-- Author Info -->
+            <div class="mb-3 space-y-1 text-xs text-slate-600">
+              <div>
+                <span class="font-medium">Author:</span> <%= file.authorName || 'Unknown' %>
+                <% if (file.studentId) { %>
+                  <span class="mx-1">•</span>
+                  <span>NIM <%= file.studentId %></span>
+                <% } %>
+              </div>
+              <% if (file.department || file.faculty) { %>
+                <div>
+                  <i data-lucide="building" class="mr-1 inline h-3 w-3"></i>
+                  <%= [file.department, file.faculty].filter(Boolean).join(' • ') %>
+                </div>
+              <% } %>
+              <% if (file.graduationYear) { %>
+                <div><span class="font-medium">Year:</span> <%= file.graduationYear %></div>
+              <% } %>
+            </div>
+
+            <!-- File Badge -->
+            <div class="mb-3">
+              <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                <i data-lucide="file-text" class="h-3.5 w-3.5"></i>
+                <%= file.fileLabel %>
+              </span>
+            </div>
+
+            <!-- Embargo Info -->
+            <div class="mb-3 space-y-2 rounded-lg bg-slate-50 p-3">
+              <div class="flex items-start justify-between">
+                <div class="text-xs text-slate-600">
+                  <span class="font-medium">Embargo Until:</span>
+                  <% if (file.embargoUntilLabel) { %>
+                    <p class="mt-1 font-semibold <%= file.isExpired ? 'text-rose-600' : 'text-slate-800' %>"><%= file.embargoUntilLabel %></p>
+                  <% } else { %>
+                    <p class="mt-1 text-slate-500">Not set</p>
+                  <% } %>
+                </div>
+                <% if (file.isExpired) { %>
+                  <span class="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">
+                    <i data-lucide="alert-triangle" class="h-3 w-3"></i>
+                    Expired
+                  </span>
+                <% } %>
+              </div>
+
+              <div class="text-xs text-slate-600">
+                <span class="font-medium">Days Remaining:</span>
+                <% if (file.daysRemaining === 0 && !file.isExpired) { %>
+                  <span class="ml-2 rounded bg-amber-100 px-2 py-0.5 font-medium text-amber-700">Releases today</span>
+                <% } else if (file.daysRemaining !== null && !file.isExpired) { %>
+                  <span class="ml-2 font-semibold text-slate-800"><%= file.daysRemaining %> day<%= file.daysRemaining === 1 ? '' : 's' %></span>
+                <% } else if (file.isExpired) { %>
+                  <span class="ml-2 font-semibold text-rose-600">Ready to release</span>
+                <% } else { %>
+                  <span class="ml-2 text-slate-500">—</span>
+                <% } %>
+              </div>
+
+              <% if (file.embargoReason) { %>
+                <div class="text-xs text-slate-600">
+                  <span class="font-medium">Reason:</span>
+                  <p class="mt-1"><%= file.embargoReason %></p>
+                </div>
+              <% } %>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                @click="confirmModal = true; confirmFileId = '<%= file.id %>'; confirmFileName = '<%= file.fileLabel %>'; confirmThesisTitle = `<%= file.thesisTitle.replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`;"
+                class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+              >
+                <i data-lucide="unlock" class="h-4 w-4"></i>
+                Release Now
+              </button>
+              <% if (file.thesisId) { %>
+                <a
+                  href="/admin/review/<%= file.thesisId %>"
+                  class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:text-slate-800"
+                >
+                  <i data-lucide="external-link" class="h-4 w-4"></i>
+                  View Thesis
+                </a>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
     <% } %>
+  </div>
+
+  <!-- Pagination -->
+  <% if (pagination && pagination.totalPages > 1) { %>
+    <div class="flex flex-col items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:px-6">
+      <div class="text-sm text-slate-600">
+        Showing <span class="font-semibold"><%= (pagination.currentPage - 1) * pagination.perPage + 1 %></span>
+        to <span class="font-semibold"><%= Math.min(pagination.currentPage * pagination.perPage, pagination.total) %></span>
+        of <span class="font-semibold"><%= pagination.total %></span> embargoed files
+      </div>
+      <nav class="flex items-center gap-2" aria-label="Pagination">
+        <% if (pagination.hasPrev) { %>
+          <a
+            href="?page=<%= pagination.currentPage - 1 %>"
+            class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span class="ml-1 hidden sm:inline">Previous</span>
+          </a>
+        <% } else { %>
+          <span class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-medium text-slate-400 cursor-not-allowed">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span class="ml-1 hidden sm:inline">Previous</span>
+          </span>
+        <% } %>
+
+        <div class="flex items-center gap-1">
+          <%
+            const maxPages = 5;
+            let startPage = Math.max(1, pagination.currentPage - Math.floor(maxPages / 2));
+            let endPage = Math.min(pagination.totalPages, startPage + maxPages - 1);
+            if (endPage - startPage < maxPages - 1) {
+              startPage = Math.max(1, endPage - maxPages + 1);
+            }
+
+            if (startPage > 1) { %>
+              <a href="?page=1" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500">1</a>
+              <% if (startPage > 2) { %>
+                <span class="px-2 text-slate-400">...</span>
+              <% } %>
+            <% }
+
+            for (let i = startPage; i <= endPage; i++) {
+              if (i === pagination.currentPage) { %>
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-r from-sky-600 to-sky-500 text-sm font-semibold text-white shadow-sm"><%= i %></span>
+              <% } else { %>
+                <a href="?page=<%= i %>" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"><%= i %></a>
+              <% }
+            }
+
+            if (endPage < pagination.totalPages) {
+              if (endPage < pagination.totalPages - 1) { %>
+                <span class="px-2 text-slate-400">...</span>
+              <% } %>
+              <a href="?page=<%= pagination.totalPages %>" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"><%= pagination.totalPages %></a>
+            <% } %>
+        </div>
+
+        <% if (pagination.hasNext) { %>
+          <a
+            href="?page=<%= pagination.currentPage + 1 %>"
+            class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"
+          >
+            <span class="mr-1 hidden sm:inline">Next</span>
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+        <% } else { %>
+          <span class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-medium text-slate-400 cursor-not-allowed">
+            <span class="mr-1 hidden sm:inline">Next</span>
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </span>
+        <% } %>
+      </nav>
+    </div>
+  <% } %>
+
+  <!-- Confirmation Modal -->
+  <div
+    x-cloak
+    x-show="confirmModal"
+    @keydown.escape.window="confirmModal = false"
+    class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm"
+    @click.self="confirmModal = false"
+  >
+    <div
+      x-show="confirmModal"
+      x-transition:enter="transition ease-out duration-200"
+      x-transition:enter-start="opacity-0 scale-95"
+      x-transition:enter-end="opacity-100 scale-100"
+      x-transition:leave="transition ease-in duration-150"
+      x-transition:leave-start="opacity-100 scale-100"
+      x-transition:leave-end="opacity-0 scale-95"
+      class="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
+    >
+      <!-- Modal Header -->
+      <div class="mb-4 flex items-start justify-between">
+        <div class="flex items-center gap-3">
+          <div class="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
+            <i data-lucide="alert-triangle" class="h-6 w-6 text-amber-600"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-semibold text-slate-800">Release Embargo?</h3>
+            <p class="text-sm text-slate-500">This action cannot be undone</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          @click="confirmModal = false"
+          class="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="mb-6 space-y-3 rounded-lg bg-slate-50 p-4">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Thesis Title</p>
+          <p class="mt-1 text-sm font-semibold text-slate-800" x-text="confirmThesisTitle"></p>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500">File Type</p>
+          <p class="mt-1 text-sm text-slate-800" x-text="confirmFileName"></p>
+        </div>
+        <div class="rounded border-l-4 border-amber-500 bg-amber-50 p-3">
+          <p class="text-xs text-amber-800">
+            <span class="font-semibold">Warning:</span> Once released, this file will be immediately accessible to the public. Make sure you've reviewed the content and verified that the embargo period has legitimately expired.
+          </p>
+        </div>
+      </div>
+
+      <!-- Modal Actions -->
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          @click="confirmModal = false"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+        >
+          Cancel
+        </button>
+        <form
+          method="post"
+          :action="`/admin/embargo/files/${confirmFileId}/release`"
+          @submit="releasing = true"
+        >
+          <%- include('../partials/csrf') %>
+          <button
+            type="submit"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+            :disabled="releasing"
+          >
+            <i data-lucide="unlock" class="h-4 w-4"></i>
+            <span x-text="releasing ? 'Releasing...' : 'Confirm Release'"></span>
+          </button>
+        </form>
+      </div>
+    </div>
   </div>
 </section>

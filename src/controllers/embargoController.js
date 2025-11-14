@@ -142,20 +142,37 @@ const renderWithLayout = (res, view, payload = {}) => {
 
 export const report = async (req, res, next) => {
   try {
-    const records = await getEmbargoedFiles();
-    const embargoedFiles = records.map(mapEmbargoRecord);
-    const expiredCount = embargoedFiles.filter((file) => file.isExpired).length;
+    const allRecords = await getEmbargoedFiles();
+    const allEmbargoedFiles = allRecords.map(mapEmbargoRecord);
+    const expiredCount = allEmbargoedFiles.filter((file) => file.isExpired).length;
     const scheduleInfo = getEmbargoScheduleInfo();
+
+    // Pagination
+    const page = parseInt(req.query.page, 10) || 1;
+    const perPage = 10;
+    const total = allEmbargoedFiles.length;
+    const totalPages = Math.ceil(total / perPage);
+    const skip = (page - 1) * perPage;
+
+    const embargoedFiles = allEmbargoedFiles.slice(skip, skip + perPage);
 
     return renderWithLayout(res, 'admin/embargo-report', {
       embargoedFiles,
       summary: {
-        total: embargoedFiles.length,
+        total: allEmbargoedFiles.length,
         expired: expiredCount,
-        active: embargoedFiles.length - expiredCount,
+        active: allEmbargoedFiles.length - expiredCount,
         nextRunAt: scheduleInfo?.nextRunAt ? formatDateTime(scheduleInfo.nextRunAt) : null,
         lastRunAt: scheduleInfo?.lastRunAt ? formatDateTime(scheduleInfo.lastRunAt) : null,
         scheduleExpression: scheduleInfo?.expression || '1 0 * * *'
+      },
+      pagination: {
+        currentPage: page,
+        perPage,
+        total,
+        totalPages,
+        hasPrev: page > 1,
+        hasNext: page < totalPages
       }
     });
   } catch (error) {
