@@ -516,7 +516,6 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
     const [
       totalTheses,
       aggregateCounts,
-      monthlyLogs,
       lastMonthLogs,
       timelineLogs,
       departmentGroups,
@@ -531,13 +530,6 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
       prisma.thesis.aggregate({
         where: { status: 'APPROVED' },
         _sum: { viewCount: true, downloadCount: true }
-      }),
-      prisma.statisticsLog.findMany({
-        where: {
-          createdAt: { gte: monthStart },
-          eventType: { in: ['VIEW', 'DOWNLOAD'] }
-        },
-        select: { eventType: true }
       }),
       prisma.statisticsLog.findMany({
         where: {
@@ -679,10 +671,41 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
         })
       : [];
 
-    const viewsThisMonth = monthlyLogs.filter((log) => log.eventType === 'VIEW').length;
-    const downloadsThisMonth = monthlyLogs.filter((log) => log.eventType === 'DOWNLOAD').length;
     const viewsLastMonth = lastMonthLogs.filter((log) => log.eventType === 'VIEW').length;
     const downloadsLastMonth = lastMonthLogs.filter((log) => log.eventType === 'DOWNLOAD').length;
+
+    const { buckets, indexLookup } = createTimelineBuckets(30);
+
+    timelineLogs.forEach((log) => {
+      const dateKey = log.createdAt?.toISOString().slice(0, 10);
+      const index = dateKey ? indexLookup[dateKey] : undefined;
+
+      if (typeof index !== 'number') {
+        return;
+      }
+
+      if (log.eventType === 'VIEW') {
+        buckets[index].views += 1;
+      } else if (log.eventType === 'DOWNLOAD') {
+        buckets[index].downloads += 1;
+      }
+    });
+
+    // Calculate this month's views/downloads from timeline buckets that fall within current month
+    const currentMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    const viewsThisMonth = buckets
+      .filter((bucket) => {
+        const bucketDate = new Date(bucket.key);
+        return bucketDate >= currentMonthStart;
+      })
+      .reduce((sum, bucket) => sum + bucket.views, 0);
+
+    const downloadsThisMonth = buckets
+      .filter((bucket) => {
+        const bucketDate = new Date(bucket.key);
+        return bucketDate >= currentMonthStart;
+      })
+      .reduce((sum, bucket) => sum + bucket.downloads, 0);
 
     const viewsChange = viewsLastMonth > 0
       ? parseFloat(((viewsThisMonth - viewsLastMonth) / viewsLastMonth * 100).toFixed(1))
@@ -702,23 +725,6 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
       viewsChange,
       downloadsChange
     };
-
-    const { buckets, indexLookup } = createTimelineBuckets(30);
-
-    timelineLogs.forEach((log) => {
-      const dateKey = log.createdAt?.toISOString().slice(0, 10);
-      const index = dateKey ? indexLookup[dateKey] : undefined;
-
-      if (typeof index !== 'number') {
-        return;
-      }
-
-      if (log.eventType === 'VIEW') {
-        buckets[index].views += 1;
-      } else if (log.eventType === 'DOWNLOAD') {
-        buckets[index].downloads += 1;
-      }
-    });
 
     const facultyDistribution = buildFacultyDistribution(departmentGroups, departments);
     const departmentDistribution = buildDepartmentDistribution(departmentGroups, departments);
