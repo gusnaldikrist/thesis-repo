@@ -789,7 +789,7 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
       if (publishedAt) {
         const diffMs = Date.now() - publishedAt.getTime();
         daysSincePublished = Math.max(1, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-        velocity = parseFloat(((viewCount + downloadCount) / daysSincePublished).toFixed(1));
+        velocity = parseFloat((downloadCount / daysSincePublished).toFixed(1));
       }
 
       return {
