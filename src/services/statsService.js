@@ -637,7 +637,7 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
       }),
       prisma.statisticsLog.findMany({
         orderBy: { createdAt: 'desc' },
-        take: 50,
+        take: 5,
         include: {
           thesis: {
             select: {
