@@ -4,7 +4,7 @@
 
   // Ambil informasi thesis
   const thesisTitle = thesis.title || '';
-  const thesisTitleEn = thesis.titleEn || '';
+  const thesisTitleEn = (thesis.titleEn && thesis.titleEn.trim()) || null;
   const authorName = thesis.authorName || '';
   const studentId = thesis.studentId || '';
   const departmentId = thesis.departmentId || '';
