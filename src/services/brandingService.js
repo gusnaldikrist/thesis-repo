@@ -13,11 +13,11 @@ const BRANDING_KEYS = Object.freeze({
 });
 
 const DEFAULT_BRANDING = Object.freeze({
-  universityName: 'Universitas Garut',
+  universityName: 'University Thesis Repository',
   motto:
-    'Temukan Penelitian Berkualitas',
+    'Discover groundbreaking research across every faculty.',
   heroSubheading:
-    'Jelajahi skripsi dan tesis yang telah disetujui, pantau penelitian terkini, dan selami karya ilmiah melalui pengalaman pencarian yang modern.',
+    'Explore approved theses, monitor trending research, and dive into scholarly works through a modern discovery experience.',
   logoUrl: null,
   logoMime: null
 });
