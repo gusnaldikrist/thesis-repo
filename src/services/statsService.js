@@ -585,7 +585,10 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
         }
       }),
       prisma.thesis.findMany({
-        where: { status: 'APPROVED' },
+        where: {
+          status: 'APPROVED',
+          publishedAt: { not: null }
+        },
         orderBy: [
           { viewCount: 'desc' },
           { downloadCount: 'desc' }
@@ -598,6 +601,7 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
           graduationYear: true,
           viewCount: true,
           downloadCount: true,
+          publishedAt: true,
           department: {
             select: {
               name: true,
@@ -607,7 +611,10 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
         }
       }),
       prisma.thesis.findMany({
-        where: { status: 'APPROVED' },
+        where: {
+          status: 'APPROVED',
+          publishedAt: { not: null }
+        },
         orderBy: [
           { downloadCount: 'desc' },
           { viewCount: 'desc' }
@@ -620,6 +627,7 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
           graduationYear: true,
           viewCount: true,
           downloadCount: true,
+          publishedAt: true,
           department: {
             select: {
               name: true,
@@ -718,27 +726,63 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
     const methodDistribution = buildMethodDistribution(methodGroups);
     const topKeywords = buildKeywordCloud(keywordRecords);
 
-    const topViewedFormatted = topViewed.map((item) => ({
-      id: item.id,
-      title: item.title,
-      author: item.authorName,
-      year: item.graduationYear,
-      viewCount: safeNumber(item.viewCount),
-      downloadCount: safeNumber(item.downloadCount),
-      department: item.department?.name || '—',
-      faculty: item.department?.faculty?.name || '—'
-    }));
+    const topViewedFormatted = topViewed.map((item) => {
+      const viewCount = safeNumber(item.viewCount);
+      const downloadCount = safeNumber(item.downloadCount);
+      const publishedAt = item.publishedAt ? new Date(item.publishedAt) : null;
 
-    const topDownloadedFormatted = topDownloaded.map((item) => ({
-      id: item.id,
-      title: item.title,
-      author: item.authorName,
-      year: item.graduationYear,
-      viewCount: safeNumber(item.viewCount),
-      downloadCount: safeNumber(item.downloadCount),
-      department: item.department?.name || '—',
-      faculty: item.department?.faculty?.name || '—'
-    }));
+      let daysSincePublished = 1;
+      let velocity = 0;
+
+      if (publishedAt) {
+        const diffMs = Date.now() - publishedAt.getTime();
+        daysSincePublished = Math.max(1, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+        velocity = parseFloat(((viewCount + downloadCount) / daysSincePublished).toFixed(1));
+      }
+
+      return {
+        id: item.id,
+        title: item.title,
+        author: item.authorName,
+        year: item.graduationYear,
+        viewCount,
+        downloadCount,
+        department: item.department?.name || '—',
+        faculty: item.department?.faculty?.name || '—',
+        publishedAt,
+        daysSincePublished,
+        velocity
+      };
+    });
+
+    const topDownloadedFormatted = topDownloaded.map((item) => {
+      const viewCount = safeNumber(item.viewCount);
+      const downloadCount = safeNumber(item.downloadCount);
+      const publishedAt = item.publishedAt ? new Date(item.publishedAt) : null;
+
+      let daysSincePublished = 1;
+      let velocity = 0;
+
+      if (publishedAt) {
+        const diffMs = Date.now() - publishedAt.getTime();
+        daysSincePublished = Math.max(1, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+        velocity = parseFloat(((viewCount + downloadCount) / daysSincePublished).toFixed(1));
+      }
+
+      return {
+        id: item.id,
+        title: item.title,
+        author: item.authorName,
+        year: item.graduationYear,
+        viewCount,
+        downloadCount,
+        department: item.department?.name || '—',
+        faculty: item.department?.faculty?.name || '—',
+        publishedAt,
+        daysSincePublished,
+        velocity
+      };
+    });
 
     const recentEventsFormatted = recentEvents.map((event) => ({
       id: event.id,
