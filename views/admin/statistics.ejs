@@ -136,7 +136,7 @@
     </div>
 
     <% if (hasTimelineData) { %>
-      <div class="mt-6 h-80">
+      <div class="mt-6 h-64 md:h-80">
         <canvas id="stats-timeline-chart"></canvas>
       </div>
 
@@ -159,7 +159,7 @@
         </div>
       </div>
     <% } else { %>
-      <div class="mt-6 flex h-80 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-center">
+      <div class="mt-6 flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-center md:h-80">
         <i data-lucide="activity" class="mb-2 h-6 w-6 text-slate-400"></i>
         <p class="text-sm text-slate-500">Timeline data will appear once activity is recorded.</p>
       </div>
