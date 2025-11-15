@@ -78,8 +78,15 @@ const createTimelineBuckets = (days = 30) => {
   for (let offset = days - 1; offset >= 0; offset -= 1) {
     const bucketDate = new Date(today);
     bucketDate.setDate(today.getDate() - offset);
+
+    // Use local date string to avoid timezone conversion issues
+    const year = bucketDate.getFullYear();
+    const month = String(bucketDate.getMonth() + 1).padStart(2, '0');
+    const day = String(bucketDate.getDate()).padStart(2, '0');
+    const dateKey = `${year}-${month}-${day}`;
+
     buckets.push({
-      key: bucketDate.toISOString().slice(0, 10),
+      key: dateKey,
       label: bucketDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }),
       views: 0,
       downloads: 0
@@ -677,8 +684,16 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
     const { buckets, indexLookup } = createTimelineBuckets(30);
 
     timelineLogs.forEach((log) => {
-      const dateKey = log.createdAt?.toISOString().slice(0, 10);
-      const index = dateKey ? indexLookup[dateKey] : undefined;
+      // Convert log timestamp to local date key to match bucket keys
+      const logDate = log.createdAt;
+      if (!logDate) return;
+
+      const year = logDate.getFullYear();
+      const month = String(logDate.getMonth() + 1).padStart(2, '0');
+      const day = String(logDate.getDate()).padStart(2, '0');
+      const dateKey = `${year}-${month}-${day}`;
+
+      const index = indexLookup[dateKey];
 
       if (typeof index !== 'number') {
         return;
@@ -693,6 +708,8 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
 
     // Calculate this month's views/downloads from timeline buckets that fall within current month
     const currentMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    currentMonthStart.setHours(0, 0, 0, 0);
+
     const viewsThisMonth = buckets
       .filter((bucket) => {
         const bucketDate = new Date(bucket.key);

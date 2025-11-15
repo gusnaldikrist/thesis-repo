@@ -257,7 +257,9 @@ export const exportReport = async (req, res, next) => {
       researchMethod: item.researchMethod,
       researchMethodLabel: methodLabel(item.researchMethod),
       advisor1: item.advisor1?.name || null,
-      advisor2: item.advisor2?.name || null
+      advisor2: item.advisor2?.name || null,
+      viewCount: item.viewCount || 0,
+      downloadCount: item.downloadCount || 0
     });
 
     if (format === 'json') {
@@ -291,7 +293,9 @@ export const exportReport = async (req, res, next) => {
       'research_method',
       'research_method_label',
       'advisor_1',
-      'advisor_2'
+      'advisor_2',
+      'view_count',
+      'download_count'
     ];
 
     const rows = [headers.join(',')];
@@ -308,7 +312,9 @@ export const exportReport = async (req, res, next) => {
           escapeCsv(row.researchMethod || ''),
           escapeCsv(row.researchMethodLabel || ''),
           escapeCsv(row.advisor1 || ''),
-          escapeCsv(row.advisor2 || '')
+          escapeCsv(row.advisor2 || ''),
+          escapeCsv(row.viewCount ?? 0),
+          escapeCsv(row.downloadCount ?? 0)
         ].join(',')
       );
     });
