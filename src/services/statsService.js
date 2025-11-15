@@ -383,7 +383,11 @@ const DEFAULT_GLOBAL_STATS = {
     totalViews: 0,
     totalDownloads: 0,
     viewsThisMonth: 0,
-    downloadsThisMonth: 0
+    downloadsThisMonth: 0,
+    viewsLastMonth: 0,
+    downloadsLastMonth: 0,
+    viewsChange: 0,
+    downloadsChange: 0
   },
   timeline: {
     labels: [],
@@ -502,6 +506,10 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
   timelineStart.setHours(0, 0, 0, 0);
   timelineStart.setDate(timelineStart.getDate() - 29);
 
+  const lastMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+  const lastMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
+  lastMonthEnd.setHours(23, 59, 59, 999);
+
   const lastFiveYear = today.getFullYear() - 4;
 
   try {
@@ -509,6 +517,7 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
       totalTheses,
       aggregateCounts,
       monthlyLogs,
+      lastMonthLogs,
       timelineLogs,
       departmentGroups,
       yearGroups,
@@ -526,6 +535,13 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
       prisma.statisticsLog.findMany({
         where: {
           createdAt: { gte: monthStart },
+          eventType: { in: ['VIEW', 'DOWNLOAD'] }
+        },
+        select: { eventType: true }
+      }),
+      prisma.statisticsLog.findMany({
+        where: {
+          createdAt: { gte: lastMonthStart, lte: lastMonthEnd },
           eventType: { in: ['VIEW', 'DOWNLOAD'] }
         },
         select: { eventType: true }
@@ -655,12 +671,28 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
         })
       : [];
 
+    const viewsThisMonth = monthlyLogs.filter((log) => log.eventType === 'VIEW').length;
+    const downloadsThisMonth = monthlyLogs.filter((log) => log.eventType === 'DOWNLOAD').length;
+    const viewsLastMonth = lastMonthLogs.filter((log) => log.eventType === 'VIEW').length;
+    const downloadsLastMonth = lastMonthLogs.filter((log) => log.eventType === 'DOWNLOAD').length;
+
+    const viewsChange = viewsLastMonth > 0
+      ? parseFloat(((viewsThisMonth - viewsLastMonth) / viewsLastMonth * 100).toFixed(1))
+      : 0;
+    const downloadsChange = downloadsLastMonth > 0
+      ? parseFloat(((downloadsThisMonth - downloadsLastMonth) / downloadsLastMonth * 100).toFixed(1))
+      : 0;
+
     const totals = {
       totalTheses: safeNumber(totalTheses),
       totalViews: safeNumber(aggregateCounts?._sum?.viewCount),
       totalDownloads: safeNumber(aggregateCounts?._sum?.downloadCount),
-      viewsThisMonth: monthlyLogs.filter((log) => log.eventType === 'VIEW').length,
-      downloadsThisMonth: monthlyLogs.filter((log) => log.eventType === 'DOWNLOAD').length
+      viewsThisMonth,
+      downloadsThisMonth,
+      viewsLastMonth,
+      downloadsLastMonth,
+      viewsChange,
+      downloadsChange
     };
 
     const { buckets, indexLookup } = createTimelineBuckets(30);
