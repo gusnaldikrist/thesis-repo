@@ -14,6 +14,7 @@ import {
 } from '../services/statsService.js';
 import { buildCacheKey, withCache, setCache as setRemoteCache } from '../services/cacheService.js';
 import { getContactSettings } from '../services/contactService.js';
+import { getBrandingSettings } from '../services/brandingService.js';
 
 const isTransactionUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('$transaction is not a function');
@@ -318,7 +319,7 @@ const toSentenceCase = (text) => {
     .replace(/\bad\b/gi, 'AD');
 };
 
-const buildCitation = (thesis, canonicalUrl) => {
+const buildCitation = async (thesis, canonicalUrl) => {
   const year = formatYear(thesis.graduationYear) || new Date().getFullYear();
   // Preserve original title case from admin input
   const title = thesis.title || 'Untitled Thesis';
@@ -347,9 +348,17 @@ const buildCitation = (thesis, canonicalUrl) => {
     authorsString = `${otherAuthors}, & ${lastAuthor}`;
   }
 
-  const universityName = process.env.UNIVERSITY_NAME || 'Universitas Garut';
+  // Get university name from branding settings (synced with admin panel)
+  let universityName = 'Universitas Garut';
+  try {
+    const branding = await getBrandingSettings();
+    universityName = branding.universityName || universityName;
+  } catch (error) {
+    // Fallback to env or default if branding service fails
+    universityName = process.env.UNIVERSITY_NAME || universityName;
+  }
 
-  return `${authorsString} (${year}). <em>${title}</em> [Skripsi Sarjana, ${universityName}]. ${canonicalUrl}`;
+  return `${authorsString} (${year}). <em>${title}</em> [Undergraduate thesis, ${universityName}]. ${canonicalUrl}`;
 };
 
 const buildMeta = (thesis, canonicalUrl) => {
@@ -431,7 +440,7 @@ const buildShareLinks = (url, thesis) => {
   };
 };
 
-const formatThesis = (thesis, options = {}) => {
+const formatThesis = async (thesis, options = {}) => {
   const { baseUrl, currentUser } = options;
   const slug = createSlug(thesis.title) || thesis.id;
   const canonicalUrl = baseUrl ? `${baseUrl}/thesis/${thesis.id}/${slug}` : `/thesis/${thesis.id}/${slug}`;
@@ -461,6 +470,9 @@ const formatThesis = (thesis, options = {}) => {
   const downloadCount = safeNumber(
     typeof thesis.downloadCount === 'number' ? thesis.downloadCount : sumDownloadCount(thesis.files)
   );
+
+  // Build citation asynchronously
+  const citation = await buildCitation(thesis, canonicalUrl);
 
   return {
     thesis: {
@@ -492,7 +504,7 @@ const formatThesis = (thesis, options = {}) => {
       mostDownloadedFileId,
       canonicalUrl,
       shareLinks: buildShareLinks(canonicalUrl, thesis),
-      citation: buildCitation(thesis, canonicalUrl),
+      citation,
       exportRisUrl: `/thesis/${thesis.id}/export/ris`
     },
     meta: buildMeta(thesis, canonicalUrl)
@@ -634,7 +646,7 @@ export const show = async (req, res, next) => {
       typeof structuredClone === 'function' ? structuredClone(thesisRaw) : JSON.parse(JSON.stringify(thesisRaw));
 
     const baseUrl = getBaseUrl(req);
-    const { thesis: formattedThesis, meta } = formatThesis(thesis, { baseUrl, currentUser: req.user });
+    const { thesis: formattedThesis, meta } = await formatThesis(thesis, { baseUrl, currentUser: req.user });
 
     if (req.params?.slug && req.params.slug !== formattedThesis.slug) {
       return res.redirect(301, `/thesis/${thesis.id}/${formattedThesis.slug}`);
