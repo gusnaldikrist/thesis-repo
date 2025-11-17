@@ -12,11 +12,10 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
 const ROLE_LABELS = {
   SUPER_ADMIN: 'Super Admin',
-  ADMIN: 'Administrator',
-  STUDENT: 'Student'
+  ADMIN: 'Administrator'
 };
 
-const normalizeRoleInput = (value, fallback = 'STUDENT') => {
+const normalizeRoleInput = (value, fallback = 'ADMIN') => {
   if (typeof value !== 'string') {
     return fallback;
   }
@@ -219,15 +218,14 @@ const ensureUniqueUsername = async (username) => {
 export const index = async (req, res, next) => {
   const currentUserRole = req.user?.role || 'ADMIN';
   const isSuperAdmin = currentUserRole === 'SUPER_ADMIN';
-  const visibleFilters = isSuperAdmin ? ['ALL', 'SUPER_ADMIN', 'ADMIN', 'STUDENT'] : ['ALL', 'ADMIN', 'STUDENT'];
+  const visibleFilters = isSuperAdmin ? ['ALL', 'SUPER_ADMIN', 'ADMIN'] : ['ALL', 'ADMIN'];
   const requestedFilter = typeof req?.query?.role === 'string' ? req.query.role.toUpperCase() : 'ALL';
   const activeFilter = visibleFilters.includes(requestedFilter) ? requestedFilter : 'ALL';
   const redirectPath = safeRedirect(req.originalUrl || '/admin/users');
   const filterLabels = {
     ALL: 'All Users',
     SUPER_ADMIN: 'Super Admins',
-    ADMIN: 'Admins',
-    STUDENT: 'Students'
+    ADMIN: 'Admins'
   };
 
   try {
@@ -243,8 +241,7 @@ export const index = async (req, res, next) => {
     const counts = {
       ALL: serialized.length,
       SUPER_ADMIN: serialized.filter((user) => user.role === 'SUPER_ADMIN').length,
-      ADMIN: serialized.filter((user) => user.role === 'ADMIN').length,
-      STUDENT: serialized.filter((user) => user.role === 'STUDENT').length
+      ADMIN: serialized.filter((user) => user.role === 'ADMIN').length
     };
     const filteredUsers =
       activeFilter === 'ALL' ? serialized : serialized.filter((user) => user.role === activeFilter);
@@ -454,13 +451,15 @@ export const resetPassword = async (req, res, next) => {
       return res.redirect(redirectTo);
     }
 
-    if (user.role !== 'STUDENT' && !isSuperAdmin) {
-      applyFlash(req, 'error', 'Only super admins can reset administrator passwords.');
+    // Only super admins can reset passwords
+    if (!isSuperAdmin) {
+      applyFlash(req, 'error', 'Only super admins can reset passwords.');
       return res.redirect(redirectTo);
     }
 
-    if (user.role === 'SUPER_ADMIN' && !isSuperAdmin) {
-      applyFlash(req, 'error', 'You do not have permission to reset this password.');
+    // Super admins cannot reset other super admin passwords
+    if (user.role === 'SUPER_ADMIN' && user.id !== req.user?.id) {
+      applyFlash(req, 'error', 'You cannot reset another super admin\'s password.');
       return res.redirect(redirectTo);
     }
 
