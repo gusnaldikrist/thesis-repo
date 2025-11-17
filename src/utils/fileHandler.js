@@ -5,7 +5,20 @@ import path from 'path';
 import { tempUploadDir } from '../config/multer.js';
 import { sanitizeFilename } from './inputSanitizer.js';
 
+// File signatures (magic bytes) for validation
 const PDF_SIGNATURE = Buffer.from('%PDF');
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const JPEG_SIGNATURES = [
+  Buffer.from([0xff, 0xd8, 0xff, 0xe0]), // JPEG JFIF
+  Buffer.from([0xff, 0xd8, 0xff, 0xe1]), // JPEG Exif
+  Buffer.from([0xff, 0xd8, 0xff, 0xe2]) // JPEG Canon
+];
+const SVG_SIGNATURES = [
+  Buffer.from('<svg'),
+  Buffer.from('<?xml'),
+  Buffer.from('<SVG'),
+  Buffer.from('<!DOCTYPE svg')
+];
 
 export const sanitizeBasename = (value, fallback = 'file.pdf') => {
   if (!value) {
@@ -48,6 +61,43 @@ export const validatePDF = async (filePath) => {
     await handle.read(buffer, 0, PDF_SIGNATURE.length, 0);
     await handle.close();
     return buffer.equals(PDF_SIGNATURE);
+  } catch (error) {
+    return false;
+  }
+};
+
+/**
+ * Validate image file by checking magic bytes
+ * Supports: PNG, JPEG, SVG
+ *
+ * @param {string} filePath - Path to image file
+ * @param {string} expectedType - Expected image type ('image/png', 'image/jpeg', 'image/svg+xml')
+ * @returns {Promise<boolean>} - true if valid
+ */
+export const validateImage = async (filePath, expectedType) => {
+  try {
+    const handle = await fs.promises.open(filePath, 'r');
+    const buffer = Buffer.alloc(Math.max(PNG_SIGNATURE.length, 16)); // Read enough bytes
+    await handle.read(buffer, 0, buffer.length, 0);
+    await handle.close();
+
+    // Check PNG
+    if (expectedType === 'image/png') {
+      return buffer.slice(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE);
+    }
+
+    // Check JPEG
+    if (expectedType === 'image/jpeg') {
+      return JPEG_SIGNATURES.some((sig) => buffer.slice(0, sig.length).equals(sig));
+    }
+
+    // Check SVG (text-based format)
+    if (expectedType === 'image/svg+xml') {
+      const textStart = buffer.toString('utf8', 0, 50).trim();
+      return SVG_SIGNATURES.some((sig) => textStart.startsWith(sig.toString()));
+    }
+
+    return false;
   } catch (error) {
     return false;
   }

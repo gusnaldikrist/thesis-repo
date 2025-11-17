@@ -1,6 +1,7 @@
 import { randomBytes } from 'crypto';
 import prisma from '../config/database.js';
 import { optionalImport } from '../utils/moduleLoader.js';
+import { validatePasswordStrength } from '../utils/inputSanitizer.js';
 
 const bcryptModule = await optionalImport('bcrypt', () => import('../utils/stubs/bcrypt.js'));
 const bcrypt = bcryptModule?.default ?? bcryptModule;
@@ -111,20 +112,51 @@ const formatDateTime = (value) => {
   }
 };
 
-const generatePassword = (length = 12) => {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789';
-  if (length < 8) {
-    length = 8;
+const generatePassword = (length = 16) => {
+  // Ensure generated passwords meet strong password policy
+  const uppercase = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lowercase = 'abcdefghijkmnopqrstuvwxyz';
+  const digits = '23456789'; // Exclude 0, 1 for clarity
+  const special = '!@#$%^&*()_+-=[]{}';
+  const allChars = uppercase + lowercase + digits + special;
+
+  if (length < 12) {
+    length = 12; // Minimum 12 characters for strong policy
   }
+
   let password = '';
+  let attempts = 0;
+  const maxAttempts = 100;
+
   do {
+    attempts++;
     const bytes = randomBytes(length);
-    let candidate = '';
-    for (let index = 0; index < length; index += 1) {
-      candidate += alphabet[bytes[index] % alphabet.length];
+
+    // Ensure at least one character from each required set
+    password =
+      uppercase[randomBytes(1)[0] % uppercase.length] +
+      lowercase[randomBytes(1)[0] % lowercase.length] +
+      digits[randomBytes(1)[0] % digits.length] +
+      special[randomBytes(1)[0] % special.length];
+
+    // Fill the rest with random characters
+    for (let i = 4; i < length; i++) {
+      password += allChars[bytes[i] % allChars.length];
     }
-    password = candidate;
-  } while (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password));
+
+    // Shuffle the password to avoid predictable pattern
+    password = password
+      .split('')
+      .sort(() => randomBytes(1)[0] - 128)
+      .join('');
+
+    // Validate against strong password policy
+    const validation = validatePasswordStrength(password);
+    if (validation.valid) {
+      break;
+    }
+  } while (attempts < maxAttempts);
+
   return password;
 };
 
@@ -330,8 +362,12 @@ export const store = async (req, res, next) => {
   if (passwordMode === 'manual') {
     if (!manualPassword) {
       errors.password = 'Password is required when using manual mode.';
-    } else if (manualPassword.length < 8) {
-      errors.password = 'Password must be at least 8 characters long.';
+    } else {
+      // Validate password strength
+      const passwordValidation = validatePasswordStrength(manualPassword);
+      if (!passwordValidation.valid) {
+        errors.password = passwordValidation.errors.join(' ');
+      }
     }
   }
 

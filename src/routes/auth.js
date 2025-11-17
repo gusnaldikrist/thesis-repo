@@ -38,6 +38,24 @@ router.post('/login', loginRateLimiter, (req, res, next) => {
       return res.redirect('/login');
     }
 
+    // Regenerate session to prevent session fixation attacks
+    if (req.session) {
+      return req.session.regenerate((regenerateErr) => {
+        if (regenerateErr) {
+          return next(regenerateErr);
+        }
+
+        // Login user after session regeneration
+        return req.logIn(user, (loginError) => {
+          if (loginError) {
+            return next(loginError);
+          }
+          return res.redirect(redirectByRole(user.role));
+        });
+      });
+    }
+
+    // Fallback if no session (shouldn't happen normally)
     return req.logIn(user, (loginError) => {
       if (loginError) {
         return next(loginError);

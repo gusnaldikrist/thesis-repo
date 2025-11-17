@@ -205,10 +205,80 @@ export function sanitizeFilename(filename) {
   return sanitized;
 }
 
+/**
+ * Validate password strength
+ * Requirements:
+ * - Minimum 12 characters
+ * - At least one uppercase letter
+ * - At least one lowercase letter
+ * - At least one digit
+ * - At least one special character
+ *
+ * @param {string} password - Password to validate
+ * @returns {object} - { valid: boolean, errors: string[] }
+ */
+export function validatePasswordStrength(password) {
+  const errors = [];
+
+  if (typeof password !== 'string') {
+    return { valid: false, errors: ['Password must be a string'] };
+  }
+
+  // Minimum length check
+  if (password.length < 12) {
+    errors.push('Password must be at least 12 characters long');
+  }
+
+  // Maximum length check (prevent DoS)
+  if (password.length > 128) {
+    errors.push('Password must not exceed 128 characters');
+  }
+
+  // Uppercase letter check
+  if (!/[A-Z]/.test(password)) {
+    errors.push('Password must contain at least one uppercase letter');
+  }
+
+  // Lowercase letter check
+  if (!/[a-z]/.test(password)) {
+    errors.push('Password must contain at least one lowercase letter');
+  }
+
+  // Digit check
+  if (!/\d/.test(password)) {
+    errors.push('Password must contain at least one number');
+  }
+
+  // Special character check
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+    errors.push('Password must contain at least one special character (!@#$%^&*()_+-=[]{};\':"|,.<>/?\\)');
+  }
+
+  // Check for common weak passwords
+  const weakPasswords = [
+    'password123',
+    'admin123456',
+    '12345678901',
+    'qwerty123456',
+    'welcome12345',
+    'password@123'
+  ];
+
+  if (weakPasswords.includes(password.toLowerCase())) {
+    errors.push('This password is too common. Please choose a more unique password');
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors
+  };
+}
+
 export default {
   sanitizeSearchQuery,
   sanitizeUrl,
   sanitizeTextInput,
   isValidEmail,
-  sanitizeFilename
+  sanitizeFilename,
+  validatePasswordStrength
 };

@@ -5,6 +5,7 @@ import { optionalDefaultImport } from '../utils/moduleLoader.js';
 import { getBrandingSettings, updateBrandingSettings } from '../services/brandingService.js';
 import { getContactSettings, updateContactSettings } from '../services/contactService.js';
 import { getAboutSettings, updateAboutSettings } from '../services/aboutService.js';
+import { validateImage } from '../utils/fileHandler.js';
 
 const SETTINGS_BREADCRUMBS = [
   { label: 'Dashboard', href: '/admin/dashboard' },
@@ -235,6 +236,22 @@ export const updateBranding = async (req, res, next) => {
     let logoMime = null;
 
     if (pendingLogo) {
+      // Validate image magic bytes for security
+      const isValidImage = await validateImage(pendingLogo.tempPath, pendingLogo.mimetype);
+      if (!isValidImage) {
+        await removeFileIfExists(pendingLogo.tempPath);
+        errors.logo = 'Invalid image file. The file type does not match its content.';
+
+        return renderWithLayout(
+          res,
+          'admin/settings/index',
+          await buildCommonPayload(req, {
+            brandingErrors: errors,
+            brandingForm
+          })
+        );
+      }
+
       const extension = extractExtension(pendingLogo.originalName, pendingLogo.mimetype);
       const finalFilename = `logo-${Date.now()}${extension}`;
       const finalAbsolutePath = path.join(BRANDING_UPLOAD_DIR, finalFilename);
