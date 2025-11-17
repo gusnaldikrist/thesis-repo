@@ -471,13 +471,15 @@ export const resetPassword = async (req, res, next) => {
       data: { password: hashedPassword }
     });
 
+    const roleLabel = ROLE_LABELS[user.role] || 'User';
+
     storeGeneratedCredentials(req, {
       username: user.username,
       password: newPassword,
       role: user.role,
       roleLabel
     });
-    const roleLabel = ROLE_LABELS[user.role] || 'User';
+
     applyFlash(req, 'success', `${roleLabel} password reset successfully. Provide the new password to the user.`);
 
     return res.redirect(redirectTo);
