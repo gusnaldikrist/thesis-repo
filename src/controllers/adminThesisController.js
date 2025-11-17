@@ -216,20 +216,20 @@ const validateThesisForm = async (formData, { submitterId = null, requireSubmitt
     validationErrors.submitterId = 'Unable to identify the submitting administrator. Please sign in again.';
   }
 
-  if (formData.abstractId) {
-    if (formData.abstractId.length < 500 || formData.abstractId.length > 2000) {
-      validationErrors.abstractId = 'Indonesian abstract must be between 500 and 2000 characters.';
-    }
+  if (!formData.abstractId) {
+    validationErrors.abstractId = 'Indonesian abstract is required.';
+  } else if (formData.abstractId.length > 2000) {
+    validationErrors.abstractId = 'Indonesian abstract must not exceed 2000 characters.';
   }
 
-  if (formData.abstractEn) {
-    if (formData.abstractEn.length < 500 || formData.abstractEn.length > 2000) {
-      validationErrors.abstractEn = 'English abstract must be between 500 and 2000 characters.';
-    }
+  if (formData.abstractEn && formData.abstractEn.length > 2000) {
+    validationErrors.abstractEn = 'English abstract must not exceed 2000 characters.';
   }
 
   if (!formData.keywords) {
-    validationErrors.keywords = 'Provide at least one keyword.';
+    validationErrors.keywords = 'Indonesian keywords are required.';
+  } else if (formData.keywords.length > 500) {
+    validationErrors.keywords = 'Indonesian keywords must be 500 characters or fewer.';
   }
 
   if (formData.keywordsEn && formData.keywordsEn.length > 500) {
