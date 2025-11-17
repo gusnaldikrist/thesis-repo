@@ -115,6 +115,8 @@ const serializeDepartment = (department) => ({
   name: department.name,
   nameEn: department.nameEn || '',
   code: department.code,
+  faculty: department.faculty || null,
+  facultyName: department.faculty?.name || null,
   thesesCount: department._count?.theses ?? 0
 });
 

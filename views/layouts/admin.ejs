@@ -8,9 +8,8 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= adminPageTitle %></title>
-    <% const csrfMetaToken = typeof csrfToken === 'function' ? csrfToken() : (csrfTokenValue || ''); %>
-    <% if (csrfMetaToken) { %>
-      <meta name="csrf-token" content="<%= csrfMetaToken %>" />
+    <% if (csrfToken) { %>
+      <meta name="csrf-token" content="<%= csrfToken %>" />
     <% } %>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js@11.0.2/public/assets/styles/choices.min.css">
@@ -102,9 +101,9 @@
     <script defer src="https://unpkg.com/alpinejs@3.13.1/dist/cdn.min.js"></script>
     <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/choices.js@11.0.2/public/assets/scripts/choices.min.js"></script>
-    <% if (csrfMetaToken) { %>
+    <% if (csrfToken) { %>
       <script>
-        window.csrfToken = '<%= csrfMetaToken %>';
+        window.csrfToken = '<%= csrfToken %>';
         window.getCsrfToken = function () {
           if (window.csrfToken) {
             return window.csrfToken;

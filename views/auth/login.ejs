@@ -11,9 +11,8 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= fullTitle %></title>
-    <% const csrfMetaToken = typeof csrfToken === 'function' ? csrfToken() : (csrfTokenValue || ''); %>
-    <% if (csrfMetaToken) { %>
-      <meta name="csrf-token" content="<%= csrfMetaToken %>" />
+    <% if (csrfToken) { %>
+      <meta name="csrf-token" content="<%= csrfToken %>" />
     <% } %>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -117,8 +116,8 @@
       </p>
     </div>
     <script>
-      <% if (csrfMetaToken) { %>
-        window.csrfToken = '<%= csrfMetaToken %>';
+      <% if (csrfToken) { %>
+        window.csrfToken = '<%= csrfToken %>';
         window.getCsrfToken = function () {
           if (window.csrfToken) {
             return window.csrfToken;
