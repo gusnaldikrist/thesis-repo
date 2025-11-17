@@ -1,116 +1,100 @@
 <% const hasServices = Array.isArray(services) && services.length > 0; %>
-<section class="space-y-8">
+<section class="space-y-6">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Lato:wght@400;700&display=swap');
     [x-cloak] {
       display: none !important;
-    }
-    .font-serif {
-      font-family: 'Merriweather', serif;
     }
   </style>
 
   <!-- Header -->
-  <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="font-serif text-3xl font-medium text-zinc-900 md:text-4xl">Service Management</h1>
-      <p class="mt-2 text-base text-zinc-600">
-        Manage library services. Active services will automatically appear in the navbar and footer.
-      </p>
+      <h1 class="text-2xl font-bold text-slate-800">Service Management</h1>
+      <p class="mt-1 text-sm text-slate-600">Manage library services. Active services will automatically appear in the navbar and footer.</p>
     </div>
-    <div class="flex-shrink-0">
-      <a
-        href="/admin/services/create"
-        class="inline-flex items-center justify-center whitespace-nowrap rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
-      >
-        <i data-lucide="plus" class="mr-2 h-4 w-4"></i>
-        Add New Service
-      </a>
-    </div>
+    <a
+      href="/admin/services/create"
+      class="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-sky-600 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg hover:from-sky-700 hover:to-sky-600 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
+    >
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Add New Service
+    </a>
   </div>
 
-  <% if (!hasServices) { %>
-    <!-- Empty State -->
-    <div class="rounded-lg border-2 border-dashed border-zinc-200 bg-white">
-      <div class="px-6 py-24 text-center">
-        <div class="mx-auto flex max-w-sm flex-col items-center justify-center space-y-4">
-          <i data-lucide="layers" class="h-14 w-14 text-zinc-300"></i>
-          <div class="space-y-1">
-            <p class="text-base font-medium text-zinc-600">No services found</p>
-            <p class="text-sm text-zinc-500">Create your first service to get started.</p>
-          </div>
-          <div class="pt-2">
-            <a
-              href="/admin/services/create"
-              class="inline-flex items-center justify-center whitespace-nowrap rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
-            >
-              <i data-lucide="plus" class="mr-2 h-4 w-4"></i>
-              Create Service
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  <% } else { %>
-    <!-- Services Table -->
-    <div class="overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm">
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-zinc-200 text-left text-sm text-zinc-700">
-          <thead class="bg-zinc-50">
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-600">
+        <thead class="bg-gradient-to-r from-slate-50 to-slate-100/50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <tr>
+            <th scope="col" class="px-4 py-3 sm:px-6">Order</th>
+            <th scope="col" class="px-4 py-3 sm:px-6">Title</th>
+            <th scope="col" class="hidden px-4 py-3 md:table-cell sm:px-6">Slug</th>
+            <th scope="col" class="px-4 py-3 sm:px-6">Status</th>
+            <th scope="col" class="px-4 py-3 text-right sm:px-6">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 bg-white" x-cloak>
+          <% if (!hasServices) { %>
             <tr>
-              <th scope="col" class="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-600">Order</th>
-              <th scope="col" class="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-600">Title</th>
-              <th scope="col" class="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-600">Slug</th>
-              <th scope="col" class="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-600">Status</th>
-              <th scope="col" class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-zinc-600">Actions</th>
+              <td colspan="5" class="px-4 py-12 text-center text-sm text-slate-500 sm:px-6">
+                <div class="flex flex-col items-center">
+                  <svg class="h-12 w-12 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+                  </svg>
+                  <p class="mt-2 font-medium">No services found yet</p>
+                  <p class="mt-1 text-xs">Create your first service to get started.</p>
+                </div>
+              </td>
             </tr>
-          </thead>
-          <tbody class="divide-y divide-zinc-200 bg-white">
+          <% } else { %>
             <% services.forEach((service) => { %>
-              <tr class="transition hover:bg-zinc-50">
-                <td class="whitespace-nowrap px-6 py-4 font-mono text-xs text-zinc-500">
+              <tr class="transition hover:bg-slate-50">
+                <td class="whitespace-nowrap px-4 py-4 font-mono text-xs text-slate-500 sm:px-6">
                   <%= service.displayOrder %>
                 </td>
-                <td class="px-6 py-4">
-                  <div class="font-medium text-zinc-900"><%= service.title %></div>
+                <td class="px-4 py-4 sm:px-6">
+                  <div class="font-semibold text-slate-800"><%= service.title %></div>
                   <% if (service.externalLink) { %>
-                    <div class="mt-1 flex items-center gap-1 text-xs text-zinc-500">
-                      <i data-lucide="external-link" class="h-3 w-3"></i>
-                      <span class="max-w-xs truncate"><%= service.externalLink %></span>
-                    </div>
+                    <p class="mt-1 text-xs text-slate-500 line-clamp-1">
+                      <%= service.externalLink %>
+                    </p>
                   <% } %>
+                  <div class="mt-2 flex flex-wrap gap-2 md:hidden">
+                    <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-xs font-mono text-slate-600">
+                      /services/<%= service.slug %>
+                    </span>
+                  </div>
                 </td>
-                <td class="whitespace-nowrap px-6 py-4 font-mono text-xs text-zinc-500">
+                <td class="hidden whitespace-nowrap px-4 py-4 font-mono text-xs text-slate-600 md:table-cell sm:px-6">
                   /services/<%= service.slug %>
                 </td>
-                <td class="whitespace-nowrap px-6 py-4">
+                <td class="whitespace-nowrap px-4 py-4 sm:px-6">
                   <% if (service.isActive) { %>
-                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+                    <span class="inline-flex items-center justify-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
                       Active
                     </span>
                   <% } else { %>
-                    <span class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-600">
-                      <span class="h-1.5 w-1.5 rounded-full bg-zinc-500"></span>
+                    <span class="inline-flex items-center justify-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
                       Inactive
                     </span>
                   <% } %>
                 </td>
-                <td class="whitespace-nowrap px-6 py-4 text-right">
+                <td class="whitespace-nowrap px-4 py-4 text-right sm:px-6">
                   <div class="flex items-center justify-end gap-2 text-sm">
                     <a
                       href="/services/<%= service.slug %>"
                       target="_blank"
-                      class="inline-flex items-center justify-center rounded-md border border-zinc-300 px-3 py-1.5 font-medium text-zinc-700 transition hover:border-zinc-900 hover:text-zinc-900"
-                      title="View"
+                      class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-600 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"
+                      title="View Service"
                     >
-                      <i data-lucide="eye" class="h-4 w-4"></i>
+                      View
                     </a>
                     <a
                       href="/admin/services/<%= service.id %>/edit"
-                      class="inline-flex items-center justify-center rounded-md border border-zinc-300 px-3 py-1.5 font-medium text-zinc-700 transition hover:border-zinc-900 hover:text-zinc-900"
+                      class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-600 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"
                     >
-                      <i data-lucide="edit-2" class="mr-1 h-4 w-4"></i>
                       Edit
                     </a>
                     <form
@@ -124,39 +108,36 @@
                       <input type="hidden" name="_method" value="DELETE" />
                       <button
                         type="button"
+                        class="inline-flex items-center justify-center rounded-lg border border-transparent bg-rose-600 px-3 py-1.5 font-medium text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
                         @click="open = true"
-                        class="inline-flex items-center justify-center rounded-md border border-rose-300 px-3 py-1.5 font-medium text-rose-600 transition hover:border-rose-600 hover:bg-rose-50"
                       >
-                        <i data-lucide="trash-2" class="mr-1 h-4 w-4"></i>
                         Delete
                       </button>
                       <div
+                        x-cloak
                         x-show="open"
                         @click.away="open = false"
-                        x-cloak
-                        x-anchor.bottom-end="$refs.deleteBtn"
-                        class="fixed right-0 z-50 mb-2 w-72 rounded-lg border border-zinc-200 bg-white p-4 shadow-xl"
-                        style="position: absolute; right: 0; bottom: 100%; margin-bottom: 0.5rem;"
+                        class="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-4 text-left shadow-xl"
                       >
-                        <p class="mb-2 text-sm font-semibold text-zinc-900">Confirm Deletion</p>
-                        <p class="mb-4 text-xs text-zinc-600">
-                          Are you sure you want to delete "<%= service.title %>"? This action cannot be undone.
+                        <p class="text-sm font-semibold text-slate-800">Are you sure? This cannot be undone.</p>
+                        <p class="mt-1 text-xs text-slate-600">
+                          Deleting "<%= service.title %>" will permanently remove it from the system.
                         </p>
-                        <div class="flex gap-2">
+                        <div class="mt-4 flex items-center justify-end gap-2">
                           <button
                             type="button"
+                            class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
                             @click="open = false"
-                            class="flex-1 rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50"
                           >
                             Cancel
                           </button>
                           <button
                             type="submit"
+                            class="inline-flex items-center justify-center rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
+                            :class="{ 'cursor-not-allowed opacity-70': loading }"
                             :disabled="loading"
-                            class="flex-1 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-rose-500 disabled:opacity-50"
                           >
-                            <span x-show="!loading">Delete</span>
-                            <span x-show="loading" x-cloak>Deleting...</span>
+                            Confirm
                           </button>
                         </div>
                       </div>
@@ -165,9 +146,9 @@
                 </td>
               </tr>
             <% }) %>
-          </tbody>
-        </table>
-      </div>
+          <% } %>
+        </tbody>
+      </table>
     </div>
-  <% } %>
+  </div>
 </section>
