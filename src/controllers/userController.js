@@ -371,13 +371,16 @@ export const store = async (req, res, next) => {
       }
     });
 
+    // Declare successRoleLabel before using it
+    const successRoleLabel = ROLE_LABELS[targetRole] || 'User';
+
     storeGeneratedCredentials(req, {
       username: createdUser.username,
       password: plainPassword,
       role: targetRole,
       roleLabel: successRoleLabel
     });
-    const successRoleLabel = ROLE_LABELS[targetRole] || 'User';
+
     applyFlash(
       req,
       'success',

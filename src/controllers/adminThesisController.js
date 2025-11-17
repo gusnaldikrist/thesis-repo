@@ -8,6 +8,7 @@ import {
   normalizeResearchMethod
 } from '../constants/researchMethods.js';
 import { deleteFile } from '../utils/fileHandler.js';
+import { sanitizeSearchQuery } from '../utils/inputSanitizer.js';
 
 const THESIS_STATUSES = ['DRAFT', 'APPROVED'];
 const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
@@ -353,15 +354,18 @@ export const index = async (req, res, next) => {
   }
 
   if (searchTerm) {
-    const query = searchTerm.replace(/\s+/g, ' ').trim();
-    where.OR = [
-      { title: { contains: query, mode: 'insensitive' } },
-      { authorName: { contains: query, mode: 'insensitive' } },
-      { studentId: { contains: query, mode: 'insensitive' } },
-      { submitter: { is: { name: { contains: query, mode: 'insensitive' } } } },
-      { submitter: { is: { username: { contains: query, mode: 'insensitive' } } } },
-      { submitter: { is: { email: { contains: query, mode: 'insensitive' } } } }
-    ];
+    // Sanitize search query to prevent injection and limit length
+    const query = sanitizeSearchQuery(searchTerm, 200);
+    if (query.length > 0) {
+      where.OR = [
+        { title: { contains: query, mode: 'insensitive' } },
+        { authorName: { contains: query, mode: 'insensitive' } },
+        { studentId: { contains: query, mode: 'insensitive' } },
+        { submitter: { is: { name: { contains: query, mode: 'insensitive' } } } },
+        { submitter: { is: { username: { contains: query, mode: 'insensitive' } } } },
+        { submitter: { is: { email: { contains: query, mode: 'insensitive' } } } }
+      ];
+    }
   }
 
   try {

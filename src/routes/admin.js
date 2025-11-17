@@ -4,6 +4,7 @@ import { Router } from '../utils/http.js';
 import { requireAdmin } from '../middleware/role.js';
 import adminContext from '../middleware/adminContext.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
+import { verifyToken as csrfVerify } from '../middleware/csrfProtection.js';
 import { dashboard } from '../controllers/adminController.js';
 import {
   index as thesisIndex,
@@ -97,14 +98,14 @@ router.get('/admin/dashboard', dashboard);
 router.get('/admin/api/keywords', getKeywordsSuggestions);
 router.get('/admin/theses/create', thesisCreate);
 router.get('/admin/theses/:id/edit', thesisEdit);
-router.post('/admin/theses', thesisStore);
-router.put('/admin/theses/:id', thesisUpdate);
-router.delete('/admin/theses/:id', thesisDestroy);
+router.post('/admin/theses', csrfVerify, thesisStore);
+router.put('/admin/theses/:id', csrfVerify, thesisUpdate);
+router.delete('/admin/theses/:id', csrfVerify, thesisDestroy);
 router.get('/admin/theses/:id/files', thesisFiles);
-router.post('/admin/theses/:id/publish', thesisPublish);
+router.post('/admin/theses/:id/publish', csrfVerify, thesisPublish);
 router.get('/admin/theses', thesisIndex);
 router.get('/admin/settings', settingsIndex);
-router.post('/admin/settings/branding', (req, res, next) => {
+router.post('/admin/settings/branding', csrfVerify, (req, res, next) => {
   settingsUploadBrandingLogo(req, res, (error) => {
     if (error) {
       if (req?.session) {
@@ -123,47 +124,47 @@ router.post('/admin/settings/branding', (req, res, next) => {
     return settingsUpdateBranding(req, res, next);
   });
 });
-router.post('/admin/settings/contact', settingsUpdateContact);
-router.post('/admin/settings/about', settingsUpdateAbout);
+router.post('/admin/settings/contact', csrfVerify, settingsUpdateContact);
+router.post('/admin/settings/about', csrfVerify, settingsUpdateAbout);
 router.get('/admin/faculties', facultyIndex);
 router.get('/admin/faculties/create', facultyCreate);
-router.post('/admin/faculties', facultyStore);
+router.post('/admin/faculties', csrfVerify, facultyStore);
 router.get('/admin/faculties/:id/edit', facultyEdit);
-router.put('/admin/faculties/:id', facultyUpdate);
-router.delete('/admin/faculties/:id', facultyDestroy);
+router.put('/admin/faculties/:id', csrfVerify, facultyUpdate);
+router.delete('/admin/faculties/:id', csrfVerify, facultyDestroy);
 router.get('/admin/departments', departmentIndex);
 router.get('/admin/departments/create', departmentCreate);
-router.post('/admin/departments', departmentStore);
+router.post('/admin/departments', csrfVerify, departmentStore);
 router.get('/admin/departments/:id/edit', departmentEdit);
-router.put('/admin/departments/:id', departmentUpdate);
-router.delete('/admin/departments/:id', departmentDestroy);
+router.put('/admin/departments/:id', csrfVerify, departmentUpdate);
+router.delete('/admin/departments/:id', csrfVerify, departmentDestroy);
 router.get('/admin/lecturers', lecturerIndex);
 router.get('/admin/lecturers/create', lecturerCreate);
-router.post('/admin/lecturers', lecturerStore);
+router.post('/admin/lecturers', csrfVerify, lecturerStore);
 router.get('/admin/lecturers/:id/edit', lecturerEdit);
-router.put('/admin/lecturers/:id', lecturerUpdate);
-router.delete('/admin/lecturers/:id', lecturerDestroy);
+router.put('/admin/lecturers/:id', csrfVerify, lecturerUpdate);
+router.delete('/admin/lecturers/:id', csrfVerify, lecturerDestroy);
 router.get('/admin/users', userIndex);
 router.get('/admin/users/create', userCreate);
-router.post('/admin/users', userStore);
-router.post('/admin/users/:id/reset-password', userResetPassword);
-router.post('/admin/users/:id/toggle-status', userToggleStatus);
+router.post('/admin/users', csrfVerify, userStore);
+router.post('/admin/users/:id/reset-password', csrfVerify, userResetPassword);
+router.post('/admin/users/:id/toggle-status', csrfVerify, userToggleStatus);
 router.get('/admin/statistics', statisticsIndex);
 router.get('/admin/statistics/export', statisticsExport);
 router.get('/admin/embargo/report', embargoReport);
-router.post('/admin/embargo/release-expired', embargoReleaseLimit, embargoReleaseExpired);
-router.post('/admin/embargo/files/:fileId/release', embargoReleaseSingle);
+router.post('/admin/embargo/release-expired', csrfVerify, embargoReleaseLimit, embargoReleaseExpired);
+router.post('/admin/embargo/files/:fileId/release', csrfVerify, embargoReleaseSingle);
 router.get('/admin/services', serviceIndex);
 router.get('/admin/services/create', serviceCreate);
-router.post('/admin/services', serviceStore);
+router.post('/admin/services', csrfVerify, serviceStore);
 router.get('/admin/services/:id/edit', serviceEdit);
-router.put('/admin/services/:id', serviceUpdate);
-router.delete('/admin/services/:id', serviceDestroy);
+router.put('/admin/services/:id', csrfVerify, serviceUpdate);
+router.delete('/admin/services/:id', csrfVerify, serviceDestroy);
 router.get('/admin/faqs', faqIndex);
 router.get('/admin/faqs/create', faqCreate);
-router.post('/admin/faqs', faqStore);
+router.post('/admin/faqs', csrfVerify, faqStore);
 router.get('/admin/faqs/:id/edit', faqEdit);
-router.put('/admin/faqs/:id', faqUpdate);
-router.post('/admin/faqs/:id/delete', faqDestroy);
+router.put('/admin/faqs/:id', csrfVerify, faqUpdate);
+router.post('/admin/faqs/:id/delete', csrfVerify, faqDestroy);
 
 export default router;

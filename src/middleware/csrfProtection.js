@@ -1,0 +1,93 @@
+/**
+ * Enhanced CSRF Protection Middleware
+ *
+ * Provides CSRF protection for:
+ * 1. Traditional form submissions (using cookie-based tokens)
+ * 2. API endpoints with DELETE/PUT methods (using header-based tokens)
+ *
+ * Security: Protects against CSRF attacks on state-changing operations
+ */
+
+import csrf from 'csrf';
+
+const tokens = new csrf();
+const secret = process.env.CSRF_SECRET || 'your-csrf-secret-change-in-production';
+
+/**
+ * Generate CSRF token for the session
+ */
+export function generateToken(req, res, next) {
+  if (!req.session.csrfSecret) {
+    req.session.csrfSecret = tokens.secretSync();
+  }
+
+  const token = tokens.create(req.session.csrfSecret);
+  res.locals.csrfToken = token;
+  req.csrfToken = () => token;
+
+  next();
+}
+
+/**
+ * Verify CSRF token from request
+ * Supports both:
+ * - Form body: _csrf field
+ * - HTTP Header: X-CSRF-Token or X-XSRF-Token
+ */
+export function verifyToken(req, res, next) {
+  // Skip CSRF check for safe methods
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    return next();
+  }
+
+  // Skip if no session (shouldn't happen for authenticated routes)
+  if (!req.session || !req.session.csrfSecret) {
+    return res.status(403).json({
+      success: false,
+      message: 'CSRF token validation failed: No session'
+    });
+  }
+
+  // Get token from request (body, query, or header)
+  const token =
+    req.body?._csrf ||
+    req.query?._csrf ||
+    req.headers['x-csrf-token'] ||
+    req.headers['x-xsrf-token'];
+
+  if (!token) {
+    return res.status(403).json({
+      success: false,
+      message: 'CSRF token missing'
+    });
+  }
+
+  // Verify token
+  const valid = tokens.verify(req.session.csrfSecret, token);
+
+  if (!valid) {
+    return res.status(403).json({
+      success: false,
+      message: 'CSRF token validation failed'
+    });
+  }
+
+  next();
+}
+
+/**
+ * Combined middleware for convenience
+ * Use on routes that need CSRF protection
+ */
+export function csrfProtection(req, res, next) {
+  generateToken(req, res, (err) => {
+    if (err) return next(err);
+    verifyToken(req, res, next);
+  });
+}
+
+export default {
+  generateToken,
+  verifyToken,
+  csrfProtection
+};

@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { tempUploadDir } from '../config/multer.js';
+import { sanitizeFilename } from './inputSanitizer.js';
 
 const PDF_SIGNATURE = Buffer.from('%PDF');
 
@@ -10,13 +11,16 @@ export const sanitizeBasename = (value, fallback = 'file.pdf') => {
   if (!value) {
     return fallback;
   }
-  const base = path.basename(value).replace(/[^a-zA-Z0-9_.-]+/g, '-');
-  return base || fallback;
+  // Use centralized filename sanitization for better security
+  const sanitized = sanitizeFilename(value);
+  return sanitized || fallback;
 };
 
 export const calculateChecksum = async (filePath) => {
   try {
-    const hash = crypto.createHash('md5');
+    // Use SHA-256 instead of MD5 for better security
+    // SHA-256 is cryptographically stronger and resistant to collision attacks
+    const hash = crypto.createHash('sha256');
     const stream = fs.createReadStream(filePath);
     return await new Promise((resolve, reject) => {
       stream.on('data', (chunk) => hash.update(chunk));
@@ -74,8 +78,18 @@ export const moveFileToStorage = async (tempPath, thesisId, targetName) => {
   const uploadsBase = path.resolve('public', 'uploads', 'theses');
   const safeTempPath = path.resolve(tempPath);
 
+  // Security: Prevent path traversal attacks
+  // Ensure the resolved path is within uploads directory and doesn't contain .. segments
   if (!safeTempPath.startsWith(uploadsBase)) {
     const error = new Error('Invalid temporary path.');
+    error.code = 'INVALID_PATH';
+    throw error;
+  }
+
+  // Additional check: ensure no .. segments in the relative path
+  const relativePath = path.relative(uploadsBase, safeTempPath);
+  if (relativePath.startsWith('..') || relativePath.includes('..')) {
+    const error = new Error('Path traversal attempt detected.');
     error.code = 'INVALID_PATH';
     throw error;
   }

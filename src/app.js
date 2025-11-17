@@ -14,6 +14,7 @@ import methodOverride from './middleware/methodOverride.js';
 import errorHandler from './middleware/errorHandler.js';
 import sanitizeMiddleware from './middleware/sanitize.js';
 import { generalRateLimiter } from './middleware/rateLimit.js';
+import { generateToken as csrfGenerateToken } from './middleware/csrfProtection.js';
 import { getBrandingSettings } from './services/brandingService.js';
 import { getContactSettings } from './services/contactService.js';
 import { getActiveServices } from './controllers/publicServiceController.js';
@@ -354,6 +355,9 @@ const csrfProtection =
 if (csrfProtection && cookieParser) {
   app.use(csrfProtection);
 }
+
+// Generate CSRF token for all requests
+app.use(csrfGenerateToken);
 
 // Flash + locals middleware
 app.use((req, res, next) => {

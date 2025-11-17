@@ -1,4 +1,5 @@
 import prisma from '../config/database.js';
+import { sanitizeSearchQuery } from '../utils/inputSanitizer.js';
 
 const isPrismaUnavailable = (error) => typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
 
@@ -142,9 +143,27 @@ export const index = async (req, res, next) => {
     const page = parseInt(req.query.page, 10) || 1;
     const perPage = 10;
     const skip = (page - 1) * perPage;
+    const rawSearchQuery = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+
+    // Sanitize search query to prevent injection
+    const searchQuery = sanitizeSearchQuery(rawSearchQuery, 200);
+
+    // Build where clause for search
+    const whereClause =
+      searchQuery.length > 0
+        ? {
+            OR: [
+              { name: { contains: searchQuery, mode: 'insensitive' } },
+              { displayName: { contains: searchQuery, mode: 'insensitive' } },
+              { nidn: { contains: searchQuery, mode: 'insensitive' } },
+              { email: { contains: searchQuery, mode: 'insensitive' } }
+            ]
+          }
+        : {};
 
     const [lecturers, total] = await Promise.all([
       prisma.lecturer.findMany({
+        where: whereClause,
         include: {
           department: { select: { id: true, name: true } }
         },
@@ -152,7 +171,7 @@ export const index = async (req, res, next) => {
         skip,
         take: perPage
       }),
-      prisma.lecturer.count()
+      prisma.lecturer.count({ where: whereClause })
     ]);
 
     const totalPages = Math.ceil(total / perPage);
@@ -160,6 +179,7 @@ export const index = async (req, res, next) => {
     return renderWithLayout(res, 'admin/lecturers/index', {
       pageTitle: 'Lecturers',
       lecturers: lecturers.map(serializeLecturer),
+      searchQuery,
       pagination: {
         currentPage: page,
         totalPages,
@@ -179,6 +199,7 @@ export const index = async (req, res, next) => {
       return renderWithLayout(res, 'admin/lecturers/index', {
         pageTitle: 'Lecturers',
         lecturers: [],
+        searchQuery: '',
         pagination: { currentPage: 1, totalPages: 0, total: 0, perPage: 10, hasNext: false, hasPrev: false }
       });
     }
@@ -200,7 +221,8 @@ export const create = async (req, res, next) => {
       formMethod: 'POST',
       submitLabel: 'Create Lecturer',
       departments,
-      formData
+      formData,
+      methodOverride: null
     });
   } catch (error) {
     if (isPrismaUnavailable(error)) {
@@ -213,7 +235,8 @@ export const create = async (req, res, next) => {
         formMethod: 'POST',
         submitLabel: 'Create Lecturer',
         departments: [],
-        formData: consumeFormState(req)
+        formData: consumeFormState(req),
+        methodOverride: null
       });
     }
 

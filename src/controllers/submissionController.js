@@ -11,6 +11,7 @@ import {
   validatePDF
 } from '../utils/fileHandler.js';
 import { MAX_FILE_SIZE, MAX_TOTAL_UPLOAD_SIZE, isSupportedMimeType } from '../constants/thesisFiles.js';
+import { sanitizeUrl } from '../utils/inputSanitizer.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
@@ -173,13 +174,10 @@ export const uploadFile = async (req, res) => {
         return res.status(422).json({ success: false, message: 'Link URL is required.' });
       }
 
-      try {
-        const parsed = new URL(externalUrl);
-        if (!['http:', 'https:'].includes(parsed.protocol)) {
-          return res.status(422).json({ success: false, message: 'Only HTTP/HTTPS links are supported.' });
-        }
-      } catch (error) {
-        return res.status(422).json({ success: false, message: 'Please provide a valid URL.' });
+      // Sanitize and validate URL to prevent SSRF attacks
+      const urlValidation = sanitizeUrl(externalUrl);
+      if (!urlValidation.valid) {
+        return res.status(422).json({ success: false, message: urlValidation.error });
       }
 
       let storedFile;
@@ -189,7 +187,7 @@ export const uploadFile = async (req, res) => {
           data: {
             label,
             isExternal: true,
-            externalUrl,
+            externalUrl: urlValidation.url, // Use sanitized URL
             filename: null,
             originalFilename: null,
             filePath: null,
@@ -209,7 +207,7 @@ export const uploadFile = async (req, res) => {
             thesisId: thesis.id,
             label,
             isExternal: true,
-            externalUrl,
+            externalUrl: urlValidation.url, // Use sanitized URL
             fileType,
             accessLevel,
             embargoUntil,

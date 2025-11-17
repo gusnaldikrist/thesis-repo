@@ -1,0 +1,214 @@
+/**
+ * Input Sanitization Utilities
+ *
+ * Provides functions to sanitize user input for safe processing
+ * Security: Prevents injection attacks and invalid input
+ */
+
+/**
+ * Sanitize search query input
+ * - Removes SQL special characters
+ * - Limits length
+ * - Escapes regex special characters
+ *
+ * @param {string} input - Raw search query
+ * @param {number} maxLength - Maximum allowed length (default: 200)
+ * @returns {string} - Sanitized search query
+ */
+export function sanitizeSearchQuery(input, maxLength = 200) {
+  if (typeof input !== 'string') {
+    return '';
+  }
+
+  // Remove leading/trailing whitespace and normalize spaces
+  let sanitized = input.replace(/\s+/g, ' ').trim();
+
+  // Limit length to prevent DoS
+  if (sanitized.length > maxLength) {
+    sanitized = sanitized.substring(0, maxLength);
+  }
+
+  // Remove potentially dangerous characters for SQL LIKE/ILIKE
+  // Keep alphanumeric, spaces, hyphens, underscores, periods
+  sanitized = sanitized.replace(/[^\w\s\-\.@]/gi, '');
+
+  // Escape regex special characters (for future regex use)
+  sanitized = sanitized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  return sanitized;
+}
+
+/**
+ * Sanitize URL input
+ * - Validates URL format
+ * - Checks for safe protocols
+ * - Prevents SSRF attacks
+ *
+ * @param {string} input - Raw URL
+ * @returns {object} - { valid: boolean, url: string, error: string }
+ */
+export function sanitizeUrl(input) {
+  if (typeof input !== 'string' || !input.trim()) {
+    return { valid: false, url: '', error: 'URL is required' };
+  }
+
+  try {
+    const url = new URL(input.trim());
+
+    // Only allow HTTP(S) protocols
+    if (!['http:', 'https:'].includes(url.protocol)) {
+      return { valid: false, url: '', error: 'Only HTTP and HTTPS protocols are allowed' };
+    }
+
+    // Check for SSRF - block private/internal IP ranges
+    const hostname = url.hostname.toLowerCase();
+
+    // Block localhost variations
+    if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.match(/^127\.\d+\.\d+\.\d+$/)) {
+      return { valid: false, url: '', error: 'Local URLs are not allowed' };
+    }
+
+    // Block private IP ranges (IPv4)
+    const ipv4Regex =
+      /^(10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|192\.168\.\d+\.\d+|169\.254\.\d+\.\d+)$/;
+    if (ipv4Regex.test(hostname)) {
+      return { valid: false, url: '', error: 'Private IP addresses are not allowed' };
+    }
+
+    // Block IPv6 localhost
+    if (hostname === '::1' || hostname === '[::1]') {
+      return { valid: false, url: '', error: 'Local URLs are not allowed' };
+    }
+
+    // Block link-local IPv6
+    if (hostname.match(/^(fe80|fe[c-f]\d):/i)) {
+      return { valid: false, url: '', error: 'Link-local addresses are not allowed' };
+    }
+
+    return { valid: true, url: url.href, error: null };
+  } catch (error) {
+    return { valid: false, url: '', error: 'Invalid URL format' };
+  }
+}
+
+/**
+ * Validate and sanitize text input with length constraints
+ *
+ * @param {string} input - Raw text input
+ * @param {number} minLength - Minimum allowed length
+ * @param {number} maxLength - Maximum allowed length
+ * @returns {object} - { valid: boolean, value: string, error: string }
+ */
+export function sanitizeTextInput(input, minLength = 0, maxLength = 500) {
+  if (typeof input !== 'string') {
+    return { valid: false, value: '', error: 'Input must be a string' };
+  }
+
+  const trimmed = input.trim();
+
+  if (trimmed.length < minLength) {
+    return { valid: false, value: trimmed, error: `Minimum length is ${minLength} characters` };
+  }
+
+  if (trimmed.length > maxLength) {
+    return { valid: false, value: trimmed, error: `Maximum length is ${maxLength} characters` };
+  }
+
+  return { valid: true, value: trimmed, error: null };
+}
+
+/**
+ * Validate email format with stricter rules
+ *
+ * @param {string} email - Email address to validate
+ * @returns {boolean} - true if valid email
+ */
+export function isValidEmail(email) {
+  if (typeof email !== 'string') {
+    return false;
+  }
+
+  // More comprehensive email regex
+  const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+
+  if (!emailRegex.test(email)) {
+    return false;
+  }
+
+  // Additional checks
+  const [localPart, domain] = email.split('@');
+
+  // Local part should not exceed 64 characters
+  if (localPart.length > 64) {
+    return false;
+  }
+
+  // Domain should have at least one dot and valid TLD
+  if (!domain.includes('.') || domain.length > 255) {
+    return false;
+  }
+
+  // Domain parts should be valid
+  const domainParts = domain.split('.');
+  for (const part of domainParts) {
+    if (part.length === 0 || part.length > 63) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Sanitize filename to prevent path traversal
+ *
+ * @param {string} filename - Original filename
+ * @returns {string} - Sanitized filename
+ */
+export function sanitizeFilename(filename) {
+  if (typeof filename !== 'string') {
+    return 'file';
+  }
+
+  // Remove directory separators and null bytes
+  let sanitized = filename.replace(/[\/\\:\0]/g, '-');
+
+  // Remove .. sequences to prevent path traversal
+  sanitized = sanitized.replace(/\.\./g, '');
+
+  // Keep only safe characters: alphanumeric, dash, underscore, dot
+  sanitized = sanitized.replace(/[^a-zA-Z0-9_.-]/g, '-');
+
+  // Remove leading dots to prevent hidden files
+  sanitized = sanitized.replace(/^\.+/, '');
+
+  // Ensure there's only one extension
+  const parts = sanitized.split('.');
+  if (parts.length > 2) {
+    const extension = parts.pop();
+    const basename = parts.join('-');
+    sanitized = `${basename}.${extension}`;
+  }
+
+  // Default if empty after sanitization
+  if (!sanitized || sanitized === '.') {
+    sanitized = 'file';
+  }
+
+  // Limit length
+  if (sanitized.length > 255) {
+    const extension = sanitized.split('.').pop();
+    const maxBase = 255 - extension.length - 1;
+    sanitized = sanitized.substring(0, maxBase) + '.' + extension;
+  }
+
+  return sanitized;
+}
+
+export default {
+  sanitizeSearchQuery,
+  sanitizeUrl,
+  sanitizeTextInput,
+  isValidEmail,
+  sanitizeFilename
+};
