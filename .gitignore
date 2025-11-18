@@ -43,7 +43,7 @@ prisma/*.db
 
 # Testing & temporary files
 *.backup
-backups/
+/backups/
 nul
 NO
 matched
