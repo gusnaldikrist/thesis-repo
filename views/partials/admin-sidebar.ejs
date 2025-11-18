@@ -16,18 +16,18 @@
   const iconClass = (active) => (active ? 'text-sky-600' : 'text-slate-500 group-hover:text-indigo-500');
 %>
 <aside
-  class="fixed inset-y-0 left-0 z-40 w-72 transform bg-white shadow-lg border-r border-slate-200 transition-all duration-300 lg:static lg:translate-x-0"
+  class="fixed inset-y-0 left-0 z-40 w-64 transform bg-white shadow-lg border-r border-slate-200 transition-all duration-300 lg:static lg:translate-x-0"
   :class="{ '-translate-x-full': !sidebarOpen, 'translate-x-0': sidebarOpen }"
   aria-label="<%= translate('admin.panel', 'Admin Panel') %>"
 >
-  <div class="flex h-full flex-col overflow-y-auto px-6 py-8">
-    <div class="flex items-center gap-3 text-lg font-semibold text-slate-800">
-      <div>
+  <div class="flex h-full flex-col overflow-y-auto px-5 py-6">
+    <div class="flex items-center gap-2 px-3 text-base font-semibold text-slate-800">
+      <div class="leading-tight">
         <p><%= translate('admin.sidebar.brand', 'Thesis Admin') %></p>
         <p class="text-xs font-normal text-slate-500"><%= translate('admin.sidebar.brandTag', 'Repository Console') %></p>
       </div>
     </div>
-    <nav class="mt-10 flex-1 space-y-6 text-sm">
+    <nav class="mt-6 flex-1 space-y-6 text-sm">
       <div class="space-y-1">
         <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-400"><%= translate('admin.sidebar.overview', 'Overview') %></p>
         <a
