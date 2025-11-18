@@ -699,12 +699,8 @@ export const publish = async (req, res, next) => {
       return res.redirect('/admin/theses');
     }
 
-    if (thesis.status === 'APPROVED') {
-      setFlashMessage(req, 'info', 'Thesis is already published.');
-      return res.redirect(`/admin/theses/${thesisId}/files`);
-    }
-
     const files = thesis.files || [];
+    const isRepublish = thesis.status === 'APPROVED';
     if (!files.length) {
       setFlashMessage(req, 'error', 'Upload at least one thesis document before publishing.');
       return res.redirect(`/admin/theses/${thesisId}/files`);
@@ -749,7 +745,10 @@ export const publish = async (req, res, next) => {
       data: updatePayload
     });
 
-    setFlashMessage(req, 'success', 'Thesis published successfully.');
+    const message = isRepublish
+      ? 'Publication updated successfully. Changes are now visible to the public.'
+      : 'Thesis published successfully.';
+    setFlashMessage(req, 'success', message);
 
     // Invalidate cache asynchronously (non-blocking)
     import('../services/cacheService.js')

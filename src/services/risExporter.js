@@ -184,6 +184,21 @@ export const generateRIS = async (thesisId, options = {}) => {
       risLines.push(`UR  - ${publicUrl}`);
     }
 
+    // Add abstract (ID version preferred)
+    const abstract = sanitize(thesis.abstractId);
+    if (abstract) {
+      risLines.push(`AB  - ${abstract}`);
+    }
+
+    // Add keywords (ID version preferred)
+    const keywords = sanitize(thesis.keywords);
+    if (keywords) {
+      const keywordList = parseKeywords(keywords);
+      keywordList.forEach((keyword) => {
+        risLines.push(`KW  - ${keyword}`);
+      });
+    }
+
     risLines.push(`LA  - id`);
 
     risLines.push('ER  - ');

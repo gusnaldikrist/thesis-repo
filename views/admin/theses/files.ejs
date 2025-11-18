@@ -106,14 +106,14 @@
           <i data-lucide="plus" class="h-4 w-4"></i>
           Tambah Dokumen
         </button>
-        <% if (thesis.status !== 'APPROVED') { %>
-          <form
-            method="POST"
-            action="/admin/theses/<%= thesis.id %>/publish"
-            class="inline-flex"
-            onsubmit="return window.confirm('Publikasikan skripsi ini sekarang? Setelah dipublikasikan, skripsi akan tersedia untuk umum.')"
-          >
-            <%- include('../../partials/csrf') %>
+        <form
+          method="POST"
+          action="/admin/theses/<%= thesis.id %>/publish"
+          class="inline-flex"
+          onsubmit="return window.confirm('<%= thesis.status === 'APPROVED' ? 'Perbarui publikasi skripsi ini? Perubahan file akan langsung terlihat di publik.' : 'Publikasikan skripsi ini sekarang? Setelah dipublikasikan, skripsi akan tersedia untuk umum.' %>')"
+        >
+          <%- include('../../partials/csrf') %>
+          <% if (thesis.status !== 'APPROVED') { %>
             <button
               type="submit"
               class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-100"
@@ -121,13 +121,16 @@
               <i data-lucide="rocket" class="h-4 w-4"></i>
               Publish Thesis
             </button>
-          </form>
-        <% } else { %>
-          <span class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700">
-            <i data-lucide="check-circle" class="h-4 w-4"></i>
-            Sudah dipublikasikan
-          </span>
-        <% } %>
+          <% } else { %>
+            <button
+              type="submit"
+              class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-100"
+            >
+              <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+              Update Publication
+            </button>
+          <% } %>
+        </form>
       </div>
     </div>
     <p class="mt-3 text-xs font-semibold text-rose-600" x-show="errors.global" x-text="errors.global"></p>
