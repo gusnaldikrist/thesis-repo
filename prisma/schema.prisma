@@ -41,6 +41,26 @@ enum StatisticEventType {
   METADATA_EXPORT
 }
 
+enum BackupType {
+  FULL
+  DATABASE_ONLY
+  FILES_ONLY
+}
+
+enum BackupStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  DELETED
+}
+
+enum BackupTriggerType {
+  MANUAL
+  SCHEDULED
+  API
+}
+
 model Faculty {
   id          String       @id @default(cuid())
   name        String
@@ -95,18 +115,19 @@ model Lecturer {
 }
 
 model User {
-  id              String   @id @default(cuid())
-  username        String   @unique
+  id              String          @id @default(cuid())
+  username        String          @unique
   password        String
   role            UserRole
   name            String
   email           String?
-  isActive        Boolean  @default(true)
+  isActive        Boolean         @default(true)
   lastLogin       DateTime?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  submittedTheses Thesis[] @relation("Submitter")
-  reviewedTheses  Thesis[] @relation("Reviewer")
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  submittedTheses Thesis[]        @relation("Submitter")
+  reviewedTheses  Thesis[]        @relation("Reviewer")
+  backupHistory   BackupHistory[]
 
   @@index([role])
   @@map("users")
@@ -270,4 +291,32 @@ model FAQ {
   @@index([displayOrder])
   @@index([isActive])
   @@map("faqs")
+}
+
+model BackupHistory {
+  id               String            @id @default(cuid())
+  backupType       BackupType
+  status           BackupStatus      @default(PENDING)
+  fileName         String
+  filePath         String?
+  fileSize         BigInt?
+  checksum         String?
+  isEncrypted      Boolean           @default(false)
+  databaseDumpPath String?
+  fileArchivePath  String?
+  metadataPath     String?
+  triggeredBy      User?             @relation(fields: [triggeredById], references: [id])
+  triggeredById    String?
+  triggerType      BackupTriggerType @default(MANUAL)
+  startedAt        DateTime          @default(now())
+  completedAt      DateTime?
+  errorMessage     String?
+  notes            String?
+  createdAt        DateTime          @default(now())
+
+  @@index([status])
+  @@index([backupType])
+  @@index([createdAt])
+  @@index([triggeredById])
+  @@map("backup_history")
 }
