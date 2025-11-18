@@ -190,6 +190,14 @@ const buildPublicFile = (file, options = {}) => {
     accessMeta.status === 'EMBARGOED_EXPIRED' ||
     (normalizedLevel === 'RESTRICTED' && adminOverrideDownload);
 
+  // Determine download URL based on file type
+  const isExternal = Boolean(file.isExternal);
+  const downloadUrl = isExternal
+    ? file.externalUrl  // External files: use direct URL
+    : thesisId
+      ? `/thesis/${thesisId}/files/${file.id}/download`  // Internal files: use download route
+      : url;
+
   return {
     id: file.id,
     fileType: file.fileType,
@@ -224,9 +232,11 @@ const buildPublicFile = (file, options = {}) => {
     publicDownloadAvailable: Boolean(accessMeta?.canDownload || adminOverrideDownload),
     publicPreviewAvailable: Boolean(previewAllowed),
     adminDownloadOverride: adminOverrideDownload,
+    isExternal,
+    externalUrl: file.externalUrl || null,
     url,
-    downloadUrl: thesisId ? `/thesis/${thesisId}/files/${file.id}/download` : url,
-    previewUrl: thesisId && previewAllowed ? `/thesis/${thesisId}/files/${file.id}/preview` : null
+    downloadUrl,
+    previewUrl: thesisId && previewAllowed && !isExternal ? `/thesis/${thesisId}/files/${file.id}/preview` : null
   };
 };
 
@@ -625,7 +635,9 @@ export const show = async (req, res, next) => {
                 embargoUntil: true,
                 embargoReason: true,
                 downloadCount: true,
-                sequenceOrder: true
+                sequenceOrder: true,
+                isExternal: true,
+                externalUrl: true
               }
             }
           }
