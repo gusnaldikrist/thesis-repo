@@ -81,7 +81,7 @@
       "dashboard": "Dasbor",
       "master_data": "Data Master",
       "faculties": "Fakultas",
-      "departments": "Departemen",
+      "departments": "Program Studi",
       "lecturers": "Dosen",
       "user_management": "Kelola Pengguna",
       "users": "Pengguna",
@@ -157,7 +157,7 @@
     "stats": {
       "totalTheses": "Total Skripsi",
       "faculties": "Total Fakultas",
-      "departments": "Total Departemen"
+      "departments": "Total Program Studi"
     },
     "sections": {
       "recentAdditions": "Tambahan Terbaru",
@@ -205,7 +205,7 @@
         "examiner3": "Penguji 3"
       },
       "metadata": {
-        "department": "Departemen",
+        "department": "Program Studi",
         "year": "Tahun",
         "method": "Metode Penelitian",
         "published": "Dipublikasikan",
@@ -312,7 +312,7 @@
       "resultsFor": "Hasil untuk \"{query}\"",
       "filteredResults": "Hasil yang difilter",
       "discoverWorks": "Temukan karya ilmiah",
-      "description": "Jelajahi skripsi yang telah disetujui dari berbagai fakultas dan departemen. Gunakan filter untuk menyempurnakan pencarian Anda dan temukan penelitian yang paling relevan.",
+      "description": "Jelajahi skripsi yang telah disetujui dari berbagai fakultas dan program studi. Gunakan filter untuk menyempurnakan pencarian Anda dan temukan penelitian yang paling relevan.",
       "searchPlaceholder": "Cari skripsi berdasarkan judul, abstrak, atau kata kunci...",
       "searchLabel": "Cari skripsi",
       "searchButton": "Cari"
@@ -320,7 +320,7 @@
     "filters": {
       "title": "Sempurnakan hasil",
       "faculty": "Fakultas",
-      "department": "Departemen",
+      "department": "Program Studi",
       "graduationYear": "Tahun Kelulusan",
       "researchMethod": "Metode Penelitian",
       "allYears": "Semua tahun",
@@ -394,8 +394,8 @@
     "filter": {
       "faculty": "Fakultas",
       "allFaculties": "Semua Fakultas",
-      "department": "Departemen",
-      "allDepartments": "Semua Departemen",
+      "department": "Program Studi",
+      "allDepartments": "Semua Program Studi",
       "yearFrom": "Dari Tahun",
       "yearFromPlaceholder": "mis., 2020",
       "yearTo": "Sampai Tahun",
