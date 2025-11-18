@@ -48,6 +48,9 @@ nul
 NO
 matched
 
+# Archive folder (old backups and data)
+archive/
+
 # Generated reports (can be regenerated)
 /PERFORMANCE_*.md
 /*_REPORT.md

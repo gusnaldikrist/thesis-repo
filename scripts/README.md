@@ -1,56 +1,76 @@
 # Testing & Development Scripts
 
-This folder contains testing and analysis scripts for the Thesis Repository System.
+This folder contains all testing scripts, test reports, and analysis tools for the Thesis Repository System.
 
-## Files
+## Performance Testing Scripts
 
-### Performance Testing
+### Main Performance Tests
 - **test-performance.js** - Comprehensive performance testing script
-  - Tests all major admin features
-  - Measures database query performance
-  - Generates performance reports
+- **analyze-queries.js** - Database query analysis script
+- **performance-test.js** - Performance testing script
+- **database-performance-test.js** - Database-specific performance tests
+- **analyze-performance.js** - Performance analysis script
 
-### Database Analysis
-- **analyze-queries.js** - Detailed query analysis script
-  - Analyzes query patterns
-  - Identifies optimization opportunities
-  - Logs query performance metrics
+### Feature-Specific Tests
+- **test-chart-rendering.cjs** - Tests chart rendering functionality
+- **test-department-filter-efficiency.cjs** - Tests department filter performance
+- **test-empty-state-guidance.cjs** - Tests empty state UI
+- **test-insight-accuracy.cjs** - Tests statistics accuracy
+- **test-keyword-lifecycle.js** - Tests keyword management
+- **test-lifespan-accuracy.js** - Tests thesis lifespan calculations
+- **test-loading-state.cjs** - Tests loading states
+- **test-partial-match.js** - Tests search partial matching
+- **test-tooltip-completeness.cjs** - Tests tooltip coverage
+- **test-ui-localization.cjs** - Tests UI translations
+
+## Test Reports (JSON)
+
+Each test script generates a JSON report:
+- `test-*-report.json` - Detailed test results in JSON format
+
+These reports are used to track test results over time.
 
 ## Usage
 
 ### Running Performance Tests
 ```bash
+# Main performance test
 node scripts/test-performance.js
-```
 
-This will:
-- Test all major features (thesis CRUD, search, statistics)
-- Measure execution times
-- Log database queries
-- Generate a performance report
+# Database performance test
+node scripts/database-performance-test.js
 
-### Analyzing Database Queries
-```bash
+# Analyze queries
 node scripts/analyze-queries.js
 ```
 
-This will:
-- Monitor all database queries
-- Track query patterns
-- Identify slow queries
-- Suggest optimizations
+### Running Feature Tests
+```bash
+# Example: Test chart rendering
+node scripts/test-chart-rendering.cjs
+
+# Example: Test keyword lifecycle
+node scripts/test-keyword-lifecycle.js
+```
 
 ## Requirements
 
-Both scripts require:
+All scripts require:
 - Database connection configured in `.env`
 - Prisma Client installed (`npm install`)
 - Test data in database (run `npm run seed` if needed)
 
 ## Output
 
-Scripts generate reports in the project root:
-- `PERFORMANCE_TEST_REPORT.md`
-- `PERFORMANCE_SUMMARY.md`
+Scripts generate reports that are saved to `docs/`:
+- Markdown reports: `docs/TEST_REPORT_*.md`
+- JSON reports: `scripts/test-*-report.json`
 
-These reports can be moved to `docs/` for documentation purposes.
+## Adding New Tests
+
+When creating new test scripts:
+1. Follow naming convention: `test-{feature-name}.{js|cjs}`
+2. Generate both JSON and MD reports
+3. Save JSON reports in `scripts/`
+4. Save MD reports in `docs/`
+5. Document the test in this README
