@@ -314,15 +314,12 @@ export const uploadFile = async (req, res) => {
       });
     }
 
-    // Invalidate cache for this thesis so changes appear immediately on public view
-    try {
-      const thesisCacheKey = buildCacheKey('thesis', thesisId);
-      await deleteCache(thesisCacheKey);
-    } catch (cacheError) {
-      // Cache invalidation failure shouldn't block the upload
+    // Invalidate cache asynchronously (non-blocking)
+    const thesisCacheKey = buildCacheKey('thesis', thesisId);
+    deleteCache(thesisCacheKey).catch((cacheError) => {
       // eslint-disable-next-line no-console
       console.warn('Failed to invalidate thesis cache after file upload:', cacheError);
-    }
+    });
 
     return res.json({ success: true, file: formatFileRecord(storedFile) });
   } catch (error) {
@@ -371,15 +368,12 @@ export const deleteFile = async (req, res) => {
       await deletePhysicalFile(path.resolve(existing.filePath)).catch(() => {});
     }
 
-    // Invalidate cache for this thesis so changes appear immediately on public view
-    try {
-      const thesisCacheKey = buildCacheKey('thesis', thesisId);
-      await deleteCache(thesisCacheKey);
-    } catch (cacheError) {
-      // Cache invalidation failure shouldn't block the deletion
+    // Invalidate cache asynchronously (non-blocking)
+    const thesisCacheKey = buildCacheKey('thesis', thesisId);
+    deleteCache(thesisCacheKey).catch((cacheError) => {
       // eslint-disable-next-line no-console
       console.warn('Failed to invalidate thesis cache after file deletion:', cacheError);
-    }
+    });
 
     return res.json({ success: true });
   } catch (error) {
