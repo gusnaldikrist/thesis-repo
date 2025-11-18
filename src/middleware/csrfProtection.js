@@ -40,6 +40,11 @@ export function verifyToken(req, res, next) {
     return next();
   }
 
+  // Skip CSRF check for login endpoint (entry point to system)
+  if (req.path === '/login' && req.method === 'POST') {
+    return next();
+  }
+
   // Skip if no session (shouldn't happen for authenticated routes)
   if (!req.session || !req.session.csrfSecret) {
     return res.status(403).json({

@@ -333,28 +333,29 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-const csrfProtection =
-  typeof csrfModule === 'function'
-    ? csrfModule({
-        cookie: {
-          httpOnly: true,
-          sameSite: 'lax',
-          secure: process.env.NODE_ENV === 'production'
-        }
-      })
-    : typeof csrfModule?.default === 'function'
-    ? csrfModule.default({
-        cookie: {
-          httpOnly: true,
-          sameSite: 'lax',
-          secure: process.env.NODE_ENV === 'production'
-        }
-      })
-    : null;
+// DEPRECATED: Old csurf package middleware - replaced by custom CSRF protection
+// const csrfProtection =
+//   typeof csrfModule === 'function'
+//     ? csrfModule({
+//         cookie: {
+//           httpOnly: true,
+//           sameSite: 'lax',
+//           secure: process.env.NODE_ENV === 'production'
+//         }
+//       })
+//     : typeof csrfModule?.default === 'function'
+//     ? csrfModule.default({
+//         cookie: {
+//           httpOnly: true,
+//           sameSite: 'lax',
+//           secure: process.env.NODE_ENV === 'production'
+//         }
+//       })
+//     : null;
 
-if (csrfProtection && cookieParser) {
-  app.use(csrfProtection);
-}
+// if (csrfProtection && cookieParser) {
+//   app.use(csrfProtection);
+// }
 
 // Generate CSRF token for all requests
 app.use(csrfGenerateToken);
@@ -379,22 +380,23 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use((req, res, next) => {
-  if (typeof req.csrfToken === 'function') {
-    try {
-      const token = req.csrfToken();
-      res.locals.csrfToken = () => token;
-      res.locals.csrfTokenValue = token;
-    } catch (error) {
-      return next(error);
-    }
-  } else {
-    res.locals.csrfToken = null;
-    res.locals.csrfTokenValue = null;
-  }
-
-  return next();
-});
+// DEPRECATED: Old csurf token getter - now handled by custom csrfGenerateToken middleware
+// app.use((req, res, next) => {
+//   if (typeof req.csrfToken === 'function') {
+//     try {
+//       const token = req.csrfToken();
+//       res.locals.csrfToken = () => token;
+//       res.locals.csrfTokenValue = token;
+//     } catch (error) {
+//       return next(error);
+//     }
+//   } else {
+//     res.locals.csrfToken = null;
+//     res.locals.csrfTokenValue = null;
+//   }
+//
+//   return next();
+// });
 
 // Layout helper middleware
 app.use(layoutMiddleware());

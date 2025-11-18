@@ -1,4 +1,5 @@
 import prisma from '../config/database.js';
+import { buildCacheKey, deleteCache } from './cacheService.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
@@ -9,6 +10,29 @@ const PUBLIC_STATUS = 'PUBLIC';
 const EMBARGO_ELIGIBLE_STATUSES = Object.freeze([EMBARGO_STATUS, RESTRICTED_STATUS]);
 
 const getClient = () => prisma;
+
+const invalidateThesisCaches = async (files = []) => {
+  const thesisIds = Array.from(
+    new Set(
+      files
+        .map((file) => file?.thesisId)
+        .filter((id) => typeof id === 'string' && id.length > 0)
+    )
+  );
+
+  if (!thesisIds.length) {
+    return;
+  }
+
+  // Fire-and-forget cache invalidation so it doesn't block user actions
+  Promise.resolve()
+    .then(() =>
+      Promise.all(
+        thesisIds.map((thesisId) => deleteCache(buildCacheKey('thesis', thesisId)))
+      )
+    )
+    .catch(() => {});
+};
 
 const releaseFiles = async (client, fileIds = []) => {
   if (!fileIds.length) {
@@ -34,6 +58,9 @@ const releaseFiles = async (client, fileIds = []) => {
       embargoReason: true
     }
   });
+
+  // Invalidate public thesis caches so embargo changes take effect shortly
+  invalidateThesisCaches(releasedFiles);
 
   return { releasedCount: releasedFiles.length, releasedFiles };
 };
@@ -127,6 +154,11 @@ export const releaseEmbargoForFile = async (fileId) => {
         embargoReason: true
       }
     });
+
+    // Invalidate public thesis cache for this thesis so access level is refreshed
+    if (releasedFile?.thesisId) {
+      invalidateThesisCaches([releasedFile]);
+    }
 
     return { released: true, file: releasedFile };
   };

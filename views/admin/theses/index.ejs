@@ -23,10 +23,7 @@
           <% } %>
         </p>
         <p class="mt-1 text-2xl font-semibold text-indigo-700">
-          <%= (theses || []).length %>
-          <% if (filterStatus || searchTerm) { %>
-            <span class="text-base font-normal text-indigo-600">/ <%= totalTheses %></span>
-          <% } %>
+          <%= totalTheses %>
         </p>
       </div>
     </div>

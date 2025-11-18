@@ -1,6 +1,7 @@
 import { Router } from '../utils/http.js';
 import passport from '../config/passport.js';
 import { loginRateLimiter } from '../middleware/rateLimit.js';
+import { generateToken } from '../middleware/csrfProtection.js';
 
 const router = Router();
 
@@ -14,7 +15,7 @@ const redirectByRole = (role) => {
   return '/';
 };
 
-router.get('/login', (req, res) => {
+router.get('/login', generateToken, (req, res) => {
   if (req.isAuthenticated && req.isAuthenticated()) {
     return res.redirect(redirectByRole(req.user.role));
   }

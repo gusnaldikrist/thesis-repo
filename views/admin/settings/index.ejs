@@ -17,8 +17,7 @@
   <div class="grid gap-6 lg:grid-cols-[2fr_1fr]">
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 class="text-lg font-semibold text-slate-800">Update branding</h2>
-      <% const brandingCsrf = csrfTokenValue || (typeof csrfToken === 'function' ? csrfToken() : ''); %>
-      <form action="/admin/settings/branding?_csrf=<%= brandingCsrf %>" method="post" enctype="multipart/form-data" class="mt-6 space-y-8">
+      <form action="/admin/settings/branding?_csrf=<%= csrfToken || '' %>" method="post" enctype="multipart/form-data" class="mt-6 space-y-8">
         <%- include('../../partials/csrf') %>
 
         <div class="grid gap-6 xl:grid-cols-2">
@@ -142,8 +141,7 @@
   <div class="grid gap-6 lg:grid-cols-[2fr_1fr]">
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 class="text-lg font-semibold text-slate-800">Update contact information</h2>
-      <% const contactCsrf = csrfTokenValue || (typeof csrfToken === 'function' ? csrfToken() : ''); %>
-      <form action="/admin/settings/contact?_csrf=<%= contactCsrf %>" method="post" class="mt-4 space-y-6">
+      <form action="/admin/settings/contact?_csrf=<%= csrfToken || '' %>" method="post" class="mt-4 space-y-6">
         <%- include('../../partials/csrf') %>
 
         <div class="space-y-2">
@@ -296,8 +294,7 @@
   <div class="grid gap-6 lg:grid-cols-[2fr_1fr]">
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 class="text-lg font-semibold text-slate-800">Update about page</h2>
-      <% const aboutCsrf = csrfTokenValue || (typeof csrfToken === 'function' ? csrfToken() : ''); %>
-      <form action="/admin/settings/about?_csrf=<%= aboutCsrf %>" method="post" class="mt-4 space-y-6">
+      <form action="/admin/settings/about?_csrf=<%= csrfToken || '' %>" method="post" class="mt-4 space-y-6">
         <%- include('../../partials/csrf') %>
 
         <div class="space-y-2">
