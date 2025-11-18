@@ -1,6 +1,7 @@
 # Node.js dependencies
 /node_modules/*
 !/node_modules/.bin/
+/node_modules/.bin/*
 !/node_modules/.bin/prisma
 !/node_modules/prisma/
 !/node_modules/prisma/**
