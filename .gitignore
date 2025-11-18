@@ -47,6 +47,12 @@ prisma/*.db
 nul
 NO
 matched
+/coverage/
+test-backups/
+encryption-test-*/
+backup-test-*/
+restore-test-*/
+*.lcov
 
 # Archive folder (old backups and data)
 archive/
