@@ -37,8 +37,7 @@ const fileIdSchema = z
   .string()
   .trim()
   .min(1)
-  .max(191)
-  .regex(/^[a-z0-9]+$/i);
+  .max(191);
 
 // Validate in releaseSingle()
 const validation = fileIdSchema.safeParse(fileId);
