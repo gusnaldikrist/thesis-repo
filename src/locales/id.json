@@ -94,7 +94,11 @@
       "settings": "Pengaturan",
       "logout": "Keluar",
       "brand": "Thesis Admin",
-      "brandTag": "Konsol Repository"
+      "brandTag": "Konsol Repository",
+      "research_methods": "Metode Penelitian",
+      "content_management": "Manajemen Konten",
+      "services": "Layanan",
+      "faqs": "FAQ"
     },
     "topbar": {
       "toggle": "Tampilkan menu navigasi",

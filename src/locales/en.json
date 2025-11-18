@@ -94,7 +94,11 @@
       "settings": "Settings",
       "logout": "Logout",
       "brand": "Thesis Admin",
-      "brandTag": "Repository Console"
+      "brandTag": "Repository Console",
+      "research_methods": "Research Methods",
+      "content_management": "Content Management",
+      "services": "Services",
+      "faqs": "FAQs"
     },
     "topbar": {
       "toggle": "Toggle navigation menu",
