@@ -749,6 +749,17 @@ export const publish = async (req, res, next) => {
       data: updatePayload
     });
 
+    // Invalidate cache so published thesis appears immediately on public view
+    try {
+      const { buildCacheKey, deleteCache } = await import('../services/cacheService.js');
+      const thesisCacheKey = buildCacheKey('thesis', thesisId);
+      await deleteCache(thesisCacheKey);
+    } catch (cacheError) {
+      // Cache invalidation failure shouldn't block publishing
+      // eslint-disable-next-line no-console
+      console.warn('Failed to invalidate thesis cache after publish:', cacheError);
+    }
+
     setFlashMessage(req, 'success', 'Thesis published successfully.');
     return res.redirect(`/admin/theses/${thesisId}/files`);
   } catch (error) {
@@ -936,6 +947,18 @@ export const update = async (req, res, next) => {
       where: { id: thesisId },
       data: updatePayload
     });
+
+    // Invalidate cache so changes appear immediately on public view
+    try {
+      const { buildCacheKey, deleteCache } = await import('../services/cacheService.js');
+      const thesisCacheKey = buildCacheKey('thesis', thesisId);
+      await deleteCache(thesisCacheKey);
+    } catch (cacheError) {
+      // Cache invalidation failure shouldn't block the update
+      // eslint-disable-next-line no-console
+      console.warn('Failed to invalidate thesis cache after update:', cacheError);
+    }
+
     setFlashMessage(req, 'success', 'Thesis updated successfully.');
     return res.redirect(`/admin/theses/${thesisId}/edit`);
   } catch (error) {
