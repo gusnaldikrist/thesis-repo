@@ -9,8 +9,13 @@ const BREADCRUMBS = [
   { label: 'Embargo Management', href: '/admin/embargo/report' }
 ];
 
-// Input validation schemas
-const fileIdSchema = z.coerce.number().int().positive().max(2147483647);
+// Input validation schema for ThesisFile.id (cuid string)
+const fileIdSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(191)
+  .regex(/^[a-z0-9]+$/i);
 
 // Audit logging helper
 const logEmbargoAction = async (action, userId, metadata = {}) => {

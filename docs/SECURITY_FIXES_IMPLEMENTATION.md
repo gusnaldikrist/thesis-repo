@@ -33,7 +33,12 @@ curl -X POST http://localhost:3000/admin/embargo/release-expired \
 **Changes:**
 ```javascript
 // Added zod validation schema
-const fileIdSchema = z.coerce.number().int().positive().max(2147483647);
+const fileIdSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(191)
+  .regex(/^[a-z0-9]+$/i);
 
 // Validate in releaseSingle()
 const validation = fileIdSchema.safeParse(fileId);
