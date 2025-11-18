@@ -9,6 +9,7 @@ import adminRoutes from './routes/admin.js';
 import uploadRoutes from './routes/upload.js';
 import dashboardRoutes from './routes/dashboard.js';
 import publicRoutes from './routes/public.js';
+import backupRoutes from './routes/backup.js';
 import layoutMiddleware from './middleware/layout.js';
 import methodOverride from './middleware/methodOverride.js';
 import errorHandler from './middleware/errorHandler.js';
@@ -406,6 +407,7 @@ app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 // Routes
 app.use('/', authRoutes);
+app.use('/admin', backupRoutes);
 app.use('/', adminRoutes);
 app.use('/', uploadRoutes);
 app.use('/', dashboardRoutes);
