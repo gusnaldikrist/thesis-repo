@@ -737,10 +737,10 @@ export const browseMethods = async (req, res, next) => {
 
     if (!methods) {
       const methodGroups = await prisma.thesis.groupBy({
-        by: ['researchMethod'],
+        by: ['researchMethodCode'],
         where: {
           status: 'APPROVED',
-          researchMethod: { not: null }
+          researchMethodCode: { not: null }
         },
         _count: { _all: true }
       });

@@ -4,7 +4,7 @@ import {
   isPrismaUnavailable,
   createEmptyGlobalStats
 } from '../services/statsService.js';
-import { RESEARCH_METHODS, normalizeResearchMethod } from '../constants/researchMethods.js';
+import { RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 
 const ADMIN_BREADCRUMBS = [
   { label: 'Dashboard', href: '/admin/dashboard' },
@@ -60,41 +60,59 @@ export const index = async (req, res, next) => {
 
   let faculties = [];
   let departments = [];
+  let methods = [];
 
   try {
-    stats = await getGlobalStats({ forceRefresh });
-
-    faculties = await prisma.faculty.findMany({
-      where: { isActive: true },
-      orderBy: { name: 'asc' },
-      select: {
-        id: true,
-        name: true,
-        departments: {
-          where: { isActive: true },
-          orderBy: { name: 'asc' },
-          select: {
-            id: true,
-            name: true
+    const [statsResult, facultyResult, departmentResult, methodResult] = await Promise.all([
+      getGlobalStats({ forceRefresh }),
+      prisma.faculty.findMany({
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          departments: {
+            where: { isActive: true },
+            orderBy: { name: 'asc' },
+            select: {
+              id: true,
+              name: true
+            }
           }
         }
-      }
-    });
-
-    departments = await prisma.department.findMany({
-      where: { isActive: true },
-      orderBy: { name: 'asc' },
-      select: {
-        id: true,
-        name: true,
-        faculty: {
-          select: {
-            id: true,
-            name: true
+      }),
+      prisma.department.findMany({
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          faculty: {
+            select: {
+              id: true,
+              name: true
+            }
           }
         }
-      }
-    });
+      }),
+      prisma.researchMethod.findMany({
+        where: { isActive: true },
+        orderBy: [
+          { isDefault: 'desc' },
+          { sortOrder: 'asc' },
+          { code: 'asc' }
+        ],
+        select: {
+          code: true,
+          name: true
+        }
+      })
+    ]);
+
+    stats = statsResult;
+    faculties = facultyResult;
+    departments = departmentResult;
+    methods = methodResult;
   } catch (error) {
     if (!isPrismaUnavailable(error)) {
       return next(error);
@@ -111,7 +129,10 @@ export const index = async (req, res, next) => {
       warningMessage,
       faculties,
       departments,
-      researchMethods: RESEARCH_METHODS,
+      researchMethods: methods.map((method) => ({
+        value: method.code,
+        label: method.name || method.code
+      })),
       filters: {
         startYear: req.query?.startYear || '',
         endYear: req.query?.endYear || '',
@@ -146,7 +167,10 @@ export const exportReport = async (req, res, next) => {
   const facultyId = typeof req.query?.facultyId === 'string' && req.query.facultyId.trim() ? req.query.facultyId.trim() : null;
   const departmentId =
     typeof req.query?.departmentId === 'string' && req.query.departmentId.trim() ? req.query.departmentId.trim() : null;
-  const method = normalizeResearchMethod(req.query?.method);
+  const method =
+    typeof req.query?.method === 'string' && req.query.method.trim()
+      ? req.query.method.trim().toUpperCase()
+      : null;
 
   const where = {
     status: 'APPROVED',
@@ -226,10 +250,7 @@ export const exportReport = async (req, res, next) => {
       }
     });
 
-    const methodLabel = (value) => {
-      const match = RESEARCH_METHODS.find((item) => item.value === value);
-      return match ? match.label : value || 'Unspecified';
-    };
+    const methodLabel = (value) => RESEARCH_METHOD_LABELS[value] || value || 'Unspecified';
 
     const summarize = (items, getter) => {
       const counts = new Map();

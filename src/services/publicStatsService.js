@@ -66,12 +66,36 @@ export async function getMethodologyDistribution(filters = {}) {
       _count: { _all: true }
     });
 
+    const buckets = {
+      QUALITATIVE: 0,
+      QUANTITATIVE: 0,
+      MIX_METHOD: 0,
+      SECONDARY_RESEARCH: 0,
+      OTHER: 0
+    };
+
+    data.forEach((item) => {
+      const code = item.researchMethodCode;
+      if (!code) {
+        return;
+      }
+      const normalized = String(code).toUpperCase();
+      const isKnown =
+        normalized === 'QUALITATIVE' ||
+        normalized === 'QUANTITATIVE' ||
+        normalized === 'MIX_METHOD' ||
+        normalized === 'SECONDARY_RESEARCH' ||
+        normalized === 'OTHER';
+      const bucketKey = isKnown ? normalized : 'OTHER';
+      buckets[bucketKey] += item._count?._all || 0;
+    });
+
     const result = {
-      QUALITATIVE: data.find(d => d.researchMethodCode === 'QUALITATIVE')?._count._all || 0,
-      QUANTITATIVE: data.find(d => d.researchMethodCode === 'QUANTITATIVE')?._count._all || 0,
-      MIX_METHOD: data.find(d => d.researchMethodCode === 'MIX_METHOD')?._count._all || 0,
-      SECONDARY_RESEARCH: data.find(d => d.researchMethodCode === 'SECONDARY_RESEARCH')?._count._all || 0,
-      OTHER: data.find(d => d.researchMethodCode === 'OTHER')?._count._all || 0
+      QUALITATIVE: buckets.QUALITATIVE,
+      QUANTITATIVE: buckets.QUANTITATIVE,
+      MIX_METHOD: buckets.MIX_METHOD,
+      SECONDARY_RESEARCH: buckets.SECONDARY_RESEARCH,
+      OTHER: buckets.OTHER
     };
 
     // Cache result
@@ -215,7 +239,7 @@ export async function getMethodologyEvolution(filters = {}) {
     // Transform data to year-based structure
     const yearMap = new Map();
 
-    data.forEach(item => {
+    data.forEach((item) => {
       const year = item.graduationYear;
       if (!yearMap.has(year)) {
         yearMap.set(year, {
@@ -227,7 +251,21 @@ export async function getMethodologyEvolution(filters = {}) {
           OTHER: 0
         });
       }
-      yearMap.get(year)[item.researchMethodCode] = item._count._all;
+
+      const code = item.researchMethodCode;
+      if (!code) {
+        return;
+      }
+      const normalized = String(code).toUpperCase();
+      const isKnown =
+        normalized === 'QUALITATIVE' ||
+        normalized === 'QUANTITATIVE' ||
+        normalized === 'MIX_METHOD' ||
+        normalized === 'SECONDARY_RESEARCH' ||
+        normalized === 'OTHER';
+      const bucketKey = isKnown ? normalized : 'OTHER';
+
+      yearMap.get(year)[bucketKey] += item._count._all || 0;
     });
 
     const result = Array.from(yearMap.values()).sort((a, b) => a.year - b.year);

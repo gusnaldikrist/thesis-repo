@@ -2,7 +2,7 @@ import crypto from 'crypto';
 
 import prisma from '../config/database.js';
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
-import { RESEARCH_METHODS } from '../constants/researchMethods.js';
+import { RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 import {
   buildCacheKey,
   getCache as getRemoteCache,
@@ -440,18 +440,15 @@ const buildMethodDistribution = (methodGroups) => {
     return [];
   }
 
-  const methodLookup = methodGroups.reduce((acc, group) => {
-    if (group.researchMethodCode) {
-      acc[group.researchMethodCode] = safeNumber(group._count?._all);
-    }
-    return acc;
-  }, {});
-
-  return RESEARCH_METHODS.map((method) => ({
-    value: method.value,
-    label: method.label,
-    thesisCount: methodLookup[method.value] ?? 0
-  })).filter((entry) => entry.thesisCount > 0);
+  return methodGroups
+    .filter((group) => group.researchMethodCode)
+    .map((group) => ({
+      value: group.researchMethodCode,
+      label: RESEARCH_METHOD_LABELS[group.researchMethodCode] || group.researchMethodCode,
+      thesisCount: safeNumber(group._count?._all)
+    }))
+    .filter((entry) => entry.thesisCount > 0)
+    .sort((a, b) => b.thesisCount - a.thesisCount);
 };
 
 const buildKeywordCloud = (keywordRecords, top = 10) => {

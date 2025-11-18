@@ -2,10 +2,20 @@
   const methodDist = methodologyDist || {};
   const stats = basicStats || {};
   const numberFormatter = new Intl.NumberFormat('id-ID');
+  const methodDefs = Array.isArray(methodDefinitions) ? methodDefinitions : [];
+  const rawMethodTheses = Array.isArray(allThesesForMethodology) ? allThesesForMethodology : [];
 
-  // Calculate totals
-  const totalMethodTheses = (methodDist.QUALITATIVE || 0) + (methodDist.QUANTITATIVE || 0) + (methodDist.MIX_METHOD || 0) + (methodDist.SECONDARY_RESEARCH || 0) + (methodDist.OTHER || 0);
-  const hasMethodData = totalMethodTheses > 0;
+  // Calculate totals (bucketed view for summary cards)
+  const totalMethodTheses =
+    (methodDist.QUALITATIVE || 0) +
+    (methodDist.QUANTITATIVE || 0) +
+    (methodDist.MIX_METHOD || 0) +
+    (methodDist.SECONDARY_RESEARCH || 0) +
+    (methodDist.OTHER || 0);
+
+  // hasMethodData controls whether the distribution section/chart is shown at all.
+  // Use presence of theses with any method for default view, not only bucketed summary.
+  const hasMethodData = rawMethodTheses.length > 0;
 %>
 
 <div class="container mx-auto">
@@ -253,30 +263,39 @@
 
           <!-- Legend with Stats -->
           <div class="w-full lg:w-1/2">
-            <div class="space-y-2" id="methodologyLegendStats">
-              <%
-                const methods = [
-                  { key: 'QUALITATIVE', label: 'Qualitative', color: '#8b5cf6' },
-                  { key: 'QUANTITATIVE', label: 'Quantitative', color: '#0ea5e9' },
-                  { key: 'MIX_METHOD', label: 'Mixed Method', color: '#10b981' },
-                  { key: 'SECONDARY_RESEARCH', label: 'Secondary Research', color: '#f59e0b' },
-                  { key: 'OTHER', label: 'Other', color: '#6b7280' }
-                ];
+              <div class="space-y-2" id="methodologyLegendStats">
+                <%
+                  // Use custom method definitions when available; fallback to buckets
+                  const legendPalette = ['#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#6b7280'];
+                  const legendItems =
+                    methodDefs.length > 0
+                      ? methodDefs.map((method, index) => ({
+                          key: method.code,
+                          label: method.name || method.code,
+                          color: legendPalette[index % legendPalette.length]
+                        }))
+                      : [
+                          { key: 'QUALITATIVE', label: 'Qualitative', color: '#8b5cf6' },
+                          { key: 'QUANTITATIVE', label: 'Quantitative', color: '#0ea5e9' },
+                          { key: 'MIX_METHOD', label: 'Mixed Method', color: '#10b981' },
+                          { key: 'SECONDARY_RESEARCH', label: 'Secondary Research', color: '#f59e0b' },
+                          { key: 'OTHER', label: 'Other', color: '#6b7280' }
+                        ];
 
-                methods.forEach(method => {
-                  const count = methodDist[method.key] || 0;
-                  const percentage = totalMethodTheses > 0 ? ((count / totalMethodTheses) * 100).toFixed(1) : 0;
-              %>
-                <div class="flex items-center justify-between py-2">
-                  <div class="flex items-center gap-2">
-                    <div class="h-3 w-3 rounded-full" style="background-color: <%= method.color %>;"></div>
-                    <span class="text-sm font-medium text-slate-700"><%= method.label %></span>
+                  legendItems.forEach((method) => {
+                    const count = 0;
+                    const percentage = 0;
+                %>
+                  <div class="flex items-center justify-between py-2">
+                    <div class="flex items-center gap-2">
+                      <div class="h-3 w-3 rounded-full" style="background-color: <%= method.color %>;"></div>
+                      <span class="text-sm font-medium text-slate-700"><%= method.label %></span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                      <span class="text-lg font-bold text-slate-800" data-method="<%= method.key %>"><%= numberFormatter.format(count) %></span>
+                      <span class="text-xs text-slate-500" data-method-pct="<%= method.key %>">(<%= percentage %>%)</span>
+                    </div>
                   </div>
-                  <div class="flex items-baseline gap-2">
-                    <span class="text-lg font-bold text-slate-800" data-method="<%= method.key %>"><%= numberFormatter.format(count) %></span>
-                    <span class="text-xs text-slate-500" data-method-pct="<%= method.key %>">(<%= percentage %>%)</span>
-                  </div>
-                </div>
               <% }); %>
             </div>
           </div>
@@ -1408,27 +1427,37 @@
   /**
    * Export Methodology Distribution Data as CSV
    */
-  function exportMethodologyDataAsCSV() {
-    const methodData = <%- JSON.stringify(methodDist) %>;
-    const methods = [
-      { key: 'QUALITATIVE', label: 'Qualitative' },
-      { key: 'QUANTITATIVE', label: 'Quantitative' },
-      { key: 'MIX_METHOD', label: 'Mixed Method' },
-      { key: 'SECONDARY_RESEARCH', label: 'Secondary Research' },
-      { key: 'OTHER', label: 'Other' }
-    ];
+    function exportMethodologyDataAsCSV() {
+      const allThesesForMethodology = <%- JSON.stringify(allThesesForMethodology || []) %>;
+      const methodDefs = <%- JSON.stringify(methodDefs || []) %>;
 
-    const total = Object.values(methodData).reduce((sum, val) => sum + val, 0);
+      const labelMap = new Map(methodDefs.map((method) => [method.code, method.name || method.code]));
+      const methodCounts = {};
 
-    let csv = 'Methodology,Count,Percentage\n';
-    methods.forEach(method => {
-      const count = methodData[method.key] || 0;
-      const percentage = total > 0 ? ((count / total) * 100).toFixed(2) : 0;
-      csv += `"${method.label}",${count},${percentage}%\n`;
-    });
+      allThesesForMethodology.forEach((thesis) => {
+        const code = thesis.researchMethodCode;
+        if (!code) return;
+        methodCounts[code] = (methodCounts[code] || 0) + 1;
+      });
 
-    downloadCSV(csv, 'methodology-distribution');
-  }
+      const methods = Object.keys(methodCounts)
+        .map((code) => ({
+          key: code,
+          label: labelMap.get(code) || code,
+          count: methodCounts[code]
+        }))
+        .sort((a, b) => b.count - a.count);
+
+      const total = methods.reduce((sum, method) => sum + method.count, 0);
+
+      let csv = 'Methodology,Count,Percentage\n';
+      methods.forEach((method) => {
+        const percentage = total > 0 ? ((method.count / total) * 100).toFixed(2) : 0;
+        csv += `"${method.label}",${method.count},${percentage}%\n`;
+      });
+
+      downloadCSV(csv, 'methodology-distribution');
+    }
 
   /**
    * Export Methodology Evolution Data as CSV
@@ -1524,164 +1553,165 @@
     const methodChartEl = document.getElementById('methodDistChart');
     let methodologyChart = null;
 
-    if (methodChartEl && window.Chart && <%= hasMethodData ? 'true' : 'false' %>) {
-      // Store all theses data for client-side filtering
-      const allThesesForMethodology = <%- JSON.stringify(allThesesForMethodology || []) %>;
+      if (methodChartEl && window.Chart && <%= hasMethodData ? 'true' : 'false' %>) {
+        // Store all theses data and method definitions for client-side filtering
+        const allThesesForMethodology = <%- JSON.stringify(allThesesForMethodology || []) %>;
+        const methodDefs = <%- JSON.stringify(methodDefs || []) %>;
+        const labelMap = new Map(methodDefs.map((method) => [method.code, method.name || method.code]));
 
-      /**
-       * Filter and aggregate methodology based on section filter
-       */
-      function filterAndAggregateMethodology(departmentId, yearFrom, yearTo) {
-        // Filter theses based on criteria
-        const filteredTheses = allThesesForMethodology.filter(thesis => {
-          // Department filter
-          if (departmentId && thesis.departmentId !== departmentId) {
-            return false;
-          }
+        /**
+         * Filter and aggregate methodology based on section filter
+         */
+        function filterAndAggregateMethodology(departmentId, yearFrom, yearTo) {
+          // Filter theses based on criteria
+          const filteredTheses = allThesesForMethodology.filter((thesis) => {
+            if (departmentId && thesis.departmentId !== departmentId) {
+              return false;
+            }
 
-          // Year range filter
-          if (yearFrom && thesis.graduationYear < parseInt(yearFrom)) {
-            return false;
-          }
-          if (yearTo && thesis.graduationYear > parseInt(yearTo)) {
-            return false;
-          }
+            if (yearFrom && thesis.graduationYear < parseInt(yearFrom, 10)) {
+              return false;
+            }
+            if (yearTo && thesis.graduationYear > parseInt(yearTo, 10)) {
+              return false;
+            }
 
-          return true;
-        });
+            return true;
+          });
 
-        // Aggregate methodology counts
-        const methodCounts = {
-          QUALITATIVE: 0,
-          QUANTITATIVE: 0,
-          MIX_METHOD: 0,
-          SECONDARY_RESEARCH: 0,
-          OTHER: 0
-        };
+          // Aggregate methodology counts dynamically per method code
+          const methodCounts = {};
 
-        filteredTheses.forEach(thesis => {
-          const method = thesis.researchMethod;
-          if (methodCounts.hasOwnProperty(method)) {
-            methodCounts[method]++;
-          }
-        });
+          filteredTheses.forEach((thesis) => {
+            const code = thesis.researchMethodCode;
+            if (!code) return;
+            methodCounts[code] = (methodCounts[code] || 0) + 1;
+          });
 
-        return {
-          counts: methodCounts,
-          total: filteredTheses.length
-        };
-      }
+          return {
+            counts: methodCounts,
+            total: filteredTheses.length
+          };
+        }
 
       /**
        * Create/Update methodology chart
        */
-      function createMethodologyChart(methodCounts, total) {
-        // Destroy existing chart
-        if (methodologyChart) {
-          methodologyChart.destroy();
-        }
+        function createMethodologyChart(methodCounts, total) {
+          if (methodologyChart) {
+            methodologyChart.destroy();
+          }
 
-        // Create new chart
-        methodologyChart = new Chart(methodChartEl, {
-          type: 'doughnut',
-          data: {
-            labels: ['Qualitative', 'Quantitative', 'Mixed Method', 'Secondary Research', 'Other'],
-            datasets: [{
-              data: [
-                methodCounts.QUALITATIVE,
-                methodCounts.QUANTITATIVE,
-                methodCounts.MIX_METHOD,
-                methodCounts.SECONDARY_RESEARCH,
-                methodCounts.OTHER
-              ],
-              backgroundColor: ['#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b', '#6b7280'],
-              borderWidth: 0,
-              hoverOffset: 10
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-              legend: {
-                display: false
-              },
-              tooltip: {
-                backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                padding: 12,
-                titleFont: {
-                  size: 14,
-                  weight: 'bold'
+          const entries = Object.keys(methodCounts)
+            .map((code) => ({
+              code,
+              label: labelMap.get(code) || code,
+              value: methodCounts[code] || 0
+            }))
+            .filter((entry) => entry.value > 0)
+            .sort((a, b) => b.value - a.value);
+
+          if (!entries.length) {
+            methodologyChart = null;
+            methodChartEl.getContext('2d').clearRect(0, 0, methodChartEl.width, methodChartEl.height);
+            return;
+          }
+
+          const labels = entries.map((entry) => entry.label);
+          const data = entries.map((entry) => entry.value);
+          const colors = ['#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#6b7280'];
+
+          methodologyChart = new Chart(methodChartEl, {
+            type: 'doughnut',
+            data: {
+              labels,
+              datasets: [{
+                data,
+                backgroundColor: labels.map((_, index) => colors[index % colors.length]),
+                borderWidth: 0,
+                hoverOffset: 10
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: true,
+              plugins: {
+                legend: {
+                  display: false
                 },
-                bodyFont: {
-                  size: 13
-                },
-                callbacks: {
-                  label: function(context) {
-                    const label = context.label || '';
-                    const value = context.parsed || 0;
-                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                    return label + ': ' + value.toLocaleString('id-ID') + ' (' + percentage + '%)';
+                tooltip: {
+                  backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                  padding: 12,
+                  titleFont: {
+                    size: 14,
+                    weight: 'bold'
+                  },
+                  bodyFont: {
+                    size: 13
+                  },
+                  callbacks: {
+                    label: function (context) {
+                      const label = context.label || '';
+                      const value = context.parsed || 0;
+                      const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                      return `${label}: ${value.toLocaleString('id-ID')} (${percentage}%)`;
+                    }
                   }
                 }
               }
             }
-          }
-        });
-      }
-
-      /**
-       * Apply methodology section filter
-       */
-      function applyMethodologySectionFilter() {
-        const departmentId = document.getElementById('methodologyDepartmentFilter').value;
-        const yearFrom = document.getElementById('methodologyYearFrom').value;
-        const yearTo = document.getElementById('methodologyYearTo').value;
-
-        // Filter and aggregate
-        const result = filterAndAggregateMethodology(departmentId, yearFrom, yearTo);
-
-        // Update chart
-        createMethodologyChart(result.counts, result.total);
-
-        // Update total count display
-        const totalCountEl = document.getElementById('methodologyTotalCount');
-        if (totalCountEl) {
-          totalCountEl.textContent = result.total.toLocaleString('id-ID');
+          });
         }
 
-        // Update legend stats
-        const methodKeys = ['QUALITATIVE', 'QUANTITATIVE', 'MIX_METHOD', 'SECONDARY_RESEARCH', 'OTHER'];
-        methodKeys.forEach(key => {
-          const countEl = document.querySelector(`[data-method="${key}"]`);
-          const pctEl = document.querySelector(`[data-method-pct="${key}"]`);
+        /**
+         * Update methodology legend and total counter
+         */
+        function updateMethodologyLegend(result) {
+            const totalCountEl = document.getElementById('methodologyTotalCount');
+            if (totalCountEl) {
+              totalCountEl.textContent = result.total.toLocaleString('id-ID');
+            }
 
-          if (countEl) {
-            countEl.textContent = result.counts[key].toLocaleString('id-ID');
+            // Update legend for all known methods so values always reflect current filter
+            methodDefs.forEach((method) => {
+              const code = method.code;
+              const countEl = document.querySelector(`[data-method="${code}"]`);
+              const pctEl = document.querySelector(`[data-method-pct="${code}"]`);
+              const count = result.counts[code] || 0;
+
+              if (countEl) {
+                countEl.textContent = count.toLocaleString('id-ID');
+              }
+
+              if (pctEl) {
+                const percentage = result.total > 0 ? ((count / result.total) * 100).toFixed(1) : 0;
+                pctEl.textContent = `(${percentage}%)`;
+              }
+            });
+
+          if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
           }
-
-          if (pctEl) {
-            const percentage = result.total > 0 ? ((result.counts[key] / result.total) * 100).toFixed(1) : 0;
-            pctEl.textContent = `(${percentage}%)`;
-          }
-        });
-
-        // Re-initialize Lucide icons
-        if (typeof lucide !== 'undefined') {
-          lucide.createIcons();
         }
-      }
 
-      // Initialize with default data
-      const initialData = {
-        QUALITATIVE: <%= methodDist.QUALITATIVE || 0 %>,
-        QUANTITATIVE: <%= methodDist.QUANTITATIVE || 0 %>,
-        MIX_METHOD: <%= methodDist.MIX_METHOD || 0 %>,
-        SECONDARY_RESEARCH: <%= methodDist.SECONDARY_RESEARCH || 0 %>,
-        OTHER: <%= methodDist.OTHER || 0 %>
-      };
-      const initialTotal = initialData.QUALITATIVE + initialData.QUANTITATIVE + initialData.MIX_METHOD + initialData.SECONDARY_RESEARCH + initialData.OTHER;
-      createMethodologyChart(initialData, initialTotal);
+        /**
+         * Apply methodology section filter
+         */
+        function applyMethodologySectionFilter() {
+          const departmentId = document.getElementById('methodologyDepartmentFilter').value;
+          const yearFrom = document.getElementById('methodologyYearFrom').value;
+          const yearTo = document.getElementById('methodologyYearTo').value;
+
+          const result = filterAndAggregateMethodology(departmentId, yearFrom, yearTo);
+
+          createMethodologyChart(result.counts, result.total);
+          updateMethodologyLegend(result);
+        }
+
+        // Initialize with aggregated data (no filters)
+        const initialResult = filterAndAggregateMethodology('', '', '');
+        createMethodologyChart(initialResult.counts, initialResult.total);
+        updateMethodologyLegend(initialResult);
 
       // Event listeners for section filter controls
       const methodologyDepartmentFilter = document.getElementById('methodologyDepartmentFilter');
@@ -1736,71 +1766,67 @@
     const evolutionEmptyState = document.getElementById('evolutionEmptyState');
     let evolutionChart = null;
 
-    if (evolutionChartEl && window.Chart && <%= hasEvolutionData ? 'true' : 'false' %>) {
-      // Get ALL theses data for client-side filtering
-      const allThesesForEvolution = <%- JSON.stringify(allThesesForEvolution || []) %>;
+      if (evolutionChartEl && window.Chart && <%= hasEvolutionData ? 'true' : 'false' %>) {
+        // Get ALL theses data for client-side filtering and method definitions
+        const allThesesForEvolution = <%- JSON.stringify(allThesesForEvolution || []) %>;
+        const evolutionMethodDefs = <%- JSON.stringify(methodDefinitions || []) %>;
 
-      /**
-       * Filter theses by department and year range, then aggregate into evolution data
-       */
-      function filterAndAggregateEvolution(departmentId, yearFrom, yearTo) {
-        // Filter theses based on section filters
-        const filteredTheses = allThesesForEvolution.filter(thesis => {
-          // Department filter
-          if (departmentId && thesis.departmentId !== departmentId) {
-            return false;
-          }
+        /**
+         * Filter theses by department and year range, then aggregate into evolution data
+         */
+        function filterAndAggregateEvolution(departmentId, yearFrom, yearTo) {
+          // Filter theses based on section filters
+          const filteredTheses = allThesesForEvolution.filter((thesis) => {
+            if (departmentId && thesis.departmentId !== departmentId) {
+              return false;
+            }
 
-          // Year range filter
-          if (yearFrom && thesis.graduationYear < parseInt(yearFrom)) {
-            return false;
-          }
-          if (yearTo && thesis.graduationYear > parseInt(yearTo)) {
-            return false;
-          }
+            if (yearFrom && thesis.graduationYear < parseInt(yearFrom, 10)) {
+              return false;
+            }
+            if (yearTo && thesis.graduationYear > parseInt(yearTo, 10)) {
+              return false;
+            }
 
-          return true;
-        });
+            return true;
+          });
 
-        // Group by year and aggregate methodology counts
-        const yearlyData = new Map();
+          // Group by year and aggregate methodology counts per method code
+          const yearlyData = new Map();
 
-        filteredTheses.forEach(thesis => {
-          const year = thesis.graduationYear;
+          filteredTheses.forEach((thesis) => {
+            const year = thesis.graduationYear;
 
-          if (!yearlyData.has(year)) {
-            yearlyData.set(year, {
-              year: year,
-              QUALITATIVE: 0,
-              QUANTITATIVE: 0,
-              MIX_METHOD: 0,
-              SECONDARY_RESEARCH: 0,
-              OTHER: 0
+            if (!yearlyData.has(year)) {
+              const base = { year };
+              evolutionMethodDefs.forEach((method) => {
+                base[method.code] = 0;
+              });
+              yearlyData.set(year, base);
+            }
+
+            const yearData = yearlyData.get(year);
+            const code = thesis.researchMethodCode;
+            if (!code || !(code in yearData)) {
+              return;
+            }
+
+            yearData[code] += 1;
+          });
+
+          return Array.from(yearlyData.values()).sort((a, b) => a.year - b.year);
+        }
+
+        /**
+         * Calculate optimal Y-axis range based on data distribution
+         */
+        function calculateYAxisConfig(data) {
+          const allValues = [];
+          data.forEach((row) => {
+            evolutionMethodDefs.forEach((method) => {
+              allValues.push(row[method.code] || 0);
             });
-          }
-
-          const yearData = yearlyData.get(year);
-          if (yearData.hasOwnProperty(thesis.researchMethod)) {
-            yearData[thesis.researchMethod]++;
-          }
-        });
-
-        // Convert to array and sort by year
-        return Array.from(yearlyData.values()).sort((a, b) => a.year - b.year);
-      }
-
-      /**
-       * Calculate optimal Y-axis range based on data distribution
-       */
-      function calculateYAxisConfig(data) {
-        const allValues = [];
-        data.forEach(d => {
-          allValues.push(d.QUALITATIVE || 0);
-          allValues.push(d.QUANTITATIVE || 0);
-          allValues.push(d.MIX_METHOD || 0);
-          allValues.push(d.SECONDARY_RESEARCH || 0);
-          allValues.push(d.OTHER || 0);
-        });
+          });
 
         const maxValue = Math.max(...allValues);
 
@@ -1844,7 +1870,7 @@
       /**
        * Create/update evolution chart with filtered data
        */
-      function createEvolutionChart(evolutionData) {
+        function createEvolutionChart(evolutionData) {
         if (evolutionChart) {
           evolutionChart.destroy();
         }
@@ -1861,93 +1887,37 @@
         evolutionChartEl.style.display = 'block';
         evolutionEmptyState.style.display = 'none';
 
-        const years = evolutionData.map(d => d.year.toString());
-        const qualitative = evolutionData.map(d => d.QUALITATIVE || 0);
-        const quantitative = evolutionData.map(d => d.QUANTITATIVE || 0);
-        const mixMethod = evolutionData.map(d => d.MIX_METHOD || 0);
-        const secondaryResearch = evolutionData.map(d => d.SECONDARY_RESEARCH || 0);
-        const other = evolutionData.map(d => d.OTHER || 0);
+          const years = evolutionData.map((d) => d.year.toString());
+          const colors = ['#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#6b7280'];
+          const datasets = evolutionMethodDefs.map((method, index) => {
+            const data = evolutionData.map((row) => row[method.code] || 0);
+            const baseColor = colors[index % colors.length];
+
+            return {
+              label: method.name || method.code,
+              data,
+              borderColor: baseColor,
+              backgroundColor: baseColor,
+              borderWidth: 2,
+              tension: 0.3,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              pointBackgroundColor: baseColor,
+              pointBorderColor: '#fff',
+              pointBorderWidth: 2,
+              fill: false
+            };
+          });
 
         // Calculate Y-axis config from current filtered data
-        const yAxisConfig = calculateYAxisConfig(evolutionData);
+          const yAxisConfig = calculateYAxisConfig(evolutionData);
 
         evolutionChart = new Chart(evolutionChartEl, {
           type: 'line',
           data: {
-            labels: years,
-            datasets: [
-              {
-                label: 'Qualitative',
-                data: qualitative,
-                borderColor: '#8b5cf6',
-                backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                borderWidth: 2,
-                tension: 0.3,
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                pointBackgroundColor: '#8b5cf6',
-                pointBorderColor: '#fff',
-                pointBorderWidth: 2,
-                fill: false
-              },
-              {
-                label: 'Quantitative',
-                data: quantitative,
-                borderColor: '#0ea5e9',
-                backgroundColor: 'rgba(14, 165, 233, 0.1)',
-                borderWidth: 2,
-                tension: 0.3,
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                pointBackgroundColor: '#0ea5e9',
-                pointBorderColor: '#fff',
-                pointBorderWidth: 2,
-                fill: false
-              },
-              {
-                label: 'Mixed Method',
-                data: mixMethod,
-                borderColor: '#10b981',
-                backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                borderWidth: 2,
-                tension: 0.3,
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                pointBackgroundColor: '#10b981',
-                pointBorderColor: '#fff',
-                pointBorderWidth: 2,
-                fill: false
-              },
-              {
-                label: 'Secondary Research',
-                data: secondaryResearch,
-                borderColor: '#f59e0b',
-                backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                borderWidth: 2,
-                tension: 0.3,
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                pointBackgroundColor: '#f59e0b',
-                pointBorderColor: '#fff',
-                pointBorderWidth: 2,
-                fill: false
-              },
-              {
-                label: 'Other',
-                data: other,
-                borderColor: '#6b7280',
-                backgroundColor: 'rgba(107, 114, 128, 0.1)',
-                borderWidth: 2,
-                tension: 0.3,
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                pointBackgroundColor: '#6b7280',
-                pointBorderColor: '#fff',
-                pointBorderWidth: 2,
-                fill: false
-              }
-            ]
-          },
+              labels: years,
+              datasets
+            },
           options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -2063,7 +2033,7 @@
         createEvolutionChart(filteredEvolutionData);
       }
 
-      // Section filter event listeners
+        // Section filter event listeners
       const evolutionDepartmentFilter = document.getElementById('evolutionDepartmentFilter');
       const evolutionYearFrom = document.getElementById('evolutionYearFrom');
       const evolutionYearTo = document.getElementById('evolutionYearTo');
@@ -2089,13 +2059,17 @@
         });
       }
 
-      if (evolutionYearTo) {
-        evolutionYearTo.addEventListener('keypress', function(e) {
-          if (e.key === 'Enter') {
-            applyEvolutionSectionFilter();
-          }
-        });
-      }
+        if (evolutionYearTo) {
+          evolutionYearTo.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+              applyEvolutionSectionFilter();
+            }
+          });
+        }
+
+        // Initialize with aggregated data (no filters)
+        const initialEvolutionData = filterAndAggregateEvolution('', '', '');
+        createEvolutionChart(initialEvolutionData);
 
       // Reset button
       if (evolutionResetFilter) {

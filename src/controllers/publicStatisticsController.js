@@ -6,7 +6,7 @@ import {
   getPopularKeywords,
   getKeywordsTrend
 } from '../services/publicStatsService.js';
-import { RESEARCH_METHODS } from '../constants/researchMethods.js';
+import { RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 
 /**
  * Render public statistics page
@@ -24,7 +24,19 @@ export const index = async (req, res, next) => {
     };
 
     // Fetch data
-    const [methodologyDist, basicStats, methodologyEvolution, popularKeywords, keywordsTrend, faculties, allThesesForKeywords, allThesesForMethodology, allThesesForEvolution, allThesesForTrend] = await Promise.all([
+    const [
+      methodologyDist,
+      basicStats,
+      methodologyEvolution,
+      popularKeywords,
+      keywordsTrend,
+      faculties,
+      allThesesForKeywords,
+      allThesesForMethodology,
+      allThesesForEvolution,
+      allThesesForTrend,
+      methodDefinitionsRaw
+    ] = await Promise.all([
       getMethodologyDistribution(filters),
       getBasicStats(),
       getMethodologyEvolution(filters),
@@ -104,6 +116,18 @@ export const index = async (req, res, next) => {
           departmentId: true,
           graduationYear: true
         }
+      }),
+      prisma.researchMethod.findMany({
+        where: { isActive: true },
+        orderBy: [
+          { isDefault: 'desc' },
+          { sortOrder: 'asc' },
+          { code: 'asc' }
+        ],
+        select: {
+          code: true,
+          name: true
+        }
       })
     ]);
 
@@ -117,7 +141,10 @@ export const index = async (req, res, next) => {
       keywordsTrend,
       faculties,
       filters,
-      researchMethods: RESEARCH_METHODS,
+      methodDefinitions: methodDefinitionsRaw.map((method) => ({
+        code: method.code,
+        name: method.name || RESEARCH_METHOD_LABELS[method.code] || method.code
+      })),
       allThesesForKeywords,
       allThesesForMethodology,
       allThesesForEvolution,
