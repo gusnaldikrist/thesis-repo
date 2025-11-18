@@ -1,0 +1,476 @@
+<section class="space-y-6">
+  <style>
+    .js-enabled [x-cloak] {
+      display: none !important;
+    }
+  </style>
+
+  <!-- Header -->
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-800">Restore from Backup</h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Restore your system from a previous backup.
+      </p>
+    </div>
+    <div>
+      <a
+        href="/admin/backups"
+        class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2"
+      >
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Back to List
+      </a>
+    </div>
+  </div>
+
+  <!-- Critical Warning Banner -->
+  <div class="rounded-lg border-2 border-red-500 bg-red-50 p-6">
+    <div class="flex">
+      <svg class="h-6 w-6 text-red-500 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+      </svg>
+      <div class="ml-4">
+        <h3 class="text-lg font-bold text-red-900">⚠️ CRITICAL WARNING</h3>
+        <div class="mt-2 text-sm text-red-800 space-y-2">
+          <p class="font-semibold">This action will REPLACE ALL CURRENT DATA with backup data.</p>
+          <p>This operation is IRREVERSIBLE and will:</p>
+          <ul class="list-disc list-inside ml-4 space-y-1">
+            <li>Overwrite the current database with backup data</li>
+            <li>Replace all uploaded files with backed up files</li>
+            <li>Delete any data created after the backup was made</li>
+            <li>Cause temporary service disruption during restore</li>
+          </ul>
+          <p class="font-semibold mt-3">Only proceed if you fully understand the consequences.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup Information -->
+  <div class="bg-white rounded-lg border border-slate-200 p-6">
+    <h3 class="text-lg font-semibold text-slate-800 mb-4">Backup Information</h3>
+    <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="border-l-4 border-purple-500 pl-4">
+        <dt class="text-xs font-medium text-slate-600 uppercase tracking-wide">Backup Type</dt>
+        <dd class="mt-1">
+          <% if (backup.backupType === 'FULL') { %>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
+              Full Backup (Database + Files)
+            </span>
+          <% } else if (backup.backupType === 'DATABASE_ONLY') { %>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+              Database Only
+            </span>
+          <% } else { %>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-800">
+              Files Only
+            </span>
+          <% } %>
+        </dd>
+      </div>
+      <div class="border-l-4 border-emerald-500 pl-4">
+        <dt class="text-xs font-medium text-slate-600 uppercase tracking-wide">Backup Size</dt>
+        <dd class="mt-1 text-lg font-semibold text-slate-900"><%= backup.fileSizeFormatted %></dd>
+      </div>
+      <div class="border-l-4 border-blue-500 pl-4">
+        <dt class="text-xs font-medium text-slate-600 uppercase tracking-wide">Created At</dt>
+        <dd class="mt-1 text-sm text-slate-900">
+          <%= new Date(backup.createdAt).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }) %>
+        </dd>
+      </div>
+      <div class="border-l-4 border-amber-500 pl-4">
+        <dt class="text-xs font-medium text-slate-600 uppercase tracking-wide">Triggered By</dt>
+        <dd class="mt-1 text-sm text-slate-900">
+          <%= backup.triggeredBy ? backup.triggeredBy.name : 'System' %>
+        </dd>
+      </div>
+      <% if (backup.notes) { %>
+        <div class="border-l-4 border-slate-500 pl-4 md:col-span-2">
+          <dt class="text-xs font-medium text-slate-600 uppercase tracking-wide">Notes</dt>
+          <dd class="mt-1 text-sm text-slate-700"><%= backup.notes %></dd>
+        </div>
+      <% } %>
+      <% if (backup.isEncrypted) { %>
+        <div class="border-l-4 border-indigo-500 pl-4 md:col-span-2">
+          <dt class="text-xs font-medium text-slate-600 uppercase tracking-wide">Encryption Status</dt>
+          <dd class="mt-1">
+            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+              🔒 Encrypted
+            </span>
+            <span class="ml-2 text-xs text-slate-600">Will be automatically decrypted during restore</span>
+          </dd>
+        </div>
+      <% } %>
+    </dl>
+  </div>
+
+  <!-- Restore Options Form -->
+  <div class="bg-white rounded-lg border border-slate-200 p-6">
+    <form id="restoreForm" class="space-y-6">
+      <div>
+        <h3 class="text-lg font-semibold text-slate-800 mb-4">Restore Options</h3>
+
+        <!-- Restore Type -->
+        <div class="space-y-3">
+          <label class="relative flex items-center cursor-pointer rounded-lg border border-slate-300 bg-white p-4 shadow-sm hover:border-emerald-400 transition">
+            <input
+              type="checkbox"
+              name="restoreDatabase"
+              id="restoreDatabase"
+              class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              <% if (backup.backupType === 'FULL' || backup.backupType === 'DATABASE_ONLY') { %>checked<% } %>
+              <% if (backup.backupType === 'FILES_ONLY') { %>disabled<% } %>
+            />
+            <span class="ml-3">
+              <span class="block text-sm font-medium text-slate-900">Restore Database</span>
+              <span class="block text-xs text-slate-500 mt-1">
+                Replace current database with backup data
+              </span>
+            </span>
+          </label>
+
+          <label class="relative flex items-center cursor-pointer rounded-lg border border-slate-300 bg-white p-4 shadow-sm hover:border-emerald-400 transition">
+            <input
+              type="checkbox"
+              name="restoreFiles"
+              id="restoreFiles"
+              class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              <% if (backup.backupType === 'FULL' || backup.backupType === 'FILES_ONLY') { %>checked<% } %>
+              <% if (backup.backupType === 'DATABASE_ONLY') { %>disabled<% } %>
+            />
+            <span class="ml-3">
+              <span class="block text-sm font-medium text-slate-900">Restore Files</span>
+              <span class="block text-xs text-slate-500 mt-1">
+                Replace uploaded files with backup files
+              </span>
+            </span>
+          </label>
+
+          <label class="relative flex items-center cursor-pointer rounded-lg border border-emerald-300 bg-emerald-50 p-4 shadow-sm">
+            <input
+              type="checkbox"
+              name="createRestorePoint"
+              id="createRestorePoint"
+              class="h-4 w-4 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500"
+              checked
+            />
+            <span class="ml-3">
+              <span class="block text-sm font-medium text-emerald-900">
+                Create Restore Point (Recommended)
+              </span>
+              <span class="block text-xs text-emerald-700 mt-1">
+                Backup current state before restore for emergency rollback
+              </span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Pre-Restore Checklist -->
+      <div class="border-t border-slate-200 pt-6">
+        <h3 class="text-lg font-semibold text-slate-800 mb-4">Confirmation Checklist</h3>
+        <div class="space-y-3">
+          <label class="flex items-start cursor-pointer">
+            <input
+              type="checkbox"
+              id="check1"
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              required
+            />
+            <span class="ml-3 text-sm text-slate-700">
+              I understand that this will <strong>replace all current data</strong> with backup data
+            </span>
+          </label>
+
+          <label class="flex items-start cursor-pointer">
+            <input
+              type="checkbox"
+              id="check2"
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              required
+            />
+            <span class="ml-3 text-sm text-slate-700">
+              I have <strong>verified</strong> that this is the correct backup to restore
+            </span>
+          </label>
+
+          <label class="flex items-start cursor-pointer">
+            <input
+              type="checkbox"
+              id="check3"
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              required
+            />
+            <span class="ml-3 text-sm text-slate-700">
+              I have <strong>authorization</strong> to perform this system restore
+            </span>
+          </label>
+
+          <label class="flex items-start cursor-pointer">
+            <input
+              type="checkbox"
+              id="check4"
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              required
+            />
+            <span class="ml-3 text-sm text-slate-700">
+              I understand that the system may be <strong>temporarily unavailable</strong> during restore
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Final Confirmation -->
+      <div class="border-t border-slate-200 pt-6">
+        <label for="confirmation" class="block text-sm font-medium text-slate-700 mb-2">
+          Type <span class="font-mono font-bold text-red-600">RESTORE</span> to confirm
+          <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          id="confirmation"
+          name="confirmation"
+          class="w-full max-w-md rounded-lg border-slate-300 shadow-sm focus:border-red-500 focus:ring-red-500 font-mono text-lg"
+          placeholder="Type RESTORE here"
+          required
+        />
+        <p class="mt-2 text-xs text-slate-500">This action requires explicit confirmation</p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-200">
+        <button
+          type="button"
+          onclick="previewRestore()"
+          class="inline-flex justify-center items-center rounded-lg border border-blue-500 bg-blue-50 px-6 py-3 text-sm font-semibold text-blue-700 shadow-sm hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition"
+        >
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          Preview Changes (Dry-Run)
+        </button>
+        <button
+          type="submit"
+          id="restoreBtn"
+          class="inline-flex justify-center items-center rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition"
+        >
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Restore Now
+        </button>
+        <a
+          href="/admin/backups/<%= backup.id %>"
+          class="inline-flex justify-center items-center rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 transition"
+        >
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Progress Modal -->
+  <div
+    id="progressModal"
+    class="hidden fixed inset-0 bg-slate-900 bg-opacity-50 flex items-center justify-center z-50"
+  >
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
+      <div class="text-center">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 mb-4">
+          <svg class="animate-spin h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        </div>
+        <h3 id="progressTitle" class="text-lg font-medium text-slate-900 mb-2">Restoring from Backup</h3>
+        <p id="progressMessage" class="text-sm text-slate-600 mb-4">
+          Preparing restore operation...
+        </p>
+        <div class="w-full bg-slate-200 rounded-full h-2.5 mb-4">
+          <div id="progressBar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p class="text-xs text-slate-500">This may take several minutes. Please do not close this window.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const backupId = '<%= backup.id %>';
+
+  // Preview restore (dry-run)
+  async function previewRestore() {
+    const restoreDatabase = document.getElementById('restoreDatabase').checked;
+    const restoreFiles = document.getElementById('restoreFiles').checked;
+
+    const progressModal = document.getElementById('progressModal');
+    const progressTitle = document.getElementById('progressTitle');
+    const progressMessage = document.getElementById('progressMessage');
+
+    progressTitle.textContent = 'Analyzing Backup';
+    progressMessage.textContent = 'Running preview (dry-run)...';
+    progressModal.classList.remove('hidden');
+
+    try {
+      const response = await fetch(`/admin/backups/${backupId}/restore/preview`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          restoreDatabase,
+          restoreFiles,
+        }),
+      });
+
+      const result = await response.json();
+      progressModal.classList.add('hidden');
+
+      if (result.success) {
+        const preview = result.preview;
+        let message = 'Preview Results:\n\n';
+
+        if (preview.database) {
+          message += `Database Changes:\n`;
+          message += `- Current tables: ${preview.database.currentState.tableCount}\n`;
+          message += `- Current records: ${preview.database.currentState.recordCount}\n`;
+          message += `- Estimated changes: ${preview.database.dumpContents.tables.length} tables\n\n`;
+        }
+
+        if (preview.files) {
+          message += `Files Changes:\n`;
+          message += `- Total files: ${preview.files.totalFiles}\n`;
+          message += `- Conflicts: ${preview.files.conflicts}\n\n`;
+        }
+
+        if (preview.warnings && preview.warnings.length > 0) {
+          message += `Warnings:\n${preview.warnings.map(w => '⚠️ ' + w).join('\n')}`;
+        }
+
+        alert(message);
+      } else {
+        alert(`Preview failed: ${result.message}`);
+      }
+    } catch (error) {
+      progressModal.classList.add('hidden');
+      alert(`Error during preview: ${error.message}`);
+    }
+  }
+
+  // Form submission
+  document.getElementById('restoreForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const confirmation = document.getElementById('confirmation').value;
+    if (confirmation !== 'RESTORE') {
+      alert('Please type "RESTORE" exactly to confirm this operation.');
+      return;
+    }
+
+    const restoreDatabase = document.getElementById('restoreDatabase').checked;
+    const restoreFiles = document.getElementById('restoreFiles').checked;
+    const createRestorePoint = document.getElementById('createRestorePoint').checked;
+
+    if (!restoreDatabase && !restoreFiles) {
+      alert('Please select at least one restore option (Database or Files).');
+      return;
+    }
+
+    if (!confirm('⚠️ FINAL CONFIRMATION\n\nThis will REPLACE all current data with backup data.\n\nThis action cannot be easily undone.\n\nAre you absolutely sure you want to proceed?')) {
+      return;
+    }
+
+    const progressModal = document.getElementById('progressModal');
+    const progressBar = document.getElementById('progressBar');
+    const progressMessage = document.getElementById('progressMessage');
+    const restoreBtn = document.getElementById('restoreBtn');
+
+    progressModal.classList.remove('hidden');
+    restoreBtn.disabled = true;
+
+    try {
+      const response = await fetch(`/admin/backups/${backupId}/restore`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          confirmation,
+          restoreDatabase,
+          restoreFiles,
+          createRestorePoint,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        // Poll for status
+        const restoreId = result.restoreId;
+        pollRestoreStatus(restoreId);
+      } else {
+        throw new Error(result.message || 'Restore failed to start');
+      }
+    } catch (error) {
+      progressModal.classList.add('hidden');
+      restoreBtn.disabled = false;
+      alert(`Error starting restore: ${error.message}`);
+    }
+  });
+
+  // Poll restore status
+  async function pollRestoreStatus(restoreId) {
+    const progressBar = document.getElementById('progressBar');
+    const progressMessage = document.getElementById('progressMessage');
+
+    const checkStatus = async () => {
+      try {
+        const response = await fetch(`/admin/restores/${restoreId}/status`);
+        const result = await response.json();
+
+        if (result.success) {
+          const restore = result.restore;
+
+          if (restore.lastMessage) {
+            progressMessage.textContent = restore.lastMessage;
+          }
+
+          if (restore.progress) {
+            const percent = (restore.progress.step / restore.progress.total) * 100;
+            progressBar.style.width = percent + '%';
+          }
+
+          if (restore.status === 'COMPLETED') {
+            progressBar.style.width = '100%';
+            progressMessage.textContent = 'Restore completed successfully!';
+            setTimeout(() => {
+              window.location.href = '/admin/backups';
+            }, 2000);
+          } else if (restore.status === 'FAILED') {
+            throw new Error(restore.error || 'Restore failed');
+          } else {
+            // Continue polling
+            setTimeout(checkStatus, 2000);
+          }
+        } else {
+          throw new Error('Failed to get restore status');
+        }
+      } catch (error) {
+        document.getElementById('progressModal').classList.add('hidden');
+        alert(`Restore error: ${error.message}`);
+      }
+    };
+
+    checkStatus();
+  }
+</script>
