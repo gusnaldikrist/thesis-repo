@@ -428,7 +428,7 @@
         </button>
         <form
           method="post"
-          :action="`/admin/embargo/files/${confirmFileId}/release`"
+          x-bind:action="'/admin/embargo/files/' + confirmFileId + '/release'"
           @submit="releasing = true"
         >
           <%- include('../partials/csrf') %>
