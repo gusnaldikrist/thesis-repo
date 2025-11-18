@@ -40,3 +40,15 @@ prisma/*.db
 .claude/
 !.claude/agent.md
 !.claude/claude.md
+
+# Testing & temporary files
+*.backup
+backups/
+nul
+NO
+matched
+
+# Generated reports (can be regenerated)
+/PERFORMANCE_*.md
+/*_REPORT.md
+/*_SUMMARY.md
