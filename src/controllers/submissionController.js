@@ -12,6 +12,7 @@ import {
 } from '../utils/fileHandler.js';
 import { MAX_FILE_SIZE, MAX_TOTAL_UPLOAD_SIZE, isSupportedMimeType } from '../constants/thesisFiles.js';
 import { sanitizeUrl } from '../utils/inputSanitizer.js';
+import { buildCacheKey, deleteCache } from '../services/cacheService.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
@@ -313,6 +314,16 @@ export const uploadFile = async (req, res) => {
       });
     }
 
+    // Invalidate cache for this thesis so changes appear immediately on public view
+    try {
+      const thesisCacheKey = buildCacheKey('thesis', thesisId);
+      await deleteCache(thesisCacheKey);
+    } catch (cacheError) {
+      // Cache invalidation failure shouldn't block the upload
+      // eslint-disable-next-line no-console
+      console.warn('Failed to invalidate thesis cache after file upload:', cacheError);
+    }
+
     return res.json({ success: true, file: formatFileRecord(storedFile) });
   } catch (error) {
     if (req.file?.path) {
@@ -358,6 +369,16 @@ export const deleteFile = async (req, res) => {
 
     if (!existing.isExternal && existing.filePath) {
       await deletePhysicalFile(path.resolve(existing.filePath)).catch(() => {});
+    }
+
+    // Invalidate cache for this thesis so changes appear immediately on public view
+    try {
+      const thesisCacheKey = buildCacheKey('thesis', thesisId);
+      await deleteCache(thesisCacheKey);
+    } catch (cacheError) {
+      // Cache invalidation failure shouldn't block the deletion
+      // eslint-disable-next-line no-console
+      console.warn('Failed to invalidate thesis cache after file deletion:', cacheError);
     }
 
     return res.json({ success: true });
