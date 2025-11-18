@@ -497,9 +497,9 @@ const formatThesis = async (thesis, options = {}) => {
       departmentName: thesis.department?.name || null,
       facultyId: thesis.department?.faculty?.id || null,
       facultyName: thesis.department?.faculty?.name || null,
-      researchMethod: thesis.researchMethod || null,
-      researchMethodLabel: thesis.researchMethod
-        ? RESEARCH_METHOD_LABELS[thesis.researchMethod] || thesis.researchMethod
+      researchMethod: thesis.researchMethodCode || null,
+      researchMethodLabel: thesis.researchMethodCode
+        ? RESEARCH_METHOD_LABELS[thesis.researchMethodCode] || thesis.researchMethodCode
         : null,
       defenseDateLabel: formatDate(thesis.defenseDate),
       publishedAtLabel: formatDate(thesis.publishedAt),
@@ -558,7 +558,7 @@ export const show = async (req, res, next) => {
             abstractEn: true,
             keywords: true,
             keywordsEn: true,
-            researchMethod: true,
+            researchMethodCode: true,
             viewCount: true,
             downloadCount: true,
             department: {

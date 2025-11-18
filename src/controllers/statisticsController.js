@@ -158,7 +158,7 @@ export const exportReport = async (req, res, next) => {
           }
         }
       : {}),
-    ...(method ? { researchMethod: method } : {}),
+    ...(method ? { researchMethodCode: method } : {}),
     ...(departmentId ? { departmentId } : {}),
     ...(facultyId
       ? {
@@ -187,7 +187,7 @@ export const exportReport = async (req, res, next) => {
         studentId: true,
         graduationYear: true,
         defenseDate: true,
-        researchMethod: true,
+        researchMethodCode: true,
         viewCount: true,
         downloadCount: true,
         createdAt: true,
@@ -243,7 +243,7 @@ export const exportReport = async (req, res, next) => {
     };
 
     const byYear = summarize(theses, (item) => item.graduationYear || 'Unspecified');
-    const byMethod = summarize(theses, (item) => methodLabel(item.researchMethod));
+    const byMethod = summarize(theses, (item) => methodLabel(item.researchMethodCode));
     const byFaculty = summarize(theses, (item) => item.department?.faculty?.name || 'Unassigned');
     const byDepartment = summarize(theses, (item) => item.department?.name || 'Unassigned');
 
@@ -254,8 +254,8 @@ export const exportReport = async (req, res, next) => {
       faculty: item.department?.faculty?.name || null,
       department: item.department?.name || null,
       graduationYear: item.graduationYear,
-      researchMethod: item.researchMethod,
-      researchMethodLabel: methodLabel(item.researchMethod),
+      researchMethod: item.researchMethodCode,
+      researchMethodLabel: methodLabel(item.researchMethodCode),
       advisor1: item.advisor1?.name || null,
       advisor2: item.advisor2?.name || null,
       viewCount: item.viewCount || 0,

@@ -64,6 +64,13 @@
           <i data-lucide="graduation-cap" class="h-4 w-4 <%= iconClass(isActive('/admin/lecturers')) %>"></i>
           <span class="<%= isActive('/admin/lecturers') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.lecturers', 'Lecturers') %></span>
         </a>
+        <a
+          href="/admin/research-methods"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/research-methods') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+        >
+          <i data-lucide="beaker" class="h-4 w-4 <%= iconClass(isActive('/admin/research-methods')) %>"></i>
+          <span class="<%= isActive('/admin/research-methods') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>">Research Methods</span>
+        </a>
       </div>
 
       <div class="space-y-1">

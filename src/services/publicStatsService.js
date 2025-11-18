@@ -24,7 +24,7 @@ export async function getMethodologyDistribution(filters = {}) {
   // Build where clause
   const where = {
     status: 'APPROVED',
-    researchMethod: { not: null }
+    researchMethodCode: { not: null }
   };
 
   // Apply filters
@@ -61,17 +61,17 @@ export async function getMethodologyDistribution(filters = {}) {
 
   try {
     const data = await prisma.thesis.groupBy({
-      by: ['researchMethod'],
+      by: ['researchMethodCode'],
       where,
       _count: { _all: true }
     });
 
     const result = {
-      QUALITATIVE: data.find(d => d.researchMethod === 'QUALITATIVE')?._count._all || 0,
-      QUANTITATIVE: data.find(d => d.researchMethod === 'QUANTITATIVE')?._count._all || 0,
-      MIX_METHOD: data.find(d => d.researchMethod === 'MIX_METHOD')?._count._all || 0,
-      SECONDARY_RESEARCH: data.find(d => d.researchMethod === 'SECONDARY_RESEARCH')?._count._all || 0,
-      OTHER: data.find(d => d.researchMethod === 'OTHER')?._count._all || 0
+      QUALITATIVE: data.find(d => d.researchMethodCode === 'QUALITATIVE')?._count._all || 0,
+      QUANTITATIVE: data.find(d => d.researchMethodCode === 'QUANTITATIVE')?._count._all || 0,
+      MIX_METHOD: data.find(d => d.researchMethodCode === 'MIX_METHOD')?._count._all || 0,
+      SECONDARY_RESEARCH: data.find(d => d.researchMethodCode === 'SECONDARY_RESEARCH')?._count._all || 0,
+      OTHER: data.find(d => d.researchMethodCode === 'OTHER')?._count._all || 0
     };
 
     // Cache result
@@ -168,7 +168,7 @@ export async function getMethodologyEvolution(filters = {}) {
   // Build where clause
   const where = {
     status: 'APPROVED',
-    researchMethod: { not: null },
+    researchMethodCode: { not: null },
     graduationYear: { not: null }
   };
 
@@ -206,7 +206,7 @@ export async function getMethodologyEvolution(filters = {}) {
 
   try {
     const data = await prisma.thesis.groupBy({
-      by: ['graduationYear', 'researchMethod'],
+      by: ['graduationYear', 'researchMethodCode'],
       where,
       _count: { _all: true },
       orderBy: { graduationYear: 'asc' }
@@ -227,7 +227,7 @@ export async function getMethodologyEvolution(filters = {}) {
           OTHER: 0
         });
       }
-      yearMap.get(year)[item.researchMethod] = item._count._all;
+      yearMap.get(year)[item.researchMethodCode] = item._count._all;
     });
 
     const result = Array.from(yearMap.values()).sort((a, b) => a.year - b.year);

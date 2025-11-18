@@ -547,7 +547,7 @@ async function main() {
           departmentId: departmentId,
           submitterId: submitter.id,
           status: 'APPROVED',
-          researchMethod: mapResearchMethod(thesis.method),
+          researchMethodCode: mapResearchMethod(thesis.method),
           title: thesis.title,
           titleEn: thesis.title, // Same for now
           authorName: thesis.studentName,

@@ -215,7 +215,7 @@ const decorateResults = (rows, terms) =>
     const departmentName = item.departmentName ?? item.department_name ?? item.department?.name ?? null;
     const facultyName = item.facultyName ?? item.faculty_name ?? item.department?.faculty?.name ?? null;
     const methodValue =
-      item.researchMethod ?? item.research_method ?? item.researchmethod ?? null;
+      item.researchMethodCode ?? item.research_method ?? item.researchmethod ?? null;
     const methodLabel = methodValue ? RESEARCH_METHOD_LABELS[methodValue] || methodValue : null;
 
     return {
@@ -370,7 +370,7 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, yearF
 
   if (methods.length) {
     const methodList = prismaJoin(methods.map((value) => prismaSql`${value}`));
-    conditions.push(prismaSql`t.research_method IN (${methodList})`);
+    conditions.push(prismaSql`t.research_method_code IN (${methodList})`);
   }
 
   if (year !== null) {
@@ -418,7 +418,7 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, yearF
       t.author_name,
       t.student_id,
       t.graduation_year,
-      t.research_method,
+      t.research_method_code,
       t.published_at,
       t.abstract_id,
       t.keywords,
@@ -452,7 +452,7 @@ const runPostgresSearch = async ({ query, facultyIds, departmentIds, year, yearF
       results: rows.map((row) => ({
         ...row,
         graduationYear: row.graduation_year,
-        researchMethod: row.research_method,
+        researchMethodCode: row.research_method_code,
         publishedAt: row.published_at,
         abstractId: row.abstract_id,
         departmentName: row.department_name,
@@ -491,7 +491,7 @@ const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, yearFro
   }
 
   if (methods.length) {
-    filters.researchMethod = methods.length === 1 ? methods[0] : { in: methods };
+    filters.researchMethodCode = methods.length === 1 ? methods[0] : { in: methods };
   }
 
   if (year !== null) {
@@ -626,7 +626,7 @@ const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, yearFro
       authorName: thesis.authorName,
       studentId: thesis.studentId,
       graduationYear: thesis.graduationYear,
-      researchMethod: thesis.researchMethod,
+      researchMethodCode: thesis.researchMethodCode,
       publishedAt: thesis.publishedAt,
       abstractId: thesis.abstractId,
       keywords: thesis.keywords,

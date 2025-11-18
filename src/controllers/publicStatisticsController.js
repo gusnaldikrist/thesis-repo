@@ -67,10 +67,10 @@ export const index = async (req, res, next) => {
       prisma.thesis.findMany({
         where: {
           status: 'APPROVED',
-          researchMethod: { not: null }
+          researchMethodCode: { not: null }
         },
         select: {
-          researchMethod: true,
+          researchMethodCode: true,
           departmentId: true,
           graduationYear: true
         }
@@ -79,11 +79,11 @@ export const index = async (req, res, next) => {
       prisma.thesis.findMany({
         where: {
           status: 'APPROVED',
-          researchMethod: { not: null },
+          researchMethodCode: { not: null },
           graduationYear: { not: null }
         },
         select: {
-          researchMethod: true,
+          researchMethodCode: true,
           departmentId: true,
           graduationYear: true
         }

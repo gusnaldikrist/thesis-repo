@@ -1,9 +1,7 @@
 export const RESEARCH_METHODS = [
   { value: 'QUALITATIVE', label: 'Kualitatif' },
   { value: 'QUANTITATIVE', label: 'Kuantitatif' },
-  { value: 'MIX_METHOD', label: 'Mix-Method' },
-  { value: 'SECONDARY_RESEARCH', label: 'Riset Sekunder' },
-  { value: 'OTHER', label: 'Lainnya' }
+  { value: 'MIX_METHOD', label: 'Mix-Method' }
 ];
 
 export const RESEARCH_METHOD_LABELS = RESEARCH_METHODS.reduce((accumulator, method) => {

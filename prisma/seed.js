@@ -1,7 +1,24 @@
-import { PrismaClient, ThesisFileType, FileAccessLevel, ThesisStatus, UserRole, ResearchMethod } from '@prisma/client';
+import { PrismaClient, ThesisFileType, FileAccessLevel, ThesisStatus, UserRole } from '@prisma/client';
 import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
+
+async function seedResearchMethods() {
+  const defaults = [
+    { code: 'QUALITATIVE', name: 'Kualitatif', nameEn: 'Qualitative', isDefault: true, sortOrder: 10 },
+    { code: 'QUANTITATIVE', name: 'Kuantitatif', nameEn: 'Quantitative', isDefault: true, sortOrder: 20 },
+    { code: 'MIX_METHOD', name: 'Mix-Method', nameEn: 'Mixed Method', isDefault: true, sortOrder: 30 },
+  ];
+
+  for (const method of defaults) {
+    // Use code as primary identifier
+    await prisma.researchMethod.upsert({
+      where: { code: method.code },
+      update: {},
+      create: method,
+    });
+  }
+}
 
 // Universitas Garut - Fakultas Komunikasi dan Informasi
 const facultiesData = [
@@ -47,7 +64,7 @@ const thesisData = [
     keywords: 'jurnalisme televisi, bad news, iNews TV, kualitas berita, media massa',
     keywordsEn: 'television journalism, bad news, iNews TV, news quality, mass media',
     theory: '9 elemen Berita oleh Kovach dan Rosenstiel',
-    method: ResearchMethod.QUALITATIVE,
+    method: 'QUALITATIVE',
     concentration: 'Jurnalistik',
     advisor1Index: 0, // Heri Hendrawan
     advisor2Index: 1, // Neneng C Marlina
@@ -63,7 +80,7 @@ const thesisData = [
     keywords: 'milenial, pemilu 2019, media digital, agenda setting, IDN Times',
     keywordsEn: 'millennials, 2019 election, digital media, agenda setting, IDN Times',
     theory: 'Agenda Setting oleh McComb dan Shaw',
-    method: ResearchMethod.MIX_METHOD,
+    method: 'MIX_METHOD',
     concentration: 'Public Relation',
     advisor1Index: null,
     advisor2Index: null,
@@ -333,7 +350,7 @@ async function main() {
         abstractEn: data.abstractEn,
         keywords: data.keywords,
         keywordsEn: data.keywordsEn,
-        researchMethod: data.method,
+        researchMethodCode: data.method,
         status: ThesisStatus.APPROVED,
         submittedAt,
         reviewedAt,
@@ -374,6 +391,179 @@ async function main() {
   }
 
   console.log('\n✅ Seeding finished successfully!');
+  console.log(`\nSummary:`);
+  console.log(`- Institution: Universitas Garut`);
+  console.log(`- Faculty: Fakultas Komunikasi dan Informasi (FKOMINFO)`);
+  console.log(`- Departments: 2 (Public Relations, Jurnalistik)`);
+  console.log(`- Lecturers: ${lecturers.length}`);
+  console.log(`- Admin Users: 2 (superadmin, admin)`);
+  console.log(`- Theses: ${thesisData.length} (all approved)`);
+  console.log(`- Years: 2014-2024`);
+  console.log(`\nLogin credentials:`);
+  console.log(`- Super Admin: superadmin / admin123`);
+  console.log(`- Admin: admin / admin123`);
+}
+
+async function main() {
+  await seedResearchMethods();
+
+  await prisma.thesisFile.deleteMany();
+  await prisma.statisticsLog.deleteMany();
+  await prisma.thesis.deleteMany();
+  await prisma.lecturer.deleteMany();
+  await prisma.department.deleteMany();
+  await prisma.faculty.deleteMany();
+  await prisma.user.deleteMany();
+
+  // Create faculty
+  console.log('Creating faculty...');
+  const faculties = {};
+  for (const facultyData of facultiesData) {
+    const faculty = await prisma.faculty.create({ data: facultyData });
+    faculties[faculty.code] = faculty;
+  }
+
+  // Create departments
+  console.log('Creating departments...');
+  const departments = [];
+  for (const [code, templates] of Object.entries(departmentTemplates)) {
+    const faculty = faculties[code];
+    for (const template of templates) {
+      const department = await prisma.department.create({
+        data: {
+          ...template,
+          faculty: { connect: { id: faculty.id } },
+        },
+      });
+      departments.push(department);
+    }
+  }
+
+  // Map departments by concentration
+  const prDept = departments.find((d) => d.code === 'FKOMINFO-PR');
+  const jrDept = departments.find((d) => d.code === 'FKOMINFO-JR');
+
+  // Create lecturers
+  console.log('Creating lecturers...');
+  const existingNidn = new Set();
+  const lecturers = [];
+  for (const [index, name] of lecturerNames.entries()) {
+    // Alternate between PR and Journalism departments
+    const department = index % 2 === 0 ? prDept : jrDept;
+    const email = `${slugifyName(name)}@uniga.ac.id`;
+    const lecturer = await prisma.lecturer.create({
+      data: {
+        name,
+        displayName: reverseNameToDisplayFormat(name),
+        nidn: randomNidn(existingNidn),
+        email,
+        department: { connect: { id: department.id } },
+      },
+    });
+    lecturers.push(lecturer);
+  }
+
+  // Create users (admin accounts only, no student accounts)
+  console.log('Creating admin users...');
+  const adminPassword = await bcrypt.hash('admin123', 10);
+
+  await prisma.user.create({
+    data: {
+      username: 'superadmin',
+      password: adminPassword,
+      role: UserRole.SUPER_ADMIN,
+      name: 'Super Administrator',
+      email: 'superadmin@uniga.ac.id',
+    },
+  });
+
+  const adminUser = await prisma.user.create({
+    data: {
+      username: 'admin',
+      password: adminPassword,
+      role: UserRole.ADMIN,
+      name: 'Administrator',
+      email: 'admin@uniga.ac.id',
+    },
+  });
+
+  // Create theses from real data
+  console.log('Creating theses...');
+  for (const [index, data] of thesisData.entries()) {
+    const department = data.concentration === 'Jurnalistik' ? jrDept : prDept;
+
+    // Determine advisors
+    const advisor1 = data.advisor1Index !== null ? lecturers[data.advisor1Index] : lecturers[0];
+    const advisor2 = data.advisor2Index !== null ? lecturers[data.advisor2Index] : lecturers[1];
+
+    // Assign examiners (different from advisors)
+    const examiner1 = lecturers[(index * 3) % lecturers.length];
+    const examiner2 = lecturers[(index * 3 + 2) % lecturers.length];
+    const examiner3 = lecturers[(index * 3 + 4) % lecturers.length];
+
+    // Calculate dates
+    const publishedAt = new Date(`${data.year}-07-15T00:00:00Z`);
+    const reviewedAt = new Date(publishedAt.getTime() - 1000 * 60 * 60 * 24 * 7);
+    const submittedAt = new Date(publishedAt.getTime() - 1000 * 60 * 60 * 24 * 30);
+    const defenseDate = new Date(publishedAt.getTime() - 1000 * 60 * 60 * 24 * 14);
+
+    // Vary view and download counts based on year (older = more views)
+    const yearsOld = 2024 - data.year;
+    const baseViews = 100 + yearsOld * 50 + Math.floor(Math.random() * 150);
+    const baseDownloads = Math.floor(baseViews * (0.3 + Math.random() * 0.3));
+
+    const thesis = await prisma.thesis.create({
+      data: {
+        title: data.title,
+        titleEn: data.titleEn,
+        authorName: data.studentName,
+        studentId: data.npm,
+        graduationYear: data.year,
+        defenseDate,
+        abstractId: data.abstract,
+        abstractEn: data.abstractEn,
+        keywords: data.keywords,
+        keywordsEn: data.keywordsEn,
+        researchMethodCode: data.method,
+        status: ThesisStatus.APPROVED,
+        submittedAt,
+        reviewedAt,
+        publishedAt,
+        reviewerNotes: 'Approved after committee review.',
+        viewCount: baseViews,
+        downloadCount: baseDownloads,
+        department: { connect: { id: department.id } },
+        submitter: { connect: { id: adminUser.id } },
+        reviewer: { connect: { id: adminUser.id } },
+        advisor1: { connect: { id: advisor1.id } },
+        advisor2: advisor2 ? { connect: { id: advisor2.id } } : undefined,
+        examiner1: { connect: { id: examiner1.id } },
+        examiner2: { connect: { id: examiner2.id } },
+        examiner3: { connect: { id: examiner3.id } },
+      },
+    });
+
+    const filesData = thesisFileTypes.map((fileType, fileIndex) => ({
+      thesis: { connect: { id: thesis.id } },
+      fileType,
+      filename: `${fileType.toLowerCase()}-${thesis.id}.pdf`,
+      originalFilename: `${data.studentName.replace(/\s+/g, '_')}-${fileType.toLowerCase()}.pdf`,
+      filePath: `public/uploads/theses/${thesis.id}/${fileType.toLowerCase()}.pdf`,
+      fileSize: 1024 * (200 + Math.floor(Math.random() * 300)),
+      mimeType: 'application/pdf',
+      checksum: null,
+      accessLevel: FileAccessLevel.PUBLIC,
+      sequenceOrder: fileIndex + 1,
+    }));
+
+    for (const fileData of filesData) {
+      await prisma.thesisFile.create({ data: fileData });
+    }
+
+    console.log(`�o" Created thesis: ${data.title.substring(0, 60)}...`);
+  }
+
+  console.log('\n�o. Seeding finished successfully!');
   console.log(`\nSummary:`);
   console.log(`- Institution: Universitas Garut`);
   console.log(`- Faculty: Fakultas Komunikasi dan Informasi (FKOMINFO)`);

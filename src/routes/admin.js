@@ -77,6 +77,14 @@ import {
   releaseExpired as embargoReleaseExpired,
   releaseSingle as embargoReleaseSingle
 } from '../controllers/embargoController.js';
+import {
+  index as methodIndex,
+  create as methodCreate,
+  store as methodStore,
+  edit as methodEdit,
+  update as methodUpdate,
+  toggleStatus as methodToggleStatus
+} from '../controllers/researchMethodController.js';
 
 const router = Router();
 
@@ -166,5 +174,11 @@ router.post('/admin/faqs', csrfVerify, faqStore);
 router.get('/admin/faqs/:id/edit', faqEdit);
 router.put('/admin/faqs/:id', csrfVerify, faqUpdate);
 router.post('/admin/faqs/:id/delete', csrfVerify, faqDestroy);
+router.get('/admin/research-methods', methodIndex);
+router.get('/admin/research-methods/create', methodCreate);
+router.post('/admin/research-methods', csrfVerify, methodStore);
+router.get('/admin/research-methods/:code/edit', methodEdit);
+router.put('/admin/research-methods/:code', csrfVerify, methodUpdate);
+router.post('/admin/research-methods/:code/toggle-status', csrfVerify, methodToggleStatus);
 
 export default router;

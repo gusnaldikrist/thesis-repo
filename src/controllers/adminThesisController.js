@@ -2,11 +2,7 @@ import path from 'path';
 
 import prisma from '../config/database.js';
 import { MAX_FILE_SIZE, MAX_TOTAL_UPLOAD_SIZE } from '../constants/thesisFiles.js';
-import {
-  RESEARCH_METHODS,
-  RESEARCH_METHOD_VALUES,
-  normalizeResearchMethod
-} from '../constants/researchMethods.js';
+import { normalizeResearchMethod } from '../constants/researchMethods.js';
 import { deleteFile } from '../utils/fileHandler.js';
 import { sanitizeSearchQuery } from '../utils/inputSanitizer.js';
 
@@ -113,7 +109,7 @@ const formatThesisFileRecord = (file) => {
 };
 
 const fetchFormOptions = async () => {
-  const [faculties, lecturers] = await Promise.all([
+  const [faculties, lecturers, methods] = await Promise.all([
     prisma.faculty.findMany({
       where: { isActive: true },
       orderBy: { name: 'asc' },
@@ -138,10 +134,27 @@ const fetchFormOptions = async () => {
           }
         }
       }
+    }),
+    prisma.researchMethod.findMany({
+      where: { isActive: true },
+      orderBy: [
+        { isDefault: 'desc' },
+        { sortOrder: 'asc' },
+        { code: 'asc' }
+      ],
+      select: {
+        code: true,
+        name: true
+      }
     })
   ]);
 
-  return { faculties, lecturers: buildLecturerOptions(lecturers) };
+  const researchMethods = methods.map((method) => ({
+    value: method.code,
+    label: method.name || method.code
+  }));
+
+  return { faculties, lecturers: buildLecturerOptions(lecturers), researchMethods };
 };
 
 const buildThesisFormData = (payload = {}) => ({
@@ -170,7 +183,7 @@ const mapThesisToFormData = (thesis) => ({
   authorName: thesis.authorName || '',
   studentId: thesis.studentId || '',
   departmentId: thesis.departmentId || '',
-  researchMethod: thesis.researchMethod || '',
+  researchMethod: thesis.researchMethodCode || '',
   graduationYear: thesis.graduationYear ? String(thesis.graduationYear) : '',
   defenseDate: thesis.defenseDate ? new Date(thesis.defenseDate).toISOString().slice(0, 10) : '',
   abstractId: thesis.abstractId || '',
@@ -186,7 +199,7 @@ const mapThesisToFormData = (thesis) => ({
 
 const validateThesisForm = async (formData, { submitterId = null, requireSubmitter = false } = {}) => {
   const validationErrors = {};
-  const normalizedMethod = normalizeResearchMethod(formData.researchMethod);
+  let normalizedMethod = null;
   const lecturerIds = [
     formData.advisor1Id,
     formData.advisor2Id,
@@ -209,9 +222,7 @@ const validateThesisForm = async (formData, { submitterId = null, requireSubmitt
   if (!formData.departmentId) {
     validationErrors.departmentId = 'Select a department.';
   }
-  if (!normalizedMethod) {
-    validationErrors.researchMethod = 'Select a valid research method.';
-  }
+
   if (requireSubmitter && !submitterId) {
     validationErrors.submitterId = 'Unable to identify the submitting administrator. Please sign in again.';
   }
@@ -269,7 +280,7 @@ const validateThesisForm = async (formData, { submitterId = null, requireSubmitt
   let departmentRecord = null;
   let lecturerMap = new Map();
 
-  if (!validationErrors.departmentId || lecturerIds.length) {
+  if (!validationErrors.departmentId || lecturerIds.length || formData.researchMethod) {
     try {
       const lookups = [];
 
@@ -293,9 +304,20 @@ const validateThesisForm = async (formData, { submitterId = null, requireSubmitt
         );
       }
 
+      if (formData.researchMethod) {
+        lookups.push(
+          prisma.researchMethod.findUnique({
+            where: { code: formData.researchMethod.toUpperCase() }
+          })
+        );
+      } else {
+        lookups.push(Promise.resolve(null));
+      }
+
       const results = await Promise.all(lookups);
       [departmentRecord] = results;
       const lecturerResults = results[1] || [];
+      const methodRecord = results[2] || null;
       lecturerMap = new Map(lecturerResults.map((lecturer) => [lecturer.id, lecturer]));
 
       if (!departmentRecord) {
@@ -321,6 +343,12 @@ const validateThesisForm = async (formData, { submitterId = null, requireSubmitt
       ensureLecturer('examiner1Id', formData.examiner1Id, 'Examiner 1');
       ensureLecturer('examiner2Id', formData.examiner2Id, 'Examiner 2');
       ensureLecturer('examiner3Id', formData.examiner3Id, 'Examiner 3');
+
+      if (!methodRecord || !methodRecord.isActive) {
+        validationErrors.researchMethod = 'Select a valid research method.';
+      } else {
+        normalizedMethod = methodRecord.code;
+      }
     } catch (error) {
       throw error;
     }
@@ -471,7 +499,7 @@ export const create = async (req, res, next) => {
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
 
   try {
-    const { faculties, lecturers } = await fetchFormOptions();
+    const { faculties, lecturers, researchMethods } = await fetchFormOptions();
 
     return layoutRenderer(
       'admin/theses/create',
@@ -486,7 +514,7 @@ export const create = async (req, res, next) => {
         ],
         faculties,
         lecturers,
-        researchMethods: RESEARCH_METHODS,
+        researchMethods,
         validationErrors: {},
         formData: {
           title: '',
@@ -531,7 +559,7 @@ export const store = async (req, res, next) => {
 
   if (!validation.isValid) {
     try {
-      const { faculties, lecturers } = await fetchFormOptions();
+      const { faculties, lecturers, researchMethods } = await fetchFormOptions();
       return layoutRenderer(
         'admin/theses/create',
         {
@@ -545,7 +573,7 @@ export const store = async (req, res, next) => {
           ],
           faculties,
           lecturers,
-          researchMethods: RESEARCH_METHODS,
+          researchMethods,
           validationErrors: validation.validationErrors,
           formData,
           formAction: '/admin/theses',
@@ -572,7 +600,7 @@ export const store = async (req, res, next) => {
     abstractEn: nullIfEmpty(formData.abstractEn),
     keywords: nullIfEmpty(formData.keywords),
     keywordsEn: nullIfEmpty(formData.keywordsEn),
-    researchMethod: validation.normalizedMethod,
+    researchMethodCode: validation.normalizedMethod,
     advisor1Id: formData.advisor1Id || null,
     advisor2Id: formData.advisor2Id || null,
     examiner1Id: formData.examiner1Id || null,
@@ -815,7 +843,7 @@ export const edit = async (req, res, next) => {
         ],
         faculties,
         lecturers,
-        researchMethods: RESEARCH_METHODS,
+        researchMethods,
         validationErrors: {},
         formData,
         formAction: `/admin/theses/${thesisId}`,
@@ -885,7 +913,7 @@ export const update = async (req, res, next) => {
 
   if (!validation.isValid) {
     try {
-      const { faculties, lecturers } = await fetchFormOptions();
+      const { faculties, lecturers, researchMethods } = await fetchFormOptions();
       return layoutRenderer(
         'admin/theses/create',
         {
@@ -899,7 +927,7 @@ export const update = async (req, res, next) => {
           ],
           faculties,
           lecturers,
-          researchMethods: RESEARCH_METHODS,
+          researchMethods,
           validationErrors: validation.validationErrors,
           formData,
           formAction: `/admin/theses/${thesisId}`,
@@ -933,7 +961,7 @@ export const update = async (req, res, next) => {
     abstractEn: nullIfEmpty(formData.abstractEn),
     keywords: nullIfEmpty(formData.keywords),
     keywordsEn: nullIfEmpty(formData.keywordsEn),
-    researchMethod: validation.normalizedMethod,
+    researchMethodCode: validation.normalizedMethod,
     advisor1Id: formData.advisor1Id || null,
     advisor2Id: formData.advisor2Id || null,
     examiner1Id: formData.examiner1Id || null,

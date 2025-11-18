@@ -441,8 +441,8 @@ const buildMethodDistribution = (methodGroups) => {
   }
 
   const methodLookup = methodGroups.reduce((acc, group) => {
-    if (group.researchMethod) {
-      acc[group.researchMethod] = safeNumber(group._count?._all);
+    if (group.researchMethodCode) {
+      acc[group.researchMethodCode] = safeNumber(group._count?._all);
     }
     return acc;
   }, {});
@@ -563,10 +563,10 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
         _count: { _all: true }
       }),
       prisma.thesis.groupBy({
-        by: ['researchMethod'],
+        by: ['researchMethodCode'],
         where: {
           status: 'APPROVED',
-          researchMethod: { not: null }
+          researchMethodCode: { not: null }
         },
         _count: { _all: true }
       }),

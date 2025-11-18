@@ -92,7 +92,7 @@ const setCachedValue = (entry, data) => {
 const mapMethodCounts = (groups = []) => {
   const countMap = new Map();
   groups.forEach((group) => {
-    const value = group.researchMethod ?? group.research_method;
+    const value = group.researchMethodCode ?? group.research_method;
     if (!value) return;
     const count = Number(group?._count?._all ?? group.count ?? 0);
     countMap.set(value, count);
@@ -506,10 +506,10 @@ export const index = async (req, res, next) => {
         take: 6
       }),
       prisma.thesis.groupBy({
-        by: ['researchMethod'],
+        by: ['researchMethodCode'],
         where: {
           status: 'APPROVED',
-          researchMethod: { not: null }
+          researchMethodCode: { not: null }
         },
         _count: { _all: true }
       }),
