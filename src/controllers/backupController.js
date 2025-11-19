@@ -20,10 +20,14 @@ import {
   BACKUP_STATUS,
   formatBytes,
   UPLOAD_DIR,
+  BACKUP_BASE_DIR,
+  BACKUP_MAX_SIZE_BYTES,
 } from '../config/backup.js';
 import logger from '../utils/logger.js';
 import fs from 'fs/promises';
 import { createReadStream } from 'fs';
+import path from 'path';
+import { optionalDefaultImport } from '../utils/moduleLoader.js';
 
 const prisma = new PrismaClient();
 
@@ -47,6 +51,48 @@ const renderWithAdminLayout = (res, view, payload = {}) => {
     'layouts/admin',
   );
 };
+
+const multerModule = await optionalDefaultImport('multer', () => import('../utils/stubs/multer.js'));
+const multer = multerModule?.default ?? multerModule;
+
+const backupFileStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, BACKUP_BASE_DIR);
+  },
+  filename: (req, file, cb) => {
+    const original = typeof file.originalname === 'string' ? file.originalname : 'backup.tar.gz';
+    const base = path.basename(original).replace(/[^a-zA-Z0-9_.-]+/g, '-');
+    const timestamp = Date.now();
+    cb(null, `${timestamp}-${base}`);
+  },
+});
+
+const allowedBackupExtensions = /\.(tar\.gz|tgz|dump|sql|enc)$/i;
+
+const backupFileFilter = (req, file, cb) => {
+  if (!file) {
+    return cb(null, false);
+  }
+
+  const name = typeof file.originalname === 'string' ? file.originalname.toLowerCase() : '';
+  const mimetype = (file.mimetype || '').toLowerCase();
+
+  if (!allowedBackupExtensions.test(name) && !mimetype.includes('gzip') && !mimetype.includes('tar')) {
+    const error = new Error('Only backup archive files (.tar.gz, .tgz, .dump, .sql, .enc) are allowed.');
+    error.code = 'UNSUPPORTED_TYPE';
+    return cb(error);
+  }
+
+  return cb(null, true);
+};
+
+export const uploadBackupFile = multer({
+  storage: backupFileStorage,
+  fileFilter: backupFileFilter,
+  limits: {
+    fileSize: BACKUP_MAX_SIZE_BYTES,
+  },
+}).single('backupFile');
 
 /**
  * GET /admin/backups
@@ -166,6 +212,22 @@ export async function showCreateForm(req, res, next) {
 }
 
 /**
+ * GET /admin/backups/restore-from-file
+ * Show form to restore from an uploaded backup file
+ */
+export async function showUploadRestoreForm(req, res, next) {
+  try {
+    renderWithAdminLayout(res, 'admin/backups/restore-from-file', {
+      title: 'Restore from Backup File',
+      pageTitle: 'Restore from Backup File',
+    });
+  } catch (error) {
+    logger.error('Failed to show restore-from-file form', { error: error.message });
+    next(error);
+  }
+}
+
+/**
  * POST /admin/backups/create
  * Create a new backup
  */
@@ -235,6 +297,72 @@ export async function createBackup(req, res, next) {
     res.status(500).json({
       success: false,
       message: `Backup failed: ${error.message}`,
+    });
+  }
+}
+
+/**
+ * POST /admin/backups/restore-from-file
+ * Handle uploaded backup file and create a BackupHistory record,
+ * then redirect to the existing restore confirmation flow.
+ */
+export async function handleUploadRestoreFromFile(req, res, next) {
+  try {
+    if (!req.file) {
+      return renderWithAdminLayout(res, 'admin/backups/restore-from-file', {
+        title: 'Restore from Backup File',
+        pageTitle: 'Restore from Backup File',
+        error: 'Please select a backup file to upload.',
+      });
+    }
+
+    const filePath = req.file.path;
+    const fileName = path.basename(filePath);
+    const stats = await fs.stat(filePath);
+
+    // Infer a basic backup type from filename; fall back to FULL
+    let backupType = BACKUP_TYPES.FULL;
+    const lowerName = fileName.toLowerCase();
+    if (lowerName.includes('database') || lowerName.endsWith('.dump') || lowerName.endsWith('.sql')) {
+      backupType = BACKUP_TYPES.DATABASE_ONLY;
+    }
+
+    const isEncrypted = lowerName.endsWith('.enc');
+
+    const backup = await prisma.backupHistory.create({
+      data: {
+        backupType,
+        status: BACKUP_STATUS.COMPLETED,
+        fileName,
+        filePath,
+        fileSize: BigInt(stats.size),
+        isEncrypted,
+        triggeredById: req.user?.id ?? null,
+        triggerType: 'MANUAL',
+        notes: 'Imported backup file via admin upload',
+        startedAt: new Date(),
+        completedAt: new Date(),
+      },
+    });
+
+    logger.info('Imported backup file for restore', {
+      backupId: backup.id,
+      fileName,
+      userId: req.user?.id,
+    });
+
+    return res.redirect(`/admin/backups/${backup.id}/restore`);
+  } catch (error) {
+    logger.error('Failed to handle restore-from-file upload', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id,
+    });
+
+    return renderWithAdminLayout(res, 'admin/backups/restore-from-file', {
+      title: 'Restore from Backup File',
+      pageTitle: 'Restore from Backup File',
+      error: error.message || 'Failed to process uploaded backup file.',
     });
   }
 }

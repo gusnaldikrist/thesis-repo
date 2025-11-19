@@ -43,6 +43,22 @@ router.post('/backups/create', backupController.createBackup);
 router.post('/backups/cleanup', backupController.cleanupBackups);
 
 /**
+ * GET /admin/backups/restore-from-file
+ * Show form to restore from uploaded backup file
+ */
+router.get('/backups/restore-from-file', backupController.showUploadRestoreForm);
+
+/**
+ * POST /admin/backups/restore-from-file
+ * Upload a backup file and start restore flow
+ */
+router.post(
+  '/backups/restore-from-file',
+  backupController.uploadBackupFile,
+  backupController.handleUploadRestoreFromFile,
+);
+
+/**
  * GET /admin/backups/:id
  * Show backup details
  */
