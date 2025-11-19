@@ -827,7 +827,7 @@ export const edit = async (req, res, next) => {
       return res.redirect('/admin/theses');
     }
 
-    const { faculties, lecturers } = await fetchFormOptions();
+    const { faculties, lecturers, researchMethods } = await fetchFormOptions();
     const formData = mapThesisToFormData(thesis);
 
     return layoutRenderer(
