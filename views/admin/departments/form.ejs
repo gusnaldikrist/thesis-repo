@@ -78,7 +78,7 @@
             value="<%= formData?.name || '' %>"
             class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-400/20"
             :class="{ 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/20': errors.name }"
-            placeholder="e.g. Teknik Informatika"
+            placeholder="e.g. Ilmu Perpustakaan dan Informasi"
             required
           />
           <p x-show="errors.name" x-text="errors.name" class="mt-1.5 text-xs font-medium text-rose-600"></p>
@@ -93,7 +93,7 @@
             x-on:input="clearError('nameEn')"
             value="<%= formData?.nameEn || '' %>"
             class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-400/20"
-            placeholder="e.g. Informatics Engineering"
+            placeholder="e.g. Library and Information Science"
           />
         </div>
         <div>
