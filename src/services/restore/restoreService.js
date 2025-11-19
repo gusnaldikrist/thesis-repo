@@ -67,12 +67,17 @@ export async function restoreFromBackup(backupId, options = {}) {
     // After DB restore, this info will be lost (reverted to old state)
     backupInfoBeforeRestore = {
       id: backup.id,
+      backupType: backup.backupType,
+      fileName: backup.fileName,
       filePath: backup.filePath,
       fileSize: backup.fileSize,
       status: backup.status,
+      startedAt: backup.startedAt,
       completedAt: backup.completedAt,
       notes: backup.notes,
       isEncrypted: backup.isEncrypted,
+      triggerType: backup.triggerType,
+      triggeredById: backup.triggeredById,
     };
 
     // Validate backup exists and is valid
@@ -169,6 +174,7 @@ export async function restoreFromBackup(backupId, options = {}) {
 
       try {
         await syncBackupMetadataAfterRestore(backupId, metadata, backupInfoBeforeRestore);
+        await cleanupStaleBackups();
         logger.info('Backup metadata synced after restore', { backupId });
       } catch (syncError) {
         logger.error('Failed to sync backup metadata after restore', {
@@ -565,6 +571,79 @@ async function cleanupTempFiles(filePaths) {
 }
 
 /**
+ * Cleanup stale or inconsistent backups after a restore.
+ * - Any backup with status IN_PROGRESS but a valid filePath is marked COMPLETED.
+ * - Any backup with status IN_PROGRESS and missing filePath older than 24h is marked FAILED.
+ */
+async function cleanupStaleBackups() {
+  logger.info('Running post-restore backup metadata cleanup');
+
+  const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+  const inProgressBackups = await prisma.backupHistory.findMany({
+    where: { status: 'IN_PROGRESS' },
+  });
+
+  for (const backup of inProgressBackups) {
+    try {
+      if (backup.filePath) {
+        // If file exists on disk, treat backup as completed
+        try {
+          await fs.stat(backup.filePath);
+          await prisma.backupHistory.update({
+            where: { id: backup.id },
+            data: {
+              status: 'COMPLETED',
+              completedAt: backup.completedAt || new Date(),
+              errorMessage: null,
+            },
+          });
+          logger.info('Normalized IN_PROGRESS backup to COMPLETED (file exists)', {
+            backupId: backup.id,
+          });
+        } catch (statError) {
+          // File missing: mark as FAILED
+          await prisma.backupHistory.update({
+            where: { id: backup.id },
+            data: {
+              status: 'FAILED',
+              completedAt: backup.completedAt || new Date(),
+              errorMessage:
+                backup.errorMessage ||
+                'Backup file missing on disk while status was IN_PROGRESS. Marked as FAILED after restore.',
+            },
+          });
+          logger.warn('Marked IN_PROGRESS backup as FAILED (file missing)', {
+            backupId: backup.id,
+            filePath: backup.filePath,
+          });
+        }
+      } else if (backup.createdAt < cutoff) {
+        // No filePath and very old: mark as FAILED/stale
+        await prisma.backupHistory.update({
+          where: { id: backup.id },
+          data: {
+            status: 'FAILED',
+            completedAt: backup.completedAt || new Date(),
+            errorMessage:
+              backup.errorMessage ||
+              'Backup remained IN_PROGRESS without file for more than 24 hours. Marked as FAILED after restore.',
+          },
+        });
+        logger.warn('Marked stale IN_PROGRESS backup as FAILED (no file, older than cutoff)', {
+          backupId: backup.id,
+        });
+      }
+    } catch (error) {
+      logger.error('Failed to normalize IN_PROGRESS backup after restore', {
+        backupId: backup.id,
+        error: error.message,
+      });
+    }
+  }
+}
+
+/**
  * Sync backup metadata to database after restore
  * This fixes the circular dependency issue where backup metadata in DB
  * gets reverted to old state after restore
@@ -584,9 +663,9 @@ async function syncBackupMetadataAfterRestore(backupId, metadata, backupInfo) {
       status: 'COMPLETED',
       filePath: backupInfo.filePath,
       fileSize: backupInfo.fileSize ? BigInt(backupInfo.fileSize) : null,
-      completedAt: backupInfo.completedAt || backupInfo.createdAt,
+      completedAt: backupInfo.completedAt || backupInfo.startedAt || new Date(),
       // Keep other metadata from backup file
-      isEncrypted: metadata.isEncrypted || false,
+      isEncrypted: metadata.isEncrypted || !!backupInfo.isEncrypted,
       notes: backupInfo.notes,
     };
 
@@ -598,10 +677,29 @@ async function syncBackupMetadataAfterRestore(backupId, metadata, backupInfo) {
       },
     });
 
-    // Update backup record with correct metadata
-    await prisma.backupHistory.update({
+    // Ensure backup record exists and is up to date
+    await prisma.backupHistory.upsert({
       where: { id: backupId },
-      data: updateData,
+      create: {
+        id: backupId,
+        backupType: backupInfo.backupType || BACKUP_TYPES.FULL,
+        status: 'COMPLETED',
+        fileName: backupInfo.fileName || metadata?.fileName || 'imported-backup.tar.gz',
+        filePath: backupInfo.filePath,
+        fileSize: backupInfo.fileSize ? BigInt(backupInfo.fileSize) : null,
+        checksum: null,
+        isEncrypted: metadata.isEncrypted || !!backupInfo.isEncrypted,
+        databaseDumpPath: null,
+        fileArchivePath: null,
+        metadataPath: null,
+        triggeredById: backupInfo.triggeredById || null,
+        triggerType: backupInfo.triggerType || 'MANUAL',
+        startedAt: backupInfo.startedAt || new Date(),
+        completedAt: backupInfo.completedAt || backupInfo.startedAt || new Date(),
+        errorMessage: null,
+        notes: backupInfo.notes || 'Restored backup metadata',
+      },
+      update: updateData,
     });
 
     logger.info('Backup metadata synced successfully', { backupId });

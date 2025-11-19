@@ -138,12 +138,21 @@ export async function listBackups(req, res, next) {
       prisma.backupHistory.count({ where }),
     ]);
 
-    // Convert BigInt to Number for rendering
-    const formattedBackups = backups.map((backup) => ({
-      ...backup,
-      fileSize: backup.fileSize ? Number(backup.fileSize) : null,
-      fileSizeFormatted: backup.fileSize ? formatBytes(Number(backup.fileSize)) : 'N/A',
-    }));
+    // Normalize status and convert BigInt to Number for rendering
+    const formattedBackups = backups.map((backup) => {
+      const hasFilePath = !!backup.filePath;
+      const normalizedStatus =
+        backup.status === BACKUP_STATUS.IN_PROGRESS && hasFilePath
+          ? BACKUP_STATUS.COMPLETED
+          : backup.status;
+
+      return {
+        ...backup,
+        status: normalizedStatus,
+        fileSize: backup.fileSize ? Number(backup.fileSize) : null,
+        fileSizeFormatted: backup.fileSize ? formatBytes(Number(backup.fileSize)) : 'N/A',
+      };
+    });
 
     const totalPages = Math.ceil(total / parseInt(limit));
 
@@ -397,9 +406,13 @@ export async function showBackupDetails(req, res, next) {
     }
 
     // Format backup for display
-    const formattedBackup = {
-      ...backup,
-      fileSize: backup.fileSize ? Number(backup.fileSize) : null,
+  const formattedBackup = {
+    ...backup,
+    status:
+      backup.status === BACKUP_STATUS.IN_PROGRESS && backup.filePath
+        ? BACKUP_STATUS.COMPLETED
+        : backup.status,
+    fileSize: backup.fileSize ? Number(backup.fileSize) : null,
       fileSizeFormatted: backup.fileSize ? formatBytes(Number(backup.fileSize)) : 'N/A',
       duration: backup.completedAt && backup.startedAt
         ? Math.round((new Date(backup.completedAt) - new Date(backup.startedAt)) / 1000)
