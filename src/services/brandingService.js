@@ -90,21 +90,31 @@ const ensureCache = async () => {
   return brandingCache;
 };
 
-const upsertSetting = (key, value, type = 'STRING') =>
-  prisma.systemSetting.upsert({
-    where: { settingKey: key },
-    update: {
-      settingValue: value,
-      settingType: type,
-      updatedAt: new Date()
-    },
-    create: {
+const upsertSetting = async (key, value, type = 'STRING') => {
+  const existing = await prisma.systemSetting.findFirst({
+    where: { settingKey: key }
+  });
+
+  if (existing) {
+    return prisma.systemSetting.update({
+      where: { id: existing.id },
+      data: {
+        settingValue: value,
+        settingType: type,
+        updatedAt: new Date()
+      }
+    });
+  }
+
+  return prisma.systemSetting.create({
+    data: {
       settingKey: key,
       settingValue: value,
       settingType: type,
       description: null
     }
   });
+};
 
 export const getBrandingSettings = async () => {
   const cache = await ensureCache();
@@ -147,12 +157,10 @@ export const updateBrandingSettings = async ({ universityName, motto, heroSubhea
     const cache = await ensureCache();
     previousLogoPath = cache.storedLogoPath;
     operations.push(upsertSetting(BRANDING_KEYS.logoPath, convertToStoredPath(logoPath)));
-    operations.push(
-      upsertSetting(BRANDING_KEYS.logoMime, logoMime || 'image/png', 'STRING')
-    );
+    operations.push(upsertSetting(BRANDING_KEYS.logoMime, logoMime || 'image/png', 'STRING'));
   }
 
-  await prisma.$transaction(operations);
+  await Promise.all(operations);
 
   if (logoPath && previousLogoPath && previousLogoPath !== convertToStoredPath(logoPath)) {
     await deleteFileIfExists(previousLogoPath);

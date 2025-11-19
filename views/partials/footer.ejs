@@ -1,3 +1,7 @@
 <footer class="site-footer">
-  <p>&copy; <%= new Date().getFullYear() %> Thesis Repository System. All rights reserved.</p>
+  <% const footerBranding = typeof branding !== 'undefined'
+    ? branding
+    : (typeof brandingData !== 'undefined' ? brandingData : {}); %>
+  <% const footerSiteName = footerBranding.universityName?.trim() || 'Thesis Repository System'; %>
+  <p>&copy; <%= new Date().getFullYear() %> <%= footerSiteName %>. All rights reserved.</p>
 </footer>

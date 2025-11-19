@@ -58,21 +58,31 @@ const ensureCache = async () => {
   return contactCache;
 };
 
-const upsertSetting = (key, value) =>
-  prisma.systemSetting.upsert({
-    where: { settingKey: key },
-    update: {
-      settingValue: value,
-      settingType: 'STRING',
-      updatedAt: new Date()
-    },
-    create: {
+const upsertSetting = async (key, value) => {
+  const existing = await prisma.systemSetting.findFirst({
+    where: { settingKey: key }
+  });
+
+  if (existing) {
+    return prisma.systemSetting.update({
+      where: { id: existing.id },
+      data: {
+        settingValue: value,
+        settingType: 'STRING',
+        updatedAt: new Date()
+      }
+    });
+  }
+
+  return prisma.systemSetting.create({
+    data: {
       settingKey: key,
       settingValue: value,
       settingType: 'STRING',
       description: null
     }
   });
+};
 
 export const getContactSettings = async () => {
   const cache = await ensureCache();
@@ -103,7 +113,7 @@ export const updateContactSettings = async ({
     mapUrl: typeof mapUrl === 'string' ? mapUrl.trim() : ''
   };
 
-  await prisma.$transaction([
+  await Promise.all([
     upsertSetting(CONTACT_KEYS.heading, sanitized.heading || DEFAULT_CONTACT.heading),
     upsertSetting(CONTACT_KEYS.subheading, sanitized.subheading || DEFAULT_CONTACT.subheading),
     upsertSetting(CONTACT_KEYS.address, sanitized.address || DEFAULT_CONTACT.address),

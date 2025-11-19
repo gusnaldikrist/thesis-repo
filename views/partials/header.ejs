@@ -1,5 +1,9 @@
 <header class="site-header">
-  <h1>Thesis Repository System</h1>
+  <% const headerBranding = typeof branding !== 'undefined'
+    ? branding
+    : (typeof brandingData !== 'undefined' ? brandingData : {}); %>
+  <% const headerSiteName = headerBranding.universityName?.trim() || 'Thesis Repository System'; %>
+  <h1><%= headerSiteName %></h1>
   <nav>
     <ul>
       <li><a href="/">Home</a></li>
