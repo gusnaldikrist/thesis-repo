@@ -1,0 +1,27 @@
+{
+  "watch": [
+    "server.js",
+    "src/**/*.js",
+    "views/**/*.ejs",
+    ".env"
+  ],
+  "ignore": [
+    "node_modules/**",
+    "backups/**",
+    "public/uploads/**",
+    "*.log",
+    "*.sql",
+    "*.dump",
+    "*.tar.gz",
+    "__tests__/**",
+    "coverage/**",
+    "*.test.js",
+    "*.spec.js"
+  ],
+  "ext": "js,json,ejs",
+  "delay": 2000,
+  "verbose": false,
+  "env": {
+    "NODE_ENV": "development"
+  }
+}
