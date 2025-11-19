@@ -10,7 +10,7 @@ await import('./src/jobs/embargoJob.js');
 // Ensure backup directories exist
 try {
   await ensureBackupDirectoriesExist();
-  logger.info('✓ Backup directories initialized');
+  logger.info('✅ Backup directories initialized');
 } catch (error) {
   logger.error('Failed to create backup directories:', error);
 }
@@ -19,5 +19,6 @@ const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 
 app.listen(PORT, HOST, () => {
-  logger.info(`🚀 Thesis repository server running on http://${HOST}:${PORT}`);
+  logger.info(`🚀 PUSAKA server running on http://${HOST}:${PORT}`);
 });
+

@@ -2,12 +2,20 @@
 <% const currentLocale = typeof locale === 'string' ? locale : 'en'; %>
 <% const adminSiteName = typeof t === 'function' ? t('app.adminName', 'Admin Panel | Thesis Repository') : 'Admin Panel | Thesis Repository'; %>
 <% const adminPageTitle = title ? `${title} | ${typeof t === 'function' ? t('app.shortName', 'Thesis Repository') : 'Thesis Repository'}` : adminSiteName; %>
+<% const adminBranding = typeof branding !== 'undefined' && branding ? branding : {}; %>
+<% const adminLogoUrl = adminBranding.logoUrl || null; %>
+<% const adminLogoMime = adminBranding.logoMime || null; %>
 <html lang="<%= currentLocale %>" class="h-full">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= adminPageTitle %></title>
+    <% if (adminLogoUrl) { %>
+      <link rel="icon" href="<%= adminLogoUrl %>" <%= adminLogoMime ? `type="${adminLogoMime}"` : '' %> />
+    <% } else { %>
+      <link rel="icon" href="/favicon.ico" />
+    <% } %>
     <% if (csrfToken) { %>
       <meta name="csrf-token" content="<%= csrfToken %>" />
     <% } %>
