@@ -1,5 +1,5 @@
 import express from 'express';
-import { ensureAuthenticated } from '../middleware/auth.js';
+import { isAuthenticated } from '../middleware/auth.js';
 import { requireSuperAdmin } from '../middleware/role.js';
 import * as backupController from '../controllers/backupController.js';
 import * as restoreController from '../controllers/restoreController.js';
@@ -7,7 +7,7 @@ import * as restoreController from '../controllers/restoreController.js';
 const router = express.Router();
 
 // Apply authentication and authorization middleware to all routes
-router.use(ensureAuthenticated);
+router.use(isAuthenticated);
 router.use(requireSuperAdmin);
 
 // ==================== BACKUP ROUTES ====================

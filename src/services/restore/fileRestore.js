@@ -2,9 +2,11 @@ import fs from 'fs/promises';
 import { createReadStream, createWriteStream } from 'fs';
 import path from 'path';
 import { createGunzip } from 'zlib';
-import { Extract } from 'tar';
+import tar from 'tar';
 import { UPLOAD_DIR, BACKUP_TEMP_DIR } from '../../config/backup.js';
 import logger from '../../utils/logger.js';
+
+const { Extract } = tar;
 
 /**
  * Restore files from archive

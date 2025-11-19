@@ -27,6 +27,27 @@ import { createReadStream } from 'fs';
 
 const prisma = new PrismaClient();
 
+const ADMIN_BREADCRUMBS = [
+  { label: 'Dashboard', href: '/admin/dashboard' },
+  { label: 'Backup & Restore', href: '/admin/backups' },
+];
+
+const renderWithAdminLayout = (res, view, payload = {}) => {
+  const renderer =
+    typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+
+  return renderer(
+    view,
+    {
+      title: 'Backup & Restore',
+      pageTitle: 'Backup Management',
+      breadcrumbs: payload.breadcrumbs || ADMIN_BREADCRUMBS,
+      ...payload,
+    },
+    'layouts/admin',
+  );
+};
+
 /**
  * GET /admin/backups
  * List all backups with pagination and filters
@@ -80,7 +101,7 @@ export async function listBackups(req, res, next) {
 
     const totalPages = Math.ceil(total / parseInt(limit));
 
-    res.render('admin/backups/index', {
+    renderWithAdminLayout(res, 'admin/backups/index', {
       backups: formattedBackups,
       pagination: {
         page: parseInt(page),
@@ -127,7 +148,7 @@ export async function showCreateForm(req, res, next) {
       }
     }
 
-    res.render('admin/backups/create', {
+    renderWithAdminLayout(res, 'admin/backups/create', {
       backupTypes: BACKUP_TYPES,
       estimates: {
         databaseSize: formatBytes(dbSize),
@@ -268,7 +289,7 @@ export async function showBackupDetails(req, res, next) {
       }
     }
 
-    res.render('admin/backups/show', {
+    renderWithAdminLayout(res, 'admin/backups/show', {
       backup: formattedBackup,
       fileExists,
     });

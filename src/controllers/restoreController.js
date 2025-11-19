@@ -12,6 +12,28 @@ import path from 'path';
 
 const prisma = new PrismaClient();
 
+const ADMIN_BREADCRUMBS = [
+  { label: 'Dashboard', href: '/admin/dashboard' },
+  { label: 'Backup & Restore', href: '/admin/backups' },
+  { label: 'Restore History', href: '/admin/restores' },
+];
+
+const renderWithAdminLayout = (res, view, payload = {}) => {
+  const renderer =
+    typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
+
+  return renderer(
+    view,
+    {
+      title: 'Restore History',
+      pageTitle: 'Restore Operations',
+      breadcrumbs: payload.breadcrumbs || ADMIN_BREADCRUMBS,
+      ...payload,
+    },
+    'layouts/admin',
+  );
+};
+
 // In-memory store for restore operations (could be moved to Redis)
 const activeRestores = new Map();
 
@@ -273,16 +295,42 @@ export async function getRestoreStatus(req, res, next) {
  */
 export async function listRestores(req, res, next) {
   try {
-    const restores = Array.from(activeRestores.entries()).map(([id, data]) => ({
+    const statusFilter = typeof req.query?.status === 'string' ? req.query.status : '';
+
+    const allRestores = Array.from(activeRestores.entries()).map(([id, data]) => ({
       id,
       ...data,
     }));
 
     // Sort by startedAt descending
-    restores.sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt));
+    allRestores.sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt));
 
-    res.render('admin/restores/index', {
+    const restores = statusFilter
+      ? allRestores.filter((r) => r.status === statusFilter)
+      : allRestores;
+
+    const stats = {
+      total: allRestores.length,
+      successful: allRestores.filter((r) => r.status === 'COMPLETED').length,
+      failed: allRestores.filter((r) => r.status === 'FAILED').length,
+      inProgress: allRestores.filter((r) => r.status === 'IN_PROGRESS').length,
+    };
+
+    const limit = 50;
+    const currentPage = 1;
+    const totalPages = 1;
+    const total = restores.length;
+
+    renderWithAdminLayout(res, 'admin/restores/index', {
       restores,
+      stats,
+      filters: {
+        status: statusFilter,
+      },
+      total,
+      totalPages,
+      currentPage,
+      limit,
     });
   } catch (error) {
     logger.error('Failed to list restores', {
@@ -315,7 +363,7 @@ export async function showRestoreDetails(req, res, next) {
       backup = await getBackupInfo(restore.backupId);
     }
 
-    res.render('admin/restores/show', {
+    renderWithAdminLayout(res, 'admin/restores/show', {
       restore: {
         id,
         ...restore,

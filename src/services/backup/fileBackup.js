@@ -4,7 +4,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { pipeline } from 'stream/promises';
 import { createGunzip } from 'zlib';
-import { Extract } from 'tar';
+import tar from 'tar';
 import crypto from 'crypto';
 import {
   UPLOAD_DIR,
@@ -12,6 +12,8 @@ import {
   EXCLUDE_PATTERNS,
 } from '../../config/backup.js';
 import logger from '../../utils/logger.js';
+
+const { Extract } = tar;
 
 /**
  * Create tar.gz archive of uploaded files

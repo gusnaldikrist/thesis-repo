@@ -2,7 +2,7 @@ import path from 'path';
 import fs from 'fs/promises';
 import { createReadStream } from 'fs';
 import { createGunzip } from 'zlib';
-import { Extract } from 'tar';
+import tar from 'tar';
 import { PrismaClient } from '@prisma/client';
 import {
   restoreDatabase,
@@ -23,6 +23,8 @@ import {
   BACKUP_TYPES,
 } from '../../config/backup.js';
 import logger from '../../utils/logger.js';
+
+const { Extract } = tar;
 
 const prisma = new PrismaClient();
 
