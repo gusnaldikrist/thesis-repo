@@ -20,7 +20,7 @@
     <div class="w-full max-w-xl">
       <div class="bg-white shadow-xl rounded-xl px-8 py-10 text-center">
         <p class="text-sm font-semibold uppercase tracking-wide text-indigo-500">
-          <%= statusCode || 500 %> <%= translate('errors.generic', 'Something went wrong') %>
+          <%= (typeof statusCode !== 'undefined' ? statusCode : (typeof status !== 'undefined' ? status : 500)) %> <%= translate('errors.generic', 'Something went wrong') %>
         </p>
         <h1 class="mt-2 text-3xl font-bold text-slate-900">
           <%= pageTitle %>
