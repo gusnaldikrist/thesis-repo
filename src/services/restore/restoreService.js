@@ -305,22 +305,30 @@ async function validateBackupFile(backup) {
 async function prepareBackupFile(backup) {
   const { filePath, isEncrypted } = backup;
 
-  if (!isEncrypted) {
-    return filePath;
-  }
-
-  // Decrypt backup
-  logger.info('Decrypting backup file');
-
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const decryptedPath = path.join(BACKUP_TEMP_DIR, `decrypted-${timestamp}.tar.gz`);
+  const tempPath = path.join(BACKUP_TEMP_DIR, `restore-${timestamp}.tar.gz`);
 
   await fs.mkdir(BACKUP_TEMP_DIR, { recursive: true });
-  await decryptFile(filePath, decryptedPath);
 
-  logger.info('Backup decryption completed', { decryptedPath });
+  if (!isEncrypted) {
+    // For non-encrypted backups, copy to a temporary path so that cleanup
+    // never deletes the original backup archive.
+    await fs.copyFile(filePath, tempPath);
+    logger.info('Copied backup file to temporary restore path', {
+      source: filePath,
+      tempPath,
+    });
+    return tempPath;
+  }
 
-  return decryptedPath;
+  // Decrypt backup into temporary path
+  logger.info('Decrypting backup file');
+
+  await decryptFile(filePath, tempPath);
+
+  logger.info('Backup decryption completed', { decryptedPath: tempPath });
+
+  return tempPath;
 }
 
 /**

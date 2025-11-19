@@ -1,19 +1,18 @@
 {
   "permissions": {
     "allow": [
-      "Bash(node:*)",
-      "Bash(docker exec:*)",
+      "Bash(dir C:testing-repothesis-repobackupsbackup-*.tar.gz /O-D 2)",
+      "Bash(nul)",
+      "mcp__ide__getDiagnostics",
       "Bash(npm run dev:*)",
-      "Bash(timeout 10 bash:*)",
+      "Bash(ping:*)",
+      "Bash(powershell -Command \"Get-Process node -ErrorAction SilentlyContinue | Stop-Process -Force\")",
+      "Bash(dir:*)",
+      "Bash(findstr:*)",
+      "Bash(powershell -Command:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(git push)",
-      "Bash(powershell -Command \"Get-Process node -ErrorAction SilentlyContinue | Stop-Process -Force\")",
-      "Bash(timeout /t 5 /nobreak)",
-      "Skill(frontend-design:frontend-design)",
-      "WebFetch(domain:www.scopus.com)",
-      "WebFetch(domain:www.jstor.org)",
-      "Bash(git revert:*)"
+      "Bash(git push:*)"
     ],
     "deny": [],
     "ask": []

@@ -1,8 +1,9 @@
-import { spawn } from 'child_process';
+import { spawn, execSync } from 'child_process';
 import fs from 'fs/promises';
-import { createReadStream } from 'fs';
+import { createReadStream, createWriteStream } from 'fs';
 import crypto from 'crypto';
 import path from 'path';
+import os from 'os';
 import {
   parseDatabaseUrl,
   DB_DUMP_FORMAT,
@@ -90,26 +91,135 @@ export async function createDatabaseBackup(outputPath, options = {}) {
 }
 
 /**
- * Execute pg_dump command
+ * Detect if PostgreSQL is running in Docker
+ * @returns {string|null} Docker container name or null if not using Docker
+ */
+function detectDockerContainer() {
+  try {
+    // Check if Docker is available
+    execSync('docker --version', { stdio: 'ignore' });
+
+    // Try to find PostgreSQL container
+    const containers = execSync('docker ps --format "{{.Names}}"', { encoding: 'utf8' });
+    const postgresContainer = containers.split('\n').find(name =>
+      name.toLowerCase().includes('postgres') || name.toLowerCase().includes('thesis')
+    );
+
+    if (postgresContainer) {
+      logger.debug('Detected PostgreSQL Docker container', { container: postgresContainer });
+      return postgresContainer.trim();
+    }
+  } catch (error) {
+    logger.debug('Docker not available or no PostgreSQL container found');
+  }
+
+  return null;
+}
+
+/**
+ * Check if pg_dump is available in PATH
+ * @returns {boolean}
+ */
+function isPgDumpAvailable() {
+  try {
+    execSync(os.platform() === 'win32' ? 'where pg_dump' : 'which pg_dump', { stdio: 'ignore' });
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
+ * Execute pg_dump command (either locally or via Docker)
  * @param {Array<string>} args - Command arguments
  * @param {string} password - Database password
  * @returns {Promise<void>}
  */
 function executePgDump(args, password) {
   return new Promise((resolve, reject) => {
-    const env = {
-      ...process.env,
-      PGPASSWORD: password,
-    };
+    // Detect execution method
+    const dockerContainer = detectDockerContainer();
+    const pgDumpAvailable = isPgDumpAvailable();
 
-    logger.debug('Executing pg_dump', { args: args.filter(a => a !== password) });
+    let command, commandArgs, env;
 
-    const pgDump = spawn('pg_dump', args, {
+    if (!pgDumpAvailable && dockerContainer) {
+      // Use Docker exec
+      logger.info('Using Docker container for pg_dump', { container: dockerContainer });
+
+      // Extract database info from args
+      const hostIndex = args.indexOf('-h');
+      const portIndex = args.indexOf('-p');
+      const userIndex = args.indexOf('-U');
+      const dbIndex = args.indexOf('-d');
+      const outputIndex = args.indexOf('-f');
+
+      const database = args[dbIndex + 1];
+      const username = args[userIndex + 1];
+      const outputPath = args[outputIndex + 1];
+
+      // Build Docker exec command
+      // We'll dump to stdout and redirect to file from host
+      const dockerArgs = args.filter(arg =>
+        arg !== '-h' && arg !== args[hostIndex + 1] && // Remove host
+        arg !== '-p' && arg !== args[portIndex + 1] && // Remove port
+        arg !== '-f' && arg !== outputPath // Remove output file
+      );
+
+      // Add host as localhost (inside container)
+      const pgDumpArgs = [
+        '-h', 'localhost',
+        '-p', '5432',
+        ...dockerArgs
+      ];
+
+      command = 'docker';
+      commandArgs = ['exec', '-i', dockerContainer, 'pg_dump', ...pgDumpArgs];
+      env = {
+        ...process.env,
+        PGPASSWORD: password,
+      };
+
+      logger.debug('Executing pg_dump via Docker', {
+        container: dockerContainer,
+        args: pgDumpArgs.filter(a => a !== password)
+      });
+    } else if (pgDumpAvailable) {
+      // Use local pg_dump
+      command = 'pg_dump';
+      commandArgs = args;
+      env = {
+        ...process.env,
+        PGPASSWORD: password,
+      };
+
+      logger.debug('Executing local pg_dump', { args: args.filter(a => a !== password) });
+    } else {
+      reject(new Error('pg_dump command not found and Docker container not detected. Please install PostgreSQL client tools or ensure Docker container is running.'));
+      return;
+    }
+
+    const pgDump = spawn(command, commandArgs, {
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
 
     let stderr = '';
+    let stdout = '';
+
+    // For Docker exec, we need to capture stdout and write to file
+    if (!pgDumpAvailable && dockerContainer) {
+      const outputPath = args[args.indexOf('-f') + 1];
+      const writeStream = createWriteStream(outputPath);
+
+      pgDump.stdout.pipe(writeStream);
+
+      writeStream.on('error', (error) => {
+        logger.error('Error writing backup file', { error: error.message });
+        pgDump.kill('SIGTERM');
+        reject(error);
+      });
+    }
 
     // Capture stderr for error messages
     pgDump.stderr.on('data', (data) => {
@@ -226,12 +336,49 @@ export async function getDatabaseSize() {
       '-c', "SELECT pg_database_size(current_database())",
     ];
 
-    const env = {
-      ...process.env,
-      PGPASSWORD: dbConfig.password,
-    };
+    // Detect execution method
+    const dockerContainer = detectDockerContainer();
+    const psqlAvailable = isPgDumpAvailable(); // pg_dump and psql are usually in the same package
 
-    const psql = spawn('psql', args, {
+    let command, commandArgs, env;
+
+    if (!psqlAvailable && dockerContainer) {
+      // Use Docker exec
+      logger.debug('Using Docker container for psql', { container: dockerContainer });
+
+      const hostIndex = args.indexOf('-h');
+      const portIndex = args.indexOf('-p');
+
+      const dockerArgs = args.filter(arg =>
+        arg !== '-h' && arg !== args[hostIndex + 1] &&
+        arg !== '-p' && arg !== args[portIndex + 1]
+      );
+
+      const psqlArgs = [
+        '-h', 'localhost',
+        '-p', '5432',
+        ...dockerArgs
+      ];
+
+      command = 'docker';
+      commandArgs = ['exec', '-i', dockerContainer, 'psql', ...psqlArgs];
+      env = {
+        ...process.env,
+        PGPASSWORD: dbConfig.password,
+      };
+    } else if (psqlAvailable) {
+      command = 'psql';
+      commandArgs = args;
+      env = {
+        ...process.env,
+        PGPASSWORD: dbConfig.password,
+      };
+    } else {
+      reject(new Error('psql command not found and Docker container not detected. Please install PostgreSQL client tools.'));
+      return;
+    }
+
+    const psql = spawn(command, commandArgs, {
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
     });

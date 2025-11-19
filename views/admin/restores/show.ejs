@@ -1,581 +1,399 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Detail Restore - Admin UNIGA</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .spinner {
-      animation: spin 1s linear infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-    .pulse {
-      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-    .code-block {
-      background: #1e293b;
-      color: #e2e8f0;
-      padding: 1rem;
-      border-radius: 0.5rem;
-      overflow-x: auto;
-      font-family: 'Courier New', monospace;
-      font-size: 0.875rem;
-    }
-    .timeline-line {
-      position: absolute;
-      left: 1.25rem;
-      top: 3rem;
-      bottom: 0;
-      width: 2px;
-      background: #e5e7eb;
-    }
-  </style>
-</head>
-<body class="bg-gray-50">
-  <%- include('../../partials/navbar') %>
+<%
+  const status = restore.status || 'IN_PROGRESS';
+  const startedAt = restore.startedAt ? new Date(restore.startedAt) : null;
+  const completedAt = restore.completedAt ? new Date(restore.completedAt) : null;
+  const hasCompleted = !!completedAt;
+  const isInProgress = status === 'IN_PROGRESS' || status === 'PENDING';
+  const isFailed = status === 'FAILED';
+  const isRolledBack = status === 'ROLLED_BACK';
 
-  <div class="container mx-auto px-4 py-8 max-w-6xl">
-    <!-- Header with Actions -->
-    <div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-      <div>
-        <a href="/admin/restores" class="text-blue-600 hover:text-blue-800 mb-2 inline-block">
-          <i class="fas fa-arrow-left mr-2"></i>Kembali ke Riwayat Restore
+  let statusLabel = 'In Progress';
+  let statusColor = 'amber';
+  let statusIcon = 'loader-2';
+
+  if (status === 'COMPLETED') {
+    statusLabel = 'Completed';
+    statusColor = 'emerald';
+    statusIcon = 'check-circle-2';
+  } else if (status === 'FAILED') {
+    statusLabel = 'Failed';
+    statusColor = 'rose';
+    statusIcon = 'x-octagon';
+  } else if (status === 'ROLLED_BACK') {
+    statusLabel = 'Rolled Back';
+    statusColor = 'amber';
+    statusIcon = 'rotate-ccw';
+  }
+%>
+
+<section class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <div class="mb-2">
+        <a
+          href="/admin/restores"
+          class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-500"
+        >
+          <i data-lucide="arrow-left" class="mr-1.5 h-4 w-4"></i>
+          Kembali ke Riwayat Restore
         </a>
-        <h1 class="text-3xl font-bold text-gray-800">Detail Restore Operation</h1>
-        <p class="text-gray-600 mt-1">Informasi lengkap operasi restore dan status eksekusi</p>
       </div>
-
-      <!-- Quick Actions -->
-      <div class="flex gap-2 flex-wrap">
-        <% if (restore.status === 'COMPLETED' && !restore.rolledBack && restore.restorePointPath) { %>
-          <button onclick="rollbackRestore()"
-                  class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition flex items-center gap-2">
-            <i class="fas fa-undo"></i>
-            Rollback
-          </button>
-        <% } %>
-        <% if (restore.backup) { %>
-          <a href="/admin/backups/<%= restore.backup.id %>"
-             class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2">
-            <i class="fas fa-database"></i>
-            View Backup
-          </a>
-        <% } %>
-        <button onclick="window.location.reload()"
-                class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition flex items-center gap-2">
-          <i class="fas fa-refresh"></i>
-          Refresh
+      <h1 class="text-3xl font-bold text-slate-800">Restore Details</h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Status lengkap dan jejak aktivitas untuk proses restore ini.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <% if (status === 'COMPLETED' && !restore.rolledBack && restore.dbRestorePointPath) { %>
+        <button
+          type="button"
+          onclick="rollbackRestore()"
+          class="inline-flex items-center gap-2 rounded-lg border border-amber-600 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-100"
+        >
+          <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+          Rollback ke Restore Point
         </button>
+      <% } %>
+      <% if (restore.backup) { %>
+        <a
+          href="/admin/backups/<%= restore.backup.id %>"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+        >
+          <i data-lucide="database" class="h-4 w-4"></i>
+          Lihat Backup
+        </a>
+      <% } %>
+      <button
+        type="button"
+        onclick="window.location.reload()"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+      >
+        <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Status banner -->
+  <div
+    class="rounded-lg border-l-4 bg-slate-50 p-4 <%= isFailed ? 'border-rose-500 bg-rose-50' : isRolledBack ? 'border-amber-500 bg-amber-50' : status === 'COMPLETED' ? 'border-emerald-500 bg-emerald-50' : 'border-indigo-500 bg-indigo-50' %>"
+  >
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <i
+          data-lucide="<%= statusIcon %>"
+          class="h-5 w-5 <%= isFailed ? 'text-rose-500' : isRolledBack ? 'text-amber-500' : status === 'COMPLETED' ? 'text-emerald-500' : 'text-indigo-500' %> <%= isInProgress ? 'animate-spin' : '' %>"
+        ></i>
+      </div>
+      <div class="ml-3">
+        <h3 class="text-sm font-medium <%= isFailed ? 'text-rose-800' : isRolledBack ? 'text-amber-800' : status === 'COMPLETED' ? 'text-emerald-800' : 'text-indigo-800' %>">
+          <% if (status === 'COMPLETED') { %>
+            Restore completed successfully
+          <% } else if (status === 'FAILED') { %>
+            Restore failed
+          <% } else if (status === 'ROLLED_BACK') { %>
+            Restore has been rolled back
+          <% } else { %>
+            Restore in progress
+          <% } %>
+        </h3>
+        <p class="mt-1 text-xs text-slate-600">
+          ID: <span class="font-mono"><%= restore.id %></span>
+        </p>
       </div>
     </div>
+  </div>
 
-    <!-- Flash Messages -->
-    <% if (locals.success) { %>
-      <div class="mb-6 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg flex items-start">
-        <i class="fas fa-check-circle mt-0.5 mr-3"></i>
-        <span><%= success %></span>
-      </div>
-    <% } %>
-    <% if (locals.error) { %>
-      <div class="mb-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg flex items-start">
-        <i class="fas fa-exclamation-circle mt-0.5 mr-3"></i>
-        <span><%= error %></span>
-      </div>
-    <% } %>
-
-    <!-- Status Banner -->
-    <%
-      let bannerColor = 'blue';
-      let bannerIcon = 'info-circle';
-      let bannerMessage = 'Restore operation details';
-
-      if (restore.status === 'COMPLETED') {
-        bannerColor = 'green';
-        bannerIcon = 'check-circle';
-        bannerMessage = 'Restore completed successfully';
-      } else if (restore.status === 'FAILED') {
-        bannerColor = 'red';
-        bannerIcon = 'times-circle';
-        bannerMessage = 'Restore operation failed';
-      } else if (restore.status === 'IN_PROGRESS') {
-        bannerColor = 'blue';
-        bannerIcon = 'spinner';
-        bannerMessage = 'Restore is currently in progress...';
-      } else if (restore.status === 'ROLLED_BACK') {
-        bannerColor = 'yellow';
-        bannerIcon = 'undo';
-        bannerMessage = 'This restore has been rolled back';
-      }
-    %>
-    <div class="mb-6 bg-<%= bannerColor %>-100 border-2 border-<%= bannerColor %>-300 rounded-lg p-4">
-      <div class="flex items-center gap-3">
-        <i class="fas fa-<%= bannerIcon %> text-<%= bannerColor %>-600 text-2xl <%= restore.status === 'IN_PROGRESS' ? 'spinner' : '' %>"></i>
-        <div>
-          <h3 class="font-semibold text-<%= bannerColor %>-800"><%= bannerMessage %></h3>
-          <p class="text-sm text-<%= bannerColor %>-700">
-            Restore ID: <span class="font-mono"><%= restore.id %></span>
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Main Content -->
-      <div class="lg:col-span-2 space-y-6">
-        <!-- Restore Overview -->
-        <div class="bg-white rounded-lg shadow-md p-6">
-          <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-            <i class="fas fa-info-circle text-blue-600"></i>
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <!-- Main column -->
+    <div class="space-y-6 lg:col-span-2">
+      <!-- Overview -->
+      <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 bg-slate-50 px-6 py-4">
+          <h2 class="flex items-center gap-2 text-lg font-semibold text-slate-800">
+            <i data-lucide="info" class="h-5 w-5 text-indigo-600"></i>
             Restore Overview
           </h2>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        </div>
+        <div class="p-6">
+          <dl class="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <label class="text-sm font-medium text-gray-500">Status</label>
-              <div class="mt-1">
-                <%
-                  let statusColor = 'gray';
-                  let statusIcon = 'clock';
-                  if (restore.status === 'COMPLETED') {
-                    statusColor = 'green';
-                    statusIcon = 'check-circle';
-                  } else if (restore.status === 'FAILED') {
-                    statusColor = 'red';
-                    statusIcon = 'times-circle';
-                  } else if (restore.status === 'IN_PROGRESS') {
-                    statusColor = 'blue';
-                    statusIcon = 'spinner';
-                  } else if (restore.status === 'ROLLED_BACK') {
-                    statusColor = 'yellow';
-                    statusIcon = 'undo';
-                  }
-                %>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-<%= statusColor %>-100 text-<%= statusColor %>-800">
-                  <i class="fas fa-<%= statusIcon %> mr-2"></i>
-                  <%= restore.status %>
+              <dt class="text-sm font-medium text-slate-500">Status</dt>
+              <dd class="mt-1">
+                <span
+                  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
+                    <%= status === 'COMPLETED'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : isFailed
+                      ? 'bg-rose-100 text-rose-800'
+                      : isRolledBack
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-blue-100 text-blue-800' %>"
+                >
+                  <i
+                    data-lucide="<%= statusIcon %>"
+                    class="mr-1 h-3 w-3 <%= isInProgress ? 'animate-spin' : '' %>"
+                  ></i>
+                  <%= statusLabel %>
                 </span>
-              </div>
+              </dd>
             </div>
-
             <div>
-              <label class="text-sm font-medium text-gray-500">Restore Components</label>
-              <div class="mt-1 flex gap-2">
-                <% if (restore.restoredDatabase) { %>
-                  <span class="inline-flex items-center px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs">
-                    <i class="fas fa-database mr-1"></i>
-                    Database
-                  </span>
-                <% } %>
-                <% if (restore.restoredFiles) { %>
-                  <span class="inline-flex items-center px-2 py-1 bg-green-100 text-green-700 rounded text-xs">
-                    <i class="fas fa-folder mr-1"></i>
-                    Files
-                  </span>
-                <% } %>
-                <% if (!restore.restoredDatabase && !restore.restoredFiles) { %>
-                  <span class="text-gray-400 text-sm">None</span>
-                <% } %>
-              </div>
+              <dt class="text-sm font-medium text-slate-500">Started At</dt>
+              <dd class="mt-1 text-sm text-slate-900">
+                <%= startedAt
+                  ? startedAt.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' })
+                  : '-' %>
+              </dd>
             </div>
-
             <div>
-              <label class="text-sm font-medium text-gray-500">Restore Point Created</label>
-              <div class="mt-1">
-                <% if (restore.createdRestorePoint) { %>
-                  <span class="inline-flex items-center text-green-700">
-                    <i class="fas fa-check-circle mr-2"></i>
-                    Yes
-                  </span>
-                <% } else { %>
-                  <span class="inline-flex items-center text-gray-500">
-                    <i class="fas fa-times-circle mr-2"></i>
-                    No
-                  </span>
-                <% } %>
-              </div>
+              <dt class="text-sm font-medium text-slate-500">Completed At</dt>
+              <dd class="mt-1 text-sm text-slate-900">
+                <%= completedAt
+                  ? completedAt.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' })
+                  : (isInProgress ? 'In progress' : '-') %>
+              </dd>
             </div>
-
             <div>
-              <label class="text-sm font-medium text-gray-500">Rolled Back</label>
-              <div class="mt-1">
-                <% if (restore.rolledBack) { %>
-                  <span class="inline-flex items-center text-yellow-700">
-                    <i class="fas fa-undo mr-2"></i>
-                    Yes
-                  </span>
-                <% } else { %>
-                  <span class="inline-flex items-center text-gray-500">
-                    <i class="fas fa-check mr-2"></i>
-                    No
-                  </span>
-                <% } %>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Source Backup Info -->
-        <% if (restore.backup) { %>
-          <div class="bg-white rounded-lg shadow-md p-6">
-            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-              <i class="fas fa-database text-blue-600"></i>
-              Source Backup
-            </h2>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="text-sm font-medium text-gray-500">Backup File</label>
-                <p class="mt-1 text-gray-900 font-mono text-sm break-all">
-                  <%= restore.backup.fileName %>
-                </p>
-              </div>
-
-              <div>
-                <label class="text-sm font-medium text-gray-500">Backup Type</label>
-                <p class="mt-1 text-gray-900">
-                  <%
-                    let backupTypeLabel = restore.backup.backupType;
-                    if (restore.backup.backupType === 'FULL') backupTypeLabel = 'Full Backup';
-                    else if (restore.backup.backupType === 'DATABASE') backupTypeLabel = 'Database Only';
-                    else if (restore.backup.backupType === 'FILES') backupTypeLabel = 'Files Only';
-                  %>
-                  <%= backupTypeLabel %>
-                </p>
-              </div>
-
-              <div>
-                <label class="text-sm font-medium text-gray-500">Backup Created</label>
-                <p class="mt-1 text-gray-900">
-                  <%= new Date(restore.backup.createdAt).toLocaleString('id-ID', {
-                    dateStyle: 'long',
-                    timeStyle: 'short'
-                  }) %>
-                </p>
-              </div>
-
-              <div>
-                <label class="text-sm font-medium text-gray-500">Backup Size</label>
-                <p class="mt-1 text-gray-900">
-                  <% if (restore.backup.fileSize) { %>
-                    <%= formatBytes(Number(restore.backup.fileSize)) %>
+              <dt class="text-sm font-medium text-slate-500">Duration</dt>
+              <dd class="mt-1 text-sm text-slate-900">
+                <% if (startedAt && completedAt) { %>
+                  <% const seconds = Math.round((completedAt - startedAt) / 1000); %>
+                  <% if (seconds < 60) { %>
+                    <%= seconds %> seconds
+                  <% } else if (seconds < 3600) { %>
+                    <%= Math.floor(seconds / 60) %> minutes
                   <% } else { %>
-                    <span class="text-gray-400">N/A</span>
+                    <%= (seconds / 3600).toFixed(1) %> hours
                   <% } %>
-                </p>
-              </div>
-            </div>
-
-            <div class="mt-4 pt-4 border-t">
-              <a href="/admin/backups/<%= restore.backup.id %>"
-                 class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800">
-                <i class="fas fa-external-link-alt"></i>
-                View Full Backup Details
-              </a>
-            </div>
-          </div>
-        <% } %>
-
-        <!-- Timeline -->
-        <div class="bg-white rounded-lg shadow-md p-6">
-          <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-            <i class="fas fa-timeline text-blue-600"></i>
-            Restore Timeline
-          </h2>
-
-          <div class="relative space-y-6">
-            <div class="timeline-line"></div>
-
-            <!-- Started -->
-            <div class="relative flex items-start gap-4">
-              <div class="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center z-10 border-4 border-white">
-                <i class="fas fa-play text-blue-600"></i>
-              </div>
-              <div class="flex-1">
-                <p class="font-semibold text-gray-900">Restore Started</p>
-                <p class="text-sm text-gray-600">
-                  <%= new Date(restore.startedAt).toLocaleString('id-ID', {
-                    dateStyle: 'full',
-                    timeStyle: 'medium'
-                  }) %>
-                </p>
-                <% if (restore.triggeredBy) { %>
-                  <p class="text-xs text-gray-500 mt-1">
-                    Triggered by <%= restore.triggeredBy.name %> (<%= restore.triggeredBy.email %>)
-                  </p>
+                <% } else { %>
+                  -
                 <% } %>
-              </div>
+              </dd>
             </div>
-
-            <!-- Database Restore -->
-            <% if (restore.restoredDatabase) { %>
-              <div class="relative flex items-start gap-4">
-                <div class="flex-shrink-0 w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center z-10 border-4 border-white">
-                  <i class="fas fa-database text-purple-600"></i>
-                </div>
-                <div class="flex-1">
-                  <p class="font-semibold text-gray-900">Database Restored</p>
-                  <p class="text-sm text-gray-600">Database successfully restored from backup</p>
-                </div>
-              </div>
-            <% } %>
-
-            <!-- Files Restore -->
-            <% if (restore.restoredFiles) { %>
-              <div class="relative flex items-start gap-4">
-                <div class="flex-shrink-0 w-10 h-10 bg-green-100 rounded-full flex items-center justify-center z-10 border-4 border-white">
-                  <i class="fas fa-folder text-green-600"></i>
-                </div>
-                <div class="flex-1">
-                  <p class="font-semibold text-gray-900">Files Restored</p>
-                  <p class="text-sm text-gray-600">Files successfully extracted and restored</p>
-                </div>
-              </div>
-            <% } %>
-
-            <!-- Restore Point -->
-            <% if (restore.createdRestorePoint) { %>
-              <div class="relative flex items-start gap-4">
-                <div class="flex-shrink-0 w-10 h-10 bg-cyan-100 rounded-full flex items-center justify-center z-10 border-4 border-white">
-                  <i class="fas fa-life-ring text-cyan-600"></i>
-                </div>
-                <div class="flex-1">
-                  <p class="font-semibold text-gray-900">Restore Point Created</p>
-                  <p class="text-sm text-gray-600">Safety backup created before restore</p>
-                  <% if (restore.restorePointPath) { %>
-                    <p class="text-xs font-mono text-gray-500 mt-1 bg-gray-50 p-2 rounded break-all">
-                      <%= restore.restorePointPath %>
-                    </p>
-                  <% } %>
-                </div>
-              </div>
-            <% } %>
-
-            <!-- Completed or Failed -->
-            <% if (restore.completedAt) { %>
-              <div class="relative flex items-start gap-4">
-                <div class="flex-shrink-0 w-10 h-10 bg-<%= restore.status === 'COMPLETED' ? 'green' : 'red' %>-100 rounded-full flex items-center justify-center z-10 border-4 border-white">
-                  <i class="fas fa-<%= restore.status === 'COMPLETED' ? 'check' : 'times' %> text-<%= restore.status === 'COMPLETED' ? 'green' : 'red' %>-600"></i>
-                </div>
-                <div class="flex-1">
-                  <p class="font-semibold text-gray-900">
-                    <%= restore.status === 'COMPLETED' ? 'Restore Completed' : 'Restore Failed' %>
-                  </p>
-                  <p class="text-sm text-gray-600">
-                    <%= new Date(restore.completedAt).toLocaleString('id-ID', {
-                      dateStyle: 'full',
-                      timeStyle: 'medium'
-                    }) %>
-                  </p>
-                  <%
-                    const duration = Math.round((new Date(restore.completedAt) - new Date(restore.startedAt)) / 1000);
-                    const hours = Math.floor(duration / 3600);
-                    const minutes = Math.floor((duration % 3600) / 60);
-                    const seconds = duration % 60;
-                  %>
-                  <p class="text-sm text-blue-600 mt-1">
-                    <i class="fas fa-stopwatch mr-1"></i>
-                    Duration:
-                    <% if (hours > 0) { %><%= hours %>h <% } %>
-                    <%= minutes %>m <%= seconds %>s
-                  </p>
-                </div>
-              </div>
-            <% } else { %>
-              <div class="relative flex items-start gap-4">
-                <div class="flex-shrink-0 w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center z-10 border-4 border-white">
-                  <i class="fas fa-spinner spinner text-yellow-600"></i>
-                </div>
-                <div class="flex-1">
-                  <p class="font-semibold text-gray-900">In Progress...</p>
-                  <p class="text-sm text-gray-600 pulse">Restore operation is currently running</p>
-                </div>
-              </div>
-            <% } %>
-
-            <!-- Rolled Back -->
-            <% if (restore.rolledBack && restore.rollbackCompletedAt) { %>
-              <div class="relative flex items-start gap-4">
-                <div class="flex-shrink-0 w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center z-10 border-4 border-white">
-                  <i class="fas fa-undo text-yellow-600"></i>
-                </div>
-                <div class="flex-1">
-                  <p class="font-semibold text-gray-900">Rolled Back</p>
-                  <p class="text-sm text-gray-600">
-                    <%= new Date(restore.rollbackCompletedAt).toLocaleString('id-ID', {
-                      dateStyle: 'full',
-                      timeStyle: 'medium'
-                    }) %>
-                  </p>
-                  <p class="text-xs text-gray-500 mt-1">System restored to state before this restore operation</p>
-                </div>
-              </div>
-            <% } %>
-          </div>
+          </dl>
         </div>
-
-        <!-- Error Message -->
-        <% if (restore.errorMessage) { %>
-          <div class="bg-red-50 border-2 border-red-200 rounded-lg p-6">
-            <h2 class="text-xl font-semibold mb-3 flex items-center gap-2 text-red-800">
-              <i class="fas fa-exclamation-triangle"></i>
-              Error Details
-            </h2>
-            <div class="code-block bg-red-900 text-red-100">
-              <%= restore.errorMessage %>
-            </div>
-          </div>
-        <% } %>
-
-        <!-- Notes -->
-        <% if (restore.notes) { %>
-          <div class="bg-white rounded-lg shadow-md p-6">
-            <h2 class="text-xl font-semibold mb-3 flex items-center gap-2">
-              <i class="fas fa-sticky-note text-blue-600"></i>
-              Notes
-            </h2>
-            <p class="text-gray-700 whitespace-pre-wrap"><%= restore.notes %></p>
-          </div>
-        <% } %>
       </div>
 
-      <!-- Sidebar -->
-      <div class="lg:col-span-1 space-y-6">
-        <!-- Quick Info -->
-        <div class="bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg shadow-md p-6 text-white">
-          <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
-            <i class="fas fa-info-circle"></i>
-            Quick Info
+      <!-- Components -->
+      <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 bg-slate-50 px-6 py-4">
+          <h2 class="flex items-center gap-2 text-lg font-semibold text-slate-800">
+            <i data-lucide="hard-drive" class="h-5 w-5 text-indigo-600"></i>
+            Restore Components
           </h2>
-
-          <div class="space-y-3">
-            <div class="flex justify-between items-center">
-              <span class="text-blue-100">Restore ID</span>
-              <span class="font-mono text-xs"><%= restore.id.substring(0, 10) %>...</span>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-blue-100">Started</span>
-              <span class="text-sm">
-                <%= Math.ceil((new Date() - new Date(restore.startedAt)) / (1000 * 60 * 60 * 24)) %> days ago
-              </span>
-            </div>
-            <% if (restore.completedAt) { %>
-              <div class="flex justify-between items-center">
-                <span class="text-blue-100">Completed</span>
-                <span class="text-sm">
-                  <%= Math.ceil((new Date() - new Date(restore.completedAt)) / (1000 * 60 * 60 * 24)) %> days ago
-                </span>
+        </div>
+        <div class="p-6 space-y-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Database
+                  </p>
+                  <p class="mt-1 text-sm text-slate-700">
+                    <% if (restore.dbRestored) { %>
+                      Database restored from backup
+                    <% } else { %>
+                      Not restored
+                    <% } %>
+                  </p>
+                </div>
+                <i
+                  data-lucide="database"
+                  class="h-6 w-6 <%= restore.dbRestored ? 'text-emerald-500' : 'text-slate-400' %>"
+                ></i>
               </div>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Files</p>
+                  <p class="mt-1 text-sm text-slate-700">
+                    <% if (restore.filesRestored) { %>
+                      Uploaded files restored from backup
+                    <% } else { %>
+                      Not restored
+                    <% } %>
+                  </p>
+                </div>
+                <i
+                  data-lucide="folder"
+                  class="h-6 w-6 <%= restore.filesRestored ? 'text-emerald-500' : 'text-slate-400' %>"
+                ></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Restore Point
+                </p>
+                <p class="mt-1 text-sm text-slate-700">
+                  <% if (restore.createRestorePoint && restore.dbRestorePointPath) { %>
+                    Safety restore point was created before applying this restore.
+                  <% } else { %>
+                    No restore point created for this operation.
+                  <% } %>
+                </p>
+              </div>
+              <i
+                data-lucide="life-buoy"
+                class="h-6 w-6 <%= restore.createRestorePoint && restore.dbRestorePointPath ? 'text-emerald-500' : 'text-slate-400' %>"
+              ></i>
+            </div>
+            <% if (restore.dbRestorePointPath) { %>
+              <p class="mt-3 text-xs font-mono text-slate-600 break-all">
+                <%= restore.dbRestorePointPath %>
+              </p>
             <% } %>
           </div>
         </div>
+      </div>
 
-        <!-- Triggered By -->
-        <div class="bg-white rounded-lg shadow-md p-6">
-          <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
-            <i class="fas fa-user text-blue-600"></i>
+      <% if (restore.errorMessage) { %>
+        <div class="overflow-hidden rounded-xl border border-rose-200 bg-rose-50 shadow-sm">
+          <div class="border-b border-rose-200 bg-rose-100/60 px-6 py-4">
+            <h2 class="flex items-center gap-2 text-lg font-semibold text-rose-800">
+              <i data-lucide="alert-triangle" class="h-5 w-5"></i>
+              Error Details
+            </h2>
+          </div>
+          <div class="p-6">
+            <pre class="whitespace-pre-wrap rounded-lg bg-rose-900/90 p-4 text-xs text-rose-50"><%= restore.errorMessage %></pre>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+      <!-- Quick info -->
+      <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 bg-slate-50 px-6 py-4">
+          <h2 class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+            <i data-lucide="sparkles" class="h-4 w-4 text-indigo-600"></i>
+            Quick Info
+          </h2>
+        </div>
+        <div class="space-y-3 px-6 py-4 text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500">Restore ID</span>
+            <span class="font-mono text-xs"><%= restore.id %></span>
+          </div>
+          <% if (restore.backupId) { %>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">Backup ID</span>
+              <span class="font-mono text-xs"><%= restore.backupId %></span>
+            </div>
+          <% } %>
+          <% if (restore.backup) { %>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">Backup Type</span>
+              <span class="text-xs font-medium text-slate-800">
+                <%= restore.backup.backupType %>
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">Backup Size</span>
+              <span class="text-xs font-medium text-slate-800">
+                <%= restore.backup.fileSizeLabel || 'N/A' %>
+              </span>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Triggered by -->
+      <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 bg-slate-50 px-6 py-4">
+          <h2 class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+            <i data-lucide="user" class="h-4 w-4 text-indigo-600"></i>
             Triggered By
           </h2>
-
+        </div>
+        <div class="px-6 py-4">
           <% if (restore.triggeredBy) { %>
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                <span class="text-blue-600 font-semibold text-lg">
-                  <%= restore.triggeredBy.name.charAt(0).toUpperCase() %>
-                </span>
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700"
+              >
+                <%= restore.triggeredBy.name
+                  ? restore.triggeredBy.name.charAt(0).toUpperCase()
+                  : '?' %>
               </div>
               <div>
-                <p class="font-medium text-gray-900"><%= restore.triggeredBy.name %></p>
-                <p class="text-sm text-gray-600"><%= restore.triggeredBy.email %></p>
-                <p class="text-xs text-gray-500 mt-1">
-                  <i class="fas fa-user-shield mr-1"></i>
-                  <%= restore.triggeredBy.role %>
-                </p>
+                <p class="text-sm font-medium text-slate-900"><%= restore.triggeredBy.name %></p>
+                <% if (restore.triggeredBy.username) { %>
+                  <p class="text-xs text-slate-500">@<%= restore.triggeredBy.username %></p>
+                <% } %>
               </div>
             </div>
           <% } else { %>
-            <p class="text-gray-500 text-sm">
-              <i class="fas fa-robot mr-2"></i>
-              System (Automated)
+            <p class="text-sm text-slate-600">
+              Restore ini dijalankan oleh sistem (otomatis).
             </p>
           <% } %>
         </div>
+      </div>
 
-        <!-- Restore Point Info -->
-        <% if (restore.createdRestorePoint && restore.restorePointPath) { %>
-          <div class="bg-cyan-50 border-2 border-cyan-200 rounded-lg p-6">
-            <h2 class="text-lg font-semibold mb-3 flex items-center gap-2 text-cyan-800">
-              <i class="fas fa-life-ring"></i>
-              Restore Point
-            </h2>
-            <p class="text-sm text-cyan-700 mb-3">
-              A safety backup was created before this restore. You can use it to rollback.
-            </p>
-            <div class="bg-white rounded p-3 mb-3">
-              <label class="text-xs font-medium text-gray-500">Path</label>
-              <p class="text-xs font-mono text-gray-700 break-all mt-1">
-                <%= restore.restorePointPath %>
-              </p>
-            </div>
-            <% if (!restore.rolledBack && restore.status === 'COMPLETED') { %>
-              <button onclick="rollbackRestore()"
-                      class="w-full px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition">
-                <i class="fas fa-undo mr-2"></i>Use Restore Point
-              </button>
-            <% } %>
-          </div>
-        <% } %>
-
-        <!-- Actions -->
-        <div class="bg-white rounded-lg shadow-md p-6">
-          <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
-            <i class="fas fa-wrench text-blue-600"></i>
+      <!-- Actions -->
+      <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 bg-slate-50 px-6 py-4">
+          <h2 class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+            <i data-lucide="wrench" class="h-4 w-4 text-indigo-600"></i>
             Actions
           </h2>
-
-          <div class="space-y-2">
-            <button onclick="copyRestoreId()"
-                    class="w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition text-sm">
-              <i class="fas fa-copy mr-2"></i>Copy Restore ID
-            </button>
-            <button onclick="window.location.reload()"
-                    class="w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition text-sm">
-              <i class="fas fa-refresh mr-2"></i>Refresh Status
-            </button>
-            <% if (restore.backup) { %>
-              <a href="/admin/backups/<%= restore.backup.id %>/download"
-                 class="block w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition text-sm text-center">
-                <i class="fas fa-download mr-2"></i>Download Original Backup
-              </a>
-            <% } %>
-          </div>
+        </div>
+        <div class="space-y-2 px-6 py-4">
+          <button
+            type="button"
+            onclick="copyRestoreId()"
+            class="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+          >
+            <i data-lucide="copy" class="h-4 w-4"></i>
+            Copy Restore ID
+          </button>
+          <button
+            type="button"
+            onclick="window.location.reload()"
+            class="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+          >
+            <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+            Refresh Status
+          </button>
+          <% if (restore.backup) { %>
+            <a
+              href="/admin/backups/<%= restore.backup.id %>/download"
+              class="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-100"
+            >
+              <i data-lucide="download" class="h-4 w-4"></i>
+              Download Backup File
+            </a>
+          <% } %>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    function formatBytes(bytes) {
-      if (bytes === 0) return '0 Bytes';
-      const k = 1024;
-      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-      const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
-    }
-
     async function rollbackRestore() {
-      if (!confirm('⚠️ WARNING: Rollback Restore\n\nThis will restore the system to the state BEFORE this restore operation was performed.\n\nThe restore point backup will be used to revert all changes.\n\nAre you sure you want to proceed?')) {
+      if (
+        !confirm(
+          'PERINGATAN: Rollback akan mengembalikan sistem ke kondisi sebelum restore ini dijalankan. Lanjutkan?',
+        )
+      ) {
         return;
       }
 
-      if (!confirm('FINAL CONFIRMATION\n\nRollback is a critical operation that will:\n- Restore database to pre-restore state\n- Restore files to pre-restore state\n- Mark this restore as rolled back\n\nThis action cannot be undone.\n\nClick OK to proceed with rollback.')) {
+      if (
+        !confirm(
+          'KONFIRMASI AKHIR\\n\\nRollback adalah operasi kritis dan tidak dapat dibatalkan. Klik OK untuk melanjutkan.',
+        )
+      ) {
         return;
       }
 
@@ -584,38 +402,44 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'CSRF-Token': '<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>'
-          }
+            'CSRF-Token': '<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>',
+          },
+          body: JSON.stringify({
+            dbRestorePointPath: '<%= restore.dbRestorePointPath || '' %>',
+            filesBackupPath: '<%= restore.filesBackupPath || '' %>',
+          }),
         });
 
         const data = await response.json();
 
         if (response.ok) {
-          alert('✅ Rollback completed successfully!\n\nThe system has been restored to the state before this restore operation.');
+          alert('Rollback completed successfully. System has been reverted to the previous state.');
           window.location.reload();
         } else {
-          alert('❌ Rollback failed:\n\n' + (data.message || 'Unknown error occurred during rollback'));
+          alert('Rollback failed:\\n\\n' + (data.message || 'Unknown error occurred.'));
         }
       } catch (error) {
-        alert('❌ Error during rollback:\n\n' + error.message);
+        alert('Error during rollback:\\n\\n' + error.message);
       }
     }
 
     function copyRestoreId() {
       const id = '<%= restore.id %>';
-      navigator.clipboard.writeText(id).then(() => {
-        alert('Restore ID copied to clipboard!');
-      }).catch(() => {
-        prompt('Copy this Restore ID:', id);
-      });
+      navigator.clipboard
+        .writeText(id)
+        .then(() => {
+          alert('Restore ID copied to clipboard.');
+        })
+        .catch(() => {
+          prompt('Copy this Restore ID:', id);
+        });
     }
 
-    // Auto-refresh if restore is in progress
-    <% if (restore.status === 'IN_PROGRESS' || restore.status === 'PENDING') { %>
+    <% if (isInProgress) { %>
       setTimeout(() => {
         window.location.reload();
-      }, 5000); // Refresh every 5 seconds
+      }, 5000);
     <% } %>
   </script>
-</body>
-</html>
+</section>
+

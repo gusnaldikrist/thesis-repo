@@ -61,6 +61,14 @@ enum BackupTriggerType {
   API
 }
 
+enum RestoreStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  ROLLED_BACK
+}
+
 model Faculty {
   id          String       @id @default(cuid())
   name        String
@@ -128,6 +136,8 @@ model User {
   submittedTheses Thesis[]        @relation("Submitter")
   reviewedTheses  Thesis[]        @relation("Reviewer")
   backupHistory   BackupHistory[]
+  restoreTriggered RestoreHistory[] @relation("RestoreTriggeredBy")
+  restoreRolledBack RestoreHistory[] @relation("RestoreRolledBackBy")
 
   @@index([role])
   @@map("users")
@@ -314,9 +324,39 @@ model BackupHistory {
   notes            String?
   createdAt        DateTime          @default(now())
 
+  restores         RestoreHistory[]  @relation("BackupRestoreHistory")
+
   @@index([status])
   @@index([backupType])
   @@index([createdAt])
   @@index([triggeredById])
   @@map("backup_history")
+}
+
+model RestoreHistory {
+  id                String        @id @default(cuid())
+  backup            BackupHistory @relation("BackupRestoreHistory", fields: [backupId], references: [id])
+  backupId          String
+  status            RestoreStatus @default(PENDING)
+  restoreOptions    String?
+  createRestorePoint Boolean      @default(true)
+  dbRestored        Boolean       @default(false)
+  filesRestored     Boolean       @default(false)
+  dbRestorePointPath String?
+  filesBackupPath    String?
+  startedAt         DateTime      @default(now())
+  completedAt       DateTime?
+  errorMessage      String?
+  rolledBack        Boolean       @default(false)
+  rolledBackAt      DateTime?
+  rolledBackBy      User?         @relation("RestoreRolledBackBy", fields: [rolledBackById], references: [id])
+  rolledBackById    String?
+  triggeredBy       User?         @relation("RestoreTriggeredBy", fields: [triggeredById], references: [id])
+  triggeredById     String?
+
+  @@index([status])
+  @@index([backupId])
+  @@index([startedAt])
+  @@index([triggeredById])
+  @@map("restore_history")
 }

@@ -186,6 +186,26 @@ export function getRetentionCutoffDate() {
   return cutoffDate;
 }
 
+/**
+ * Ensure all backup directories exist
+ * Call this on app startup
+ */
+export async function ensureBackupDirectoriesExist() {
+  const fs = await import('fs/promises');
+
+  const directories = [
+    BACKUP_BASE_DIR,
+    BACKUP_DATABASE_DIR,
+    BACKUP_FILES_DIR,
+    BACKUP_METADATA_DIR,
+    BACKUP_TEMP_DIR,
+  ];
+
+  for (const dir of directories) {
+    await fs.mkdir(dir, { recursive: true });
+  }
+}
+
 export default {
   BACKUP_ENABLED,
   BACKUP_BASE_DIR,

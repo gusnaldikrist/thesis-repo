@@ -13,8 +13,6 @@ import {
 } from '../../config/backup.js';
 import logger from '../../utils/logger.js';
 
-const { Extract } = tar;
-
 /**
  * Create tar.gz archive of uploaded files
  * @param {string} sourceDir - Directory to archive (default: UPLOAD_DIR)
@@ -255,37 +253,16 @@ export async function validateArchive(archivePath) {
  * @returns {Promise<Array<string>>} List of file paths in archive
  */
 export async function listArchiveContents(archivePath) {
-  return new Promise((resolve, reject) => {
-    const files = [];
-    const extract = new Extract({
-      strip: 0,
-      onentry: (entry) => {
-        files.push(entry.path);
-        entry.resume(); // Skip extraction, just list
-      },
-    });
+  const files = [];
 
-    const gunzip = createGunzip();
-    const fileStream = createReadStream(archivePath);
-
-    fileStream
-      .pipe(gunzip)
-      .pipe(extract)
-      .on('finish', () => {
-        resolve(files);
-      })
-      .on('error', (error) => {
-        reject(error);
-      });
-
-    fileStream.on('error', (error) => {
-      reject(error);
-    });
-
-    gunzip.on('error', (error) => {
-      reject(error);
-    });
+  await tar.list({
+    file: archivePath,
+    onentry: (entry) => {
+      files.push(entry.path);
+    },
   });
+
+  return files;
 }
 
 /**
@@ -312,47 +289,25 @@ export async function extractArchive(archivePath, destinationDir, options = {}) 
     let extractedCount = 0;
 
     // Extract archive
-    await new Promise((resolve, reject) => {
-      const extract = new Extract({
-        cwd: destinationDir,
-        strip: 0,
-        filter: (path) => {
-          // If selective extraction, only extract matching paths
-          if (selective && !selective.includes(path)) {
-            return false;
-          }
-          return true;
-        },
-        onentry: (entry) => {
-          extractedCount++;
+    await tar.extract({
+      file: archivePath,
+      cwd: destinationDir,
+      strip: 0,
+      filter: (path) => {
+        // If selective extraction, only extract matching paths
+        if (selective && !selective.includes(path)) {
+          return false;
+        }
+        return true;
+      },
+      onentry: (entry) => {
+        extractedCount++;
 
-          if (onProgress) {
-            const progress = (extractedCount / filesToExtract.length) * 100;
-            onProgress(extractedCount, filesToExtract.length, progress);
-          }
-        },
-      });
-
-      const gunzip = createGunzip();
-      const fileStream = createReadStream(archivePath);
-
-      fileStream
-        .pipe(gunzip)
-        .pipe(extract)
-        .on('finish', () => {
-          resolve();
-        })
-        .on('error', (error) => {
-          reject(error);
-        });
-
-      fileStream.on('error', (error) => {
-        reject(error);
-      });
-
-      gunzip.on('error', (error) => {
-        reject(error);
-      });
+        if (onProgress) {
+          const progress = (extractedCount / filesToExtract.length) * 100;
+          onProgress(extractedCount, filesToExtract.length, progress);
+        }
+      },
     });
 
     logger.info('Archive extraction completed', {

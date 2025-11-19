@@ -1,5 +1,7 @@
-import { spawn } from 'child_process';
+import { spawn, execSync } from 'child_process';
 import fs from 'fs/promises';
+import { createReadStream } from 'fs';
+import os from 'os';
 import { parseDatabaseUrl, DB_DUMP_TIMEOUT } from '../../config/backup.js';
 import logger from '../../utils/logger.js';
 
@@ -90,7 +92,69 @@ export async function restoreDatabase(dumpFilePath, options = {}) {
 }
 
 /**
- * Execute pg_restore command
+ * Detect if PostgreSQL is running in Docker
+ * @returns {string|null} Docker container name or null if not using Docker
+ */
+function detectDockerContainer() {
+  try {
+    execSync('docker --version', { stdio: 'ignore' });
+    const containers = execSync('docker ps --format "{{.Names}}"', { encoding: 'utf8' });
+    const postgresContainer = containers.split('\n').find(name =>
+      name.toLowerCase().includes('postgres') || name.toLowerCase().includes('thesis')
+    );
+
+    if (postgresContainer) {
+      logger.debug('Detected PostgreSQL Docker container', { container: postgresContainer });
+      return postgresContainer.trim();
+    }
+  } catch (error) {
+    logger.debug('Docker not available or no PostgreSQL container found');
+  }
+
+  return null;
+}
+
+/**
+ * Check if pg_restore is available in PATH
+ * @returns {boolean}
+ */
+function isPgRestoreAvailable() {
+  try {
+    execSync(os.platform() === 'win32' ? 'where pg_restore' : 'which pg_restore', { stdio: 'ignore' });
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
+ * Check if pg_dump is available in PATH
+ * @returns {boolean}
+ */
+function isPgDumpAvailable() {
+  try {
+    execSync(os.platform() === 'win32' ? 'where pg_dump' : 'which pg_dump', { stdio: 'ignore' });
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
+ * Check if psql is available in PATH
+ * @returns {boolean}
+ */
+function isPsqlAvailable() {
+  try {
+    execSync(os.platform() === 'win32' ? 'where psql' : 'which psql', { stdio: 'ignore' });
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
+ * Execute pg_restore command (either locally or via Docker)
  * @param {string} dumpFilePath - Path to dump file
  * @param {Object} options - Restore options
  * @returns {Promise<void>}
@@ -134,17 +198,77 @@ function executePgRestore(dumpFilePath, options) {
 
     args.push(dumpFilePath);
 
-    const env = {
-      ...process.env,
-      PGPASSWORD: dbConfig.password,
-    };
+    // Detect execution method
+    const dockerContainer = detectDockerContainer();
+    const pgRestoreAvailable = isPgRestoreAvailable();
 
-    logger.debug('Executing pg_restore', { args: args.filter(a => a !== dbConfig.password) });
+    let command, commandArgs, env;
 
-    const pgRestore = spawn('pg_restore', args, {
+    if (!pgRestoreAvailable && dockerContainer) {
+      // Use Docker exec
+      logger.info('Using Docker container for pg_restore', { container: dockerContainer });
+
+      // For Docker, we need to copy the dump file into container or use volume mount
+      // Simplify: use docker exec with file that needs to be accessible inside container
+      const hostIndex = args.indexOf('-h');
+      const portIndex = args.indexOf('-p');
+
+      const dockerArgs = args.filter(arg =>
+        arg !== '-h' && arg !== args[hostIndex + 1] &&
+        arg !== '-p' && arg !== args[portIndex + 1]
+      );
+
+      // Replace host/port with container's localhost
+      const pgRestoreArgs = [
+        '-h', 'localhost',
+        '-p', '5432',
+        ...dockerArgs.filter(arg => arg !== dumpFilePath)
+      ];
+
+      // We need to copy dump file to container first
+      // For now, we'll use stdin approach
+      command = 'docker';
+      commandArgs = ['exec', '-i', dockerContainer, 'pg_restore', ...pgRestoreArgs];
+      env = {
+        ...process.env,
+        PGPASSWORD: dbConfig.password,
+      };
+
+      logger.debug('Executing pg_restore via Docker', {
+        container: dockerContainer,
+        args: pgRestoreArgs
+      });
+    } else if (pgRestoreAvailable) {
+      // Use local pg_restore
+      command = 'pg_restore';
+      commandArgs = args;
+      env = {
+        ...process.env,
+        PGPASSWORD: dbConfig.password,
+      };
+
+      logger.debug('Executing local pg_restore', { args: args.filter(a => a !== dbConfig.password) });
+    } else {
+      reject(new Error('pg_restore command not found and Docker container not detected. Please install PostgreSQL client tools or ensure Docker container is running.'));
+      return;
+    }
+
+    const pgRestore = spawn(command, commandArgs, {
       env,
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: !pgRestoreAvailable && dockerContainer ? ['pipe', 'pipe', 'pipe'] : ['ignore', 'pipe', 'pipe'],
     });
+
+    // If using Docker, pipe the dump file to stdin
+    if (!pgRestoreAvailable && dockerContainer) {
+      const readStream = createReadStream(dumpFilePath);
+      readStream.pipe(pgRestore.stdin);
+
+      readStream.on('error', (error) => {
+        logger.error('Error reading dump file', { error: error.message });
+        pgRestore.kill('SIGTERM');
+        reject(error);
+      });
+    }
 
     let stdout = '';
     let stderr = '';
@@ -269,12 +393,46 @@ async function checkDatabaseConnectivity() {
       '-t', // Tuples only
     ];
 
-    const env = {
-      ...process.env,
-      PGPASSWORD: dbConfig.password,
-    };
+    // Detect execution method
+    const dockerContainer = detectDockerContainer();
+    const psqlAvailable = isPgRestoreAvailable(); // pg_restore and psql are usually in the same package
 
-    const psql = spawn('psql', args, {
+    let command, commandArgs, env;
+
+    if (!psqlAvailable && dockerContainer) {
+      const hostIndex = args.indexOf('-h');
+      const portIndex = args.indexOf('-p');
+
+      const dockerArgs = args.filter(arg =>
+        arg !== '-h' && arg !== args[hostIndex + 1] &&
+        arg !== '-p' && arg !== args[portIndex + 1]
+      );
+
+      const psqlArgs = [
+        '-h', 'localhost',
+        '-p', '5432',
+        ...dockerArgs
+      ];
+
+      command = 'docker';
+      commandArgs = ['exec', '-i', dockerContainer, 'psql', ...psqlArgs];
+      env = {
+        ...process.env,
+        PGPASSWORD: dbConfig.password,
+      };
+    } else if (psqlAvailable) {
+      command = 'psql';
+      commandArgs = args;
+      env = {
+        ...process.env,
+        PGPASSWORD: dbConfig.password,
+      };
+    } else {
+      reject(new Error('psql command not found and Docker container not detected.'));
+      return;
+    }
+
+    const psql = spawn(command, commandArgs, {
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -330,12 +488,46 @@ async function getDatabaseInfo() {
       '-c', query,
     ];
 
-    const env = {
-      ...process.env,
-      PGPASSWORD: dbConfig.password,
-    };
+    // Detect execution method
+    const dockerContainer = detectDockerContainer();
+    const psqlAvailable = isPgRestoreAvailable();
 
-    const psql = spawn('psql', args, {
+    let command, commandArgs, env;
+
+    if (!psqlAvailable && dockerContainer) {
+      const hostIndex = args.indexOf('-h');
+      const portIndex = args.indexOf('-p');
+
+      const dockerArgs = args.filter(arg =>
+        arg !== '-h' && arg !== args[hostIndex + 1] &&
+        arg !== '-p' && arg !== args[portIndex + 1]
+      );
+
+      const psqlArgs = [
+        '-h', 'localhost',
+        '-p', '5432',
+        ...dockerArgs
+      ];
+
+      command = 'docker';
+      commandArgs = ['exec', '-i', dockerContainer, 'psql', ...psqlArgs];
+      env = {
+        ...process.env,
+        PGPASSWORD: dbConfig.password,
+      };
+    } else if (psqlAvailable) {
+      command = 'psql';
+      commandArgs = args;
+      env = {
+        ...process.env,
+        PGPASSWORD: dbConfig.password,
+      };
+    } else {
+      reject(new Error('psql command not found and Docker container not detected.'));
+      return;
+    }
+
+    const psql = spawn(command, commandArgs, {
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -380,22 +572,40 @@ export async function createRestorePoint(snapshotPath) {
 
   try {
     const dbConfig = parseDatabaseUrl();
+    const dockerContainer = detectDockerContainer();
 
-    const args = [
-      '-h', dbConfig.host,
-      '-p', dbConfig.port,
-      '-U', dbConfig.username,
-      '-d', dbConfig.database,
-      '-F', 'c', // Custom format
-      '-f', snapshotPath,
-    ];
+    let command, args, env;
 
-    const env = {
-      ...process.env,
-      PGPASSWORD: dbConfig.password,
-    };
+    if (dockerContainer && !isPgDumpAvailable()) {
+      // Use docker exec for pg_dump
+      logger.debug('Using docker exec for restore point pg_dump', { container: dockerContainer });
 
-    const pgDump = spawn('pg_dump', args, {
+      command = 'docker';
+      args = [
+        'exec',
+        dockerContainer,
+        'sh', '-c',
+        `PGPASSWORD="${dbConfig.password}" pg_dump -h ${dbConfig.host} -p ${dbConfig.port} -U ${dbConfig.username} -d ${dbConfig.database} -F c > /tmp/restore-point.dump`,
+      ];
+      env = process.env;
+    } else {
+      // Use local pg_dump
+      command = 'pg_dump';
+      args = [
+        '-h', dbConfig.host,
+        '-p', dbConfig.port,
+        '-U', dbConfig.username,
+        '-d', dbConfig.database,
+        '-F', 'c', // Custom format
+        '-f', snapshotPath,
+      ];
+      env = {
+        ...process.env,
+        PGPASSWORD: dbConfig.password,
+      };
+    }
+
+    const pgDump = spawn(command, args, {
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -422,6 +632,12 @@ export async function createRestorePoint(snapshotPath) {
         }
       });
     });
+
+    // If using Docker, copy the dump file from container to host
+    if (dockerContainer && !isPgDumpAvailable()) {
+      logger.debug('Copying restore point from container to host');
+      execSync(`docker cp ${dockerContainer}:/tmp/restore-point.dump "${snapshotPath}"`, { stdio: 'ignore' });
+    }
 
     const stats = await fs.stat(snapshotPath);
 
@@ -521,26 +737,58 @@ export async function dryRunRestore(dumpFilePath) {
  */
 async function listDumpContents(dumpFilePath) {
   const dbConfig = parseDatabaseUrl();
+  const dockerContainer = detectDockerContainer();
 
   return new Promise((resolve, reject) => {
-    const args = [
-      '-h', dbConfig.host,
-      '-p', dbConfig.port,
-      '-U', dbConfig.username,
-      '-d', dbConfig.database,
-      '--list',
-      dumpFilePath,
-    ];
+    let command, args, env, childProcess;
 
-    const env = {
-      ...process.env,
-      PGPASSWORD: dbConfig.password,
-    };
+    if (dockerContainer && !isPgRestoreAvailable()) {
+      // Use docker exec with stdin for pg_restore --list
+      logger.debug('Using docker exec for pg_restore --list', { container: dockerContainer });
 
-    const pgRestore = spawn('pg_restore', args, {
-      env,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+      command = 'docker';
+      args = [
+        'exec',
+        '-i',
+        dockerContainer,
+        'sh', '-c',
+        `PGPASSWORD="${dbConfig.password}" pg_restore -h ${dbConfig.host} -p ${dbConfig.port} -U ${dbConfig.username} --list`,
+      ];
+      env = process.env;
+
+      // Spawn with stdin pipe to pass the dump file content
+      childProcess = spawn(command, args, {
+        env,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+
+      // Pipe the dump file to stdin
+      const fileStream = createReadStream(dumpFilePath);
+      fileStream.pipe(childProcess.stdin);
+
+    } else {
+      // Use local pg_restore
+      command = 'pg_restore';
+      args = [
+        '-h', dbConfig.host,
+        '-p', dbConfig.port,
+        '-U', dbConfig.username,
+        '-d', dbConfig.database,
+        '--list',
+        dumpFilePath,
+      ];
+      env = {
+        ...process.env,
+        PGPASSWORD: dbConfig.password,
+      };
+
+      childProcess = spawn(command, args, {
+        env,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    }
+
+    const pgRestore = childProcess;
 
     let stdout = '';
     let stderr = '';
@@ -583,6 +831,7 @@ export async function verifyDatabaseIntegrity() {
   logger.info('Verifying database integrity');
 
   const dbConfig = parseDatabaseUrl();
+  const dockerContainer = detectDockerContainer();
 
   return new Promise((resolve, reject) => {
     // Check for foreign key violations
@@ -596,21 +845,38 @@ export async function verifyDatabaseIntegrity() {
         AND convalidated = false;
     `;
 
-    const args = [
-      '-h', dbConfig.host,
-      '-p', dbConfig.port,
-      '-U', dbConfig.username,
-      '-d', dbConfig.database,
-      '-t', '-A',
-      '-c', query,
-    ];
+    let command, args, env;
 
-    const env = {
-      ...process.env,
-      PGPASSWORD: dbConfig.password,
-    };
+    if (dockerContainer && !isPsqlAvailable()) {
+      // Use docker exec for psql
+      logger.debug('Using docker exec for database integrity check', { container: dockerContainer });
 
-    const psql = spawn('psql', args, {
+      command = 'docker';
+      args = [
+        'exec',
+        dockerContainer,
+        'sh', '-c',
+        `PGPASSWORD="${dbConfig.password}" psql -h ${dbConfig.host} -p ${dbConfig.port} -U ${dbConfig.username} -d ${dbConfig.database} -t -A -c "${query.replace(/\n/g, ' ').replace(/"/g, '\\"')}"`,
+      ];
+      env = process.env;
+    } else {
+      // Use local psql
+      command = 'psql';
+      args = [
+        '-h', dbConfig.host,
+        '-p', dbConfig.port,
+        '-U', dbConfig.username,
+        '-d', dbConfig.database,
+        '-t', '-A',
+        '-c', query,
+      ];
+      env = {
+        ...process.env,
+        PGPASSWORD: dbConfig.password,
+      };
+    }
+
+    const psql = spawn(command, args, {
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
     });

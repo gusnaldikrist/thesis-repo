@@ -1,12 +1,8 @@
 import fs from 'fs/promises';
-import { createReadStream, createWriteStream } from 'fs';
 import path from 'path';
-import { createGunzip } from 'zlib';
 import tar from 'tar';
 import { UPLOAD_DIR, BACKUP_TEMP_DIR } from '../../config/backup.js';
 import logger from '../../utils/logger.js';
-
-const { Extract } = tar;
 
 /**
  * Restore files from archive
@@ -156,39 +152,18 @@ async function validateArchive(archivePath) {
  * @returns {Promise<Array<string>>} List of file paths
  */
 async function listArchiveContents(archivePath) {
-  return new Promise((resolve, reject) => {
-    const files = [];
-    const extract = new Extract({
-      strip: 0,
-      onentry: (entry) => {
-        if (entry.type === 'File') {
-          files.push(entry.path);
-        }
-        entry.resume(); // Skip extraction
-      },
-    });
+  const files = [];
 
-    const gunzip = createGunzip();
-    const fileStream = createReadStream(archivePath);
-
-    fileStream
-      .pipe(gunzip)
-      .pipe(extract)
-      .on('finish', () => {
-        resolve(files);
-      })
-      .on('error', (error) => {
-        reject(error);
-      });
-
-    fileStream.on('error', (error) => {
-      reject(error);
-    });
-
-    gunzip.on('error', (error) => {
-      reject(error);
-    });
+  await tar.list({
+    file: archivePath,
+    onentry: (entry) => {
+      if (entry.type === 'File') {
+        files.push(entry.path);
+      }
+    },
   });
+
+  return files;
 }
 
 /**
@@ -310,62 +285,39 @@ async function resolveConflicts(conflicts, destinationDir, options) {
 async function extractArchive(archivePath, destinationDir, options = {}) {
   const { selective, onProgress } = options;
 
-  return new Promise((resolve, reject) => {
-    // Ensure destination exists
-    fs.mkdir(destinationDir, { recursive: true })
-      .then(() => {
-        let extractedCount = 0;
-        let totalFiles = selective ? selective.length : 0;
+  // Ensure destination exists
+  await fs.mkdir(destinationDir, { recursive: true });
 
-        const extract = new Extract({
-          cwd: destinationDir,
-          strip: 0,
-          filter: (entryPath) => {
-            // If selective, only extract matching paths
-            if (selective && !selective.includes(entryPath)) {
-              return false;
-            }
-            return true;
-          },
-          onentry: (entry) => {
-            if (entry.type === 'File') {
-              extractedCount++;
+  let extractedCount = 0;
+  let totalFiles = selective ? selective.length : 0;
 
-              if (onProgress && totalFiles > 0) {
-                const progress = (extractedCount / totalFiles) * 100;
-                onProgress(extractedCount, totalFiles, progress);
-              }
-            }
-          },
-        });
+  await tar.extract({
+    file: archivePath,
+    cwd: destinationDir,
+    filter: (entryPath) => {
+      // If selective, only extract matching paths
+      if (selective && !selective.includes(entryPath)) {
+        return false;
+      }
+      return true;
+    },
+    onentry: (entry) => {
+      if (entry.type === 'File') {
+        extractedCount++;
 
-        const gunzip = createGunzip();
-        const fileStream = createReadStream(archivePath);
-
-        fileStream
-          .pipe(gunzip)
-          .pipe(extract)
-          .on('finish', () => {
-            resolve({
-              success: true,
-              extractedCount,
-              destinationDir,
-            });
-          })
-          .on('error', (error) => {
-            reject(error);
-          });
-
-        fileStream.on('error', (error) => {
-          reject(error);
-        });
-
-        gunzip.on('error', (error) => {
-          reject(error);
-        });
-      })
-      .catch(reject);
+        if (onProgress && totalFiles > 0) {
+          const progress = (extractedCount / totalFiles) * 100;
+          onProgress(extractedCount, totalFiles, progress);
+        }
+      }
+    },
   });
+
+  return {
+    success: true,
+    extractedCount,
+    destinationDir,
+  };
 }
 
 /**
@@ -413,35 +365,18 @@ async function verifyExtraction(expectedFiles, destinationDir) {
  * @returns {Promise<number>} Estimated size in bytes
  */
 async function estimateExtractedSize(archivePath) {
-  return new Promise((resolve, reject) => {
-    let totalSize = 0;
+  let totalSize = 0;
 
-    const extract = new Extract({
-      strip: 0,
-      onentry: (entry) => {
-        if (entry.type === 'File') {
-          totalSize += entry.size;
-        }
-        entry.resume();
-      },
-    });
-
-    const gunzip = createGunzip();
-    const fileStream = createReadStream(archivePath);
-
-    fileStream
-      .pipe(gunzip)
-      .pipe(extract)
-      .on('finish', () => {
-        resolve(totalSize);
-      })
-      .on('error', (error) => {
-        reject(error);
-      });
-
-    fileStream.on('error', reject);
-    gunzip.on('error', reject);
+  await tar.list({
+    file: archivePath,
+    onentry: (entry) => {
+      if (entry.type === 'File') {
+        totalSize += entry.size;
+      }
+    },
   });
+
+  return totalSize;
 }
 
 /**

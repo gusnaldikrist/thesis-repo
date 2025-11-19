@@ -5,7 +5,7 @@ import {
 } from '../services/restore/restoreService.js';
 import { rollbackToRestorePoint } from '../services/restore/databaseRestore.js';
 import { rollbackFileRestore } from '../services/restore/fileRestore.js';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, RestoreStatus } from '@prisma/client';
 import { formatBytes } from '../config/backup.js';
 import logger from '../utils/logger.js';
 import path from 'path';
@@ -28,13 +28,15 @@ const renderWithAdminLayout = (res, view, payload = {}) => {
       title: 'Restore History',
       pageTitle: 'Restore Operations',
       breadcrumbs: payload.breadcrumbs || ADMIN_BREADCRUMBS,
+      formatBytes,
       ...payload,
     },
     'layouts/admin',
   );
 };
 
-// In-memory store for restore operations (could be moved to Redis)
+// In-memory store for active restore operations
+// Completed restores are persisted to the database (RestoreHistory)
 const activeRestores = new Map();
 
 /**
@@ -67,7 +69,15 @@ export async function showRestoreConfirmation(req, res, next) {
       fileSizeFormatted: backup.fileSize ? formatBytes(backup.fileSize) : 'N/A',
     };
 
-    res.render('admin/backups/restore', {
+    renderWithAdminLayout(res, 'admin/backups/restore', {
+      title: 'Restore from Backup',
+      pageTitle: 'Restore from Backup',
+      breadcrumbs: [
+        { label: 'Dashboard', href: '/admin/dashboard' },
+        { label: 'Backup & Restore', href: '/admin/backups' },
+        { label: 'Backup Details', href: `/admin/backups/${id}` },
+        { label: 'Restore', href: '#', active: true },
+      ],
       backup: formattedBackup,
     });
   } catch (error) {
@@ -142,14 +152,6 @@ export async function executeRestore(req, res, next) {
       });
     }
 
-    // Check if another restore is in progress
-    if (activeRestores.size > 0) {
-      return res.status(409).json({
-        success: false,
-        message: 'Another restore operation is currently in progress. Please wait.',
-      });
-    }
-
     logger.info('Starting restore operation', {
       backupId: id,
       createRestorePoint,
@@ -158,11 +160,13 @@ export async function executeRestore(req, res, next) {
       userId: req.user?.id,
     });
 
-    // Create restore tracking entry
+    const startedAt = new Date();
     const restoreId = `restore-${Date.now()}`;
+
+    // Track active restore in memory for fast status updates
     activeRestores.set(restoreId, {
       backupId: id,
-      startedAt: new Date(),
+      startedAt,
       status: 'IN_PROGRESS',
       userId: req.user?.id,
     });
@@ -188,12 +192,54 @@ export async function executeRestore(req, res, next) {
     // Handle completion
     restorePromise
       .then((result) => {
+        const completedAt = new Date();
+
+        // Update in-memory state
         const restore = activeRestores.get(restoreId);
         if (restore) {
           restore.status = 'COMPLETED';
-          restore.completedAt = new Date();
+          restore.completedAt = completedAt;
           restore.result = result;
         }
+
+        // Persist completion to database (create or update)
+        prisma.restoreHistory
+          .upsert({
+            where: { id: restoreId },
+            create: {
+              id: restoreId,
+              backupId: id,
+              status: RestoreStatus.COMPLETED,
+              restoreOptions: JSON.stringify({
+                restoreDatabase,
+                restoreFiles,
+              }),
+              createRestorePoint: createRestorePoint === 'true' || createRestorePoint === true,
+              triggeredById: req.user?.id ?? null,
+              startedAt,
+              completedAt,
+              errorMessage: null,
+              dbRestored: restoreDatabase === 'true' || restoreDatabase === true,
+              filesRestored: restoreFiles === 'true' || restoreFiles === true,
+              dbRestorePointPath: result?.restorePoint?.databasePath || null,
+              filesBackupPath: result?.restorePoint?.filesBackupPath || null,
+            },
+            update: {
+              status: RestoreStatus.COMPLETED,
+              completedAt,
+              errorMessage: null,
+              dbRestored: restoreDatabase === 'true' || restoreDatabase === true,
+              filesRestored: restoreFiles === 'true' || restoreFiles === true,
+              dbRestorePointPath: result?.restorePoint?.databasePath || null,
+              filesBackupPath: result?.restorePoint?.filesBackupPath || null,
+            },
+          })
+          .catch((error) => {
+            logger.error('Failed to update restore history after completion', {
+              error: error.message,
+              restoreId,
+            });
+          });
 
         logger.info('Restore completed successfully', {
           backupId: id,
@@ -207,12 +253,46 @@ export async function executeRestore(req, res, next) {
         }, 5 * 60 * 1000);
       })
       .catch((error) => {
+        const completedAt = new Date();
+
         const restore = activeRestores.get(restoreId);
         if (restore) {
           restore.status = 'FAILED';
-          restore.completedAt = new Date();
+          restore.completedAt = completedAt;
           restore.error = error.message;
         }
+
+        prisma.restoreHistory
+          .upsert({
+            where: { id: restoreId },
+            create: {
+              id: restoreId,
+              backupId: id,
+              status: RestoreStatus.FAILED,
+              restoreOptions: JSON.stringify({
+                restoreDatabase,
+                restoreFiles,
+              }),
+              createRestorePoint: createRestorePoint === 'true' || createRestorePoint === true,
+              triggeredById: req.user?.id ?? null,
+              startedAt,
+              completedAt,
+              errorMessage: error.message,
+              dbRestored: restoreDatabase === 'true' || restoreDatabase === true,
+              filesRestored: restoreFiles === 'true' || restoreFiles === true,
+            },
+            update: {
+              status: RestoreStatus.FAILED,
+              completedAt,
+              errorMessage: error.message,
+            },
+          })
+          .catch((dbError) => {
+            logger.error('Failed to update restore history after failure', {
+              error: dbError.message,
+              restoreId,
+            });
+          });
 
         logger.error('Restore failed', {
           backupId: id,
@@ -291,24 +371,57 @@ export async function getRestoreStatus(req, res, next) {
 
 /**
  * GET /admin/restores
- * List restore history (from active restores map)
+ * List restore history (from database + active map)
  */
 export async function listRestores(req, res, next) {
   try {
     const statusFilter = typeof req.query?.status === 'string' ? req.query.status : '';
 
-    const allRestores = Array.from(activeRestores.entries()).map(([id, data]) => ({
+    // Fetch history from database
+    const allRestoresFromDb = await prisma.restoreHistory.findMany({
+      where: statusFilter ? { status: statusFilter } : {},
+      orderBy: { startedAt: 'desc' },
+      include: {
+        backup: true,
+        triggeredBy: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+          },
+        },
+      },
+    });
+
+    // Merge with any still-active operations in memory that might not yet be persisted
+    const activeEntries = Array.from(activeRestores.entries()).map(([id, data]) => ({
       id,
       ...data,
+      isActiveOnly: true,
     }));
 
-    // Sort by startedAt descending
-    allRestores.sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt));
+    const allRestores = [
+      ...allRestoresFromDb.map((r) => ({
+        id: r.id,
+        backupId: r.backupId,
+        status: r.status,
+        startedAt: r.startedAt,
+        completedAt: r.completedAt,
+        errorMessage: r.errorMessage,
+        dbRestored: r.dbRestored,
+        filesRestored: r.filesRestored,
+        createRestorePoint: r.createRestorePoint,
+        dbRestorePointPath: r.dbRestorePointPath,
+        filesBackupPath: r.filesBackupPath,
+        rolledBack: r.rolledBack,
+        rolledBackAt: r.rolledBackAt,
+        triggeredBy: r.triggeredBy,
+        backup: r.backup,
+      })),
+      ...activeEntries.filter((a) => !allRestoresFromDb.some((r) => r.id === a.id)),
+    ];
 
-    const restores = statusFilter
-      ? allRestores.filter((r) => r.status === statusFilter)
-      : allRestores;
-
+    // Stats based on DB
     const stats = {
       total: allRestores.length,
       successful: allRestores.filter((r) => r.status === 'COMPLETED').length,
@@ -319,10 +432,10 @@ export async function listRestores(req, res, next) {
     const limit = 50;
     const currentPage = 1;
     const totalPages = 1;
-    const total = restores.length;
+    const total = allRestores.length;
 
     renderWithAdminLayout(res, 'admin/restores/index', {
-      restores,
+      restores: allRestores,
       stats,
       filters: {
         status: statusFilter,
@@ -348,27 +461,65 @@ export async function showRestoreDetails(req, res, next) {
   try {
     const { id } = req.params;
 
-    const restore = activeRestores.get(id);
+    // Try database first
+    const restoreRecord = await prisma.restoreHistory.findUnique({
+      where: { id },
+      include: {
+        backup: true,
+        triggeredBy: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+          },
+        },
+      },
+    });
 
-    if (!restore) {
+    // If not found in DB, fall back to in-memory map (very old or transient)
+    const activeEntry = activeRestores.get(id);
+
+    if (!restoreRecord && !activeEntry) {
       return res.status(404).render('error', {
         message: 'Restore operation not found',
         status: 404,
       });
     }
 
-    // Get backup info
-    let backup = null;
-    if (restore.backupId) {
-      backup = await getBackupInfo(restore.backupId);
-    }
+    const mergedRestore = restoreRecord
+      ? {
+          id: restoreRecord.id,
+          backupId: restoreRecord.backupId,
+          status: restoreRecord.status,
+          startedAt: restoreRecord.startedAt,
+          completedAt: restoreRecord.completedAt,
+          errorMessage: restoreRecord.errorMessage,
+          dbRestored: restoreRecord.dbRestored,
+          filesRestored: restoreRecord.filesRestored,
+          createRestorePoint: restoreRecord.createRestorePoint,
+          dbRestorePointPath: restoreRecord.dbRestorePointPath,
+          filesBackupPath: restoreRecord.filesBackupPath,
+          rolledBack: restoreRecord.rolledBack,
+          rolledBackAt: restoreRecord.rolledBackAt,
+          triggeredBy: restoreRecord.triggeredBy,
+          backup: restoreRecord.backup
+            ? {
+                ...restoreRecord.backup,
+                fileSizeLabel: restoreRecord.backup.fileSize
+                  ? formatBytes(Number(restoreRecord.backup.fileSize))
+                  : 'N/A',
+              }
+            : null,
+          ...activeEntry,
+        }
+      : {
+          id,
+          ...activeEntry,
+        };
 
     renderWithAdminLayout(res, 'admin/restores/show', {
-      restore: {
-        id,
-        ...restore,
-      },
-      backup,
+      restore: mergedRestore,
+      backup: mergedRestore.backup || null,
     });
   } catch (error) {
     logger.error('Failed to show restore details', {
@@ -426,6 +577,20 @@ export async function rollbackRestore(req, res, next) {
         logger.error('Files rollback failed', { error: error.message });
       }
     }
+
+    const now = new Date();
+
+    // Update restore history status
+    await prisma.restoreHistory.update({
+      where: { id },
+      data: {
+        status: errors.length > 0 ? RestoreStatus.FAILED : RestoreStatus.ROLLED_BACK,
+        rolledBack: errors.length === 0,
+        rolledBackAt: now,
+        rolledBackById: req.user?.id ?? null,
+        errorMessage: errors.length > 0 ? errors.join('; ') : null,
+      },
+    });
 
     if (errors.length > 0) {
       return res.status(500).json({

@@ -46,11 +46,11 @@
         <p class="px-3 text-xs font-semibold uppercase tracking-widest text-slate-400"><%= translate('admin.sidebar.system_tools', 'System Tools') %></p>
         <a
           href="/admin/backups"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/backups') || isActive('/admin/restores') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
-          aria-current="<%= isActive('/admin/backups') || isActive('/admin/restores') ? 'page' : undefined %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition <%= isActive('/admin/backups') ? 'bg-gradient-to-r from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-500' %>"
+          aria-current="<%= isActive('/admin/backups') ? 'page' : undefined %>"
         >
-          <i data-lucide="server" class="h-4 w-4 <%= iconClass(isActive('/admin/backups') || isActive('/admin/restores')) %>"></i>
-          <span class="<%= isActive('/admin/backups') || isActive('/admin/restores') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.backup_restore', 'Backup & Restore') %></span>
+          <i data-lucide="server" class="h-4 w-4 <%= iconClass(isActive('/admin/backups')) %>"></i>
+          <span class="<%= isActive('/admin/backups') ? 'text-sky-700 font-semibold' : 'text-slate-600 group-hover:text-indigo-500' %>"><%= translate('admin.sidebar.backup_restore', 'Backup & Restore') %></span>
         </a>
         <a
           href="/admin/restores"
