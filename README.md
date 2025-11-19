@@ -1,5 +1,10 @@
 # Thesis Repository System
 
+**System Name:** PUSAKA: Pusat Karya Akademik  
+**Author:** Gusnaldi Kristiadi Syah  
+**Email:** gusnaldikrist@gmail.com  
+**LinkedIn:** https://id.linkedin.com/in/tristiadis
+
 A production-ready repository platform for managing undergraduate theses. The system supports student submissions, librarian review workflows, public discovery, and analytics while remaining deployable on commodity infrastructure.
 
 ## Features
