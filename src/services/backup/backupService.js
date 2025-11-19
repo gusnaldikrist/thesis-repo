@@ -135,6 +135,8 @@ export async function createFullBackup(triggeredBy = null, options = {}) {
       encrypted: BACKUP_ENCRYPTION_ENABLED,
     };
 
+    // Ensure metadata directory exists
+    await fs.mkdir(path.dirname(metadataPath), { recursive: true });
     await fs.writeFile(metadataPath, JSON.stringify(metadata, null, 2));
 
     // Step 6: Combine into single archive
@@ -544,8 +546,23 @@ export async function deleteBackup(backupId) {
   try {
     // Delete file if exists
     if (backup.filePath) {
-      await fs.unlink(backup.filePath);
-      logger.info('Deleted backup file', { filePath: backup.filePath });
+      try {
+        // Check if file exists before attempting to delete
+        await fs.access(backup.filePath);
+        await fs.unlink(backup.filePath);
+        logger.info('Deleted backup file', { filePath: backup.filePath });
+      } catch (fileError) {
+        // If file doesn't exist (ENOENT), log warning but don't fail
+        if (fileError.code === 'ENOENT') {
+          logger.warn('Backup file not found, skipping file deletion', {
+            filePath: backup.filePath,
+            backupId,
+          });
+        } else {
+          // Re-throw other errors
+          throw fileError;
+        }
+      }
     }
 
     // Update status to DELETED

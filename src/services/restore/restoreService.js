@@ -1,7 +1,5 @@
 import path from 'path';
 import fs from 'fs/promises';
-import { createReadStream } from 'fs';
-import { createGunzip } from 'zlib';
 import tar from 'tar';
 import { PrismaClient } from '@prisma/client';
 import {
@@ -23,8 +21,6 @@ import {
   BACKUP_TYPES,
 } from '../../config/backup.js';
 import logger from '../../utils/logger.js';
-
-const { Extract } = tar;
 
 const prisma = new PrismaClient();
 
@@ -56,6 +52,7 @@ export async function restoreFromBackup(backupId, options = {}) {
 
   let restorePointPath = null;
   let filesBackupPath = null;
+  let backupInfoBeforeRestore = null; // Store backup info before DB restore
 
   try {
     // Get backup info
@@ -65,6 +62,18 @@ export async function restoreFromBackup(backupId, options = {}) {
     if (!backup) {
       throw new Error(`Backup not found: ${backupId}`);
     }
+
+    // **CRITICAL: Save backup metadata BEFORE restore**
+    // After DB restore, this info will be lost (reverted to old state)
+    backupInfoBeforeRestore = {
+      id: backup.id,
+      filePath: backup.filePath,
+      fileSize: backup.fileSize,
+      status: backup.status,
+      completedAt: backup.completedAt,
+      notes: backup.notes,
+      isEncrypted: backup.isEncrypted,
+    };
 
     // Validate backup exists and is valid
     if (onProgress) onProgress('Validating backup', 2, 10);
@@ -145,6 +154,37 @@ export async function restoreFromBackup(backupId, options = {}) {
     // Invalidate all caches
     if (onProgress) onProgress('Invalidating caches', 10, 10);
     await invalidateAllCaches();
+
+    // **CRITICAL: Sync backup metadata after restore**
+    // After database restore, backup metadata in DB is from old state
+    // We need to re-sync from the backup info we saved before restore
+    // This should run for ANY restore type (database, files, or both)
+    if (!dryRun && backupInfoBeforeRestore) {
+      logger.info('Attempting to sync backup metadata', {
+        backupId,
+        hasBackupInfo: !!backupInfoBeforeRestore,
+        dbRestored: !!dbRestoreResult,
+        filesRestored: !!filesRestoreResult,
+      });
+
+      try {
+        await syncBackupMetadataAfterRestore(backupId, metadata, backupInfoBeforeRestore);
+        logger.info('Backup metadata synced after restore', { backupId });
+      } catch (syncError) {
+        logger.error('Failed to sync backup metadata after restore', {
+          error: syncError.message,
+          stack: syncError.stack,
+          backupId,
+        });
+        // Don't fail the restore if sync fails
+      }
+    } else {
+      logger.warn('Skipping backup metadata sync', {
+        dryRun,
+        hasBackupInfo: !!backupInfoBeforeRestore,
+        backupId,
+      });
+    }
 
     // Cleanup temporary files
     await cleanupTempFiles([preparedPath, ...Object.values(components)]);
@@ -293,14 +333,16 @@ async function extractMetadata(backupPath) {
     let metadataContent = '';
     let found = false;
 
-    const extract = new Extract({
-      strip: 0,
+    tar.list({
+      file: backupPath,
       onentry: (entry) => {
         if (entry.path.includes('metadata') && entry.path.endsWith('.json')) {
           found = true;
+
           entry.on('data', (chunk) => {
             metadataContent += chunk.toString();
           });
+
           entry.on('end', () => {
             try {
               const metadata = JSON.parse(metadataContent);
@@ -309,27 +351,18 @@ async function extractMetadata(backupPath) {
               reject(new Error(`Failed to parse metadata: ${error.message}`));
             }
           });
-        } else {
-          entry.resume();
         }
       },
-    });
-
-    const gunzip = createGunzip();
-    const fileStream = createReadStream(backupPath);
-
-    fileStream
-      .pipe(gunzip)
-      .pipe(extract)
-      .on('finish', () => {
-        if (!found) {
-          reject(new Error('Metadata not found in backup'));
-        }
-      })
-      .on('error', reject);
-
-    fileStream.on('error', reject);
-    gunzip.on('error', reject);
+      onwarn: (code, message) => {
+        logger.warn('Tar extraction warning', { code, message });
+      },
+    })
+    .then(() => {
+      if (!found) {
+        reject(new Error('Metadata not found in backup'));
+      }
+    })
+    .catch(reject);
   });
 }
 
@@ -344,44 +377,30 @@ async function extractBackupComponents(backupPath) {
 
   await fs.mkdir(extractDir, { recursive: true });
 
-  return new Promise((resolve, reject) => {
-    const components = {
-      databasePath: null,
-      filesPath: null,
-      metadataPath: null,
-    };
+  const components = {
+    databasePath: null,
+    filesPath: null,
+    metadataPath: null,
+  };
 
-    const extract = new Extract({
-      cwd: extractDir,
-      strip: 0,
-      onentry: (entry) => {
-        const fileName = path.basename(entry.path);
+  await tar.extract({
+    file: backupPath,
+    cwd: extractDir,
+    onentry: (entry) => {
+      const fileName = path.basename(entry.path);
 
-        if (fileName.endsWith('.dump')) {
-          components.databasePath = path.join(extractDir, entry.path);
-        } else if (fileName.endsWith('.tar.gz') && !entry.path.includes('metadata')) {
-          components.filesPath = path.join(extractDir, entry.path);
-        } else if (fileName.endsWith('.json')) {
-          components.metadataPath = path.join(extractDir, entry.path);
-        }
-      },
-    });
-
-    const gunzip = createGunzip();
-    const fileStream = createReadStream(backupPath);
-
-    fileStream
-      .pipe(gunzip)
-      .pipe(extract)
-      .on('finish', () => {
-        logger.info('Backup components extracted', components);
-        resolve(components);
-      })
-      .on('error', reject);
-
-    fileStream.on('error', reject);
-    gunzip.on('error', reject);
+      if (fileName.endsWith('.dump')) {
+        components.databasePath = path.join(extractDir, entry.path);
+      } else if (fileName.endsWith('.tar.gz') && !entry.path.includes('metadata')) {
+        components.filesPath = path.join(extractDir, entry.path);
+      } else if (fileName.endsWith('.json')) {
+        components.metadataPath = path.join(extractDir, entry.path);
+      }
+    },
   });
+
+  logger.info('Backup components extracted', components);
+  return components;
 }
 
 /**
@@ -534,6 +553,57 @@ async function cleanupTempFiles(filePaths) {
         error: error.message,
       });
     }
+  }
+}
+
+/**
+ * Sync backup metadata to database after restore
+ * This fixes the circular dependency issue where backup metadata in DB
+ * gets reverted to old state after restore
+ * @param {string} backupId - Backup ID
+ * @param {Object} metadata - Backup metadata from file
+ * @param {Object} backupInfo - Original backup info before restore
+ */
+async function syncBackupMetadataAfterRestore(backupId, metadata, backupInfo) {
+  logger.info('Syncing backup metadata after restore', {
+    backupId,
+    backupInfoKeys: Object.keys(backupInfo),
+    currentStatus: backupInfo.status,
+  });
+
+  try {
+    const updateData = {
+      status: 'COMPLETED',
+      filePath: backupInfo.filePath,
+      fileSize: backupInfo.fileSize ? BigInt(backupInfo.fileSize) : null,
+      completedAt: backupInfo.completedAt || backupInfo.createdAt,
+      // Keep other metadata from backup file
+      isEncrypted: metadata.isEncrypted || false,
+      notes: backupInfo.notes,
+    };
+
+    logger.info('Updating backup with data', {
+      backupId,
+      updateData: {
+        ...updateData,
+        fileSize: updateData.fileSize ? updateData.fileSize.toString() : null,
+      },
+    });
+
+    // Update backup record with correct metadata
+    await prisma.backupHistory.update({
+      where: { id: backupId },
+      data: updateData,
+    });
+
+    logger.info('Backup metadata synced successfully', { backupId });
+  } catch (error) {
+    logger.error('Failed to sync backup metadata', {
+      error: error.message,
+      stack: error.stack,
+      backupId,
+    });
+    throw error;
   }
 }
 
