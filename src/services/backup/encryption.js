@@ -195,18 +195,17 @@ function isValidHexKey(keyString) {
 
 /**
  * Generate a secure random encryption key
- * @returns {string} Hex-encoded encryption key
+ * @returns {Buffer} 32-byte encryption key
  */
 export function generateEncryptionKey() {
-  const key = crypto.randomBytes(KEY_LENGTH);
-  return key.toString('hex');
+  return crypto.randomBytes(KEY_LENGTH);
 }
 
 /**
  * Derive key from password using PBKDF2
  * @param {string} password - User password
- * @param {string} salt - Salt (optional, uses default if not provided)
- * @returns {Promise<string>} Hex-encoded derived key
+ * @param {Buffer|string} salt - Salt (optional, uses default if not provided)
+ * @returns {Promise<Buffer>} 32-byte derived key
  */
 export async function deriveKeyFromPassword(password, salt = PBKDF2_SALT) {
   return new Promise((resolve, reject) => {
@@ -214,7 +213,7 @@ export async function deriveKeyFromPassword(password, salt = PBKDF2_SALT) {
       if (error) {
         reject(error);
       } else {
-        resolve(derivedKey.toString('hex'));
+        resolve(derivedKey);
       }
     });
   });
