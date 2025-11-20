@@ -1,4 +1,6 @@
 import prisma from '../config/database.js';
+import { invalidateMethodOptionsCache } from './searchController.js';
+import { invalidateMethodBrowseCache } from './publicController.js';
 
 const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
 
@@ -149,6 +151,8 @@ export const store = async (req, res, next) => {
       }
     });
 
+    invalidateMethodOptionsCache();
+    invalidateMethodBrowseCache();
     setFlashMessage(req, 'success', 'Research method created successfully.');
     return res.redirect('/admin/research-methods');
   } catch (error) {
@@ -280,6 +284,8 @@ export const update = async (req, res, next) => {
       }
     });
 
+    invalidateMethodOptionsCache();
+    invalidateMethodBrowseCache();
     setFlashMessage(req, 'success', 'Research method updated successfully.');
     return res.redirect('/admin/research-methods');
   } catch (error) {
@@ -313,6 +319,8 @@ export const toggleStatus = async (req, res, next) => {
     });
 
     const label = updated.isActive ? 'activated' : 'deactivated';
+    invalidateMethodOptionsCache();
+    invalidateMethodBrowseCache();
     setFlashMessage(req, 'success', `Research method ${label} successfully.`);
     return res.redirect('/admin/research-methods');
   } catch (error) {
@@ -328,4 +336,3 @@ export default {
   update,
   toggleStatus
 };
-

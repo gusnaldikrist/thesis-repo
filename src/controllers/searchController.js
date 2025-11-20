@@ -2,10 +2,23 @@ import prisma from '../config/database.js';
 import { optionalImport } from '../utils/moduleLoader.js';
 import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache } from '../services/cacheService.js';
 import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
+import { getMethodCacheVersion, bumpMethodCacheVersion } from '../services/methodCacheVersion.js';
 
 const PAGE_SIZE = 10;
 const DEFAULT_SORT = 'relevance';
 const SORT_OPTIONS = new Set(['relevance', 'newest', 'oldest', 'title', 'views']);
+const FALLBACK_METHOD_OPTIONS = RESEARCH_METHODS.map((method, index) => ({
+  value: String(method.value || '').toUpperCase(),
+  label: method.label || method.value,
+  sortOrder: index,
+}));
+const METHOD_CACHE_TTL_MS = 5 * 60 * 1000;
+let methodOptionsCacheEntry = { data: null, expiresAt: 0 };
+
+export const invalidateMethodOptionsCache = () => {
+  methodOptionsCacheEntry = { data: null, expiresAt: 0 };
+  bumpMethodCacheVersion();
+};
 
 const buildSortOptions = (t) => {
   const translate = typeof t === 'function' ? t : (key, fallback) => fallback;
@@ -18,11 +31,84 @@ const buildSortOptions = (t) => {
   ];
 };
 
-const METHOD_OPTIONS = RESEARCH_METHODS.map((method) => ({
-  value: method.value,
-  label: method.label,
-}));
-const METHOD_VALUE_SET = new Set(METHOD_OPTIONS.map((method) => method.value));
+const buildMethodPayload = (optionsSource = FALLBACK_METHOD_OPTIONS) => {
+  const normalized = (optionsSource || [])
+    .map((option, index) => {
+      if (!option) return null;
+      const rawValue = option.value ?? option.code ?? '';
+      const value = String(rawValue || '').toUpperCase();
+      if (!value) return null;
+      const label =
+        option.label ??
+        option.name ??
+        option.nameEn ??
+        option.name_en ??
+        option.displayName ??
+        (rawValue || value);
+      const sortOrder = typeof option.sortOrder === 'number' ? option.sortOrder : index;
+      return { value, label, sortOrder };
+    })
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (a.sortOrder !== b.sortOrder) {
+        return a.sortOrder - b.sortOrder;
+      }
+      return a.label.localeCompare(b.label, undefined, { sensitivity: 'base' });
+    });
+
+  const options = normalized.map(({ sortOrder, ...rest }) => rest);
+  const labels = options.reduce((accumulator, method) => {
+    accumulator[method.value] = method.label;
+    return accumulator;
+  }, {});
+
+  return {
+    options,
+    labels,
+    valueSet: new Set(options.map((method) => method.value)),
+  };
+};
+
+const getFallbackMethodPayload = () => buildMethodPayload(FALLBACK_METHOD_OPTIONS);
+
+const getMethodOptionsPayload = async () => {
+  const now = Date.now();
+  if (methodOptionsCacheEntry.data && methodOptionsCacheEntry.expiresAt > now) {
+    return methodOptionsCacheEntry.data;
+  }
+
+  try {
+    const records = await prisma.researchMethod.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      select: {
+        code: true,
+        name: true,
+        nameEn: true,
+        sortOrder: true,
+      },
+    });
+
+    const mappedOptions = records.map((record, index) => ({
+      value: String(record.code || '').toUpperCase(),
+      label: record.name || record.nameEn || record.code || `Method ${index + 1}`,
+      sortOrder: typeof record.sortOrder === 'number' ? record.sortOrder : index,
+    }));
+
+    const payload = buildMethodPayload(mappedOptions.length ? mappedOptions : FALLBACK_METHOD_OPTIONS);
+    methodOptionsCacheEntry.data = payload;
+    methodOptionsCacheEntry.expiresAt = now + METHOD_CACHE_TTL_MS;
+    return payload;
+  } catch (error) {
+    if (!isPrismaUnavailable(error)) {
+      console.warn('[search] Failed to load research methods:', error.message);
+    }
+    const fallbackPayload = getFallbackMethodPayload();
+    methodOptionsCacheEntry.data = fallbackPayload;
+    methodOptionsCacheEntry.expiresAt = now + METHOD_CACHE_TTL_MS;
+    return fallbackPayload;
+  }
+};
 
 let prismaNamespace = null;
 try {
@@ -205,7 +291,7 @@ const joinConditionsWithAnd = (conditions) => {
   return combined;
 };
 
-const decorateResults = (rows, terms) =>
+const decorateResults = (rows, terms, methodLabelMap = RESEARCH_METHOD_LABELS) =>
   rows.map((item) => {
     const snippet = createSnippet(
       item.abstractId || item.abstract_id || item.abstractEn || item.abstract_en || '',
@@ -216,13 +302,18 @@ const decorateResults = (rows, terms) =>
     const facultyName = item.facultyName ?? item.faculty_name ?? item.department?.faculty?.name ?? null;
     const methodValue =
       item.researchMethodCode ?? item.research_method ?? item.researchmethod ?? null;
-    const methodLabel = methodValue ? RESEARCH_METHOD_LABELS[methodValue] || methodValue : null;
+    const methodLabel = methodValue ? methodLabelMap[methodValue] || methodValue : null;
 
     return {
       id: item.id,
       title: resolvedTitle,
       highlightedTitle: highlightText(resolvedTitle, terms),
-      author: item.authorName ?? item.author_name ?? item.submitter?.name ?? item.submitter?.username ?? 'Unknown Student',
+      author:
+        item.authorName ??
+        item.author_name ??
+        item.submitter?.name ??
+        item.submitter?.username ??
+        'Unknown Student',
       year: item.graduationYear ?? item.graduation_year ?? null,
       departmentName,
       facultyName,
@@ -253,7 +344,14 @@ const buildPagination = (currentPage, totalPages) => {
   return pages;
 };
 
-const buildActiveFilters = (faculties, facultyIds, departmentIds, year, methods = []) => {
+const buildActiveFilters = (
+  faculties,
+  facultyIds,
+  departmentIds,
+  year,
+  methods = [],
+  methodLabelMap = RESEARCH_METHOD_LABELS
+) => {
   const active = [];
   const facultyMap = new Map();
   const departmentMap = new Map();
@@ -283,9 +381,8 @@ const buildActiveFilters = (faculties, facultyIds, departmentIds, year, methods 
   }
 
   methods.forEach((value) => {
-    if (METHOD_VALUE_SET.has(value)) {
-      active.push({ type: 'method', id: value, label: `Method: ${RESEARCH_METHOD_LABELS[value] || value}` });
-    }
+    if (!value) return;
+    active.push({ type: 'method', id: value, label: `Method: ${methodLabelMap[value] || value}` });
   });
 
   return active;
@@ -647,12 +744,8 @@ const search = async (req, res, next) => {
   const sort = parseSort(req.query.sort);
   const facultyIds = ensureArrayParam(req.query.faculty);
   const departmentIds = ensureArrayParam(req.query.department);
-  const methodFilters = Array.from(
-    new Set(
-      ensureArrayParam(req.query.method)
-        .map((value) => String(value).toUpperCase())
-        .filter((value) => METHOD_VALUE_SET.has(value))
-    )
+  const requestedMethodValues = Array.from(
+    new Set(ensureArrayParam(req.query.method).map((value) => String(value).toUpperCase()))
   );
   const year = parseYear(req.query.year);
   const yearFrom = parseYear(req.query.yearFrom);
@@ -661,30 +754,43 @@ const search = async (req, res, next) => {
     ? req.query.searchIn
     : 'all';
   const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
-  const cacheKey = buildCacheKey(
-    'search',
-    locale,
-    query || 'all',
-    facultyIds.length ? [...facultyIds].sort().join('-') : 'all-faculties',
-    departmentIds.length ? [...departmentIds].sort().join('-') : 'all-departments',
-    methodFilters.length ? [...methodFilters].sort().join('-') : 'all-methods',
-    year ?? yearFrom ?? yearTo ?? 'all-years',
-    yearFrom ?? 'no-from',
-    yearTo ?? 'no-to',
-    searchIn,
-    sort,
-    page
-  );
-
   res.locals.searchQuery = query;
 
   const terms = buildSearchTerms(query);
-  const filtersApplied =
-    facultyIds.length > 0 || departmentIds.length > 0 || year !== null || yearFrom !== null || yearTo !== null || methodFilters.length > 0;
-  // Always query database - show all theses by default, filtered by sort/filters
+
+  let methodOptionsPayload = getFallbackMethodPayload();
+  let methodOptions = methodOptionsPayload.options;
+  let methodLabelMap = methodOptionsPayload.labels;
+  let methodValueSet = methodOptionsPayload.valueSet;
+  let methodFilters = requestedMethodValues.filter((value) => methodValueSet.has(value));
+
   const shouldSearch = true;
 
   try {
+    methodOptionsPayload = await getMethodOptionsPayload();
+    methodOptions = methodOptionsPayload.options;
+    methodLabelMap = methodOptionsPayload.labels;
+    methodValueSet = methodOptionsPayload.valueSet;
+    methodFilters = requestedMethodValues.filter((value) => methodValueSet.has(value));
+
+    const methodCacheVersion = getMethodCacheVersion();
+
+    const cacheKey = buildCacheKey(
+      'search',
+      locale,
+      query || 'all',
+      facultyIds.length ? [...facultyIds].sort().join('-') : 'all-faculties',
+      departmentIds.length ? [...departmentIds].sort().join('-') : 'all-departments',
+      methodFilters.length ? [...methodFilters].sort().join('-') : 'all-methods',
+      year ?? yearFrom ?? yearTo ?? 'all-years',
+      yearFrom ?? 'no-from',
+      yearTo ?? 'no-to',
+      searchIn,
+      sort,
+      page,
+      `methods-v${methodCacheVersion}`
+    );
+
     const cachedPayload = await getRemoteCache(cacheKey);
     if (cachedPayload) {
       return layoutRenderer('public/search', cachedPayload);
@@ -764,12 +870,19 @@ const search = async (req, res, next) => {
       searchResult = prismaResult;
     }
 
-    const decorated = decorateResults(searchResult.results, terms);
+    const decorated = decorateResults(searchResult.results, terms, methodLabelMap);
     const totalPages = searchResult.totalCount ? Math.ceil(searchResult.totalCount / PAGE_SIZE) : 0;
     const pagination = buildPagination(page, totalPages);
     const start = searchResult.totalCount ? (page - 1) * PAGE_SIZE + 1 : 0;
     const end = searchResult.totalCount ? Math.min(page * PAGE_SIZE, searchResult.totalCount) : 0;
-    const activeFilters = buildActiveFilters(faculties, facultyIds, departmentIds, year, methodFilters);
+    const activeFilters = buildActiveFilters(
+      faculties,
+      facultyIds,
+      departmentIds,
+      year,
+      methodFilters,
+      methodLabelMap
+    );
 
     const payload = {
       title: query ? `${t('search.title', 'Search Theses')}: ${query}` : t('search.title', 'Search Theses'),
@@ -778,7 +891,7 @@ const search = async (req, res, next) => {
       sortOptions: buildSortOptions(t),
       faculties,
       years,
-      methodOptions: METHOD_OPTIONS,
+      methodOptions,
       results: decorated,
       totalCount: searchResult.totalCount,
       page,
@@ -812,7 +925,7 @@ const search = async (req, res, next) => {
         sortOptions: buildSortOptions(t),
         faculties: [],
         years: [],
-        methodOptions: METHOD_OPTIONS,
+        methodOptions,
         results: [],
         totalCount: 0,
         page,

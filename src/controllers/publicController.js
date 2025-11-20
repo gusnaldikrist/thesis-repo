@@ -3,6 +3,7 @@ import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache }
 import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 import { getContactSettings } from '../services/contactService.js';
 import { getAboutSettings } from '../services/aboutService.js';
+import { getMethodCacheVersion } from '../services/methodCacheVersion.js';
 
 const isPrismaUnavailable = (error) =>
   typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
@@ -19,6 +20,11 @@ const caches = {
   methods: { data: null, expiresAt: 0 },
   facultyDetails: new Map(),
   yearDetails: new Map()
+};
+
+export const invalidateMethodBrowseCache = () => {
+  caches.methods.data = null;
+  caches.methods.expiresAt = 0;
 };
 
 export const browseIndex = (req, res) => res.redirect('/browse/faculties');
@@ -89,7 +95,7 @@ const setCachedValue = (entry, data) => {
   entry.expiresAt = Date.now() + CACHE_TTL_MS;
 };
 
-const mapMethodCounts = (groups = []) => {
+const mapMethodCounts = (groups = [], methodRecords = []) => {
   const countMap = new Map();
   groups.forEach((group) => {
     const value = group.researchMethodCode ?? group.research_method;
@@ -98,11 +104,32 @@ const mapMethodCounts = (groups = []) => {
     countMap.set(value, count);
   });
 
-  return RESEARCH_METHODS.map((method) => ({
-    value: method.value,
-    label: method.label,
-    count: countMap.get(method.value) ?? 0
-  })).sort((a, b) => b.count - a.count);
+  const sourceMethods =
+    Array.isArray(methodRecords) && methodRecords.length > 0
+      ? methodRecords
+      : RESEARCH_METHODS;
+
+  return sourceMethods
+    .filter((method) => method.isActive !== false)
+    .map((method, index) => {
+      const value = method.code ?? method.value;
+      return {
+        value,
+        label: method.name ?? method.label ?? value,
+        nameEn: method.nameEn ?? method.labelEn,
+        count: countMap.get(value) ?? 0,
+        sortOrder: typeof method.sortOrder === 'number' ? method.sortOrder : index
+      };
+    })
+    .sort((a, b) => {
+      if (b.count !== a.count) {
+        return b.count - a.count;
+      }
+      if (a.sortOrder !== b.sortOrder) {
+        return a.sortOrder - b.sortOrder;
+      }
+      return a.label.localeCompare(b.label);
+    });
 };
 const getCachedDetail = (map, key) => {
   if (!map || !map.has(key)) return null;
@@ -360,7 +387,8 @@ export const index = async (req, res, next) => {
   console.log('🏠 Homepage accessed');
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
   const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
-  const cacheKey = buildCacheKey('public', 'home', locale);
+  const methodCacheVersion = getMethodCacheVersion();
+  const cacheKey = buildCacheKey('public', 'home', locale, `methods-v${methodCacheVersion}`);
   console.log('🔑 Cache key:', cacheKey);
 
   try {
@@ -384,7 +412,8 @@ export const index = async (req, res, next) => {
       recentThesesRaw,
       mostViewedRaw,
       methodGroups,
-      yearGroups
+      yearGroups,
+      researchMethods
     ] = await Promise.all([
       prisma.thesis.count({
         where: { status: 'APPROVED' }
@@ -523,6 +552,22 @@ export const index = async (req, res, next) => {
           graduationYear: 'desc'
         },
         take: 6
+      }),
+      prisma.researchMethod.findMany({
+        where: {
+          isActive: true
+        },
+        orderBy: [
+          { sortOrder: 'asc' },
+          { name: 'asc' }
+        ],
+        select: {
+          code: true,
+          name: true,
+          nameEn: true,
+          sortOrder: true,
+          isActive: true
+        }
       })
     ]);
 
@@ -532,7 +577,7 @@ export const index = async (req, res, next) => {
     const browseYears = buildYearTimeline(yearGroups);
     const recentTheses = recentThesesRaw.map(buildThesisCard);
     const mostViewedTheses = mostViewedRaw.map(buildThesisCard);
-    const methodCounts = mapMethodCounts(methodGroups);
+    const methodCounts = mapMethodCounts(methodGroups, researchMethods);
     setCachedValue(caches.methods, methodCounts);
     const methodHighlights = methodCounts.slice(0, 4);
 
@@ -725,7 +770,8 @@ export const browseYears = async (req, res, next) => {
 export const browseMethods = async (req, res, next) => {
   const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
   const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
-  const cacheKey = buildCacheKey('public', 'methods', locale);
+  const methodCacheVersion = getMethodCacheVersion();
+  const cacheKey = buildCacheKey('public', 'methods', locale, `methods-v${methodCacheVersion}`);
 
   try {
     const cachedPayload = await getRemoteCache(cacheKey);
@@ -736,16 +782,34 @@ export const browseMethods = async (req, res, next) => {
     let methods = getCachedValue(caches.methods);
 
     if (!methods) {
-      const methodGroups = await prisma.thesis.groupBy({
-        by: ['researchMethodCode'],
-        where: {
-          status: 'APPROVED',
-          researchMethodCode: { not: null }
-        },
-        _count: { _all: true }
-      });
+      const [methodGroups, researchMethods] = await Promise.all([
+        prisma.thesis.groupBy({
+          by: ['researchMethodCode'],
+          where: {
+            status: 'APPROVED',
+            researchMethodCode: { not: null }
+          },
+          _count: { _all: true }
+        }),
+        prisma.researchMethod.findMany({
+          where: {
+            isActive: true
+          },
+          orderBy: [
+            { sortOrder: 'asc' },
+            { name: 'asc' }
+          ],
+          select: {
+            code: true,
+            name: true,
+            nameEn: true,
+            sortOrder: true,
+            isActive: true
+          }
+        })
+      ]);
 
-      methods = mapMethodCounts(methodGroups);
+      methods = mapMethodCounts(methodGroups, researchMethods);
       setCachedValue(caches.methods, methods);
     }
 
