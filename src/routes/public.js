@@ -32,7 +32,7 @@ router.get(
   publicThesisController.download
 );
 router.get('/thesis/:id/files/:fileId/preview', publicThesisController.preview);
-router.get('/thesis/:id/export/ris', publicThesisController.exportRis);
+router.get('/thesis/:id/export/bibtex', publicThesisController.exportBibtex);
 router.get('/thesis/:id/:slug?', publicThesisController.show);
 router.get('/theses/:id', publicThesisController.show);
 

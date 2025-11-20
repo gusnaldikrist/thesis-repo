@@ -193,14 +193,14 @@
           </button>
           <button
             class="inline-flex items-center justify-center gap-2 rounded border border-blue-700 bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
-            data-export-ris
-            data-export-url="<%= thesis.exportRisUrl %>"
+            data-export-bibtex
+            data-export-url="<%= thesis.exportBibtexUrl %>"
             data-export-name="<%= thesis.slug || thesis.id %>"
           >
             <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
             </svg>
-            <span><%= t('thesis.detail.citation.exportRIS', 'Export RIS') %></span>
+            <span><%= t('thesis.detail.citation.exportBibTeX', 'Export BibTeX') %></span>
           </button>
         </div>
       </div>
@@ -642,12 +642,12 @@
       });
     }
 
-    const exportRisBtn = document.querySelector('[data-export-ris]');
-    if (exportRisBtn) {
-      exportRisBtn.addEventListener('click', async () => {
-        const exportUrl = exportRisBtn.getAttribute('data-export-url');
+    const exportBibtexBtn = document.querySelector('[data-export-bibtex]');
+    if (exportBibtexBtn) {
+      exportBibtexBtn.addEventListener('click', async () => {
+        const exportUrl = exportBibtexBtn.getAttribute('data-export-url');
         if (!exportUrl) {
-          showToast('RIS export is unavailable.', 'error');
+          showToast('BibTeX export is unavailable.', 'error');
           return;
         }
 
@@ -657,7 +657,7 @@
           return;
         }
 
-        setButtonLoading(exportRisBtn, true);
+        setButtonLoading(exportBibtexBtn, true);
         try {
           const csrfToken = typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : window.csrfToken || '';
           const response = await fetch(exportUrl, {
@@ -676,8 +676,8 @@
           const disposition = response.headers.get('content-disposition');
           let filename = parseFilename(disposition);
           if (!filename) {
-            const fallback = exportRisBtn.getAttribute('data-export-name') || 'thesis';
-            filename = `${fallback.replace(/[^a-z0-9-_]/gi, '_')}.ris`;
+            const fallback = exportBibtexBtn.getAttribute('data-export-name') || 'thesis';
+            filename = `${fallback.replace(/[^a-z0-9-_]/gi, '_')}.bib`;
           }
 
           const url = URL.createObjectURL(blob);
@@ -693,7 +693,7 @@
         } catch (error) {
           showToast('Unable to download citation. Please try again.', 'error');
         } finally {
-          setButtonLoading(exportRisBtn, false);
+          setButtonLoading(exportBibtexBtn, false);
         }
       });
     }

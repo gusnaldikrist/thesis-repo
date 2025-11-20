@@ -4,7 +4,7 @@ import path from 'path';
 import prisma from '../config/database.js';
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
 import { RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
-import { generateRIS } from '../services/risExporter.js';
+import { generateBibTeX } from '../services/bibtexExporter.js';
 import {
   logView,
   logFileView,
@@ -515,7 +515,7 @@ const formatThesis = async (thesis, options = {}) => {
       canonicalUrl,
       shareLinks: buildShareLinks(canonicalUrl, thesis),
       citation,
-      exportRisUrl: `/thesis/${thesis.id}/export/ris`
+      exportBibtexUrl: `/thesis/${thesis.id}/export/bibtex`
     },
     meta: buildMeta(thesis, canonicalUrl)
   };
@@ -745,7 +745,7 @@ export const show = async (req, res, next) => {
   }
 };
 
-export const exportRis = async (req, res, next) => {
+export const exportBibtex = async (req, res, next) => {
   const thesisId = req.params?.id;
 
   if (!thesisId) {
@@ -754,20 +754,21 @@ export const exportRis = async (req, res, next) => {
 
   try {
     const baseUrl = getBaseUrl(req);
-    const risContent = await generateRIS(thesisId, {
+    const bibtexContent = await generateBibTeX(thesisId, {
       baseUrl,
-      universityName: process.env.UNIVERSITY_NAME
+      universityName: process.env.UNIVERSITY_NAME,
+      city: process.env.UNIVERSITY_CITY
     });
 
-    if (!risContent) {
-      return res.status(503).send('RIS export is currently unavailable.');
+    if (!bibtexContent) {
+      return res.status(503).send('BibTeX export is currently unavailable.');
     }
 
-    const buffer = Buffer.from(risContent, 'utf8');
-    const filename = `thesis_${thesisId}.ris`;
+    const buffer = Buffer.from(bibtexContent, 'utf8');
+    const filename = `thesis_${thesisId}.bib`;
 
     res.set({
-      'Content-Type': 'application/x-research-info-systems; charset=utf-8',
+      'Content-Type': 'application/x-bibtex; charset=utf-8',
       'Content-Disposition': `attachment; filename="${filename}"`,
       'Content-Length': buffer.length
     });
@@ -777,7 +778,7 @@ export const exportRis = async (req, res, next) => {
     Promise.resolve(logMetadataExport(thesisId, req)).catch((logError) => {
       if (!isPrismaUnavailable(logError)) {
         // eslint-disable-next-line no-console
-        console.warn('Failed to log RIS export event', logError);
+        console.warn('Failed to log BibTeX export event', logError);
       }
     });
 
@@ -794,7 +795,7 @@ export const exportRis = async (req, res, next) => {
     if (error.code === 'SERVICE_UNAVAILABLE' || isPrismaUnavailable(error)) {
       return res
         .status(503)
-        .send('Database client is unavailable; RIS export cannot be generated at this time.');
+        .send('Database client is unavailable; BibTeX export cannot be generated at this time.');
     }
 
     return next(error);

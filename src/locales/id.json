@@ -190,7 +190,7 @@
         "title": "Cara Mengutip",
         "subtitle": "Gunakan format ini untuk referensi akademik",
         "copyCitation": "Salin Sitasi",
-        "exportRIS": "Ekspor RIS"
+        "exportBibTeX": "Ekspor BibTeX"
       },
       "sections": {
         "abstract": "Abstrak",
@@ -237,7 +237,7 @@
         "en": "EN"
       },
       "buttons": {
-        "exportRis": "Ekspor RIS",
+        "exportBibtex": "Ekspor BibTeX",
         "copyCitation": "Salin Sitasi",
         "copyLink": "Salin Tautan",
         "report": "Laporkan"
@@ -254,7 +254,7 @@
         "citationDownloadFailed": "Tidak dapat mengunduh sitasi. Silakan coba lagi.",
         "linkCopied": "Tautan berhasil disalin",
         "linkCopyFailed": "Tidak dapat menyalin tautan.",
-        "risUnavailable": "Ekspor RIS tidak tersedia."
+        "bibtexUnavailable": "Ekspor BibTeX tidak tersedia."
       },
       "fileInfo": {
         "count": "{{count}} file",
