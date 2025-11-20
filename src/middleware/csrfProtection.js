@@ -11,17 +11,44 @@
 import csrf from 'csrf';
 
 const tokens = new csrf();
-const secret = process.env.CSRF_SECRET || 'your-csrf-secret-change-in-production';
+
+const isPlaceholderSecret = (value = '') => {
+  const normalized = String(value).trim().toLowerCase();
+  return !normalized || normalized === 'change_me' || normalized.startsWith('your_');
+};
+
+const csrfPepper = (() => {
+  const envValue = process.env.CSRF_SECRET;
+  if (isPlaceholderSecret(envValue) || envValue.length < 12) {
+    throw new Error('CSRF_SECRET environment variable must be set to a secure value (min 12 characters).');
+  }
+  return envValue;
+})();
+
+const ensureSessionSecret = (req) => {
+  if (!req.session) {
+    throw new Error('Session is required for CSRF protection but was not initialized.');
+  }
+
+  const existing = req.session.csrfSecret;
+  const pepperSuffix = `::${csrfPepper}`;
+
+  if (typeof existing === 'string' && existing.endsWith(pepperSuffix)) {
+    return { secret: existing, legacySecret: null };
+  }
+
+  const legacySecret = typeof existing === 'string' && existing.length ? existing : null;
+  const newSecret = `${tokens.secretSync()}${pepperSuffix}`;
+  req.session.csrfSecret = newSecret;
+  return { secret: newSecret, legacySecret };
+};
 
 /**
  * Generate CSRF token for the session
  */
 export function generateToken(req, res, next) {
-  if (!req.session.csrfSecret) {
-    req.session.csrfSecret = tokens.secretSync();
-  }
-
-  const token = tokens.create(req.session.csrfSecret);
+  const { secret } = ensureSessionSecret(req);
+  const token = tokens.create(secret);
   res.locals.csrfToken = token;
   req.csrfToken = () => token;
 
@@ -46,7 +73,7 @@ export function verifyToken(req, res, next) {
   }
 
   // Skip if no session (shouldn't happen for authenticated routes)
-  if (!req.session || !req.session.csrfSecret) {
+  if (!req.session) {
     return res.status(403).json({
       success: false,
       message: 'CSRF token validation failed: No session'
@@ -67,8 +94,9 @@ export function verifyToken(req, res, next) {
     });
   }
 
-  // Verify token
-  const valid = tokens.verify(req.session.csrfSecret, token);
+  const { secret, legacySecret } = ensureSessionSecret(req);
+  const candidates = [secret, legacySecret].filter(Boolean);
+  const valid = candidates.some((candidate) => tokens.verify(candidate, token));
 
   if (!valid) {
     return res.status(403).json({

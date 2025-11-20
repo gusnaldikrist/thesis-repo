@@ -16,7 +16,7 @@ A production-ready repository platform for managing undergraduate theses. The sy
 - 🌐 Public discovery portal featuring search (full-text enabled), browse by faculty/year/department, and SEO friendly thesis pages with PDF preview and RIS export.
 - 🗂️ Scheduled embargo auto-release job, manual override controls, and access-level enforcement on downloads.
 - 🌍 Indonesian/English localisation with language switcher across public and authenticated interfaces.
-- ⚙️ Optional Redis-backed caching, HTTP compression, and Prisma query monitoring for high-traffic deployments.
+- ⚙️ Redis-backed caching + session persistence, HTTP compression, and Prisma query monitoring for high-traffic deployments.
 
 ## Technology Stack
 
@@ -27,14 +27,14 @@ A production-ready repository platform for managing undergraduate theses. The sy
 - **Upload Handling:** Multer + custom file pipeline with checksum validation
 - **Front-end Helpers:** Tailwind CSS, Alpine.js, Chart.js, Dropzone.js, PDF.js, Lucide Icons
 - **Background Tasks:** node-cron for embargo automation
-- **Caching & Metrics:** Redis (optional), Winston logging, Prisma instrumentation
+- **Caching & Metrics:** Redis (sessions + cache), Winston logging, Prisma instrumentation
 
 ## Prerequisites
 
 - Node.js **18.x** or later
 - npm (bundled with Node.js) or Yarn
 - PostgreSQL **15+**
-- Redis **6+** (optional – enables shared caching; without it the application falls back to in-memory cache)
+- Redis **6+** (required for session store and recommended caching)
 - Recommended: ClamAV or similar for virus scanning uploaded PDFs (optional)
 
 ## Installation
@@ -76,7 +76,8 @@ A production-ready repository platform for managing undergraduate theses. The sy
 | `LOGIN_MAX_ATTEMPTS` | Maximum login attempts before lockout (default: `5`). |
 | `LOGIN_LOCKOUT_MINUTES` | Lockout duration in minutes (default: `15`). |
 | `STATS_SALT` | Salt used when hashing IP addresses for anonymised statistics (required for GDPR compliance). |
-| `REDIS_URL` | Redis connection string (`redis://`…), enables shared cache if provided. |
+| `REDIS_URL` | Redis connection string (`redis://`…), required for session store and shared cache. |
+| `CSRF_SECRET` | Strong secret pepper combined with per-session tokens (required). |
 | `CACHE_PREFIX` | Cache namespace prefix (default: `thesis`). |
 | `STATIC_CACHE_SECONDS` | Cache-Control max-age for static assets (default: `86400`). |
 | `EMBARGO_CRON_SCHEDULE` | Cron expression for embargo release job (default: `1 0 * * *`). |
@@ -131,7 +132,7 @@ High-level deployment guidance is provided in [`docs/deployment.md`](docs/deploy
 | --- | --- |
 | Cannot connect to PostgreSQL | Verify `DATABASE_URL`, ensure the DB accepts remote connections, and run `npx prisma migrate deploy`. |
 | Login lockout triggered unexpectedly | Adjust `LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_MINUTES` and clear the `auth_lockouts` table if necessary. |
-| Redis unavailable | Remove `REDIS_URL` (falls back to in-memory cache) or ensure the Redis instance is reachable. |
+| Redis unavailable | Sessions and cache require Redis. Verify the service is reachable at `REDIS_URL` and restart the app once the connection succeeds. |
 | PDF preview fails | Confirm files are valid PDFs and accessible in `public/uploads/theses/{id}`; check server logs for Multer errors. |
 | Embargo job not running | Ensure `EMBARGO_CRON_SCHEDULE` is valid and the server imports `src/jobs/embargoJob.js` (done in `server.js`). |
 | CSRF token mismatch | Include `<%- include('partials/csrf') %>` within forms and clear stale cookies during development. |

@@ -19,8 +19,8 @@ import { generateToken as csrfGenerateToken } from './middleware/csrfProtection.
 import { getBrandingSettings } from './services/brandingService.js';
 import { getContactSettings } from './services/contactService.js';
 import { getActiveServices } from './controllers/publicServiceController.js';
+import { createSessionMiddleware } from './config/session.js';
 
-const sessionModule = await optionalDefaultImport('express-session', () => import('./utils/stubs/expressSession.js'));
 const helmetModule = await optionalDefaultImport('helmet', () => import('./utils/stubs/helmet.js'));
 const compressionModule = await optionalDefaultImport('compression', () => import('./utils/stubs/compression.js'));
 const cookieParserModule = await optionalDefaultImport('cookie-parser', () =>
@@ -314,21 +314,8 @@ app.use((req, res, next) => {
   next();
 });
 
-// Session configuration (in-memory store for development)
-app.use(
-  sessionModule({
-    secret: process.env.SESSION_SECRET || 'change_me',
-    name: process.env.SESSION_NAME || 'thesis_session',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      maxAge: Number(process.env.SESSION_LIFETIME) || 1000 * 60 * 60 * 2,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      httpOnly: true
-    }
-  })
-);
+const sessionMiddleware = await createSessionMiddleware();
+app.use(sessionMiddleware);
 
 // Passport initialization
 app.use(passport.initialize());
