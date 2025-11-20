@@ -105,6 +105,29 @@
         border-color: rgb(244 63 94);
         box-shadow: 0 0 0 3px rgb(244 63 94 / 0.1);
       }
+
+      /* Subtle sidebar scrollbar */
+      .admin-sidebar {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.5) transparent;
+      }
+
+      .admin-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .admin-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .admin-sidebar::-webkit-scrollbar-thumb {
+        background-color: rgba(148, 163, 184, 0.35);
+        border-radius: 9999px;
+      }
+
+      .admin-sidebar:hover::-webkit-scrollbar-thumb {
+        background-color: rgba(148, 163, 184, 0.7);
+      }
     </style>
     <script defer src="https://unpkg.com/alpinejs@3.13.1/dist/cdn.min.js"></script>
     <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
@@ -128,7 +151,11 @@
   <body class="min-h-full bg-slate-50 text-slate-800 antialiased">
     <% const resolvedTitle = pageTitle || title || (typeof t === 'function' ? t('navigation.dashboard', 'Dashboard') : 'Dashboard'); %>
     <% const pendingCount = typeof pendingReviewCount === 'number' ? pendingReviewCount : (stats?.pendingReviews ?? 0) ?? 0; %>
-    <div x-data="{ sidebarOpen: false }" class="flex min-h-screen">
+    <div
+      x-data="{ sidebarOpen: window.matchMedia('(min-width: 1024px)').matches }"
+      class="flex min-h-screen transition-[padding] duration-300"
+      :class="sidebarOpen ? 'lg:pl-64' : 'lg:pl-0'"
+    >
       <div
         x-show="sidebarOpen"
         x-transition.opacity
