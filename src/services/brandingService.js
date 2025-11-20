@@ -13,7 +13,7 @@ const BRANDING_KEYS = Object.freeze({
 });
 
 const DEFAULT_BRANDING = Object.freeze({
-  universityName: 'University Thesis Repository',
+  universityName: 'PUSAKA: Pusat Karya Akademik',
   motto:
     'Discover groundbreaking research across every faculty.',
   heroSubheading:

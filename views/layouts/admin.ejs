@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <% const currentLocale = typeof locale === 'string' ? locale : 'en'; %>
-<% const adminSiteName = typeof t === 'function' ? t('app.adminName', 'Admin Panel | Thesis Repository') : 'Admin Panel | Thesis Repository'; %>
-<% const adminPageTitle = title ? `${title} | ${typeof t === 'function' ? t('app.shortName', 'Thesis Repository') : 'Thesis Repository'}` : adminSiteName; %>
+<% const adminSiteName = typeof t === 'function' ? t('app.adminName', 'Admin Panel | PUSAKA') : 'Admin Panel | PUSAKA'; %>
+<% const adminPageTitle = title ? `${title} | ${typeof t === 'function' ? t('app.shortName', 'PUSAKA') : 'PUSAKA'}` : adminSiteName; %>
 <% const adminBranding = typeof branding !== 'undefined' && branding ? branding : {}; %>
 <% const adminLogoUrl = adminBranding.logoUrl || null; %>
 <% const adminLogoMime = adminBranding.logoMime || null; %>
@@ -153,7 +153,7 @@
           <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
             <div class="flex flex-col items-center justify-between gap-3 text-sm text-slate-500 sm:flex-row">
               <% const footerYear = new Date().getFullYear(); %>
-              <% const footerSiteName = typeof branding !== 'undefined' && branding?.universityName ? branding.universityName : 'Thesis Repository System'; %>
+              <% const footerSiteName = typeof branding !== 'undefined' && branding?.universityName ? branding.universityName : 'PUSAKA: Pusat Karya Akademik'; %>
               <p>© <%= footerYear %> <%= footerSiteName %>. All rights reserved.</p>
               <nav class="flex items-center gap-4">
                 <a href="/" class="transition hover:text-slate-700" target="_blank" rel="noopener noreferrer">

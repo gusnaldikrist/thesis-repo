@@ -3,7 +3,7 @@
   const currentLocale = typeof locale === 'string' ? locale : 'en';
   const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
   const headingTitle = typeof title === 'string' && title.length ? title : translate('auth.login.title', 'Sign in to your account');
-  const fullTitle = `${headingTitle} | ${translate('app.shortName', 'Thesis Repository')}`;
+  const fullTitle = `${headingTitle} | ${translate('app.shortName', 'PUSAKA')}`;
 %>
 <html lang="<%= currentLocale %>">
   <head>
@@ -24,7 +24,7 @@
           <%= headingTitle %>
         </h1>
         <p class="mb-6 text-center text-sm text-slate-500">
-          <%= translate('auth.login.subtitle', 'Access the thesis repository administration tools.') %>
+          <%= translate('auth.login.subtitle', 'Access the PUSAKA administration tools.') %>
         </p>
         <% if (flash?.error) { %>
         <div class="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-red-700">

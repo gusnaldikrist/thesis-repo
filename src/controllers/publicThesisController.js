@@ -381,7 +381,7 @@ const buildMeta = (thesis, canonicalUrl) => {
     description,
     type: 'article',
     url: canonicalUrl,
-    site_name: 'University Thesis Repository',
+    site_name: 'PUSAKA: Pusat Karya Akademik',
     'article:published_time': thesis.publishedAt ? new Date(thesis.publishedAt).toISOString() : undefined,
     'article:author': thesis.authorName || undefined
   };

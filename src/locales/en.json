@@ -1,12 +1,12 @@
 {
   "app": {
-    "name": "University Thesis Repository",
+    "name": "PUSAKA: Pusat Karya Akademik",
     "tagline": "Empowering academic discovery",
-    "shortName": "Thesis Repository",
-    "adminName": "Admin Panel | Thesis Repository",
+    "shortName": "PUSAKA",
+    "adminName": "Admin Panel | PUSAKA",
     "searchPlaceholder": "Search theses...",
     "searchLabel": "Search theses",
-    "metaDescription": "University thesis repository with advanced search and open access to scholarly works.",
+    "metaDescription": "PUSAKA thesis repository with advanced search and open access to scholarly works.",
     "footer": {
       "explore": "Explore",
       "browse": "Browse",
@@ -23,7 +23,7 @@
       "terms": "Terms of Use",
       "privacy": "Privacy Policy",
       "stats": "{{count}} theses archived",
-      "copyright": "© {{year}} University Thesis Repository. All rights reserved."
+      "copyright": "© {{year}} PUSAKA: Pusat Karya Akademik. All rights reserved."
     },
     "contact": {
       "email": "library@university.edu",
@@ -113,7 +113,7 @@
   "auth": {
     "login": {
       "title": "Sign in to your account",
-      "subtitle": "Access the thesis repository administration tools.",
+      "subtitle": "Access the PUSAKA administration tools.",
       "username": "Username",
       "password": "Password",
       "submit": "Sign In"

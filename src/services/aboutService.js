@@ -10,9 +10,9 @@ const ABOUT_KEYS = Object.freeze({
 });
 
 const DEFAULT_ABOUT = Object.freeze({
-  heading: 'About the University Thesis Repository',
+  heading: 'About PUSAKA: Pusat Karya Akademik',
   content:
-    'The University Thesis Repository is maintained by the central library to preserve, index, and distribute scholarly works produced by our students and faculty. The service curates approved theses, facilitates discovery through advanced search, and offers on-site assistance for research consultations. Library staff ensure that every submission follows institutional guidelines and remains accessible to the academic community.',
+    'PUSAKA: Pusat Karya Akademik is maintained by the central library to preserve, index, and distribute scholarly works produced by our students and faculty. The service curates approved theses, facilitates discovery through advanced search, and offers on-site assistance for research consultations. Library staff ensure that every submission follows institutional guidelines and remains accessible to the academic community.',
   services: [
     'Preserving and indexing approved theses across all faculties.',
     'Providing advanced search, browse, and analytics tools for discovery.',

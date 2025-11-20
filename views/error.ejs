@@ -4,7 +4,7 @@
   const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
   const fallbackTitle = translate('errors.generic', 'Something went wrong');
   const pageTitle = typeof title === 'string' && title.length ? title : fallbackTitle;
-  const fullTitle = `${pageTitle} | ${translate('app.shortName', 'Thesis Repository')}`;
+  const fullTitle = `${pageTitle} | ${translate('app.shortName', 'PUSAKA')}`;
   const fallbackMessage = translate('errors.generic_message', 'An unexpected error has occurred. Please try again later.');
   const messageText = typeof message === 'string' && message.length ? translate(message, message) : fallbackMessage;
 %>

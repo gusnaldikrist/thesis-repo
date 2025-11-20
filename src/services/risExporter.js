@@ -174,7 +174,7 @@ export const generateRIS = async (thesisId, options = {}) => {
     risLines.push(`Y1  - ${thesis.graduationYear}///`);
     risLines.push(`M3  - Undergraduate thesis`);
 
-    const universityNameValue = universityName || process.env.UNIVERSITY_NAME || 'University Thesis Repository';
+    const universityNameValue = universityName || process.env.UNIVERSITY_NAME || 'PUSAKA: Pusat Karya Akademik';
     risLines.push(`PB  - ${universityNameValue}`);
 
     const repositoryName = process.env.REPOSITORY_NAME || `Repositori Institusi ${universityNameValue}`;
