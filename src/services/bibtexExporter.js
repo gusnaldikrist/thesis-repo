@@ -196,11 +196,8 @@ export const generateBibTeX = async (thesisId, options = {}) => {
     const slug = createSlug(thesis.title) || thesis.id;
     const publicUrl = explicitPublicUrl || (baseUrl ? `${baseUrl}/thesis/${thesis.id}/${slug}` : null);
 
-    // Build university name
-    const universityNameValue = universityName || process.env.UNIVERSITY_NAME || 'PUSAKA: Pusat Karya Akademik';
-
-    // Build city/address
-    const cityValue = city || process.env.UNIVERSITY_CITY || '';
+    // Build university name – prefer explicit value passed from controller/settings
+    const universityNameValue = universityName || 'PUSAKA: Pusat Karya Akademik';
 
     // Build BibTeX entry
     const bibtexLines = [];
@@ -211,6 +208,12 @@ export const generateBibTeX = async (thesisId, options = {}) => {
 
     // Title (required) - use double braces to preserve capitalization
     bibtexLines.push(`  title = {{${escapeBibtex(thesis.title)}}},`);
+
+    // Abstract (preferred Indonesian version, fallback to English)
+    const abstract = sanitize(thesis.abstractId || thesis.abstractEn);
+    if (abstract) {
+      bibtexLines.push(`  abstract = {${escapeBibtex(abstract)}},`);
+    }
 
     // Keywords (preferred Indonesian version)
     const keywords = parseKeywords(thesis.keywords);

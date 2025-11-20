@@ -358,14 +358,14 @@ const buildCitation = async (thesis, canonicalUrl) => {
     authorsString = `${otherAuthors}, & ${lastAuthor}`;
   }
 
-  // Get university name from branding settings (synced with admin panel)
-  let universityName = 'Universitas Garut';
+  // Get university name used for citation (separate from system identity)
+  let universityName = 'Universitas Pusaka';
   try {
     const branding = await getBrandingSettings();
-    universityName = branding.universityName || universityName;
+    universityName =
+      branding.citationUniversityName || branding.universityName || universityName;
   } catch (error) {
-    // Fallback to env or default if branding service fails
-    universityName = process.env.UNIVERSITY_NAME || universityName;
+    // If branding service fails, keep the in-memory default value
   }
 
   return `${authorsString} (${year}). <em>${title}</em> [Undergraduate thesis, ${universityName}]. ${canonicalUrl}`;
@@ -754,10 +754,19 @@ export const exportBibtex = async (req, res, next) => {
 
   try {
     const baseUrl = getBaseUrl(req);
+
+    let universityNameForCitation = null;
+    try {
+      const branding = await getBrandingSettings();
+      universityNameForCitation =
+        branding.citationUniversityName || branding.universityName || null;
+    } catch (brandingError) {
+      universityNameForCitation = null;
+    }
+
     const bibtexContent = await generateBibTeX(thesisId, {
       baseUrl,
-      universityName: process.env.UNIVERSITY_NAME,
-      city: process.env.UNIVERSITY_CITY
+      universityName: universityNameForCitation
     });
 
     if (!bibtexContent) {

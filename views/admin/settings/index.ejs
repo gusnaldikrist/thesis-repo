@@ -24,11 +24,13 @@
           <section class="flex flex-col gap-5 rounded-2xl border border-slate-100 bg-slate-50/60 p-5">
             <div>
               <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Site identity</p>
-              <p class="mt-1 text-sm text-slate-600">Update the name and logo that represent this repository.</p>
+              <p class="mt-1 text-sm text-slate-600">
+                Update the system identity used across the admin and public interfaces, and configure the university name used in academic citations.
+              </p>
             </div>
             <div class="space-y-4">
               <div class="space-y-2">
-                <label for="universityName" class="text-sm font-medium text-slate-600">University name</label>
+                <label for="universityName" class="text-sm font-medium text-slate-600">System identity name</label>
                 <input
                   type="text"
                   id="universityName"
@@ -36,11 +38,31 @@
                   value="<%= brandingForm?.universityName || '' %>"
                   required
                   class="w-full rounded-xl border <%= brandingErrors?.universityName ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-200' %> bg-white px-4 py-2 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring"
-                  placeholder="E.g., Universitas Negeri Yogyakarta"
+                  placeholder="E.g., PUSAKA: Pusat Karya Akademik"
                 />
                 <% if (brandingErrors?.universityName) { %>
                   <p class="text-xs font-medium text-rose-500"><%= brandingErrors.universityName %></p>
                 <% } %>
+              </div>
+              <div class="space-y-2">
+                <label for="citationUniversityName" class="text-sm font-medium text-slate-600">
+                  University name (for citations)
+                </label>
+                <input
+                  type="text"
+                  id="citationUniversityName"
+                  name="citationUniversityName"
+                  value="<%= brandingForm?.citationUniversityName || '' %>"
+                  required
+                  class="w-full rounded-xl border <%= brandingErrors?.citationUniversityName ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-200' %> bg-white px-4 py-2 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring"
+                  placeholder="E.g., Universitas Pusaka"
+                />
+                <% if (brandingErrors?.citationUniversityName) { %>
+                  <p class="text-xs font-medium text-rose-500"><%= brandingErrors.citationUniversityName %></p>
+                <% } %>
+                <p class="text-xs text-slate-500">
+                  This value is used in citations (BibTeX, inline citation text, etc.), and may differ from the system identity above.
+                </p>
               </div>
               <div class="space-y-2">
                 <label for="logo" class="text-sm font-medium text-slate-600">Logo (PNG/JPG/SVG)</label>

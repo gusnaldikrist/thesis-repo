@@ -41,6 +41,7 @@ const buildCommonPayload = async (req, extra = {}) => {
 
   const baseBrandingForm = {
     universityName: branding.universityName,
+    citationUniversityName: branding.citationUniversityName,
     motto: branding.motto,
     heroSubheading: branding.heroSubheading
   };
@@ -167,6 +168,8 @@ const removeFileIfExists = async (filePath) => {
 
 const normalizeBrandingForm = (body) => ({
   universityName: typeof body?.universityName === 'string' ? body.universityName.trim() : '',
+  citationUniversityName:
+    typeof body?.citationUniversityName === 'string' ? body.citationUniversityName.trim() : '',
   motto: typeof body?.motto === 'string' ? body.motto.trim() : '',
   heroSubheading: typeof body?.heroSubheading === 'string' ? body.heroSubheading.trim() : ''
 });
@@ -198,7 +201,11 @@ export const updateBranding = async (req, res, next) => {
     const errors = {};
 
     if (!brandingForm.universityName) {
-      errors.universityName = 'University name is required.';
+      errors.universityName = 'System identity name is required.';
+    }
+
+    if (!brandingForm.citationUniversityName) {
+      errors.citationUniversityName = 'University name for citation is required.';
     }
 
     if (!brandingForm.motto) {
@@ -266,6 +273,7 @@ export const updateBranding = async (req, res, next) => {
 
     const updatedBranding = await updateBrandingSettings({
       universityName: brandingForm.universityName,
+      citationUniversityName: brandingForm.citationUniversityName,
       motto: brandingForm.motto,
       heroSubheading: brandingForm.heroSubheading,
       logoPath: storedPath,

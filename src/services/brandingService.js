@@ -5,7 +5,10 @@ import prisma from '../config/database.js';
 import logger from '../utils/logger.js';
 
 const BRANDING_KEYS = Object.freeze({
+  // System-facing identity name (brand of the application)
   universityName: 'branding.universityName',
+  // University name used specifically in academic citations (BibTeX, inline citation, etc.)
+  citationUniversityName: 'branding.citationUniversityName',
   motto: 'branding.motto',
   heroSubheading: 'branding.heroSubheading',
   logoPath: 'branding.logoPath',
@@ -13,7 +16,10 @@ const BRANDING_KEYS = Object.freeze({
 });
 
 const DEFAULT_BRANDING = Object.freeze({
+  // Default system identity (application name)
   universityName: 'PUSAKA: Pusat Karya Akademik',
+  // Default university name for citations; can be overridden via admin settings
+  citationUniversityName: 'Universitas Pusaka',
   motto:
     'Discover groundbreaking research across every faculty.',
   heroSubheading:
@@ -63,6 +69,8 @@ const fetchBrandingFromDatabase = async () => {
   return {
     data: {
       universityName: lookup.get(BRANDING_KEYS.universityName) || DEFAULT_BRANDING.universityName,
+      citationUniversityName:
+        lookup.get(BRANDING_KEYS.citationUniversityName) || DEFAULT_BRANDING.citationUniversityName,
       motto: lookup.get(BRANDING_KEYS.motto) || DEFAULT_BRANDING.motto,
       heroSubheading: lookup.get(BRANDING_KEYS.heroSubheading) || DEFAULT_BRANDING.heroSubheading,
       logoUrl: logoPath ? normalizeLogoUrl(logoPath) : null,
@@ -141,13 +149,26 @@ const deleteFileIfExists = async (storedPath) => {
   }
 };
 
-export const updateBrandingSettings = async ({ universityName, motto, heroSubheading, logoPath, logoMime }) => {
+export const updateBrandingSettings = async ({
+  universityName,
+  citationUniversityName,
+  motto,
+  heroSubheading,
+  logoPath,
+  logoMime
+}) => {
   const trimmedName = typeof universityName === 'string' ? universityName.trim() : '';
+  const trimmedCitationName =
+    typeof citationUniversityName === 'string' ? citationUniversityName.trim() : '';
   const trimmedMotto = typeof motto === 'string' ? motto.trim() : '';
   const trimmedHero = typeof heroSubheading === 'string' ? heroSubheading.trim() : '';
 
   const operations = [
     upsertSetting(BRANDING_KEYS.universityName, trimmedName || DEFAULT_BRANDING.universityName),
+    upsertSetting(
+      BRANDING_KEYS.citationUniversityName,
+      trimmedCitationName || DEFAULT_BRANDING.citationUniversityName
+    ),
     upsertSetting(BRANDING_KEYS.motto, trimmedMotto || DEFAULT_BRANDING.motto),
     upsertSetting(BRANDING_KEYS.heroSubheading, trimmedHero || DEFAULT_BRANDING.heroSubheading)
   ];
