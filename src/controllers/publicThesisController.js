@@ -1121,5 +1121,5 @@ export default {
   show,
   preview,
   download,
-  exportRis
+  exportBibtex
 };
