@@ -353,17 +353,25 @@
               <th class="px-4 py-3 text-right">Views</th>
               <th class="hidden px-4 py-3 text-right md:table-cell">DLs</th>
               <th class="hidden px-4 py-3 text-right md:table-cell">
-                <div class="flex items-center justify-end gap-1">
+                <div
+                  class="flex items-center justify-end gap-1"
+                  x-data="{ open: false }"
+                  @mouseenter="open = true"
+                  @mouseleave="open = false"
+                >
                   Velocity
                   <button
                     type="button"
                     class="group relative inline-flex"
-                    onmouseenter="this.querySelector('.tooltip').classList.remove('hidden')"
-                    onmouseleave="this.querySelector('.tooltip').classList.add('hidden')"
+                    aria-label="Penjelasan metrik velocity (views + downloads per hari)"
                   >
                     <i data-lucide="help-circle" class="h-3 w-3"></i>
-                    <span class="tooltip hidden absolute bottom-full right-0 z-10 mb-2 w-48 rounded bg-slate-900 px-3 py-2 text-xs font-normal normal-case text-white shadow-lg">
-                      (Views + Downloads) ÷ Days Since Published
+                    <span
+                      class="tooltip absolute top-full right-0 z-20 mt-2 w-56 rounded bg-slate-900 px-3 py-2 text-xs font-normal normal-case text-white shadow-lg"
+                      x-cloak
+                      x-show="open"
+                    >
+                      (Views + Downloads) dibagi jumlah hari sejak dipublikasikan. Semakin tinggi nilainya, semakin cepat tesis ini mendapat interaksi.
                     </span>
                   </button>
                 </div>
@@ -442,17 +450,25 @@
               <th class="px-4 py-3">Program</th>
               <th class="px-4 py-3 text-right">Downloads</th>
               <th class="hidden px-4 py-3 text-right md:table-cell">
-                <div class="flex items-center justify-end gap-1">
+                <div
+                  class="flex items-center justify-end gap-1"
+                  x-data="{ open: false }"
+                  @mouseenter="open = true"
+                  @mouseleave="open = false"
+                >
                   Velocity
                   <button
                     type="button"
                     class="group relative inline-flex"
-                    onmouseenter="this.querySelector('.tooltip').classList.remove('hidden')"
-                    onmouseleave="this.querySelector('.tooltip').classList.add('hidden')"
+                    aria-label="Penjelasan metrik velocity (downloads per hari)"
                   >
                     <i data-lucide="help-circle" class="h-3 w-3"></i>
-                    <span class="tooltip hidden absolute bottom-full right-0 z-10 mb-2 w-48 rounded bg-slate-900 px-3 py-2 text-xs font-normal normal-case text-white shadow-lg">
-                      Downloads ÷ Days Since Published
+                    <span
+                      class="tooltip absolute top-full right-0 z-20 mt-2 w-56 rounded bg-slate-900 px-3 py-2 text-xs font-normal normal-case text-white shadow-lg"
+                      x-cloak
+                      x-show="open"
+                    >
+                      Downloads dibagi jumlah hari sejak dipublikasikan. Semakin tinggi nilainya, semakin cepat tesis ini diunduh.
                     </span>
                   </button>
                 </div>
@@ -908,3 +924,12 @@
     }
   })();
 </script>
+
+
+
+
+
+
+
+
+
