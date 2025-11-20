@@ -85,7 +85,8 @@ A production-ready repository platform for managing undergraduate theses. The sy
 | `PRISMA_SLOW_QUERY_THRESHOLD` | Milliseconds before a query is logged as slow (default: `1000`). |
 | `PRISMA_LOG_QUERIES` | Set to `true` to log all Prisma queries (verbose). |
 | `CSRF_COOKIE_NAME` | Override CSRF cookie key (default: `_csrf`). |
-| `TRUST_PROXY` | Set to `1` (or higher) when running behind a reverse proxy. |
+| `TRUST_PROXY` | Set to `true` when running behind a reverse proxy (default: auto-enabled in production). |
+| `TRUST_PROXY_HOPS` | Number of proxy hops to trust when `TRUST_PROXY` is enabled (default: `1`). |
 
 Review `.env.example` for the complete list, including optional performance and security toggles.
 

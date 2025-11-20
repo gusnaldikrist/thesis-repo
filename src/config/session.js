@@ -2,6 +2,7 @@ import { optionalDefaultImport } from '../utils/moduleLoader.js';
 import logger from '../utils/logger.js';
 
 const isProduction = process.env.NODE_ENV === 'production';
+const trustProxyEnabled = process.env.TRUST_PROXY === 'true' || isProduction;
 
 const isPlaceholderSecret = (value = '') => {
   const normalized = String(value).trim().toLowerCase();
@@ -151,9 +152,10 @@ export const createSessionMiddleware = async () => {
     resave: false,
     saveUninitialized: false,
     rolling: false,
+    proxy: trustProxyEnabled,
     cookie: {
       maxAge: sessionLifetimeMs,
-      secure: isProduction,
+      secure: trustProxyEnabled,
       sameSite: 'lax',
       httpOnly: true
     }

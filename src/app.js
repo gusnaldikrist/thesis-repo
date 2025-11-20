@@ -37,11 +37,10 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// Trust proxy - only when behind reverse proxy in production
-// For local network access, we don't need to trust proxy
-// Set to 'loopback' to trust only localhost proxy, or specify number of hops
-if (process.env.TRUST_PROXY === 'true') {
-  app.set('trust proxy', 1); // Trust first proxy only
+const trustProxyEnabled = process.env.TRUST_PROXY === 'true' || process.env.NODE_ENV === 'production';
+const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS) || 1;
+if (trustProxyEnabled) {
+  app.set('trust proxy', trustProxyHops);
 }
 
 app.disable?.('x-powered-by');
