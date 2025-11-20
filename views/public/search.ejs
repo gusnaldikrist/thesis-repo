@@ -275,7 +275,7 @@
             <input type="hidden" name="sort" value="<%= sort %>" />
           <% } %>
           <input type="hidden" name="page" value="1" />
-          <div class="flex flex-col gap-3 sm:flex-row">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div class="relative flex-1">
               <label for="search-input" class="sr-only"><%= typeof t === 'function' ? t('search.header.searchLabel', 'Search theses') : 'Search theses' %></label>
               <input
@@ -290,7 +290,7 @@
                 <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
               </span>
             </div>
-            <div class="flex gap-3">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
               <div class="w-full sm:w-auto">
                 <label for="search-in" class="sr-only">Search in</label>
                 <select
@@ -307,7 +307,7 @@
               </div>
               <button
                 type="submit"
-                class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 sm:w-auto"
               >
                 <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
                 <span class="hidden sm:inline"><%= typeof t === 'function' ? t('search.header.searchButton', 'Search') : 'Search' %></span>
@@ -345,13 +345,13 @@
               <% } %>
             <% } %>
           </div>
-          <div class="flex items-stretch gap-3">
-            <div class="relative z-10 flex items-center gap-3">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div class="relative z-10 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
               <label for="sort" class="shrink-0 text-sm font-medium text-slate-600"><%= typeof t === 'function' ? t('search.results.sortBy', 'Sort by') : 'Sort by' %></label>
               <select
                 id="sort"
                 name="sort"
-                class="relative z-10 min-w-[160px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                class="relative z-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:min-w-[160px]"
                 data-sort-select
               >
                 <% sortOptions.forEach((option) => { %>
@@ -363,7 +363,7 @@
             </div>
             <button
               type="button"
-              class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-800 lg:hidden"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-800 sm:w-auto lg:hidden"
               @click="filtersModal = true"
             >
               <i data-lucide="sliders" class="h-4 w-4" aria-hidden="true"></i>
@@ -451,15 +451,15 @@
         </div>
 
         <% if (pagination.length) { %>
-          <nav class="mt-6 flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600" aria-label="<%= typeof t === 'function' ? t('search.pagination.ariaLabel', 'Search results pages') : 'Search results pages' %>">
+          <nav class="mt-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between" aria-label="<%= typeof t === 'function' ? t('search.pagination.ariaLabel', 'Search results pages') : 'Search results pages' %>">
             <a
               href="<%= buildQueryString({ page: Math.max(1, page - 1) }) %>"
-              class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 transition hover:border-indigo-200 hover:text-indigo-600 <%= page === 1 ? 'pointer-events-none opacity-50' : '' %>"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 transition hover:border-indigo-200 hover:text-indigo-600 <%= page === 1 ? 'pointer-events-none opacity-50' : '' %> sm:w-auto"
             >
               <i data-lucide="chevron-left" class="h-4 w-4" aria-hidden="true"></i>
               <span><%= typeof t === 'function' ? t('search.pagination.previous', 'Previous') : 'Previous' %></span>
             </a>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center justify-center gap-2">
               <% pagination.forEach((pageNumber) => { %>
                 <a
                   href="<%= buildQueryString({ page: pageNumber }) %>"
@@ -480,7 +480,7 @@
             </div>
             <a
               href="<%= buildQueryString({ page: page + 1 }) %>"
-              class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 transition hover:border-indigo-200 hover:text-indigo-600 <%= page === totalPages || totalPages === 0 ? 'pointer-events-none opacity-50' : '' %>"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 transition hover:border-indigo-200 hover:text-indigo-600 <%= page === totalPages || totalPages === 0 ? 'pointer-events-none opacity-50' : '' %> sm:w-auto"
             >
               <span><%= typeof t === 'function' ? t('search.pagination.next', 'Next') : 'Next' %></span>
               <i data-lucide="chevron-right" class="h-4 w-4" aria-hidden="true"></i>
