@@ -418,5 +418,33 @@
     "MIX_METHOD": "Mixed Method",
     "SECONDARY_RESEARCH": "Secondary Research",
     "OTHER": "Other"
+  },
+  "browse": {
+    "faculties": {
+      "label": "Browse Repository",
+      "title": "Faculties & Departments",
+      "subtitle": "Explore academic works by faculty. Select a faculty to discover its departments and published theses.",
+      "stats": {
+        "faculties": "Faculties",
+        "departments": "Departments"
+      },
+      "offline": {
+        "title": "Offline mode",
+        "description": "Database connectivity is unavailable. Faculty data may be incomplete."
+      },
+      "empty": {
+        "title": "No faculties available",
+        "description": "Please check again later as new faculties are published."
+      },
+      "section": {
+        "title": "Browse all faculties",
+        "count": "Showing {{count}} faculties"
+      },
+      "card": {
+        "departments": "Depts",
+        "theses": "Theses",
+        "viewDepartments": "View Departments"
+      }
+    }
   }
 }

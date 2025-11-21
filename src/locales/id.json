@@ -415,5 +415,33 @@
     "MIX_METHOD": "Mix-Method",
     "SECONDARY_RESEARCH": "Riset Sekunder",
     "OTHER": "Lainnya"
+  },
+  "browse": {
+    "faculties": {
+      "label": "Jelajahi Repositori",
+      "title": "Fakultas & Program Studi",
+      "subtitle": "Jelajahi karya ilmiah berdasarkan fakultas. Pilih fakultas untuk menemukan program studi dan skripsi yang telah dipublikasikan.",
+      "stats": {
+        "faculties": "Fakultas",
+        "departments": "Program Studi"
+      },
+      "offline": {
+        "title": "Mode Offline",
+        "description": "Koneksi database tidak tersedia. Data fakultas mungkin tidak lengkap."
+      },
+      "empty": {
+        "title": "Tidak ada fakultas tersedia",
+        "description": "Silakan periksa kembali nanti saat fakultas baru dipublikasikan."
+      },
+      "section": {
+        "title": "Jelajahi semua fakultas",
+        "count": "Menampilkan {{count}} fakultas"
+      },
+      "card": {
+        "departments": "Prodi",
+        "theses": "Skripsi",
+        "viewDepartments": "Lihat Program Studi"
+      }
+    }
   }
 }
