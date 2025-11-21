@@ -1,62 +1,362 @@
 <% const hasServices = Array.isArray(services) && services.length > 0; %>
 
-<div class="mx-auto max-w-4xl px-4 py-12">
-  <!-- Simple Header -->
-  <header class="mb-10 border-b border-zinc-200 pb-8">
-    <h1 class="text-3xl font-bold text-zinc-900"><%= typeof t === 'function' ? t('services.title', 'Services') : 'Services' %></h1>
-    <p class="mt-3 text-base text-zinc-600">
-      <%= typeof t === 'function' ? t('services.description', 'Explore available services to support your academic and research needs.') : 'Explore available services to support your academic and research needs.' %>
-    </p>
-  </header>
+<style>
+  .services-page {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #F8FAFC;
+  }
 
-  <% if (!hasServices) { %>
-    <!-- Simple Empty State -->
-    <div class="rounded-lg border border-zinc-200 bg-zinc-50 px-8 py-12 text-center">
-      <i data-lucide="layers" class="mx-auto h-12 w-12 text-zinc-400"></i>
-      <h3 class="mt-4 text-lg font-semibold text-zinc-700"><%= typeof t === 'function' ? t('services.empty.title', 'No Services Available') : 'No Services Available' %></h3>
-      <p class="mt-2 text-sm text-zinc-500">
-        <%= typeof t === 'function' ? t('services.empty.description', 'Check back later for updates on available services.') : 'Check back later for updates on available services.' %>
+  .services-container {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 1.25rem 1rem;
+  }
+
+  @media (min-width: 480px) {
+    .services-container {
+      padding: 1.5rem 1.25rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .services-container {
+      padding: 2rem 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .services-container {
+      padding: 2.5rem 2rem;
+    }
+  }
+
+  /* Header */
+  .services-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .services-header {
+      margin-bottom: 2rem;
+    }
+  }
+
+  .services-label {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #2563EB;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 0.375rem 0;
+  }
+
+  @media (min-width: 768px) {
+    .services-label {
+      font-size: 0.75rem;
+      margin: 0 0 0.5rem 0;
+    }
+  }
+
+  .services-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  @media (min-width: 480px) {
+    .services-title {
+      font-size: 1.5rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .services-title {
+      font-size: 1.75rem;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .services-title {
+      font-size: 2rem;
+    }
+  }
+
+  .services-subtitle {
+    margin: 0.5rem auto 0;
+    font-size: 0.8125rem;
+    color: #64748B;
+    line-height: 1.5;
+    max-width: 100%;
+    padding: 0 0.5rem;
+  }
+
+  @media (min-width: 480px) {
+    .services-subtitle {
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .services-subtitle {
+      font-size: 0.9375rem;
+      max-width: 32rem;
+      padding: 0;
+    }
+  }
+
+  /* Services Grid */
+  .services-grid {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .services-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .services-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+  }
+
+  /* Service Card */
+  .service-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.625rem;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .service-card:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+  }
+
+  .service-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .service-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563EB;
+    flex-shrink: 0;
+  }
+
+  .service-icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .service-arrow {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: #94A3B8;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .service-card:hover .service-arrow {
+    color: #2563EB;
+    transform: translateX(3px);
+  }
+
+  .service-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .service-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1E293B;
+    margin: 0;
+    line-height: 1.4;
+    transition: color 0.2s ease;
+  }
+
+  @media (min-width: 768px) {
+    .service-name {
+      font-size: 1.0625rem;
+    }
+  }
+
+  .service-card:hover .service-name {
+    color: #2563EB;
+  }
+
+  .service-description {
+    font-size: 0.8125rem;
+    color: #64748B;
+    line-height: 1.5;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .service-description {
+      font-size: 0.875rem;
+    }
+  }
+
+  .service-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.25rem;
+  }
+
+  .service-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: #64748B;
+    background: #F1F5F9;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+  }
+
+  .service-badge svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  /* Empty State */
+  .services-empty {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.625rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+  }
+
+  .services-empty-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563EB;
+    margin: 0 auto 1rem;
+  }
+
+  .services-empty-icon svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .services-empty-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1E293B;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .services-empty-text {
+    font-size: 0.875rem;
+    color: #64748B;
+    margin: 0;
+    line-height: 1.5;
+  }
+</style>
+
+<main class="services-page">
+  <div class="services-container">
+    <!-- Header -->
+    <header class="services-header">
+      <p class="services-label">Explore</p>
+      <h1 class="services-title"><%= typeof t === 'function' ? t('services.title', 'Services') : 'Services' %></h1>
+      <p class="services-subtitle">
+        <%= typeof t === 'function' ? t('services.description', 'Explore available services to support your academic and research needs.') : 'Explore available services to support your academic and research needs.' %>
       </p>
-    </div>
-  <% } else { %>
-    <!-- Simple Services List -->
-    <div class="space-y-4">
-      <% services.forEach((service, index) => { %>
-        <article class="group border-b border-zinc-200 pb-4">
-          <a
-            href="/services/<%= service.slug %>"
-            class="block transition"
-          >
-            <div class="flex items-start justify-between gap-4">
-              <div class="flex-1">
-                <h2 class="text-xl font-semibold text-zinc-900 transition group-hover:text-zinc-600">
-                  <%= service.title %>
-                </h2>
-                <% if (service.description && service.description.trim()) { %>
-                  <p class="mt-2 line-clamp-2 text-sm text-zinc-600">
-                    <%= service.description %>
-                  </p>
-                <% } %>
-                <% if (service.externalLink) { %>
-                  <div class="mt-2 flex items-center gap-1.5 text-xs text-zinc-500">
-                    <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
-                    <span><%= typeof t === 'function' ? t('services.externalService', 'External service') : 'External service' %></span>
-                  </div>
-                <% } %>
+    </header>
+
+    <% if (!hasServices) { %>
+      <!-- Empty State -->
+      <div class="services-empty">
+        <div class="services-empty-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3" />
+          </svg>
+        </div>
+        <h3 class="services-empty-title"><%= typeof t === 'function' ? t('services.empty.title', 'No Services Available') : 'No Services Available' %></h3>
+        <p class="services-empty-text">
+          <%= typeof t === 'function' ? t('services.empty.description', 'Check back later for updates on available services.') : 'Check back later for updates on available services.' %>
+        </p>
+      </div>
+    <% } else { %>
+      <!-- Services Grid -->
+      <div class="services-grid">
+        <% services.forEach((service, index) => { %>
+          <a href="/services/<%= service.slug %>" class="service-card">
+            <div class="service-card-header">
+              <div class="service-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
               </div>
-              <i data-lucide="arrow-right" class="mt-1 h-5 w-5 flex-shrink-0 text-zinc-400 transition group-hover:translate-x-1 group-hover:text-zinc-600"></i>
+              <svg class="service-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </div>
+            <div class="service-content">
+              <h2 class="service-name"><%= service.title %></h2>
+              <% if (service.description && service.description.trim()) { %>
+                <p class="service-description"><%= service.description %></p>
+              <% } %>
+              <% if (service.externalLink) { %>
+                <div class="service-meta">
+                  <span class="service-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                    </svg>
+                    <%= typeof t === 'function' ? t('services.externalService', 'External service') : 'External service' %>
+                  </span>
+                </div>
+              <% } %>
             </div>
           </a>
-        </article>
-      <% }) %>
-    </div>
-  <% } %>
-</div>
-
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-  });
-</script>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</main>
