@@ -7,113 +7,434 @@
   const contactLink = '/contact';
 %>
 
-<%# --- Icon Component --- %>
-<% 
-const CheckCircleIcon = () => `
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    class="mt-1 h-5 w-5 flex-shrink-0 text-indigo-600"
-    aria-hidden="true"
-  >
-    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-    <polyline points="22 4 12 14.01 9 11.01" />
-  </svg>
-`;
-%>
+<style>
+  .about-page {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #FAFAFA;
+    min-height: 100vh;
+  }
 
-<main class="flex-1 bg-slate-50">
-  <div class="mx-auto w-full max-w-4xl px-4 py-12 sm:py-16">
-    <div class="space-y-12">
-      <!-- Page Header -->
-      <header class="text-center">
-        <div class="space-y-4">
-          <h1 class="font-serif text-4xl font-bold text-slate-900 sm:text-5xl">
-            <%= aboutData.heading || (typeof t === 'function' ? t('about.title', 'About the Repository') : 'About the Repository') %>
-          </h1>
-          <p class="mx-auto max-w-2xl text-lg text-slate-600">
-            <%= aboutData.subheading || (typeof t === 'function' ? t('about.mission', 'Our mission is to preserve, organize, and provide open access to the scholarly research produced by the students and faculty of our university.') : 'Our mission is to preserve, organize, and provide open access to the scholarly research produced by the students and faculty of our university.') %>
-          </p>
+  .about-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  /* Header Section */
+  .about-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #E5E7EB;
+  }
+
+  .about-title {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: clamp(1.875rem, 5vw, 2.5rem);
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.25;
+    margin: 0 0 1rem 0;
+  }
+
+  .about-subtitle {
+    font-size: 1.0625rem;
+    font-weight: 400;
+    color: #6B7280;
+    line-height: 1.7;
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  /* Content Grid */
+  .about-grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  /* Description Section */
+  .about-description {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 0.5rem;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-description::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #2563EB;
+  }
+
+  .about-description p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #374151;
+    margin: 0;
+  }
+
+  .about-description p + p {
+    margin-top: 1.25rem;
+  }
+
+  .about-description p:first-of-type::first-letter {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 3rem;
+    float: left;
+    line-height: 1;
+    margin-right: 0.625rem;
+    margin-top: 0.125rem;
+    color: #2563EB;
+    font-weight: 700;
+  }
+
+  /* Services Section */
+  .about-services-card {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 0.5rem;
+    padding: 2rem;
+  }
+
+  .about-services-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #F3F4F6;
+  }
+
+  .about-services-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: #EFF6FF;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563EB;
+  }
+
+  .about-services-icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .about-services-title {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+  }
+
+  .about-services-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .about-service-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    padding: 0.875rem 1rem;
+    background: #F9FAFB;
+    border-radius: 0.375rem;
+    transition: all 0.2s ease;
+  }
+
+  .about-service-item:hover {
+    background: #EFF6FF;
+  }
+
+  .about-service-check {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: #2563EB;
+    margin-top: 0.0625rem;
+  }
+
+  .about-service-text {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #374151;
+  }
+
+  /* Contact Section */
+  .about-contact {
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    border-radius: 0.5rem;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .about-contact-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .about-contact-icon {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563EB;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  .about-contact-icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .about-contact-text {
+    flex: 1;
+  }
+
+  .about-contact-title {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 0.25rem 0;
+  }
+
+  .about-contact-desc {
+    font-size: 0.875rem;
+    color: #4B5563;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .about-contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: white;
+    text-decoration: none;
+    padding: 0.75rem 1.5rem;
+    background: #2563EB;
+    border-radius: 0.5rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  .about-contact-link:hover {
+    background: #1D4ED8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+  }
+
+  .about-contact-link svg {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.2s ease;
+  }
+
+  .about-contact-link:hover svg {
+    transform: translateX(2px);
+  }
+
+  /* Offline State */
+  .about-offline {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+
+  .about-offline-icon {
+    color: #D97706;
+    flex-shrink: 0;
+    margin-top: 0.0625rem;
+  }
+
+  .about-offline-title {
+    font-weight: 600;
+    color: #92400E;
+    margin: 0 0 0.25rem 0;
+    font-size: 0.9375rem;
+  }
+
+  .about-offline-text {
+    color: #A16207;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  /* Animation */
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .about-animate {
+    animation: fadeUp 0.5s ease forwards;
+    opacity: 0;
+  }
+
+  .about-animate-delay-1 { animation-delay: 0.1s; }
+  .about-animate-delay-2 { animation-delay: 0.2s; }
+  .about-animate-delay-3 { animation-delay: 0.3s; }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .about-contact {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+    }
+
+    .about-contact-content {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .about-contact-link {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<main class="about-page">
+  <div class="about-container">
+    <!-- Header -->
+    <header class="about-header about-animate">
+      <h1 class="about-title">
+        <%= aboutData.heading || (typeof t === 'function' ? t('about.title', 'About the Repository') : 'About the Repository') %>
+      </h1>
+      <% const brandingData = typeof branding !== 'undefined' ? branding : {}; %>
+      <% const mottoText = brandingData.motto || (typeof t === 'function' ? t('app.hero.title', 'Discover groundbreaking research across every faculty.') : 'Discover groundbreaking research across every faculty.'); %>
+      <p class="about-subtitle">
+        <%= mottoText %>
+      </p>
+    </header>
+
+    <% if (offline) { %>
+      <!-- Offline State -->
+      <div class="about-offline about-animate about-animate-delay-1">
+        <svg class="about-offline-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+          <path d="M12 9v4"/>
+          <path d="M12 17h.01"/>
+        </svg>
+        <div>
+          <h2 class="about-offline-title"><%= typeof t === 'function' ? t('offline.title', 'Offline Mode') : 'Offline Mode' %></h2>
+          <p class="about-offline-text"><%= typeof t === 'function' ? t('offline.about', 'About content is temporarily unavailable because the database connection is offline.') : 'About content is temporarily unavailable because the database connection is offline.' %></p>
         </div>
-      </header>
+      </div>
+    <% } else { %>
+      <div class="about-grid">
+        <!-- Description -->
+        <section class="about-description about-animate about-animate-delay-1">
+          <% if (contentBlocks.length === 0) { %>
+            <p><%= typeof t === 'function' ? t('about.noContent', 'No description available at the moment.') : 'No description available at the moment.' %></p>
+          <% } else { %>
+            <% contentBlocks.forEach((paragraph, index) => { %>
+              <p><%= paragraph %></p>
+            <% }); %>
+          <% } %>
+        </section>
 
-      <% if (offline) { %>
-        <div class="rounded-xl border border-amber-200 bg-amber-50 p-6 text-amber-800 shadow-sm">
-          <div class="flex items-start gap-4">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 flex-shrink-0"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-            <div>
-              <h2 class="font-semibold"><%= typeof t === 'function' ? t('offline.title', 'Offline Mode') : 'Offline Mode' %></h2>
-              <p class="text-sm"><%= typeof t === 'function' ? t('offline.about', 'About content is temporarily unavailable because the database connection is offline.') : 'About content is temporarily unavailable because the database connection is offline.' %></p>
+        <!-- Services -->
+        <section class="about-services-card about-animate about-animate-delay-2">
+          <div class="about-services-header">
+            <div class="about-services-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
             </div>
+            <h2 class="about-services-title">
+              <%= typeof t === 'function' ? t('about.services.title', 'Our Services') : 'Our Services' %>
+            </h2>
           </div>
-        </div>
-      <% } else { %>
-        <!-- Cards Container -->
-        <div class="space-y-8">
-          <!-- Info Card -->
-          <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-lg sm:p-8">
-            <div class="space-y-4 text-base text-slate-700">
-              <% if (contentBlocks.length === 0) { %>
-                <p class="leading-relaxed"><%= typeof t === 'function' ? t('about.noContent', 'No description available at the moment.') : 'No description available at the moment.' %></p>
-              <% } else { %>
-                <% contentBlocks.forEach((paragraph) => { %>
-                  <p class="leading-relaxed"><%= paragraph %></p>
-                <% }); %>
-              <% } %>
-            </div>
-          </div>
+          <ul class="about-services-list">
+            <% if (serviceList.length === 0) { %>
+              <li class="about-service-item">
+                <svg class="about-service-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <path d="m9 11 3 3L22 4"/>
+                </svg>
+                <span class="about-service-text"><%= typeof t === 'function' ? t('about.services.default', 'Service information will appear here once configured.') : 'Service information will appear here once configured.' %></span>
+              </li>
+            <% } else { %>
+              <% serviceList.forEach((service) => { %>
+                <li class="about-service-item">
+                  <svg class="about-service-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <path d="m9 11 3 3L22 4"/>
+                  </svg>
+                  <span class="about-service-text"><%= service %></span>
+                </li>
+              <% }); %>
+            <% } %>
+          </ul>
+        </section>
 
-          <!-- Services Card -->
-          <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-lg sm:p-8">
-            <div class="space-y-4">
-              <h2 class="font-serif text-2xl font-semibold text-slate-900">
-                <%= typeof t === 'function' ? t('about.services.title', 'Our Services') : 'Our Services' %>
-              </h2>
-              <ul class="space-y-3 text-base text-slate-700">
-                <% if (serviceList.length === 0) { %>
-                  <li class="flex gap-3">
-                    <%- CheckCircleIcon() %>
-                    <span><%= typeof t === 'function' ? t('about.services.default', 'Service information will appear here once configured.') : 'Service information will appear here once configured.' %></span>
-                  </li>
-                <% } else { %>
-                  <% serviceList.forEach((service) => { %>
-                    <li class="flex gap-3">
-                      <%- CheckCircleIcon() %>
-                      <span><%= service %></span>
-                    </li>
-                  <% }); %>
-                <% } %>
-              </ul>
+        <!-- Contact -->
+        <section class="about-contact about-animate about-animate-delay-3">
+          <div class="about-contact-content">
+            <div class="about-contact-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
             </div>
-          </div>
-
-          <!-- Contact Card -->
-          <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-lg sm:p-8">
-            <div class="space-y-2">
-              <h2 class="font-serif text-2xl font-semibold text-slate-900">
+            <div class="about-contact-text">
+              <h2 class="about-contact-title">
                 <%= typeof t === 'function' ? t('about.assistance.title', 'Need Assistance?') : 'Need Assistance?' %>
               </h2>
-              <p class="text-base text-slate-700">
-                <%= typeof t === 'function' ? t('about.assistance.prefix', 'Visit the') : 'Visit the' %> <a href="<%= contactLink %>" class="font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700"><%= typeof t === 'function' ? t('about.assistance.linkText', 'contact page') : 'contact page' %></a> <%= typeof t === 'function' ? t('about.assistance.suffix', 'to reach our staff. We can help with repository access, submission guidance, or statistical reports.') : 'to reach our staff. We can help with repository access, submission guidance, or statistical reports.' %>
+              <p class="about-contact-desc">
+                <%= typeof t === 'function' ? t('about.assistance.description', 'We can help with repository access, submission guidance, or statistical reports.') : 'We can help with repository access, submission guidance, or statistical reports.' %>
               </p>
             </div>
           </div>
-        </div>
-      <% } %>
-    </div>
+          <a href="<%= contactLink %>" class="about-contact-link">
+            <%= typeof t === 'function' ? t('about.assistance.linkText', 'Contact Us') : 'Contact Us' %>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+          </a>
+        </section>
+      </div>
+    <% } %>
   </div>
 </main>
-
-<style>
-  .font-serif {
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-  }
-</style>

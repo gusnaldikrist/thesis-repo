@@ -197,7 +197,7 @@ export const generateBibTeX = async (thesisId, options = {}) => {
     const publicUrl = explicitPublicUrl || (baseUrl ? `${baseUrl}/thesis/${thesis.id}/${slug}` : null);
 
     // Build university name – prefer explicit value passed from controller/settings
-    const universityNameValue = universityName || 'PUSAKA: Pusat Karya Akademik';
+    const universityNameValue = universityName || 'SUAKA: Sistem Unggah-Akses Karya Akademik';
 
     // Build BibTeX entry
     const bibtexLines = [];

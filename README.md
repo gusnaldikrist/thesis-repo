@@ -1,6 +1,6 @@
 # Thesis Repository System
 
-**System Name:** PUSAKA: Pusat Karya Akademik  
+**System Name:** SUAKA: Sistem Unggah-Akses Karya Akademik  
 **Author:** Gusnaldi Kristiadi Syah  
 **Email:** gusnaldikrist@gmail.com  
 **LinkedIn:** https://id.linkedin.com/in/tristiadis

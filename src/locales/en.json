@@ -1,12 +1,12 @@
 {
   "app": {
-    "name": "PUSAKA: Pusat Karya Akademik",
+    "name": "SUAKA: Sistem Unggah-Akses Karya Akademik",
     "tagline": "Empowering academic discovery",
-    "shortName": "PUSAKA",
-    "adminName": "Admin Panel | PUSAKA",
+    "shortName": "SUAKA",
+    "adminName": "Admin Panel | SUAKA",
     "searchPlaceholder": "Search theses...",
     "searchLabel": "Search theses",
-    "metaDescription": "PUSAKA thesis repository with advanced search and open access to scholarly works.",
+    "metaDescription": "SUAKA thesis repository with advanced search and open access to scholarly works.",
     "footer": {
       "explore": "Explore",
       "browse": "Browse",
@@ -23,7 +23,7 @@
       "terms": "Terms of Use",
       "privacy": "Privacy Policy",
       "stats": "{{count}} theses archived",
-      "copyright": "© {{year}} PUSAKA: Pusat Karya Akademik. All rights reserved."
+      "copyright": "© {{year}} SUAKA. All rights reserved."
     },
     "contact": {
       "email": "library@university.edu",
@@ -113,7 +113,7 @@
   "auth": {
     "login": {
       "title": "Sign in to your account",
-      "subtitle": "Access the PUSAKA administration tools.",
+      "subtitle": "Access the SUAKA administration tools.",
       "username": "Username",
       "password": "Password",
       "submit": "Sign In"

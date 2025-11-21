@@ -38,7 +38,7 @@
                   value="<%= brandingForm?.universityName || '' %>"
                   required
                   class="w-full rounded-xl border <%= brandingErrors?.universityName ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-200' %> bg-white px-4 py-2 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring"
-                  placeholder="E.g., PUSAKA: Pusat Karya Akademik"
+                  placeholder="E.g., SUAKA: Sistem Unggah-Akses Karya Akademik"
                 />
                 <% if (brandingErrors?.universityName) { %>
                   <p class="text-xs font-medium text-rose-500"><%= brandingErrors.universityName %></p>
@@ -55,7 +55,7 @@
                   value="<%= brandingForm?.citationUniversityName || '' %>"
                   required
                   class="w-full rounded-xl border <%= brandingErrors?.citationUniversityName ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-200' %> bg-white px-4 py-2 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring"
-                  placeholder="E.g., Universitas Pusaka"
+                  placeholder="E.g., Universitas Suaka"
                 />
                 <% if (brandingErrors?.citationUniversityName) { %>
                   <p class="text-xs font-medium text-rose-500"><%= brandingErrors.citationUniversityName %></p>
@@ -174,7 +174,7 @@
             name="heading"
             value="<%= contactForm?.heading || '' %>"
             class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-300 focus:outline-none focus:ring"
-            placeholder="E.g., University Library Contact Center"
+            placeholder="E.g., Suaka Library Contact Center"
           />
         </div>
 
@@ -197,7 +197,7 @@
             rows="3"
             required
             class="w-full rounded-xl border <%= contactErrors?.address ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-200' %> bg-white px-4 py-2 text-sm text-slate-800 shadow-sm focus:outline-none"
-            placeholder="Full mailing address for the library"
+            placeholder="E.g., Jl. Antonius Ezra Cristian No. 02"
           ><%= contactForm?.address || '' %></textarea>
           <% if (contactErrors?.address) { %>
             <p class="text-xs font-medium text-rose-500"><%= contactErrors.address %></p>
@@ -229,7 +229,7 @@
               value="<%= contactForm?.email || '' %>"
               required
               class="w-full rounded-xl border <%= contactErrors?.email ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-200' %> bg-white px-4 py-2 text-sm text-slate-800 shadow-sm focus:outline-none"
-              placeholder="library@university.edu"
+              placeholder="E.g., nimatulfadhilah@perpus.ac.id"
             />
             <% if (contactErrors?.email) { %>
               <p class="text-xs font-medium text-rose-500"><%= contactErrors.email %></p>
@@ -260,6 +260,8 @@
           />
           <% if (contactErrors?.mapUrl) { %>
             <p class="text-xs font-medium text-rose-500"><%= contactErrors.mapUrl %></p>
+          <% } else { %>
+            <p class="text-xs text-slate-500">Cara mendapatkan link: Buka Google Maps → Cari lokasi → Klik "Bagikan" → Pilih "Sematkan peta" → Salin URL dari atribut src pada kode embed.</p>
           <% } %>
         </div>
 
@@ -328,7 +330,7 @@
             value="<%= aboutForm?.heading || '' %>"
             required
             class="w-full rounded-xl border <%= aboutErrors?.heading ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-200' %> bg-white px-4 py-2 text-sm text-slate-800 shadow-sm focus:outline-none"
-            placeholder="E.g., About the Repository"
+            placeholder="E.g., About SUAKA"
           />
           <% if (aboutErrors?.heading) { %>
             <p class="text-xs font-medium text-rose-500"><%= aboutErrors.heading %></p>
@@ -343,7 +345,7 @@
             rows="8"
             required
             class="w-full rounded-xl border <%= aboutErrors?.content ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-200' %> bg-white px-4 py-2 text-sm text-slate-800 shadow-sm focus:outline-none"
-            placeholder="Describe the repository profile, mission, and services."
+            placeholder="Suaka diambil dari makna KBBI yaitu tempat berlindung, merupakan sistem manajemen karya akademik yang melindungi dan menyimpan karya akademik. Sistem ini memudahkan publikasi dan akses karya ilmiah bagi mahasiswa, dosen, dan masyarakat luas."
           ><%= aboutForm?.content || '' %></textarea>
           <% if (aboutErrors?.content) { %>
             <p class="text-xs font-medium text-rose-500"><%= aboutErrors.content %></p>

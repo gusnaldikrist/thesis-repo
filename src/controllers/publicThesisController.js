@@ -359,7 +359,7 @@ const buildCitation = async (thesis, canonicalUrl) => {
   }
 
   // Get university name used for citation (separate from system identity)
-  let universityName = 'Universitas Pusaka';
+  let universityName = 'Universitas Suaka';
   try {
     const branding = await getBrandingSettings();
     universityName =
@@ -381,7 +381,7 @@ const buildMeta = (thesis, canonicalUrl) => {
     description,
     type: 'article',
     url: canonicalUrl,
-    site_name: 'PUSAKA: Pusat Karya Akademik',
+    site_name: 'SUAKA: Sistem Unggah-Akses Karya Akademik',
     'article:published_time': thesis.publishedAt ? new Date(thesis.publishedAt).toISOString() : undefined,
     'article:author': thesis.authorName || undefined
   };

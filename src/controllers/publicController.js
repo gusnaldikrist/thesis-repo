@@ -596,7 +596,7 @@ export const index = async (req, res, next) => {
     };
 
     const payload = {
-      title: 'PUSAKA',
+      title: 'SUAKA',
       stats,
       faculties,
       browseYears,
@@ -634,7 +634,7 @@ export const index = async (req, res, next) => {
       }
 
       return layoutRenderer('public/index', {
-        title: 'PUSAKA',
+        title: 'SUAKA',
         stats,
         faculties: [],
         browseYears: [],

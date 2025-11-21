@@ -2,8 +2,8 @@
 <% const currentLocale = typeof locale === 'string' ? locale : 'en'; %>
 <% const numberLocale = currentLocale === 'id' ? 'id-ID' : 'en-US'; %>
 <% const brandingData = branding || {}; %>
-<% const defaultSiteName = typeof t === 'function' ? t('app.name', 'PUSAKA: Pusat Karya Akademik') : 'PUSAKA: Pusat Karya Akademik'; %>
-<% const defaultShortName = typeof t === 'function' ? t('app.shortName', 'PUSAKA') : 'PUSAKA'; %>
+<% const defaultSiteName = typeof t === 'function' ? t('app.name', 'SUAKA: Sistem Unggah-Akses Karya Akademik') : 'SUAKA: Sistem Unggah-Akses Karya Akademik'; %>
+<% const defaultShortName = typeof t === 'function' ? t('app.shortName', 'SUAKA') : 'SUAKA'; %>
 <% const defaultMotto = typeof t === 'function'
   ? t(
       'app.hero.title',
@@ -27,7 +27,7 @@
 <% const pageMeta = typeof meta !== 'undefined' && meta && typeof meta === 'object' ? meta : {}; %>
 <% const defaultTitle = title ? `${title} | ${shortName}` : siteName; %>
 <% const metaTitle = pageMeta.title || defaultTitle; %>
-<% const metaDescription = pageMeta.description || (typeof t === 'function' ? t('app.metaDescription', 'PUSAKA thesis repository with advanced search and open access to scholarly works.') : 'PUSAKA thesis repository with advanced search and open access to scholarly works.'); %>
+<% const metaDescription = pageMeta.description || (typeof t === 'function' ? t('app.metaDescription', 'SUAKA thesis repository with advanced search and open access to scholarly works.') : 'SUAKA thesis repository with advanced search and open access to scholarly works.'); %>
 <html lang="<%= currentLocale %>">
   <head>
     <meta charset="UTF-8" />

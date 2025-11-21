@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <% const currentLocale = typeof locale === 'string' ? locale : 'en'; %>
-<% const adminSiteName = typeof t === 'function' ? t('app.adminName', 'Admin Panel | PUSAKA') : 'Admin Panel | PUSAKA'; %>
-<% const adminPageTitle = title ? `${title} | ${typeof t === 'function' ? t('app.shortName', 'PUSAKA') : 'PUSAKA'}` : adminSiteName; %>
+<% const adminSiteName = typeof t === 'function' ? t('app.adminName', 'Admin Panel | SUAKA') : 'Admin Panel | SUAKA'; %>
+<% const adminPageTitle = title ? `${title} | ${typeof t === 'function' ? t('app.shortName', 'SUAKA') : 'SUAKA'}` : adminSiteName; %>
 <% const adminBranding = typeof branding !== 'undefined' && branding ? branding : {}; %>
 <% const adminLogoUrl = adminBranding.logoUrl || null; %>
 <% const adminLogoMime = adminBranding.logoMime || null; %>
@@ -180,7 +180,7 @@
           <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
             <div class="flex flex-col items-center justify-between gap-3 text-sm text-slate-500 sm:flex-row">
               <% const footerYear = 2025; %>
-              <p>&copy; <%= footerYear %> PUSAKA: Pusat Karya Akademik. All rights reserved.</p>
+              <p>&copy; <%= footerYear %> SUAKA. All rights reserved.</p>
               <nav class="flex items-center gap-4">
                 <a href="/" class="transition hover:text-slate-700" target="_blank" rel="noopener noreferrer">
                   <i data-lucide="external-link" class="inline h-3.5 w-3.5" aria-hidden="true"></i>

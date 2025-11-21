@@ -17,9 +17,9 @@ const BRANDING_KEYS = Object.freeze({
 
 const DEFAULT_BRANDING = Object.freeze({
   // Default system identity (application name)
-  universityName: 'PUSAKA: Pusat Karya Akademik',
+  universityName: 'SUAKA: Sistem Unggah-Akses Karya Akademik',
   // Default university name for citations; can be overridden via admin settings
-  citationUniversityName: 'Universitas Pusaka',
+  citationUniversityName: 'Universitas Suaka',
   motto:
     'Discover groundbreaking research across every faculty.',
   heroSubheading:

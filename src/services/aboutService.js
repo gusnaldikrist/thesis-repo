@@ -10,9 +10,9 @@ const ABOUT_KEYS = Object.freeze({
 });
 
 const DEFAULT_ABOUT = Object.freeze({
-  heading: 'About PUSAKA: Pusat Karya Akademik',
+  heading: 'About SUAKA',
   content:
-    'PUSAKA: Pusat Karya Akademik is maintained by the central library to preserve, index, and distribute scholarly works produced by our students and faculty. The service curates approved theses, facilitates discovery through advanced search, and offers on-site assistance for research consultations. Library staff ensure that every submission follows institutional guidelines and remains accessible to the academic community.',
+    'Suaka diambil dari makna KBBI yaitu tempat berlindung, merupakan sistem manajemen karya akademik yang melindungi dan menyimpan karya akademik. Sistem ini memudahkan publikasi dan akses karya ilmiah bagi mahasiswa, dosen, dan masyarakat luas.',
   services: [
     'Preserving and indexing approved theses across all faculties.',
     'Providing advanced search, browse, and analytics tools for discovery.',

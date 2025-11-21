@@ -3,7 +3,7 @@
   const currentLocale = typeof locale === 'string' ? locale : 'en';
   const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
   const headingTitle = typeof title === 'string' && title.length ? title : translate('auth.login.title', 'Sign in to your account');
-  const fullTitle = `${headingTitle} | ${translate('app.shortName', 'PUSAKA')}`;
+  const fullTitle = `${headingTitle} | ${translate('app.shortName', 'SUAKA')}`;
 %>
 <html lang="<%= currentLocale %>">
   <head>

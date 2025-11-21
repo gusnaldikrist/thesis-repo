@@ -1,11 +1,11 @@
 {
-  "name": "pusaka",
+  "name": "suaka",
   "version": "1.0.0",
   "description": "Repository management system for theses built with Node.js, Express, and Prisma.",
   "main": "server.js",
   "type": "module",
   "scripts": {
-    "dev": "echo \"pusaka@1.0.0 by gusnaldik\" && nodemon server.js",
+    "dev": "echo \"suaka@1.0.0 by gusnaldik\" && nodemon server.js",
     "start": "node server.js",
     "format": "prettier --write .",
     "seed": "node prisma/seed.js",
