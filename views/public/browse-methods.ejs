@@ -1,48 +1,466 @@
-<section class="space-y-8">
-  <header class="rounded-3xl bg-gradient-to-r from-violet-500 via-indigo-500 to-indigo-600 p-8 text-white shadow-xl">
-    <p class="text-sm uppercase tracking-widest text-indigo-200">Browse Repository</p>
-    <h1 class="mt-2 text-3xl font-bold lg:text-4xl">Browse by Research Method</h1>
-    <p class="mt-3 max-w-3xl text-sm text-indigo-100">
-      Discover theses grouped by their primary research method. Select a method to jump into a filtered search experience.
-    </p>
-  </header>
+<%
+  const hasMethods = Array.isArray(methods) && methods.length > 0;
+  const totalTheses = hasMethods ? methods.reduce((sum, m) => sum + (m.count || 0), 0) : 0;
+%>
 
-  <% if (offline) { %>
-    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-700">
-      <p class="font-medium">Offline mode</p>
-      <p class="mt-1 text-sm">Method statistics are unavailable because the database client is not installed in this environment.</p>
-    </div>
-  <% } %>
+<style>
+  .browse-methods-page {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #F8FAFC;
+  }
 
-  <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-    <% if (methods && methods.length) { %>
-      <% methods.forEach((method) => { %>
-        <a
-          href="/search?method=<%= method.value %>"
-          class="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm transition hover:-translate-y-1 hover:border-violet-200 hover:shadow-lg"
-        >
-          <div>
-            <p class="text-sm font-semibold text-violet-600"><%= method.label %></p>
-            <p class="mt-1 text-xs text-slate-500">Click to view theses using this methodology.</p>
-          </div>
-          <span class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-            <i data-lucide="flask-conical" class="h-3.5 w-3.5" aria-hidden="true"></i>
-            <span><%= method.count.toLocaleString('en-US') %></span>
-          </span>
-        </a>
-      <% }); %>
-    <% } else if (!offline) { %>
-      <div class="col-span-full rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-        Research method data will appear once theses are classified with methods.
+  .browse-methods-container {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 1.25rem 1rem;
+  }
+
+  @media (min-width: 480px) {
+    .browse-methods-container {
+      padding: 1.5rem 1.25rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .browse-methods-container {
+      padding: 2rem 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .browse-methods-container {
+      padding: 2.5rem 2rem;
+    }
+  }
+
+  /* Header */
+  .browse-methods-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .browse-methods-header {
+      margin-bottom: 2rem;
+    }
+  }
+
+  .browse-methods-label {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #2563EB;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 0.375rem 0;
+  }
+
+  @media (min-width: 768px) {
+    .browse-methods-label {
+      font-size: 0.75rem;
+      margin: 0 0 0.5rem 0;
+    }
+  }
+
+  .browse-methods-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  @media (min-width: 480px) {
+    .browse-methods-title {
+      font-size: 1.5rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .browse-methods-title {
+      font-size: 1.75rem;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .browse-methods-title {
+      font-size: 2rem;
+    }
+  }
+
+  .browse-methods-subtitle {
+    margin: 0.5rem auto 0;
+    font-size: 0.8125rem;
+    color: #64748B;
+    line-height: 1.5;
+    max-width: 100%;
+    padding: 0 0.5rem;
+  }
+
+  @media (min-width: 480px) {
+    .browse-methods-subtitle {
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .browse-methods-subtitle {
+      font-size: 0.9375rem;
+      max-width: 32rem;
+      padding: 0;
+    }
+  }
+
+  /* Stats Row */
+  .browse-methods-stats {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .browse-methods-stat {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.5rem;
+    padding: 0.625rem 1rem;
+    text-align: center;
+    min-width: 5rem;
+  }
+
+  .browse-methods-stat-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.2;
+  }
+
+  .browse-methods-stat-label {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-top: 0.125rem;
+  }
+
+  /* Offline Banner */
+  .browse-methods-offline {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1px solid #FDE68A;
+    border-radius: 0.625rem;
+    padding: 0.875rem 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .browse-methods-offline-icon {
+    color: #D97706;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.0625rem;
+  }
+
+  .browse-methods-offline-content h2 {
+    font-weight: 600;
+    color: #92400E;
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  .browse-methods-offline-content p {
+    color: #B45309;
+    margin: 0.125rem 0 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  /* Empty State */
+  .browse-methods-empty {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.625rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+  }
+
+  .browse-methods-empty-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563EB;
+    margin: 0 auto 1rem;
+  }
+
+  .browse-methods-empty-icon svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .browse-methods-empty-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1E293B;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .browse-methods-empty-text {
+    font-size: 0.875rem;
+    color: #64748B;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* Section Header */
+  .browse-methods-section-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .browse-methods-section-header {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+  }
+
+  .browse-methods-section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1E293B;
+    margin: 0;
+  }
+
+  .browse-methods-section-count {
+    font-size: 0.8125rem;
+    color: #64748B;
+  }
+
+  /* Methods Grid */
+  .methods-grid {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .methods-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .methods-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+  }
+
+  /* Method Card */
+  .method-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.625rem;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .method-card:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+  }
+
+  .method-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .method-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563EB;
+    flex-shrink: 0;
+  }
+
+  .method-icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .method-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #2563EB;
+    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+    padding: 0.25rem 0.625rem;
+    border-radius: 1rem;
+  }
+
+  .method-content {
+    flex: 1;
+  }
+
+  .method-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1E293B;
+    margin: 0;
+    line-height: 1.3;
+    transition: color 0.2s ease;
+  }
+
+  .method-card:hover .method-name {
+    color: #2563EB;
+  }
+
+  .method-description {
+    font-size: 0.8125rem;
+    color: #64748B;
+    margin: 0.25rem 0 0 0;
+    line-height: 1.5;
+  }
+
+  .method-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.75rem;
+    border-top: 1px solid #F1F5F9;
+  }
+
+  .method-cta {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #64748B;
+    transition: color 0.2s ease;
+  }
+
+  .method-card:hover .method-cta {
+    color: #2563EB;
+  }
+
+  .method-arrow {
+    width: 1rem;
+    height: 1rem;
+    color: #CBD5E1;
+    transition: all 0.2s ease;
+  }
+
+  .method-card:hover .method-arrow {
+    color: #2563EB;
+    transform: translateX(3px);
+  }
+</style>
+
+<main class="browse-methods-page">
+  <div class="browse-methods-container">
+    <!-- Header -->
+    <header class="browse-methods-header">
+      <p class="browse-methods-label"><%= typeof t === 'function' ? t('browse.methods.label', 'Browse Repository') : 'Browse Repository' %></p>
+      <h1 class="browse-methods-title"><%= typeof t === 'function' ? t('browse.methods.title', 'Research Methods') : 'Research Methods' %></h1>
+      <p class="browse-methods-subtitle">
+        <%= typeof t === 'function' ? t('browse.methods.subtitle', 'Explore theses by research methodology. Select a method to discover all related academic works.') : 'Explore theses by research methodology. Select a method to discover all related academic works.' %>
+      </p>
+      <div class="browse-methods-stats">
+        <div class="browse-methods-stat">
+          <div class="browse-methods-stat-value"><%= hasMethods ? methods.length : 0 %></div>
+          <div class="browse-methods-stat-label"><%= typeof t === 'function' ? t('browse.methods.stats.methods', 'Methods') : 'Methods' %></div>
+        </div>
+        <div class="browse-methods-stat">
+          <div class="browse-methods-stat-value"><%= totalTheses %></div>
+          <div class="browse-methods-stat-label"><%= typeof t === 'function' ? t('browse.methods.stats.theses', 'Theses') : 'Theses' %></div>
+        </div>
+      </div>
+    </header>
+
+    <% if (offline) { %>
+      <!-- Offline Banner -->
+      <div class="browse-methods-offline">
+        <svg class="browse-methods-offline-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+          <path d="M12 9v4"/>
+          <path d="M12 17h.01"/>
+        </svg>
+        <div class="browse-methods-offline-content">
+          <h2><%= typeof t === 'function' ? t('browse.methods.offline.title', 'Offline mode') : 'Offline mode' %></h2>
+          <p><%= typeof t === 'function' ? t('browse.methods.offline.description', 'Method statistics are unavailable. Database connectivity is limited.') : 'Method statistics are unavailable. Database connectivity is limited.' %></p>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (!hasMethods && !offline) { %>
+      <!-- Empty State -->
+      <div class="browse-methods-empty">
+        <div class="browse-methods-empty-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+          </svg>
+        </div>
+        <h3 class="browse-methods-empty-title"><%= typeof t === 'function' ? t('browse.methods.empty.title', 'No research methods available') : 'No research methods available' %></h3>
+        <p class="browse-methods-empty-text"><%= typeof t === 'function' ? t('browse.methods.empty.description', 'Research method data will appear once theses are classified.') : 'Research method data will appear once theses are classified.' %></p>
+      </div>
+    <% } else if (hasMethods) { %>
+      <!-- Section Header -->
+      <div class="browse-methods-section-header">
+        <h2 class="browse-methods-section-title"><%= typeof t === 'function' ? t('browse.methods.section.title', 'Select a research method') : 'Select a research method' %></h2>
+        <span class="browse-methods-section-count"><%= typeof t === 'function' ? t('browse.methods.section.count', 'Showing {{count}} methods', { count: methods.length }) : 'Showing ' + methods.length + ' methods' %></span>
+      </div>
+
+      <!-- Methods Grid -->
+      <div class="methods-grid">
+        <% methods.forEach((method) => { %>
+          <a href="/search?method=<%= method.value %>" class="method-card">
+            <div class="method-card-header">
+              <div class="method-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+                </svg>
+              </div>
+              <span class="method-count"><%= method.count.toLocaleString('en-US') %> <%= typeof t === 'function' ? t('browse.methods.card.theses', 'theses') : 'theses' %></span>
+            </div>
+            <div class="method-content">
+              <h3 class="method-name"><%= typeof t === 'function' ? t('researchMethods.' + method.value, method.label) : method.label %></h3>
+              <p class="method-description"><%= typeof t === 'function' ? t('browse.methods.card.description', 'View all theses using this methodology') : 'View all theses using this methodology' %></p>
+            </div>
+            <div class="method-card-footer">
+              <span class="method-cta"><%= typeof t === 'function' ? t('browse.methods.card.viewTheses', 'Browse theses') : 'Browse theses' %></span>
+              <svg class="method-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </div>
+          </a>
+        <% }) %>
       </div>
     <% } %>
   </div>
-
-  <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-    <h2 class="text-lg font-semibold text-slate-900">Tips</h2>
-    <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
-      <li>Combine method filters with faculties or graduation years on the search page for precise results.</li>
-      <li>Use the BibTeX export on thesis pages to capture method information in your reference manager.</li>
-    </ul>
-  </div>
-</section>
+</main>

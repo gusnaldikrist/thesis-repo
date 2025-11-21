@@ -417,6 +417,56 @@
     "OTHER": "Lainnya"
   },
   "browse": {
+    "methods": {
+      "label": "Jelajahi Repositori",
+      "title": "Metode Penelitian",
+      "subtitle": "Jelajahi skripsi berdasarkan metodologi penelitian. Pilih metode untuk menemukan semua karya ilmiah terkait.",
+      "stats": {
+        "methods": "Metode",
+        "theses": "Skripsi"
+      },
+      "offline": {
+        "title": "Mode Offline",
+        "description": "Statistik metode tidak tersedia. Koneksi database terbatas."
+      },
+      "empty": {
+        "title": "Tidak ada metode penelitian tersedia",
+        "description": "Data metode penelitian akan muncul setelah skripsi diklasifikasikan."
+      },
+      "section": {
+        "title": "Pilih metode penelitian",
+        "count": "Menampilkan {{count}} metode"
+      },
+      "card": {
+        "theses": "skripsi",
+        "description": "Lihat semua skripsi dengan metodologi ini",
+        "viewTheses": "Jelajahi skripsi"
+      }
+    },
+    "years": {
+      "label": "Jelajahi Repositori",
+      "title": "Tahun Publikasi",
+      "subtitle": "Jelajahi skripsi berdasarkan tahun publikasi. Pilih tahun untuk menemukan semua karya ilmiah yang dipublikasikan pada periode tersebut.",
+      "stats": {
+        "years": "Tahun",
+        "theses": "Skripsi"
+      },
+      "offline": {
+        "title": "Mode Offline",
+        "description": "Koneksi database tidak tersedia. Data tahun mungkin tidak lengkap."
+      },
+      "empty": {
+        "title": "Tidak ada tahun publikasi tersedia",
+        "description": "Setelah skripsi dipublikasikan, akan muncul di sini dikelompokkan berdasarkan tahun."
+      },
+      "section": {
+        "title": "Pilih tahun publikasi",
+        "count": "Menampilkan {{count}} tahun"
+      },
+      "card": {
+        "theses": "skripsi"
+      }
+    },
     "faculties": {
       "label": "Jelajahi Repositori",
       "title": "Fakultas & Program Studi",

@@ -420,6 +420,56 @@
     "OTHER": "Other"
   },
   "browse": {
+    "methods": {
+      "label": "Browse Repository",
+      "title": "Research Methods",
+      "subtitle": "Explore theses by research methodology. Select a method to discover all related academic works.",
+      "stats": {
+        "methods": "Methods",
+        "theses": "Theses"
+      },
+      "offline": {
+        "title": "Offline mode",
+        "description": "Method statistics are unavailable. Database connectivity is limited."
+      },
+      "empty": {
+        "title": "No research methods available",
+        "description": "Research method data will appear once theses are classified."
+      },
+      "section": {
+        "title": "Select a research method",
+        "count": "Showing {{count}} methods"
+      },
+      "card": {
+        "theses": "theses",
+        "description": "View all theses using this methodology",
+        "viewTheses": "Browse theses"
+      }
+    },
+    "years": {
+      "label": "Browse Repository",
+      "title": "Publication Years",
+      "subtitle": "Explore theses by publication year. Select a year to discover all academic works published in that period.",
+      "stats": {
+        "years": "Years",
+        "theses": "Theses"
+      },
+      "offline": {
+        "title": "Offline mode",
+        "description": "Database connectivity is unavailable. Year data may be incomplete."
+      },
+      "empty": {
+        "title": "No publication years available",
+        "description": "Once theses are published, they will appear here grouped by year."
+      },
+      "section": {
+        "title": "Select a publication year",
+        "count": "Showing {{count}} years"
+      },
+      "card": {
+        "theses": "theses"
+      }
+    },
     "faculties": {
       "label": "Browse Repository",
       "title": "Faculties & Departments",
