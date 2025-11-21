@@ -12,7 +12,9 @@
       "Bash(powershell -Command:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Skill(frontend-design:frontend-design)",
+      "Bash(cd:*)"
     ],
     "deny": [],
     "ask": []
