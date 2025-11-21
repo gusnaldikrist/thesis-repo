@@ -47,14 +47,14 @@
 
 <section class="space-y-8">
   <!-- Academic Header -->
-  <header class="border-b-2 border-slate-200 pb-6">
+  <header class="border-b-2 border-navy-100 pb-6">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
       <div>
-        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-600">
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-carolina-600">
           <i data-lucide="bar-chart-3" class="h-3.5 w-3.5"></i>
           Repository Analytics
         </div>
-        <h1 class="mt-2 text-3xl font-bold text-slate-900">Statistics & Insights</h1>
+        <h1 class="mt-2 text-3xl font-bold text-navy-900">Statistics & Insights</h1>
         <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
           Comprehensive metrics on thesis engagement, faculty contributions, and research methodology distribution across the institutional repository.
         </p>
@@ -63,14 +63,14 @@
       <div class="flex flex-wrap items-center gap-3">
         <a
           href="/admin/statistics?refresh=true"
-          class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:border-slate-400"
+          class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-carolina-300 hover:bg-carolina-50 hover:text-carolina-700"
         >
           <i data-lucide="refresh-ccw" class="h-4 w-4"></i>
           Refresh Data
         </a>
         <a
           href="#advanced-export"
-          class="inline-flex items-center gap-2 rounded-lg border border-blue-600 bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+          class="inline-flex items-center gap-2 rounded-lg border border-carolina-500 bg-carolina-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-carolina-600 focus:outline-none focus:ring-2 focus:ring-carolina-400 focus:ring-offset-2"
         >
           <i data-lucide="download" class="h-4 w-4"></i>
           Export Data
@@ -90,41 +90,41 @@
 
   <!-- Key Metrics Grid -->
   <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-    <div class="stat-card rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="stat-card rounded-lg border border-navy-100 bg-navy-50 p-5 shadow-sm">
       <div class="flex items-start justify-between">
         <div class="flex-1">
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Theses</p>
-          <p class="mt-2 text-3xl font-bold text-slate-900"><%= numberFormatter.format(totals.totalTheses || 0) %></p>
+          <p class="text-xs font-semibold uppercase tracking-wide text-navy-600">Total Theses</p>
+          <p class="mt-2 text-3xl font-bold text-navy-900"><%= numberFormatter.format(totals.totalTheses || 0) %></p>
           <p class="mt-1 text-xs text-slate-500">Approved & published</p>
         </div>
-        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50">
-          <i data-lucide="book-open" class="h-5 w-5 text-blue-600"></i>
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white">
+          <i data-lucide="book-open" class="h-5 w-5 text-carolina-600"></i>
         </div>
       </div>
     </div>
 
-    <div class="stat-card rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="stat-card rounded-lg border border-carolina-200 bg-white p-5 shadow-sm">
       <div class="flex items-start justify-between">
         <div class="flex-1">
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Views</p>
-          <p class="mt-2 text-3xl font-bold text-slate-900"><%= numberFormatter.format(totals.totalViews || 0) %></p>
+          <p class="text-xs font-semibold uppercase tracking-wide text-carolina-700">Total Views</p>
+          <p class="mt-2 text-3xl font-bold text-navy-900"><%= numberFormatter.format(totals.totalViews || 0) %></p>
           <p class="mt-1 text-xs text-slate-500">All time</p>
         </div>
-        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50">
-          <i data-lucide="eye" class="h-5 w-5 text-indigo-600"></i>
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-carolina-50">
+          <i data-lucide="eye" class="h-5 w-5 text-carolina-600"></i>
         </div>
       </div>
     </div>
 
-    <div class="stat-card rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="stat-card rounded-lg border border-carolina-200 bg-white p-5 shadow-sm">
       <div class="flex items-start justify-between">
         <div class="flex-1">
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Downloads</p>
-          <p class="mt-2 text-3xl font-bold text-slate-900"><%= numberFormatter.format(totals.totalDownloads || 0) %></p>
+          <p class="text-xs font-semibold uppercase tracking-wide text-carolina-700">Total Downloads</p>
+          <p class="mt-2 text-3xl font-bold text-navy-900"><%= numberFormatter.format(totals.totalDownloads || 0) %></p>
           <p class="mt-1 text-xs text-slate-500">All time</p>
         </div>
-        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-50">
-          <i data-lucide="download" class="h-5 w-5 text-violet-600"></i>
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-warmth-50">
+          <i data-lucide="download" class="h-5 w-5 text-warmth-700"></i>
         </div>
       </div>
     </div>
@@ -133,7 +133,7 @@
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Views This Month</p>
-          <p class="mt-2 text-3xl font-bold text-slate-900"><%= numberFormatter.format(totals.viewsThisMonth || 0) %></p>
+          <p class="mt-2 text-3xl font-bold text-navy-900"><%= numberFormatter.format(totals.viewsThisMonth || 0) %></p>
           <div class="mt-2 flex items-center gap-2">
             <% if (totals.viewsChange > 0) { %>
               <span class="inline-flex items-center gap-1 rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
@@ -219,9 +219,9 @@
         <canvas id="stats-timeline-chart"></canvas>
       </div>
 
-      <div class="mt-4 rounded-lg bg-blue-50 p-4">
+      <div class="mt-4 rounded-lg bg-carolina-50 p-4">
         <div class="flex items-start gap-3">
-          <i data-lucide="info" class="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600"></i>
+          <i data-lucide="info" class="mt-0.5 h-4 w-4 flex-shrink-0 text-carolina-600"></i>
           <div class="text-sm text-slate-700">
             <span class="font-semibold">Peak activity:</span> <%= timelineInsights.peakDate %> with <%= numberFormatter.format(timelineInsights.maxViewsDay) %> views
             <% if (totals.viewsChange !== 0) { %>
@@ -339,7 +339,7 @@
   <div class="grid gap-6 lg:grid-cols-2">
     <!-- Top Viewed -->
     <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
-      <div class="border-b border-slate-200 bg-slate-50 px-6 py-4">
+      <div class="border-b border-slate-200 bg-navy-50 px-6 py-4">
         <h3 class="text-base font-bold text-slate-900">Top Viewed Theses</h3>
         <p class="text-xs text-slate-600">Top 5 by view count</p>
       </div>
@@ -437,7 +437,7 @@
 
     <!-- Top Downloaded -->
     <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
-      <div class="border-b border-slate-200 bg-slate-50 px-6 py-4">
+      <div class="border-b border-slate-200 bg-navy-50 px-6 py-4">
         <h3 class="text-base font-bold text-slate-900">Top Downloaded Theses</h3>
         <p class="text-xs text-slate-600">Top 5 by download count</p>
       </div>
@@ -624,7 +624,7 @@
       </div>
       <button
         type="submit"
-        class="inline-flex items-center gap-2 rounded border border-blue-600 bg-blue-600 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-blue-700"
+        class="inline-flex items-center gap-2 rounded border border-carolina-500 bg-carolina-500 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-carolina-600"
       >
         <i data-lucide="download" class="h-4 w-4"></i>
         Export Filtered Data
