@@ -9,12 +9,12 @@
   <!-- Header -->
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold text-slate-800">FAQ Management</h1>
+      <h1 class="text-2xl font-bold text-navy-800">FAQ Management</h1>
       <p class="mt-1 text-sm text-slate-600">Manage frequently asked questions. Active FAQs will appear on the public FAQ page.</p>
     </div>
     <a
       href="/admin/faqs/create"
-      class="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-sky-600 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg hover:from-sky-700 hover:to-sky-600 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
+      class="inline-flex items-center justify-center gap-2 rounded-lg bg-carolina-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-carolina-600 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-carolina-400 focus:ring-offset-2"
     >
       <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -26,7 +26,7 @@
   <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
     <div class="overflow-x-auto">
       <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-600">
-        <thead class="bg-gradient-to-r from-slate-50 to-slate-100/50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+        <thead class="bg-navy-50 text-xs font-semibold uppercase tracking-wide text-navy-700">
           <tr>
             <th scope="col" class="px-4 py-3 sm:px-6">Order</th>
             <th scope="col" class="px-4 py-3 sm:px-6">Question</th>
@@ -39,22 +39,24 @@
             <tr>
               <td colspan="4" class="px-4 py-12 text-center text-sm text-slate-500 sm:px-6">
                 <div class="flex flex-col items-center">
-                  <svg class="h-12 w-12 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <p class="mt-2 font-medium">No FAQs found yet</p>
-                  <p class="mt-1 text-xs">Create your first FAQ to get started.</p>
+                  <div class="flex h-14 w-14 items-center justify-center rounded-full bg-carolina-50">
+                    <svg class="h-7 w-7 text-carolina-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <p class="mt-2 font-medium text-navy-800">No FAQs found yet</p>
+                  <p class="mt-1 text-xs text-slate-500">Create your first FAQ to get started.</p>
                 </div>
               </td>
             </tr>
           <% } else { %>
             <% faqs.forEach((faq) => { %>
-              <tr class="transition hover:bg-slate-50">
-                <td class="whitespace-nowrap px-4 py-4 font-mono text-xs text-slate-500 sm:px-6">
+              <tr class="transition hover:bg-navy-50/60">
+                <td class="whitespace-nowrap px-4 py-4 font-mono text-xs text-navy-600 sm:px-6">
                   <%= faq.displayOrder %>
                 </td>
                 <td class="px-4 py-4 sm:px-6">
-                  <div class="font-semibold text-slate-800"><%= faq.question %></div>
+                  <div class="font-semibold text-navy-800"><%= faq.question %></div>
                   <% if (faq.answer && faq.answer.length > 100) { %>
                     <p class="mt-1 text-xs text-slate-500 line-clamp-1">
                       <%= faq.answer.substring(0, 100).replace(/<[^>]*>/g, '') %>...
@@ -63,11 +65,11 @@
                 </td>
                 <td class="whitespace-nowrap px-4 py-4 sm:px-6">
                   <% if (faq.isActive) { %>
-                    <span class="inline-flex items-center justify-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+                    <span class="inline-flex items-center justify-center rounded-full border border-carolina-200 bg-carolina-50 px-3 py-1 text-xs font-semibold text-carolina-700">
                       Active
                     </span>
                   <% } else { %>
-                    <span class="inline-flex items-center justify-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                    <span class="inline-flex items-center justify-center rounded-full border border-navy-100 bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-600">
                       Inactive
                     </span>
                   <% } %>
@@ -76,7 +78,7 @@
                   <div class="flex items-center justify-end gap-2 text-sm">
                     <a
                       href="/admin/faqs/<%= faq.id %>/edit"
-                      class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-600 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"
+                      class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-600 shadow-sm transition hover:border-carolina-300 hover:bg-carolina-50 hover:text-carolina-600 focus:outline-none focus:ring-2 focus:ring-carolina-200/70"
                     >
                       Edit
                     </a>
@@ -104,7 +106,7 @@
                         <div
                           class="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-4 text-left shadow-xl"
                         >
-                          <p class="text-sm font-semibold text-slate-800">
+                          <p class="text-sm font-semibold text-navy-800">
                             Are you sure? This cannot be undone.
                           </p>
                           <p class="mt-1 text-xs text-slate-600">
