@@ -1,141 +1,224 @@
 <% const hasFaqs = Array.isArray(faqs) && faqs.length > 0; %>
+<% const brandingData = typeof branding !== 'undefined' ? branding : {}; %>
+<% const systemName = brandingData.universityName || 'SUAKA: Sistem Unggah-Akses Karya Akademik'; %>
 
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Lato:wght@400;700&display=swap');
-  .faq-serif {
-    font-family: 'Merriweather', serif;
+  .faq-page {
+    font-family: 'Inter', system-ui, sans-serif;
   }
-  .faq-sans {
-    font-family: 'Lato', sans-serif;
+
+  .faq-container {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
   }
-</style>
 
-<div class="mx-auto max-w-4xl px-4 py-12">
-  <!-- Simple Header -->
-  <header class="mb-10 border-b border-zinc-200 pb-8">
-    <h1 class="faq-serif text-3xl font-bold text-zinc-900">Frequently Asked Questions</h1>
-    <p class="faq-sans mt-3 text-base text-zinc-600">
-      Find answers to common questions about SUAKA: Sistem Unggah-Akses Karya Akademik.
-    </p>
-  </header>
-
-  <% if (!hasFaqs) { %>
-    <!-- Simple Empty State -->
-    <div class="rounded-lg border border-zinc-200 bg-zinc-50 px-8 py-12 text-center">
-      <i data-lucide="help-circle" class="mx-auto h-12 w-12 text-zinc-400"></i>
-      <h3 class="faq-serif mt-4 text-lg font-semibold text-zinc-700">No FAQs Available</h3>
-      <p class="faq-sans mt-2 text-sm text-zinc-500">
-        Check back later for frequently asked questions.
-      </p>
-    </div>
-  <% } else { %>
-    <!-- FAQ Accordion -->
-    <div class="space-y-3" x-data="{ openItem: null }">
-      <% faqs.forEach((faq, index) => { %>
-        <article class="rounded-lg border border-zinc-200 bg-white">
-          <button
-            type="button"
-            @click="openItem = openItem === <%= index %> ? null : <%= index %>"
-            class="flex w-full items-start justify-between gap-4 px-6 py-4 text-left transition hover:bg-zinc-50"
-          >
-            <div class="flex-1">
-              <h2 class="faq-serif text-lg font-semibold text-zinc-900">
-                <%= faq.question %>
-              </h2>
-            </div>
-            <div class="flex-shrink-0">
-              <i
-                data-lucide="chevron-down"
-                class="h-5 w-5 text-zinc-400 transition-transform"
-                :class="{ 'rotate-180': openItem === <%= index %> }"
-              ></i>
-            </div>
-          </button>
-
-          <div
-            x-show="openItem === <%= index %>"
-            x-collapse
-            class="border-t border-zinc-100"
-          >
-            <div class="faq-sans prose prose-zinc max-w-none px-6 py-4 text-sm text-zinc-700">
-              <%- faq.answer %>
-            </div>
-          </div>
-        </article>
-      <% }) %>
-    </div>
-  <% } %>
-</div>
-
-<!-- Alpine Collapse Plugin -->
-<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
-
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-  });
-</script>
-
-<style>
-  /* Tailwind Prose styles for FAQ answers */
-  .prose {
-    color: rgb(63 63 70);
+  /* Header */
+  .faq-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 1.5rem;
   }
-  .prose p {
+
+  .faq-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #2563EB;
+    margin-bottom: 0.5rem;
+  }
+
+  .faq-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  .faq-subtitle {
+    font-size: 1rem;
+    color: #64748B;
+    margin-top: 0.5rem;
+    padding-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  /* FAQ Items */
+  .faq-list {
+    width: 100%;
+  }
+
+  .faq-item {
+    border-bottom: 1px solid #E2E8F0;
+    padding: 1rem 0;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .faq-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .faq-question {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: #1D293D;
+    margin: 0;
+    text-align: left;
+  }
+
+  .faq-icon {
+    flex-shrink: 0;
+  }
+
+  .faq-icon.open {
+    transform: rotate(180deg);
+  }
+
+  .faq-answer {
+    font-size: 0.9375rem;
+    color: #64748B;
+    line-height: 1.6;
+    overflow: hidden;
+  }
+
+  .faq-answer.closed {
+    display: none;
+  }
+
+  .faq-answer.open {
+    display: block;
+    padding-top: 1rem;
+  }
+
+  /* Empty State */
+  .faq-empty {
+    text-align: center;
+    padding: 3rem 2rem;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.5rem;
+    background: #F8FAFC;
+  }
+
+  .faq-empty-icon {
+    width: 3rem;
+    height: 3rem;
+    color: #94A3B8;
+    margin: 0 auto 1rem;
+  }
+
+  .faq-empty-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #374151;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .faq-empty-text {
+    font-size: 0.875rem;
+    color: #64748B;
+    margin: 0;
+  }
+
+  /* Prose styles for FAQ answers */
+  .faq-answer p {
     margin-top: 0.75rem;
     margin-bottom: 0.75rem;
   }
-  .prose p:first-child {
+  .faq-answer p:first-child {
     margin-top: 0;
   }
-  .prose p:last-child {
+  .faq-answer p:last-child {
     margin-bottom: 0;
   }
-  .prose strong {
-    color: rgb(24 24 27);
+  .faq-answer strong {
+    color: #1D293D;
     font-weight: 600;
   }
-  .prose a {
-    color: rgb(24 24 27);
+  .faq-answer a {
+    color: #2563EB;
     text-decoration: underline;
     font-weight: 500;
   }
-  .prose a:hover {
-    color: rgb(63 63 70);
+  .faq-answer a:hover {
+    color: #1D4ED8;
   }
-  .prose ul,
-  .prose ol {
+  .faq-answer ul,
+  .faq-answer ol {
     margin-top: 0.75rem;
     margin-bottom: 0.75rem;
-    padding-left: 1.625rem;
+    padding-left: 1.5rem;
   }
-  .prose ul {
+  .faq-answer ul {
     list-style-type: disc;
   }
-  .prose ol {
+  .faq-answer ol {
     list-style-type: decimal;
   }
-  .prose li {
-    margin-top: 0.375rem;
-    margin-bottom: 0.375rem;
-  }
-  .prose h1,
-  .prose h2,
-  .prose h3 {
-    color: rgb(24 24 27);
-    font-weight: 600;
-    margin-top: 1.25rem;
-    margin-bottom: 0.75rem;
-  }
-  .prose h1 {
-    font-size: 1.25rem;
-  }
-  .prose h2 {
-    font-size: 1.125rem;
-  }
-  .prose h3 {
-    font-size: 1rem;
+  .faq-answer li {
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
   }
 </style>
+
+<main class="faq-page">
+  <div class="faq-container">
+    <!-- Header -->
+    <header class="faq-header">
+      <p class="faq-label">FAQ's</p>
+      <h1 class="faq-title">Looking for answers?</h1>
+      <p class="faq-subtitle">
+        Find answers to common questions about <%= systemName %>.
+      </p>
+    </header>
+
+    <% if (!hasFaqs) { %>
+      <!-- Empty State -->
+      <div class="faq-empty">
+        <svg class="faq-empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <path d="M12 17h.01"/>
+        </svg>
+        <h3 class="faq-empty-title">No FAQs Available</h3>
+        <p class="faq-empty-text">Check back later for frequently asked questions.</p>
+      </div>
+    <% } else { %>
+      <!-- FAQ List -->
+      <div class="faq-list" x-data="{ openIndex: null }">
+        <% faqs.forEach((faq, index) => { %>
+          <div
+            class="faq-item"
+            @click="openIndex = openIndex === <%= index %> ? null : <%= index %>"
+          >
+            <div class="faq-item-header">
+              <h3 class="faq-question"><%= faq.question %></h3>
+              <svg
+                class="faq-icon"
+                :class="{ 'open': openIndex === <%= index %> }"
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="m4.5 7.2 3.793 3.793a1 1 0 0 0 1.414 0L13.5 7.2" stroke="#1D293D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div
+              class="faq-answer"
+              :class="openIndex === <%= index %> ? 'open' : 'closed'"
+            >
+              <%- faq.answer %>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</main>
