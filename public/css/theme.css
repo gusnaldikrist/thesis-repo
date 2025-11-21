@@ -18,47 +18,47 @@
   /* ===========================================
      PRIMARY - Navy (Authority & Trust)
      =========================================== */
-  --color-primary: #0A1F44;
-  --color-primary-50: #E8EBF0;
-  --color-primary-100: #C5CCD9;
-  --color-primary-200: #9FABC0;
-  --color-primary-300: #7889A6;
-  --color-primary-400: #5B7093;
-  --color-primary-500: #3E5780;
-  --color-primary-600: #2D4468;
-  --color-primary-700: #1A3050;
-  --color-primary-800: #0A1F44;
-  --color-primary-900: #061229;
-  --color-primary-950: #030A17;
+  --color-primary: #0C2C59;
+  --color-primary-50: #EFF4FB;
+  --color-primary-100: #D7E2F5;
+  --color-primary-200: #B8CAEA;
+  --color-primary-300: #97ADD8;
+  --color-primary-400: #6F89C4;
+  --color-primary-500: #4B64AA;
+  --color-primary-600: #2E4585;
+  --color-primary-700: #1C2F65;
+  --color-primary-800: #112049;
+  --color-primary-900: #0B1535;
+  --color-primary-950: #050B1F;
 
   /* ===========================================
      SECONDARY - Carolina Blue (Interactive)
      =========================================== */
-  --color-secondary: #4B9CD3;
-  --color-secondary-50: #EDF6FC;
-  --color-secondary-100: #D4EAF7;
-  --color-secondary-200: #A9D5EF;
-  --color-secondary-300: #7EC0E7;
-  --color-secondary-400: #4B9CD3;
-  --color-secondary-500: #3D8BC0;
-  --color-secondary-600: #3179A8;
-  --color-secondary-700: #26628A;
-  --color-secondary-800: #1C4A68;
-  --color-secondary-900: #123246;
+  --color-secondary: #5AB8F0;
+  --color-secondary-50: #EEF8FF;
+  --color-secondary-100: #D7EEFF;
+  --color-secondary-200: #B3DEFF;
+  --color-secondary-300: #8ACAFA;
+  --color-secondary-400: #66B9F4;
+  --color-secondary-500: #5AB8F0;
+  --color-secondary-600: #3E9ED8;
+  --color-secondary-700: #2E7DB1;
+  --color-secondary-800: #215F87;
+  --color-secondary-900: #143D58;
 
   /* ===========================================
      ACCENT - Warm Orange (CTA & Attention)
      Use sparingly - only for primary CTAs
      =========================================== */
-  --color-accent: #F4A261;
-  --color-accent-50: #FEF6EE;
-  --color-accent-100: #FCEADB;
-  --color-accent-200: #F9D5B7;
-  --color-accent-300: #F6BF93;
-  --color-accent-400: #F4A261;
-  --color-accent-500: #E8873D;
-  --color-accent-600: #D4702B;
-  --color-accent-700: #B35A22;
+  --color-accent: #FFB877;
+  --color-accent-50: #FFF7EF;
+  --color-accent-100: #FFE7D1;
+  --color-accent-200: #FFD1A6;
+  --color-accent-300: #FFBC82;
+  --color-accent-400: #FFB877;
+  --color-accent-500: #F49A55;
+  --color-accent-600: #DE7F3D;
+  --color-accent-700: #B9602B;
   --color-accent-800: #8F4720;
   --color-accent-900: #6B351A;
   /* Hover state for CTA buttons */
@@ -68,11 +68,11 @@
      NEUTRAL - Grays & Backgrounds
      =========================================== */
   --color-neutral-white: #FFFFFF;
-  --color-neutral-50: #F5F7FA;
-  --color-neutral-100: #EBEEF3;
-  --color-neutral-200: #DEE2E6;
-  --color-neutral-300: #CBD0D8;
-  --color-neutral-400: #9CA3AF;
+  --color-neutral-50: #FBFCFE;
+  --color-neutral-100: #F2F6FB;
+  --color-neutral-200: #E2E8F0;
+  --color-neutral-300: #CBD6E5;
+  --color-neutral-400: #9CAEC4;
   --color-neutral-500: #6C757D;
   --color-neutral-600: #4B5563;
   --color-neutral-700: #374151;

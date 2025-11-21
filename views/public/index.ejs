@@ -16,12 +16,12 @@
   : defaultBranding.heroSubheading; %>
 
 <!-- Hero Section -->
-<section class="relative -mx-4 -mt-10 mb-10 w-screen px-8 sm:px-12 lg:px-24 xl:px-32 py-12 sm:py-16 bg-white border-b border-gray-200" style="left: 50%; right: 50%; margin-left: -50vw; margin-right: -50vw;">
+<section class="relative -mx-4 -mt-10 mb-10 w-screen px-8 sm:px-12 lg:px-24 xl:px-32 py-12 sm:py-16 bg-white border-b border-navy-100" style="left: 50%; right: 50%; margin-left: -50vw; margin-right: -50vw;">
   <div class="mx-auto flex max-w-4xl flex-col items-center gap-8 text-center">
     <div class="space-y-4">
-      <p class="font-semibold uppercase tracking-widest text-blue-600"><%= heroUniversityName %></p>
-      <h1 class="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl"><%= heroMotto %></h1>
-      <p class="text-lg text-gray-600">
+      <p class="font-semibold uppercase tracking-widest text-carolina-600"><%= heroUniversityName %></p>
+      <h1 class="text-4xl font-bold tracking-tight text-navy-900 sm:text-5xl"><%= heroMotto %></h1>
+      <p class="text-lg text-slate-600">
         <%= heroSubheadingValue %>
       </p>
     </div>
@@ -29,7 +29,7 @@
     <form action="/search" method="get" class="relative w-full max-w-xl">
       <label for="homepage-search" class="sr-only"><%= typeof t === 'function' ? t('homepage.hero.searchPlaceholder') : 'Search by title, abstract, or keywords...' %></label>
       <div class="relative">
-        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
+        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
           <i data-lucide="search" class="h-5 w-5"></i>
         </div>
         <input
@@ -37,9 +37,9 @@
           type="search"
           name="q"
           placeholder="<%= typeof t === 'function' ? t('homepage.hero.searchPlaceholder') : 'Search by title, abstract, or keywords...' %>"
-          class="w-full rounded-lg border border-gray-300 bg-white py-4 pl-11 pr-32 text-base text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          class="w-full rounded-lg border border-slate-200 bg-white py-4 pl-11 pr-32 text-base text-navy-900 placeholder:text-slate-500 shadow-sm transition focus:border-carolina-400 focus:outline-none focus:ring-2 focus:ring-carolina-400/40"
         />
-        <button type="submit" class="absolute inset-y-0 right-0 flex items-center rounded-r-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+        <button type="submit" class="absolute inset-y-0 right-0 flex items-center rounded-r-lg bg-carolina-500 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-carolina-600 focus:outline-none focus:ring-2 focus:ring-carolina-400 focus:ring-offset-2">
           <%= typeof t === 'function' ? t('homepage.hero.searchButton') : 'Search' %>
         </button>
       </div>
@@ -47,16 +47,16 @@
 
     <div class="mt-8 grid grid-cols-3 gap-0 divide-x divide-slate-200/60">
       <div class="flex flex-col items-center justify-center px-3 py-4 sm:px-6">
-        <p class="text-2xl font-bold text-slate-900 sm:text-3xl"><%= quickStats.totalThesesLabel || '0' %></p>
-        <p class="mt-1 text-xs font-medium text-slate-600 sm:text-sm"><%= typeof t === 'function' ? t('homepage.stats.totalTheses') : 'Total Skripsi' %></p>
+        <p class="text-2xl font-bold text-navy-900 sm:text-3xl"><%= quickStats.totalThesesLabel || '0' %></p>
+        <p class="mt-1 text-xs font-medium text-slate-500 sm:text-sm"><%= typeof t === 'function' ? t('homepage.stats.totalTheses') : 'Total Skripsi' %></p>
       </div>
       <div class="flex flex-col items-center justify-center px-3 py-4 sm:px-6">
-        <p class="text-2xl font-bold text-slate-900 sm:text-3xl"><%= quickStats.facultyCountLabel || '0' %></p>
-        <p class="mt-1 text-xs font-medium text-slate-600 sm:text-sm"><%= typeof t === 'function' ? t('homepage.stats.faculties') : 'Total Fakultas' %></p>
+        <p class="text-2xl font-bold text-navy-900 sm:text-3xl"><%= quickStats.facultyCountLabel || '0' %></p>
+        <p class="mt-1 text-xs font-medium text-slate-500 sm:text-sm"><%= typeof t === 'function' ? t('homepage.stats.faculties') : 'Total Fakultas' %></p>
       </div>
       <div class="flex flex-col items-center justify-center px-3 py-4 sm:px-6">
-        <p class="text-2xl font-bold text-slate-900 sm:text-3xl"><%= quickStats.departmentCountLabel || '0' %></p>
-        <p class="mt-1 text-xs font-medium text-slate-600 sm:text-sm"><%= typeof t === 'function' ? t('homepage.stats.departments') : 'Total Departemen' %></p>
+        <p class="text-2xl font-bold text-navy-900 sm:text-3xl"><%= quickStats.departmentCountLabel || '0' %></p>
+        <p class="mt-1 text-xs font-medium text-slate-500 sm:text-sm"><%= typeof t === 'function' ? t('homepage.stats.departments') : 'Total Departemen' %></p>
       </div>
     </div>
   </div>
