@@ -8,14 +8,14 @@
   <!-- Header -->
   <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-3xl font-bold text-slate-800">Restore Operations</h1>
+      <h1 class="text-2xl font-bold text-navy-800">Restore Operations</h1>
       <p class="mt-1 text-sm text-slate-600">
         Monitor and manage restore operations triggered from backups.
       </p>
     </div>
     <a
       href="/admin/backups"
-      class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
+      class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-carolina-300 focus:outline-none focus:ring-2 focus:ring-carolina-400"
     >
       <i data-lucide="hard-drive" class="h-4 w-4"></i>
       Back to backups
@@ -28,9 +28,9 @@
       <div class="flex items-center justify-between">
         <div>
           <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Total Restores</p>
-          <p class="mt-1 text-2xl font-semibold text-slate-900"><%= stats.total %></p>
+          <p class="mt-1 text-2xl font-semibold text-navy-800"><%= stats.total %></p>
         </div>
-        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-500">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-carolina-50 text-carolina-500">
           <i data-lucide="refresh-ccw" class="h-5 w-5"></i>
         </div>
       </div>
@@ -60,10 +60,10 @@
     <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium uppercase tracking-wide text-amber-600">In Progress</p>
-          <p class="mt-1 text-2xl font-semibold text-amber-700"><%= stats.inProgress %></p>
+          <p class="text-xs font-medium uppercase tracking-wide text-warmth-600">In Progress</p>
+          <p class="mt-1 text-2xl font-semibold text-warmth-700"><%= stats.inProgress %></p>
         </div>
-        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-warmth-50 text-warmth-600">
           <i data-lucide="loader-2" class="h-5 w-5"></i>
         </div>
       </div>
@@ -72,16 +72,16 @@
 
   <!-- Filters -->
   <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-    <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-800">
-      <i data-lucide="filter" class="h-4 w-4 text-indigo-500"></i>
+    <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-navy-800">
+      <i data-lucide="filter" class="h-4 w-4 text-carolina-500"></i>
       Filters
     </h2>
     <form method="GET" action="/admin/restores" class="grid grid-cols-1 gap-4 md:grid-cols-4">
       <div>
-        <label class="mb-2 block text-sm font-medium text-slate-600">Status</label>
+        <label class="mb-2 block text-sm font-medium text-slate-700">Status</label>
         <select
           name="status"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-carolina-400 focus:outline-none focus:ring-2 focus:ring-carolina-400/30"
         >
           <option value="">All Statuses</option>
           <option value="COMPLETED" <%= filtersSafe.status === 'COMPLETED' ? 'selected' : '' %>>Completed</option>
@@ -90,10 +90,10 @@
         </select>
       </div>
       <div>
-        <label class="mb-2 block text-sm font-medium text-slate-600">Restore Type</label>
+        <label class="mb-2 block text-sm font-medium text-slate-700">Restore Type</label>
         <select
           name="restoreType"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-carolina-400 focus:outline-none focus:ring-2 focus:ring-carolina-400/30"
         >
           <option value="">All Types</option>
           <option value="database" <%= filtersSafe.restoreType === 'database' ? 'selected' : '' %>>
@@ -104,10 +104,10 @@
         </select>
       </div>
       <div>
-        <label class="mb-2 block text-sm font-medium text-slate-600">Sort By</label>
+        <label class="mb-2 block text-sm font-medium text-slate-700">Sort By</label>
         <select
           name="sortBy"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-carolina-400 focus:outline-none focus:ring-2 focus:ring-carolina-400/30"
         >
           <option value="newest" <%= filtersSafe.sortBy === 'newest' ? 'selected' : '' %>>Newest first</option>
           <option value="oldest" <%= filtersSafe.sortBy === 'oldest' ? 'selected' : '' %>>Oldest first</option>
@@ -116,14 +116,14 @@
       <div class="flex items-end gap-2">
         <button
           type="submit"
-          class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-carolina-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-carolina-600 focus:outline-none focus:ring-2 focus:ring-carolina-400"
         >
           <i data-lucide="search" class="h-4 w-4"></i>
           Apply
         </button>
         <a
           href="/admin/restores"
-          class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:border-carolina-300 transition-colors"
         >
           <i data-lucide="x" class="h-4 w-4"></i>
         </a>
@@ -136,59 +136,59 @@
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200">
-          <thead class="bg-slate-50">
+          <thead class="bg-navy-50">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-navy-700">
                 ID
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-navy-700">
                 Status
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-navy-700">
                 Backup
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-navy-700">
                 Started At
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-navy-700">
                 Completed At
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-navy-700">
                 User
               </th>
-              <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-navy-700">
                 Actions
               </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 bg-white">
             <% restores.forEach((restore) => { %>
-              <tr class="hover:bg-slate-50">
-                <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-800">
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="whitespace-nowrap px-6 py-4 text-sm text-navy-800">
                   <span class="font-mono text-xs"><%= restore.id %></span>
                 </td>
                 <td class="whitespace-nowrap px-6 py-4 text-sm">
                   <% if (restore.status === 'COMPLETED') { %>
                     <span
-                      class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800"
+                      class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700"
                     >
                       Completed
                     </span>
                   <% } else if (restore.status === 'FAILED') { %>
                     <span
-                      class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-800"
+                      class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-700"
                     >
                       Failed
                     </span>
                   <% } else if (restore.status === 'IN_PROGRESS') { %>
                     <span
-                      class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800"
+                      class="inline-flex items-center rounded-full bg-warmth-100 px-2.5 py-0.5 text-xs font-medium text-warmth-700"
                     >
                       In Progress
                     </span>
                   <% } else { %>
                     <span
-                      class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-800"
+                      class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700"
                     >
                       <%= restore.status %>
                     </span>
@@ -225,7 +225,7 @@
                 </td>
                 <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-700">
                   <% if (restore.userId) { %>
-                    <span class="text-xs text-slate-800">User ID: <%= restore.userId %></span>
+                    <span class="text-xs text-navy-800">User ID: <%= restore.userId %></span>
                   <% } else { %>
                     <span class="text-xs text-slate-400">Unknown</span>
                   <% } %>
@@ -234,10 +234,10 @@
                   <div class="inline-flex items-center gap-2">
                     <a
                       href="/admin/restores/<%= restore.id %>"
-                      class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-carolina-300 transition-colors"
                       title="View details"
                     >
-                      <i data-lucide="info" class="h-3 w-3"></i>
+                      <i data-lucide="info" class="h-3.5 w-3.5"></i>
                       Detail
                     </a>
                   </div>
@@ -251,17 +251,17 @@
   <% } else { %>
     <!-- Empty state -->
     <div class="rounded-xl border border-dashed border-slate-300 bg-white/80 p-12 text-center shadow-sm">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-50 text-slate-500">
-        <i data-lucide="history" class="h-6 w-6"></i>
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-carolina-50 text-carolina-500">
+        <i data-lucide="history" class="h-7 w-7"></i>
       </div>
-      <h2 class="mt-4 text-lg font-semibold text-slate-800">No restore operations</h2>
+      <h2 class="mt-4 text-lg font-semibold text-navy-800">No restore operations</h2>
       <p class="mt-2 text-sm text-slate-600">
         Restore history will appear here after you run restore operations from backup details.
       </p>
       <div class="mt-6">
         <a
           href="/admin/backups"
-          class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          class="inline-flex items-center gap-2 rounded-lg bg-carolina-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-carolina-600 focus:outline-none focus:ring-2 focus:ring-carolina-400"
         >
           <i data-lucide="hard-drive" class="h-4 w-4"></i>
           Go to Backups
@@ -270,4 +270,3 @@
     </div>
   <% } %>
 </section>
-

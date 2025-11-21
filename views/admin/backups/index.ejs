@@ -9,7 +9,7 @@
   <!-- Header -->
   <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-3xl font-bold text-slate-800">Backup Management</h1>
+      <h1 class="text-2xl font-bold text-navy-800">Backup Management</h1>
       <p class="mt-1 text-sm text-slate-600">
         Create, validate, and manage backups for the database and uploaded files.
       </p>
@@ -17,14 +17,14 @@
     <div class="flex flex-wrap items-center gap-3">
       <a
         href="/admin/backups/create"
-        class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+        class="inline-flex items-center gap-2 rounded-lg bg-carolina-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-carolina-600 focus:outline-none focus:ring-2 focus:ring-carolina-400"
       >
         <i data-lucide="hard-drive-download" class="h-4 w-4"></i>
         Create Backup
       </a>
       <a
         href="/admin/backups/restore-from-file"
-        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-carolina-300 focus:outline-none focus:ring-2 focus:ring-carolina-400"
       >
         <i data-lucide="upload-cloud" class="h-4 w-4"></i>
         Restore from File
@@ -32,7 +32,7 @@
       <button
         type="button"
         id="cleanupBtn"
-        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-carolina-300 focus:outline-none focus:ring-2 focus:ring-carolina-400"
       >
         <i data-lucide="recycle" class="h-4 w-4"></i>
         Cleanup Old
@@ -42,14 +42,14 @@
 
   <!-- Filters -->
   <div
-    class="rounded-xl border <%= hasFilters ? 'border-indigo-300 bg-indigo-50/30' : 'border-slate-200 bg-white' %> p-6 shadow-sm transition-colors"
+    class="rounded-xl border <%= hasFilters ? 'border-carolina-300 bg-carolina-50/30' : 'border-slate-200 bg-white' %> p-6 shadow-sm transition-colors"
   >
     <form method="GET" action="/admin/backups" class="grid grid-cols-1 gap-4 md:grid-cols-4">
       <div>
-        <label class="mb-2 block text-sm font-medium text-slate-600">Type</label>
+        <label class="mb-2 block text-sm font-medium text-slate-700">Type</label>
         <select
           name="type"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-carolina-400 focus:outline-none focus:ring-2 focus:ring-carolina-400/30"
         >
           <option value="">All Types</option>
           <option value="FULL" <%= filters.type === 'FULL' ? 'selected' : '' %>>Full Backup</option>
@@ -58,10 +58,10 @@
         </select>
       </div>
       <div>
-        <label class="mb-2 block text-sm font-medium text-slate-600">Status</label>
+        <label class="mb-2 block text-sm font-medium text-slate-700">Status</label>
         <select
           name="status"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-carolina-400 focus:outline-none focus:ring-2 focus:ring-carolina-400/30"
         >
           <option value="">All Statuses</option>
           <option value="COMPLETED" <%= filters.status === 'COMPLETED' ? 'selected' : '' %>>Completed</option>
@@ -70,10 +70,10 @@
         </select>
       </div>
       <div>
-        <label class="mb-2 block text-sm font-medium text-slate-600">Sort By</label>
+        <label class="mb-2 block text-sm font-medium text-slate-700">Sort By</label>
         <select
           name="sortBy"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-carolina-400 focus:outline-none focus:ring-2 focus:ring-carolina-400/30"
         >
           <option value="createdAt" <%= filters.sortBy === 'createdAt' ? 'selected' : '' %>>Date</option>
           <option value="fileSize" <%= filters.sortBy === 'fileSize' ? 'selected' : '' %>>Size</option>
@@ -83,7 +83,7 @@
       <div class="flex items-end">
         <button
           type="submit"
-          class="inline-flex w-full items-center justify-center rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          class="inline-flex w-full items-center justify-center rounded-lg bg-carolina-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-carolina-600 focus:outline-none focus:ring-2 focus:ring-carolina-400"
         >
           Apply Filters
         </button>
@@ -96,47 +96,47 @@
     <div class="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200">
-          <thead class="bg-slate-50">
+          <thead class="bg-navy-50">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-navy-700">
                 Type
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-navy-700">
                 Status
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-navy-700">
                 Size
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-navy-700">
                 Created
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-navy-700">
                 Triggered By
               </th>
-              <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-navy-700">
                 Actions
               </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 bg-white">
             <% backups.forEach((backup) => { %>
-              <tr class="hover:bg-slate-50">
+              <tr class="hover:bg-slate-50 transition-colors">
                 <td class="whitespace-nowrap px-6 py-4 text-sm">
                   <% if (backup.backupType === 'FULL') { %>
                     <span
-                      class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800"
+                      class="inline-flex items-center rounded-full bg-navy-100 px-2.5 py-0.5 text-xs font-medium text-navy-700"
                     >
                       Full
                     </span>
                   <% } else if (backup.backupType === 'DATABASE_ONLY') { %>
                     <span
-                      class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800"
+                      class="inline-flex items-center rounded-full bg-carolina-100 px-2.5 py-0.5 text-xs font-medium text-carolina-700"
                     >
                       Database
                     </span>
                   <% } else { %>
                     <span
-                      class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800"
+                      class="inline-flex items-center rounded-full bg-warmth-100 px-2.5 py-0.5 text-xs font-medium text-warmth-700"
                     >
                       Files
                     </span>
@@ -145,31 +145,31 @@
                 <td class="whitespace-nowrap px-6 py-4 text-sm">
                   <% if (backup.status === 'COMPLETED') { %>
                     <span
-                      class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800"
+                      class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700"
                     >
                       Completed
                     </span>
                   <% } else if (backup.status === 'FAILED') { %>
                     <span
-                      class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-800"
+                      class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-700"
                     >
                       Failed
                     </span>
                   <% } else if (backup.status === 'IN_PROGRESS') { %>
                     <span
-                      class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800"
+                      class="inline-flex items-center rounded-full bg-warmth-100 px-2.5 py-0.5 text-xs font-medium text-warmth-700"
                     >
                       In Progress
                     </span>
                   <% } else { %>
                     <span
-                      class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-800"
+                      class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700"
                     >
                       <%= backup.status %>
                     </span>
                   <% } %>
                 </td>
-                <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-900">
+                <td class="whitespace-nowrap px-6 py-4 text-sm text-navy-800 font-medium">
                   <%= backup.fileSizeFormatted %>
                 </td>
                 <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
@@ -183,7 +183,7 @@
                 </td>
                 <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-700">
                   <% if (backup.triggeredBy) { %>
-                    <span class="font-medium text-slate-800"><%= backup.triggeredBy.name || backup.triggeredBy.username %></span>
+                    <span class="font-medium text-navy-800"><%= backup.triggeredBy.name || backup.triggeredBy.username %></span>
                     <span class="block text-xs text-slate-500"><%= backup.triggeredBy.username %></span>
                   <% } else { %>
                     <span class="text-slate-400 text-sm">System</span>
@@ -193,37 +193,37 @@
                   <div class="inline-flex items-center gap-2">
                     <a
                       href="/admin/backups/<%= backup.id %>"
-                      class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-carolina-300 transition-colors"
                       title="View details"
                     >
-                      <i data-lucide="info" class="h-3 w-3"></i>
+                      <i data-lucide="info" class="h-3.5 w-3.5"></i>
                       Detail
                     </a>
                     <% if (backup.status === 'COMPLETED' && backup.filePath) { %>
                       <a
                         href="/admin/backups/<%= backup.id %>/download"
-                        class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        class="inline-flex items-center gap-1 rounded-md border border-carolina-200 bg-carolina-50 px-2.5 py-1.5 text-xs font-medium text-carolina-700 hover:bg-carolina-100 transition-colors"
                         title="Download backup"
                       >
-                        <i data-lucide="download" class="h-3 w-3"></i>
+                        <i data-lucide="download" class="h-3.5 w-3.5"></i>
                         Download
                       </a>
                       <a
                         href="/admin/backups/<%= backup.id %>/restore"
-                        class="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100"
+                        class="inline-flex items-center gap-1 rounded-md border border-warmth-200 bg-warmth-50 px-2.5 py-1.5 text-xs font-medium text-warmth-700 hover:bg-warmth-100 transition-colors"
                         title="Restore"
                       >
-                        <i data-lucide="history" class="h-3 w-3"></i>
+                        <i data-lucide="history" class="h-3.5 w-3.5"></i>
                         Restore
                       </a>
                     <% } %>
                     <button
                       type="button"
-                      class="delete-backup-btn inline-flex items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                      class="delete-backup-btn inline-flex items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-2 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 transition-colors"
                       data-backup-id="<%= backup.id %>"
                       title="Delete"
                     >
-                      <i data-lucide="trash-2" class="h-3 w-3"></i>
+                      <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                     </button>
                   </div>
                 </td>
@@ -237,16 +237,16 @@
       <% if (pagination.totalPages > 1) { %>
         <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
           <div>
-            Showing <span class="font-medium"><%= backups.length %></span>
+            Showing <span class="font-medium text-navy-800"><%= backups.length %></span>
             of
-            <span class="font-medium"><%= pagination.total %></span>
+            <span class="font-medium text-navy-800"><%= pagination.total %></span>
             backups
           </div>
           <div class="flex items-center gap-2">
             <% if (pagination.hasPrev) { %>
               <a
                 href="?page=<%= pagination.page - 1 %>&limit=<%= pagination.limit %>"
-                class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-carolina-300 transition-colors"
               >
                 Previous
               </a>
@@ -254,13 +254,13 @@
 
             <% for (let i = 1; i <= pagination.totalPages; i++) { %>
               <% if (i === pagination.page) { %>
-                <span class="rounded-lg border border-indigo-500 bg-indigo-500 px-3 py-1.5 text-sm font-medium text-white">
+                <span class="rounded-lg border border-carolina-500 bg-carolina-500 px-3 py-1.5 text-sm font-medium text-white">
                   <%= i %>
                 </span>
               <% } else if (i === 1 || i === pagination.totalPages || (i >= pagination.page - 2 && i <= pagination.page + 2)) { %>
                 <a
                   href="?page=<%= i %>&limit=<%= pagination.limit %>"
-                  class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-carolina-300 transition-colors"
                 >
                   <%= i %>
                 </a>
@@ -272,7 +272,7 @@
             <% if (pagination.hasNext) { %>
               <a
                 href="?page=<%= pagination.page + 1 %>&limit=<%= pagination.limit %>"
-                class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-carolina-300 transition-colors"
               >
                 Next
               </a>
@@ -284,17 +284,17 @@
   <% } else { %>
     <!-- Empty State -->
     <div class="rounded-xl border border-dashed border-slate-300 bg-white/80 p-12 text-center shadow-sm">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-500">
-        <i data-lucide="archive" class="h-6 w-6"></i>
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-carolina-50 text-carolina-500">
+        <i data-lucide="archive" class="h-7 w-7"></i>
       </div>
-      <h2 class="mt-4 text-lg font-semibold text-slate-800">No backups yet</h2>
+      <h2 class="mt-4 text-lg font-semibold text-navy-800">No backups yet</h2>
       <p class="mt-2 text-sm text-slate-600">
         Create your first backup to safely store a snapshot of the database and files.
       </p>
       <div class="mt-6">
         <a
           href="/admin/backups/create"
-          class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          class="inline-flex items-center gap-2 rounded-lg bg-carolina-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-carolina-600 focus:outline-none focus:ring-2 focus:ring-carolina-400"
         >
           <i data-lucide="hard-drive-download" class="h-4 w-4"></i>
           Create Backup
