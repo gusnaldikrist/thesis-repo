@@ -190,7 +190,7 @@
         "title": "How to Cite",
         "subtitle": "Use this format for academic references",
         "copyCitation": "Copy Citation",
-        "exportRIS": "Export RIS"
+        "exportRIS": "Export BibTeX"
       },
       "sections": {
         "abstract": "Abstract",
@@ -237,7 +237,7 @@
         "en": "EN"
       },
       "buttons": {
-        "exportRis": "Export RIS",
+        "exportRis": "Export BibTeX",
         "copyCitation": "Copy Citation",
         "copyLink": "Copy Link",
         "report": "Report"
@@ -254,7 +254,7 @@
         "citationDownloadFailed": "Unable to download citation. Please try again.",
         "linkCopied": "Link copied successfully",
         "linkCopyFailed": "Unable to copy link.",
-        "risUnavailable": "RIS export is unavailable."
+        "risUnavailable": "BibTeX export is unavailable."
       },
       "fileInfo": {
         "count": "{{count}} files",

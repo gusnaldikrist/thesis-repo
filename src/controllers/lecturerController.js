@@ -3,7 +3,7 @@ import { sanitizeSearchQuery } from '../utils/inputSanitizer.js';
 
 const isPrismaUnavailable = (error) => typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
 
-const RIS_NAME_REGEX = /^[^,]+,\s*[^,]+$/;
+const CITATION_NAME_REGEX = /^[^,]+,\s*[^,]+$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 
 const buildFormState = (source = {}) => ({
@@ -264,9 +264,9 @@ export const store = async (req, res, next) => {
     return res.redirect('/admin/lecturers/create');
   }
 
-  if (!RIS_NAME_REGEX.test(name)) {
+  if (!CITATION_NAME_REGEX.test(name)) {
     persistFormState(req, formData);
-    applyFlash(req, 'error', 'Citation name must be in RIS format: Last, First (example: Santoso, Budi).');
+    applyFlash(req, 'error', 'Citation name must be in standard format: Last, First (example: Santoso, Budi).');
     return res.redirect('/admin/lecturers/create');
   }
 
@@ -391,9 +391,9 @@ export const update = async (req, res, next) => {
     return res.redirect(`/admin/lecturers/${id}/edit`);
   }
 
-  if (!RIS_NAME_REGEX.test(name)) {
+  if (!CITATION_NAME_REGEX.test(name)) {
     persistFormState(req, formData);
-    applyFlash(req, 'error', 'Citation name must be in RIS format: Last, First (example: Santoso, Budi).');
+    applyFlash(req, 'error', 'Citation name must be in standard format: Last, First (example: Santoso, Budi).');
     return res.redirect(`/admin/lecturers/${id}/edit`);
   }
 

@@ -253,7 +253,7 @@ export const logDownload = async (thesisId, fileId, req) => {
 };
 
 /**
- * Record a metadata export event (e.g., RIS download).
+ * Record a metadata export event (e.g., BibTeX download).
  * @param {number} thesisId - Thesis identifier.
  * @param {import('express').Request} [req] - Request metadata source.
  * @returns {Promise<object|null>} Created statistics log entry or null when persistence is unavailable.

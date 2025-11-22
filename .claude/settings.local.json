@@ -14,7 +14,9 @@
       "Bash(git commit:*)",
       "Bash(git push:*)",
       "Skill(frontend-design:frontend-design)",
-      "Bash(cd:*)"
+      "Bash(cd:*)",
+      "Bash(git rebase:*)",
+      "Bash(GIT_EDITOR=true git rebase:*)"
     ],
     "deny": [],
     "ask": []

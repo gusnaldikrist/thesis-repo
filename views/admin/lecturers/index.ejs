@@ -7,14 +7,14 @@
   </style>
   <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
     <div>
-      <h1 class="text-2xl font-bold text-navy-800">Lecturer Management</h1>
+      <h1 class="text-2xl font-semibold text-slate-800">Lecturer Management</h1>
       <p class="mt-1 text-sm text-slate-600">
-        Manage lecturer records, validate RIS-formatted names, and keep contact information up to date.
+        Manage lecturer records, validate citation-formatted names, and keep contact information up to date.
       </p>
     </div>
     <a
       href="/admin/lecturers/create"
-      class="inline-flex items-center justify-center gap-2 rounded-lg bg-carolina-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-carolina-600 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-carolina-400 focus:ring-offset-2"
+      class="inline-flex items-center justify-center rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
     >
       + Add New Lecturer
     </a>
@@ -29,7 +29,7 @@
         type="search"
         value="<%= searchQuery || '' %>"
         placeholder="Search by name, display name, NIDN, or email..."
-        class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 pr-24 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition focus:border-carolina-400 focus:outline-none focus:ring-2 focus:ring-carolina-400/20"
+        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 pr-24 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
       />
       <div class="absolute inset-y-0 right-2 flex items-center gap-2">
         <% if (searchQuery) { %>
@@ -43,7 +43,7 @@
         <% } %>
         <button
           type="submit"
-          class="inline-flex items-center justify-center rounded-md bg-carolina-500 px-3 py-1 text-xs font-semibold text-white transition hover:bg-carolina-600"
+          class="inline-flex items-center justify-center rounded-md bg-indigo-500 px-3 py-1 text-xs font-semibold text-white transition hover:bg-indigo-400"
         >
           Search
         </button>
@@ -51,17 +51,17 @@
     </form>
 
     <% if (searchQuery) { %>
-      <div class="rounded-lg bg-carolina-50 px-4 py-3 text-sm">
-        <span class="font-medium text-navy-800">Searching for:</span>
-        <span class="text-carolina-600">"<%= searchQuery %>"</span>
-        <span class="text-navy-700">— <%= pagination.total %> result<%= pagination.total !== 1 ? 's' : '' %> found</span>
+      <div class="rounded-lg bg-blue-50 px-4 py-3 text-sm">
+        <span class="font-medium text-blue-800">Searching for:</span>
+        <span class="text-blue-600">"<%= searchQuery %>"</span>
+        <span class="text-blue-700">— <%= pagination.total %> result<%= pagination.total !== 1 ? 's' : '' %> found</span>
       </div>
     <% } %>
 
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-600">
-          <thead class="bg-navy-50 text-xs font-semibold uppercase tracking-wide text-navy-700">
+          <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
             <tr>
               <th scope="col" class="px-6 py-3">NIDN</th>
               <th scope="col" class="px-6 py-3">Name</th>
@@ -75,21 +75,19 @@
               <tr>
                 <td colspan="5" class="px-6 py-12 text-center">
                   <div class="mx-auto flex max-w-sm flex-col items-center justify-center space-y-3">
-                    <div class="flex h-14 w-14 items-center justify-center rounded-full bg-carolina-50">
-                      <svg class="h-7 w-7 text-carolina-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                      </svg>
-                    </div>
-                    <p class="text-sm font-medium text-navy-800">
+                    <svg class="h-12 w-12 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <p class="text-sm font-medium text-slate-500">
                       <% if (searchQuery) { %>
                         No lecturers match your search
                       <% } else { %>
                         No lecturers found
                       <% } %>
                     </p>
-                    <p class="text-xs text-slate-500">
+                    <p class="text-xs text-slate-400">
                       <% if (searchQuery) { %>
-                        Try a different search term or <a href="/admin/lecturers" class="text-carolina-500 hover:text-carolina-600">clear the search</a>.
+                        Try a different search term or <a href="/admin/lecturers" class="text-indigo-500 hover:text-indigo-600">clear the search</a>.
                       <% } else { %>
                         Add lecturers to start building your supervision roster.
                       <% } %>
@@ -103,7 +101,7 @@
                 <tr class="transition hover:bg-slate-50">
                   <td class="whitespace-nowrap px-6 py-4 font-mono text-xs text-slate-500"><%= lecturer.nidn || '—' %></td>
                   <td class="px-6 py-4">
-                    <div class="font-semibold text-navy-800"><%= lecturer.name %></div>
+                    <div class="font-medium text-slate-800"><%= lecturer.name %></div>
                     <div class="mt-1 text-xs text-slate-500 sm:hidden"><%= lecturer.email || '—' %></div>
                   </td>
                   <td class="hidden whitespace-nowrap px-6 py-4 text-slate-600 sm:table-cell"><%= lecturer.email || '—' %></td>
@@ -112,7 +110,7 @@
                     <div class="flex items-center justify-end gap-3 text-sm">
                       <a
                         href="/admin/lecturers/<%= lecturer.id %>/edit"
-                        class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-600 shadow-sm transition hover:border-carolina-300 hover:bg-carolina-50 hover:text-carolina-600"
+                        class="inline-flex items-center justify-center rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-600 transition hover:border-indigo-400 hover:text-indigo-500"
                       >
                         Edit
                       </a>
@@ -141,7 +139,7 @@
                           <div
                             class="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-4 text-left shadow-xl"
                           >
-                            <p class="text-sm font-semibold text-navy-800">
+                            <p class="text-sm font-semibold text-slate-800">
                               Are you sure? This cannot be undone.
                             </p>
                             <p class="mt-1 text-xs text-slate-600">
@@ -199,7 +197,7 @@
           <% if (pagination.hasPrev) { %>
             <a
               href="<%= buildPaginationUrl(pagination.currentPage - 1) %>"
-              class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-carolina-300 hover:bg-carolina-50 hover:text-carolina-600"
+              class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -225,7 +223,7 @@
               }
 
               if (startPage > 1) { %>
-                <a href="<%= buildPaginationUrl(1) %>" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 transition hover:border-carolina-300 hover:bg-carolina-50 hover:text-carolina-600">1</a>
+                <a href="<%= buildPaginationUrl(1) %>" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500">1</a>
                 <% if (startPage > 2) { %>
                   <span class="px-2 text-slate-400">...</span>
                 <% } %>
@@ -233,9 +231,9 @@
 
               for (let i = startPage; i <= endPage; i++) {
                 if (i === pagination.currentPage) { %>
-                  <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-carolina-500 text-sm font-semibold text-white shadow-sm"><%= i %></span>
+                  <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-r from-sky-600 to-sky-500 text-sm font-semibold text-white shadow-sm"><%= i %></span>
                 <% } else { %>
-                  <a href="<%= buildPaginationUrl(i) %>" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 transition hover:border-carolina-300 hover:bg-carolina-50 hover:text-carolina-600"><%= i %></a>
+                  <a href="<%= buildPaginationUrl(i) %>" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"><%= i %></a>
                 <% }
               }
 
@@ -243,14 +241,14 @@
                 if (endPage < pagination.totalPages - 1) { %>
                   <span class="px-2 text-slate-400">...</span>
                 <% } %>
-                <a href="<%= buildPaginationUrl(pagination.totalPages) %>" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 transition hover:border-carolina-300 hover:bg-carolina-50 hover:text-carolina-600"><%= pagination.totalPages %></a>
+                <a href="<%= buildPaginationUrl(pagination.totalPages) %>" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"><%= pagination.totalPages %></a>
               <% } %>
           </div>
 
           <% if (pagination.hasNext) { %>
             <a
               href="<%= buildPaginationUrl(pagination.currentPage + 1) %>"
-              class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-carolina-300 hover:bg-carolina-50 hover:text-carolina-600"
+              class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-500"
             >
               <span class="mr-1 hidden sm:inline">Next</span>
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
