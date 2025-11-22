@@ -4,8 +4,13 @@ import { Router } from '../utils/http.js';
 import { requireAdmin } from '../middleware/role.js';
 import adminContext from '../middleware/adminContext.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
-import { verifyToken as csrfVerify } from '../middleware/csrfProtection.js';
+import { verifyToken as csrfVerify, generateToken as csrfGenerate } from '../middleware/csrfProtection.js';
 import { dashboard } from '../controllers/adminController.js';
+import {
+  isSetupRequired,
+  showSetupPage,
+  processSetup
+} from '../controllers/setupController.js';
 import {
   index as thesisIndex,
   create as thesisCreate,
@@ -98,7 +103,38 @@ const embargoReleaseLimit = createRateLimiter({
   legacyHeaders: false
 });
 
-router.use('/admin', requireAdmin, adminContext);
+// Setup routes (no auth required) - must be before requireAdmin middleware
+// Middleware to check if setup is needed and redirect accordingly
+const setupCheckMiddleware = async (req, res, next) => {
+  try {
+    const setupRequired = await isSetupRequired();
+
+    // If setup is required, only allow setup routes
+    if (setupRequired) {
+      if (req.path === '/admin/setup') {
+        return next();
+      }
+      return res.redirect('/admin/setup');
+    }
+
+    // Setup complete - block access to setup page
+    if (req.path === '/admin/setup') {
+      return res.redirect('/admin/dashboard');
+    }
+
+    return next();
+  } catch (error) {
+    console.error('Setup check error:', error);
+    return next();
+  }
+};
+
+// Setup routes (before auth middleware)
+router.get('/admin/setup', setupCheckMiddleware, csrfGenerate, showSetupPage);
+router.post('/admin/setup', setupCheckMiddleware, csrfVerify, processSetup);
+
+// Apply setup check and auth to all other admin routes
+router.use('/admin', setupCheckMiddleware, requireAdmin, adminContext);
 
 // Redirect /admin to /admin/dashboard
 router.get('/admin', (req, res) => res.redirect('/admin/dashboard'));

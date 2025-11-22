@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<% const currentLocale = typeof locale === 'string' ? locale : 'en'; %>
+<html lang="<%= currentLocale %>" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title || 'Setup' %> | SUAKA</title>
+    <link rel="icon" href="/favicon.ico" />
+    <% if (csrfToken) { %>
+      <meta name="csrf-token" content="<%= csrfToken %>" />
+    <% } %>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.13.1/dist/cdn.min.js"></script>
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      [x-cloak] { display: none !important; }
+    </style>
+  </head>
+  <body class="min-h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <div class="flex min-h-screen items-center justify-center px-4 py-12">
+      <%- body %>
+    </div>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      });
+    </script>
+  </body>
+</html>
