@@ -6,17 +6,37 @@ Documentation for the SUAKA Thesis Repository System.
 
 | Document | Description |
 |----------|-------------|
-| [QUICK-START-GUIDE.md](QUICK-START-GUIDE.md) | Get started quickly |
-| [user-manual.md](user-manual.md) | End-user guide |
+| [SYSTEM_OVERVIEW.md](SYSTEM_OVERVIEW.md) | System overview for all users |
+| [User Guides](guides/README.md) | Step-by-step feature guides |
 | [SECURITY.md](SECURITY.md) | Security guidelines |
+
+---
+
+## User Guides
+
+Comprehensive step-by-step guides for all features:
+
+| Guide | Description | Target User |
+|-------|-------------|-------------|
+| [Admin Login](guides/admin-login.md) | Login & authentication | Admin |
+| [Thesis Upload](guides/thesis-upload.md) | Upload & manage thesis | Admin |
+| [Embargo Management](guides/embargo-management.md) | Manage file embargoes | Admin |
+| [Statistics Dashboard](guides/statistics-dashboard.md) | Analytics & reports | Admin, Public |
+| [System Branding](guides/system-branding.md) | Customize branding | Super Admin |
+| [Research Methods](guides/research-methods-management.md) | Manage research methods | Admin |
+| [Public Search](guides/public-search-browse.md) | Search & browse thesis | Public |
+| [Initial Setup](guides/initial-setup-admin.md) | First-time system setup | Super Admin |
+
+**Full guide index:** [guides/README.md](guides/README.md)
 
 ---
 
 ## Setup & Deployment
 
-- **[SETUP-INSTRUCTIONS.md](SETUP-INSTRUCTIONS.md)** - Initial setup guide
 - **[QUICK-START-GUIDE.md](QUICK-START-GUIDE.md)** - Quick start for developers
-- **[deployment.md](deployment.md)** - Production deployment
+- **[SETUP-INSTRUCTIONS.md](SETUP-INSTRUCTIONS.md)** - Initial setup guide
+- **[deployment.md](deployment.md)** - Production deployment basics
+- **[guides/deployment-hosting.md](guides/deployment-hosting.md)** - Comprehensive hosting guide
 - **[HOSTING_WSL_UBUNTU.md](HOSTING_WSL_UBUNTU.md)** - WSL/Ubuntu hosting simulation
 - **[MIGRATION_GUIDE.md](MIGRATION_GUIDE.md)** - Database migration guide
 
@@ -30,6 +50,7 @@ Documentation for the SUAKA Thesis Repository System.
 
 - **[maintenance.md](maintenance.md)** - Maintenance procedures
 - **[user-manual.md](user-manual.md)** - User manual
+- **[guides/manual-testing.md](guides/manual-testing.md)** - Manual testing guide
 
 ---
 
@@ -43,10 +64,12 @@ Start with:
 ## For System Administrators
 
 Start with:
-1. [deployment.md](deployment.md) - Production setup
+1. [guides/deployment-hosting.md](guides/deployment-hosting.md) - Production setup
 2. [SECURITY.md](SECURITY.md) - Security configuration
 3. [maintenance.md](maintenance.md) - Ongoing maintenance
 
 ## For End Users
 
+- [SYSTEM_OVERVIEW.md](SYSTEM_OVERVIEW.md) - System overview
+- [guides/public-search-browse.md](guides/public-search-browse.md) - How to search & download
 - [user-manual.md](user-manual.md) - Complete user guide
