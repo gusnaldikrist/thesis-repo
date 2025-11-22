@@ -45,6 +45,12 @@ prisma/*.db
 # Testing & temporary files
 *.backup
 /backups/
+*.sql
+!prisma/migrations/**/*.sql
+
+# Data files (seed data, test data)
+*.csv
+!prisma/**/*.csv
 nul
 NO
 matched
