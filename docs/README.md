@@ -1,85 +1,52 @@
 # Documentation
 
-This folder contains all documentation for the Thesis Repository System, including development guidelines, API documentation, test reports, and deployment guides.
+Documentation for the SUAKA Thesis Repository System.
 
-## Development Guidelines
+## Quick Links
 
-- **AGENTS.md** - Repository guidelines for project structure, coding style, and development workflow
-- **context.md** - Project context and overview
+| Document | Description |
+|----------|-------------|
+| [QUICK-START-GUIDE.md](QUICK-START-GUIDE.md) | Get started quickly |
+| [user-manual.md](user-manual.md) | End-user guide |
+| [SECURITY.md](SECURITY.md) | Security guidelines |
 
-## API & Database Documentation
+---
 
-- **api.md** - API endpoints and usage
-- **database.md** - Database schema and relationships
-- **DATABASE_QUERIES_REFERENCE.md** - Common database queries reference
+## Setup & Deployment
 
-## Deployment & Setup
+- **[SETUP-INSTRUCTIONS.md](SETUP-INSTRUCTIONS.md)** - Initial setup guide
+- **[QUICK-START-GUIDE.md](QUICK-START-GUIDE.md)** - Quick start for developers
+- **[deployment.md](deployment.md)** - Production deployment
+- **[HOSTING_WSL_UBUNTU.md](HOSTING_WSL_UBUNTU.md)** - WSL/Ubuntu hosting simulation
+- **[MIGRATION_GUIDE.md](MIGRATION_GUIDE.md)** - Database migration guide
 
-- **deployment.md** - Deployment instructions
-- **SETUP-INSTRUCTIONS.md** - Setup guide
-- **QUICK-START-GUIDE.md** - Quick start guide for developers
-- **MIGRATION_GUIDE.md** - Migration guide for schema changes
-- **maintenance.md** - Maintenance procedures
+## Technical Reference
 
-## User Documentation
+- **[api.md](api.md)** - API endpoints documentation
+- **[database.md](database.md)** - Database schema and relationships
+- **[SECURITY.md](SECURITY.md)** - Security implementations and guidelines
 
-- **user-manual.md** - User manual for the system
+## Operations
 
-## Test Reports
+- **[maintenance.md](maintenance.md)** - Maintenance procedures
+- **[user-manual.md](user-manual.md)** - User manual
 
-### Performance & Security
-- **PERFORMANCE_SUMMARY.md** - Performance testing summary
-- **PERFORMANCE_TEST_REPORT.md** - Detailed performance test results
-- **PERFORMANCE_TESTING_GUIDE.md** - Guide for performance testing
-- **SECURITY_PERFORMANCE_FIXES.md** - Security and performance improvements
-- **SECURITY_FIXES_IMPLEMENTATION.md** - Security fixes implementation details
-- **EMBARGO_SECURITY_AUDIT.md** - Embargo feature security audit
+---
 
-### Feature Testing Reports
-- **TEST_REPORT_CHART_RENDERING.md** - Chart rendering test results
-- **TEST_REPORT_DEPARTMENT_FILTER_EFFICIENCY.md** - Department filter performance
-- **TEST_REPORT_EMPTY_STATE_GUIDANCE.md** - Empty state UI test
-- **TEST_REPORT_INSIGHT_ACCURACY.md** - Statistics accuracy test
-- **TEST_REPORT_KEYWORD_LIFECYCLE.md** - Keyword management test
-- **TEST_REPORT_LIFESPAN_ACCURACY.md** - Thesis lifespan calculations test
-- **TEST_REPORT_LOADING_STATE.md** - Loading state test
-- **TEST_REPORT_PARTIAL_MATCH.md** - Search partial matching test
-- **TEST_REPORT_TOOLTIP_COMPLETENESS.md** - Tooltip coverage test
-- **TEST_REPORT_UI_LOCALIZATION.md** - UI translation test
+## For Developers
 
-## Project History
+Start with:
+1. [QUICK-START-GUIDE.md](QUICK-START-GUIDE.md) - Environment setup
+2. [database.md](database.md) - Understand the schema
+3. [api.md](api.md) - API reference
 
-- **CHANGELOG.md** - Version history and changes
-- **COMPREHENSIVE_TEST_SUMMARY.md** - Comprehensive test summary
-- **DATA-SUMMARY.md** - Data structure summary
-- **FIXES_REQUIRED.md** - Known issues and required fixes
-- **IMPLEMENTATION_REPORT.md** - Implementation status report
+## For System Administrators
 
-## Usage
+Start with:
+1. [deployment.md](deployment.md) - Production setup
+2. [SECURITY.md](SECURITY.md) - Security configuration
+3. [maintenance.md](maintenance.md) - Ongoing maintenance
 
-### For Developers
-Refer to these documents when:
-- Onboarding to the project
-- Planning new features
-- Understanding system architecture
-- Investigating issues
-- Running tests
+## For End Users
 
-### For System Administrators
-Refer to:
-- deployment.md
-- maintenance.md
-- SETUP-INSTRUCTIONS.md
-
-### For End Users
-Refer to:
-- user-manual.md
-- QUICK-START-GUIDE.md
-
-## Contributing
-
-When adding new documentation:
-1. Use clear, descriptive filenames
-2. Use Markdown format
-3. Update this README with the new file
-4. Keep documentation up-to-date with code changes
+- [user-manual.md](user-manual.md) - Complete user guide
