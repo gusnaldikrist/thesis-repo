@@ -131,7 +131,6 @@ psql -h localhost -p 5433 -U suaka_user -d suaka_db -c "SELECT 1;"
 ```
 
 Jangan lupa mencatat port yang aktif karena akan dipakai saat mengisi variabel `DATABASE_URL` di file `.env`.
-```
 
 ---
 
