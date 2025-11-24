@@ -1,16 +1,10 @@
 <section class="space-y-8">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Lato:wght@400;700&display=swap');
-    .font-serif {
-      font-family: 'Merriweather', serif;
-    }
-  </style>
 
   <!-- Back Link -->
   <div class="flex items-center gap-4">
     <a
       href="/admin/faqs"
-      class="inline-flex items-center text-sm text-zinc-600 transition hover:text-zinc-900"
+      class="inline-flex items-center text-sm text-slate-500 transition hover:text-slate-800"
     >
       <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i>
       Back to FAQs
@@ -19,8 +13,8 @@
 
   <!-- Header -->
   <div>
-    <h1 class="font-serif text-3xl font-medium text-zinc-900 md:text-4xl">Add New FAQ</h1>
-    <p class="mt-2 text-base text-zinc-600">
+    <h1 class="text-3xl font-semibold text-slate-800 md:text-4xl">Add New FAQ</h1>
+    <p class="mt-2 text-base text-slate-600">
       Create a new frequently asked question. Active FAQs will appear on the public FAQ page.
     </p>
   </div>
@@ -29,11 +23,11 @@
   <form method="POST" action="/admin/faqs" class="space-y-6">
     <%- include('../../partials/csrf') %>
 
-    <div class="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+    <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
       <div class="space-y-6">
         <!-- Question -->
         <div>
-          <label for="question" class="block text-sm font-medium text-zinc-700">
+          <label for="question" class="block text-sm font-medium text-slate-700">
             Question <span class="text-rose-500">*</span>
           </label>
           <input
@@ -41,31 +35,31 @@
             id="question"
             name="question"
             required
-            class="mt-2 w-full rounded-md border border-zinc-300 px-4 py-2 text-sm text-zinc-900 transition focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+            class="mt-2 w-full rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-800 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
             placeholder="e.g., How do I submit my thesis to the repository?"
           />
-          <p class="mt-1 text-xs text-zinc-500">
+          <p class="mt-1 text-xs text-slate-500">
             Enter the question users frequently ask
           </p>
         </div>
 
         <!-- Answer (Quill Editor) -->
         <div>
-          <label for="answer" class="block text-sm font-medium text-zinc-700">
+          <label for="answer" class="block text-sm font-medium text-slate-700">
             Answer <span class="text-rose-500">*</span>
           </label>
           <div class="mt-2">
             <div id="editor" class="bg-white" style="min-height: 250px;"></div>
             <input type="hidden" id="answer" name="answer" required />
           </div>
-          <p class="mt-1 text-xs text-zinc-500">
+          <p class="mt-1 text-xs text-slate-500">
             Provide a clear and helpful answer to the question
           </p>
         </div>
 
         <!-- Display Order -->
         <div>
-          <label for="displayOrder" class="block text-sm font-medium text-zinc-700">
+          <label for="displayOrder" class="block text-sm font-medium text-slate-700">
             Display Order
           </label>
           <input
@@ -74,16 +68,16 @@
             name="displayOrder"
             value="0"
             min="0"
-            class="mt-2 w-full rounded-md border border-zinc-300 px-4 py-2 text-sm text-zinc-900 transition focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+            class="mt-2 w-full rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-800 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           />
-          <p class="mt-1 text-xs text-zinc-500">
+          <p class="mt-1 text-xs text-slate-500">
             Lower numbers appear first on the FAQ page (0 = first)
           </p>
         </div>
 
         <!-- Status -->
         <div>
-          <label class="block text-sm font-medium text-zinc-700">Status</label>
+          <label class="block text-sm font-medium text-slate-700">Status</label>
           <div class="mt-2 flex items-center gap-4">
             <label class="inline-flex items-center">
               <input
@@ -91,18 +85,18 @@
                 name="isActive"
                 value="true"
                 checked
-                class="h-4 w-4 border-zinc-300 text-zinc-900 focus:ring-2 focus:ring-zinc-900/20"
+                class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-200"
               />
-              <span class="ml-2 text-sm text-zinc-700">Active (visible to public)</span>
+              <span class="ml-2 text-sm text-slate-700">Active (visible to public)</span>
             </label>
             <label class="inline-flex items-center">
               <input
                 type="radio"
                 name="isActive"
                 value="false"
-                class="h-4 w-4 border-zinc-300 text-zinc-900 focus:ring-2 focus:ring-zinc-900/20"
+                class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-200"
               />
-              <span class="ml-2 text-sm text-zinc-700">Inactive (hidden)</span>
+              <span class="ml-2 text-sm text-slate-700">Inactive (hidden)</span>
             </label>
           </div>
         </div>
@@ -113,13 +107,13 @@
     <div class="flex items-center justify-end gap-3">
       <a
         href="/admin/faqs"
-        class="rounded-md border border-zinc-300 px-6 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+        class="rounded-md border border-slate-200 px-6 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
       >
         Cancel
       </a>
       <button
         type="submit"
-        class="rounded-md bg-zinc-900 px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+        class="rounded-md bg-indigo-500 px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
       >
         Create FAQ
       </button>
