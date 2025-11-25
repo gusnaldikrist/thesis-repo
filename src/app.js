@@ -84,16 +84,16 @@ if (helmet) {
     );
   }
 
-  // Only enable HSTS in production with HTTPS
-  if (typeof helmet.hsts === 'function' && process.env.NODE_ENV === 'production') {
-    app.use(
-      helmet.hsts({
-        maxAge: 60 * 60 * 24 * 365,
-        includeSubDomains: true,
-        preload: true
-      })
-    );
-  }
+  // HSTS disabled - Enable only when SSL is configured
+  // if (typeof helmet.hsts === 'function' && process.env.NODE_ENV === 'production') {
+  //   app.use(
+  //     helmet.hsts({
+  //       maxAge: 60 * 60 * 24 * 365,
+  //       includeSubDomains: true,
+  //       preload: true
+  //     })
+  //   );
+  // }
 
   if (typeof helmet.frameguard === 'function') {
     app.use(helmet.frameguard({ action: 'deny' }));
