@@ -404,6 +404,7 @@ async function main() {
   console.log(`- Admin: admin / admin123`);
 }
 
+/* COMMENTED OUT - This is for dummy data seeding
 async function main() {
   await seedResearchMethods();
 
@@ -576,6 +577,7 @@ async function main() {
   console.log(`- Super Admin: superadmin / admin123`);
   console.log(`- Admin: admin / admin123`);
 }
+*/ // END COMMENTED OUT SECTION
 
 main()
   .catch((error) => {
