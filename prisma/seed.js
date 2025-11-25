@@ -96,7 +96,7 @@ const thesisData = [
     keywords: 'etnografi komunikasi, tradisi militer, pedang pora, pernikahan TNI, ritual',
     keywordsEn: 'communication ethnography, military tradition, pedang pora, military wedding, ritual',
     theory: 'Etnografi Komunikasi oleh Hymes',
-    method: ResearchMethod.QUALITATIVE,
+    method: 'QUALITATIVE',
     concentration: 'Public Relation',
     advisor1Index: 2, // Ummu Salamah
     advisor2Index: 3, // Rosanti Utami Dewi
@@ -112,7 +112,7 @@ const thesisData = [
     keywords: 'employee relations, komunikasi internal, MQTV, sistem sosial, engagement karyawan',
     keywordsEn: 'employee relations, internal communication, MQTV, social systems, employee engagement',
     theory: 'Teori Sistem Sosial oleh Katz dan Kahn',
-    method: ResearchMethod.QUANTITATIVE,
+    method: 'QUANTITATIVE',
     concentration: 'Public Relation',
     advisor1Index: 1, // Neneng C Marlina
     advisor2Index: 4, // IIs Zilfah Adnan
@@ -128,7 +128,7 @@ const thesisData = [
     keywords: 'etnografi komunikasi, ziarah kubur, tradisi Sunda, komunikasi ritual, budaya lokal',
     keywordsEn: 'communication ethnography, cemetery pilgrimage, Sundanese tradition, ritual communication, local culture',
     theory: 'Etnografi Komunikasi oleh Hymes',
-    method: ResearchMethod.QUALITATIVE,
+    method: 'QUALITATIVE',
     concentration: 'Public Relation',
     advisor1Index: 2, // Ummu Salamah
     advisor2Index: 5, // Zikri Fachrul Nurhadi
@@ -144,7 +144,7 @@ const thesisData = [
     keywords: 'public relations, keluarga berencana, komunikasi kesehatan, sosialisasi program, manajemen PR',
     keywordsEn: 'public relations, family planning, health communication, program socialization, PR management',
     theory: 'Model Proses Manajemen PR Cutlip, Center dan Broom',
-    method: ResearchMethod.QUANTITATIVE,
+    method: 'QUANTITATIVE',
     concentration: 'Public Relation',
     advisor1Index: 2, // Ummu Salamah
     advisor2Index: 4, // Iis Zilfah Adnan
@@ -160,7 +160,7 @@ const thesisData = [
     keywords: 'dramaturgi, kampanye politik, media sosial, Instagram, komunikasi politik, Pilkada Garut',
     keywordsEn: 'dramaturgy, political campaign, social media, Instagram, political communication, Garut local election',
     theory: 'Analisis Dramaturgi oleh Erving Goffman',
-    method: ResearchMethod.MIX_METHOD,
+    method: 'MIX_METHOD',
     concentration: 'Public Relation',
     advisor1Index: 6, // Haryadi Mujianto
     advisor2Index: 7, // Yandi Hermawandi
@@ -176,7 +176,7 @@ const thesisData = [
     keywords: 'fenomenologi, media digital, YouTube, remaja, konten entertainment',
     keywordsEn: 'phenomenology, digital media, YouTube, teenagers, entertainment content',
     theory: 'Fenomenologi Schutz & Husserl',
-    method: ResearchMethod.QUALITATIVE,
+    method: 'QUALITATIVE',
     concentration: 'Public Relation',
     advisor1Index: 8, // Leadya Raturahmi
     advisor2Index: 3, // Rosanti Utami Dewi
