@@ -815,6 +815,113 @@ sudo apt clean
 npm cache clean --force
 ```
 
+### Login Tidak Berhasil (Redirect ke /login)
+
+**Gejala:** Login form redirect kembali ke /login tanpa error message atau dengan "Invalid username or password"
+
+**Penyebab umum:**
+
+1. **Session cookie tidak tersimpan (HTTP deployment)**
+   ```bash
+   # Cek apakah USE_HTTPS=true di .env
+   # Untuk HTTP deployment, pastikan USE_HTTPS tidak di-set atau false
+   grep USE_HTTPS /var/www/thesis-repo/.env
+
+   # Seharusnya tidak ada atau:
+   # USE_HTTPS=false
+   ```
+
+2. **Password hash tidak cocok**
+   ```bash
+   cd /var/www/thesis-repo
+
+   # Test password verification
+   node --input-type=module -e "
+   import bcrypt from 'bcrypt';
+   import { PrismaClient } from '@prisma/client';
+   const prisma = new PrismaClient();
+   const user = await prisma.user.findUnique({where: {username: 'superadmin'}});
+   console.log('Hash:', user.password);
+   const result = await bcrypt.compare('password', user.password);
+   console.log('Password match:', result);
+   await prisma.\$disconnect();
+   "
+   ```
+
+   Jika hasil `false`, reset password:
+   ```bash
+   node --input-type=module -e "
+   import { PrismaClient } from '@prisma/client';
+   import bcrypt from 'bcrypt';
+   const prisma = new PrismaClient();
+   const hash = await bcrypt.hash('password', 10);
+   await prisma.user.update({
+     where: { username: 'superadmin' },
+     data: { password: hash }
+   });
+   console.log('✅ Password reset successful');
+   await prisma.\$disconnect();
+   "
+
+   # Restart aplikasi untuk clear lockout
+   pm2 restart thesis-repo
+   ```
+
+3. **Account locked (terlalu banyak failed attempts)**
+   ```bash
+   # Restart aplikasi untuk clear in-memory lockout
+   pm2 restart thesis-repo
+
+   # Atau tunggu 15 menit (default lockout duration)
+   ```
+
+4. **Redis connection issue**
+   ```bash
+   # Test Redis
+   redis-cli ping
+   # Should return: PONG
+
+   # Cek Redis URL di .env
+   grep REDIS_URL /var/www/thesis-repo/.env
+   # Should be: REDIS_URL=redis://localhost:6379
+   ```
+
+### Bcrypt Error: "invalid ELF header"
+
+**Gejala:** Error `bcrypt_lib.node: invalid ELF header` di logs
+
+**Penyebab:** bcrypt binary dikompilasi untuk Windows, tidak compatible dengan Linux
+
+**Solusi:**
+```bash
+cd /var/www/thesis-repo
+
+# Stop aplikasi
+pm2 stop thesis-repo
+
+# Install build tools jika belum ada
+sudo apt-get install -y build-essential python3
+
+# Hapus node_modules dan reinstall
+rm -rf node_modules package-lock.json
+npm install
+
+# Generate Prisma client
+npx prisma generate
+
+# Verify bcrypt binary
+file node_modules/bcrypt/lib/binding/napi-v3/bcrypt_lib.node
+# Should show: "ELF 64-bit LSB shared object" (bukan "PE32+ executable")
+
+# Restart aplikasi
+pm2 restart thesis-repo
+```
+
+**Pencegahan:**
+- Pastikan `node_modules/` ada di `.gitignore`
+- Jangan commit node_modules ke git
+- Selalu run `npm install` di server deployment, bukan copy dari development machine
+
 ---
 
 ## Cost Estimation
