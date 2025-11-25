@@ -1,6 +1,6 @@
 import path from 'path';
 import fs from 'fs/promises';
-import tar from 'tar';
+import * as tar from 'tar';
 import { PrismaClient } from '@prisma/client';
 import {
   restoreDatabase,

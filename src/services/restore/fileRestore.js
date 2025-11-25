@@ -1,6 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
-import tar from 'tar';
+import * as tar from 'tar';
 import { UPLOAD_DIR, BACKUP_TEMP_DIR } from '../../config/backup.js';
 import logger from '../../utils/logger.js';
 
