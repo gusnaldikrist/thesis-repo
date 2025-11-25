@@ -145,6 +145,10 @@ export const createSessionMiddleware = async () => {
 
   const store = await buildRedisStore(session, sessionLifetimeMs);
 
+  // Only set secure cookie if explicitly using HTTPS
+  // For HTTP deployment, secure must be false even in production
+  const useSecureCookie = process.env.USE_HTTPS === 'true' && trustProxyEnabled;
+
   return session({
     store: store || undefined,
     secret: sessionSecret,
@@ -155,7 +159,7 @@ export const createSessionMiddleware = async () => {
     proxy: trustProxyEnabled,
     cookie: {
       maxAge: sessionLifetimeMs,
-      secure: trustProxyEnabled,
+      secure: useSecureCookie,
       sameSite: 'lax',
       httpOnly: true
     }
