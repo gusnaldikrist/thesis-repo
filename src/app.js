@@ -76,13 +76,14 @@ if (helmet) {
     })
   );
 
-  if (typeof helmet.contentSecurityPolicy === 'function') {
-    app.use(
-      helmet.contentSecurityPolicy({
-        directives: contentSecurityPolicyDirectives
-      })
-    );
-  }
+  // CSP disabled for HTTP deployment - Enable with SSL
+  // if (typeof helmet.contentSecurityPolicy === 'function') {
+  //   app.use(
+  //     helmet.contentSecurityPolicy({
+  //       directives: contentSecurityPolicyDirectives
+  //     })
+  //   );
+  // }
 
   // HSTS disabled - Enable only when SSL is configured
   // if (typeof helmet.hsts === 'function' && process.env.NODE_ENV === 'production') {
