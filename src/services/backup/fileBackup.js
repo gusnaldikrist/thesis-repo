@@ -4,7 +4,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { pipeline } from 'stream/promises';
 import { createGunzip } from 'zlib';
-import tar from 'tar';
+import * as tar from 'tar';
 import crypto from 'crypto';
 import {
   UPLOAD_DIR,
