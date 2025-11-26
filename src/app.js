@@ -393,9 +393,12 @@ app.use(layoutMiddleware());
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 // Routes
+// IMPORTANT: Route order matters! More specific routes must come before general ones.
+// Admin routes must be registered BEFORE backup routes because backup uses '/admin' prefix
+// with requireSuperAdmin middleware that would block all /admin/* requests for ADMIN role.
 app.use('/', authRoutes);
-app.use('/admin', backupRoutes);
-app.use('/', adminRoutes);
+app.use('/', adminRoutes);          // Must be before backupRoutes to handle /admin/dashboard etc.
+app.use('/admin', backupRoutes);   // Backup routes require SUPER_ADMIN, so must be after adminRoutes
 app.use('/', uploadRoutes);
 app.use('/', dashboardRoutes);
 app.use('/', publicRoutes);

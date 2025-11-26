@@ -43,15 +43,26 @@ router.post('/login', loginRateLimiter, (req, res, next) => {
     if (req.session) {
       return req.session.regenerate((regenerateErr) => {
         if (regenerateErr) {
+          console.error('[Auth] Session regeneration failed:', regenerateErr);
           return next(regenerateErr);
         }
 
         // Login user after session regeneration
         return req.logIn(user, (loginError) => {
           if (loginError) {
+            console.error('[Auth] Login failed after session regeneration:', loginError);
             return next(loginError);
           }
-          return res.redirect(redirectByRole(user.role));
+
+          // Ensure session is saved before redirect
+          return req.session.save((saveErr) => {
+            if (saveErr) {
+              console.error('[Auth] Session save failed:', saveErr);
+              return next(saveErr);
+            }
+            console.log('[Auth] Login successful for user:', user.username, 'role:', user.role);
+            return res.redirect(redirectByRole(user.role));
+          });
         });
       });
     }
@@ -59,8 +70,10 @@ router.post('/login', loginRateLimiter, (req, res, next) => {
     // Fallback if no session (shouldn't happen normally)
     return req.logIn(user, (loginError) => {
       if (loginError) {
+        console.error('[Auth] Login failed (no session):', loginError);
         return next(loginError);
       }
+      console.log('[Auth] Login successful (no session) for user:', user.username);
       return res.redirect(redirectByRole(user.role));
     });
   })(req, res, next);
