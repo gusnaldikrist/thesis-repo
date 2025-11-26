@@ -2,12 +2,10 @@
 
 ## 📋 Daftar File Seed
 
-Ada **4 file seed** di folder `prisma/`:
+Ada **2 file seed** di folder `prisma/`:
 
-1. ✅ **`seed-default.js`** - **DIGUNAKAN UNTUK DEPLOY (npm run seed)**
-2. 🧪 **`seed.js`** - Development Univ Garut (1 fakultas, 2 prodi)
-3. 🎯 **`seed-enhanced.js`** - Data komprehensif untuk demo (8 fakultas)
-4. 🎲 **`seed-dummy.js`** - 110 thesis untuk performance testing
+1. ✅ **`seed-default.js`** - **PRODUCTION (npm run seed)** - Minimal untuk deploy AWS
+2. 🧪 **`seed.js`** - **DEVELOPMENT (npm run seed:basic)** - Data Univ Garut lengkap
 
 ---
 
@@ -91,7 +89,7 @@ node prisma/seed-default.js
 ## 2️⃣ seed.js (Development - Univ Garut)
 
 ### Tujuan:
-Development lokal dengan data **real Universitas Garut**
+Development lokal dengan data **real Universitas Garut** yang lengkap
 
 ### Isi Data:
 ```
@@ -105,7 +103,7 @@ Development lokal dengan data **real Universitas Garut**
 
 ✅ Lecturers: ~20 (nama dosen real)
 
-✅ Theses: ~3-5 (sample)
+✅ Theses: ~3-5 (sample thesis)
 
 ✅ Users: 2
    - superadmin (SUPER_ADMIN)
@@ -122,6 +120,7 @@ Username: admin / Password: admin123
 - Development lokal
 - Testing dengan data real Univ Garut
 - Demo spesifik untuk Univ Garut
+- Testing fitur dengan data lengkap (fakultas, departments, lecturers, thesis)
 
 ### Cara Menjalankan:
 ```bash
@@ -130,100 +129,21 @@ npm run seed:basic
 
 ---
 
-## 3️⃣ seed-enhanced.js (Comprehensive Demo)
-
-### Tujuan:
-Data realistis dan lengkap untuk demo ke stakeholder
-
-### Isi Data:
-```
-✅ Research Methods: 3
-✅ Faculties: 8
-   - Fakultas Teknik
-   - Fakultas Ekonomi dan Bisnis
-   - Fakultas Ilmu Sosial dan Politik
-   - Fakultas Kedokteran
-   - Fakultas Hukum
-   - Fakultas Keguruan dan Ilmu Pendidikan
-   - Fakultas Pertanian
-   - Fakultas Ilmu Budaya
-
-✅ Departments: 32 (across all faculties)
-✅ Lecturers: 60 (realistic Indonesian names)
-✅ Theses: 60
-   - 55 APPROVED (with full chapters)
-   - 3 PENDING
-   - 2 DRAFT
-   - Tahun: 2020-2024
-   - Views: 50-350 per thesis
-   - Downloads: 30-70% of views
-
-✅ Users: 22
-   - 1 superadmin
-   - 1 admin
-   - 20 additional users
-```
-
-### Kapan Digunakan:
-- Demo ke client/stakeholder
-- Testing search & filter
-- Testing pagination
-- UI/UX review dengan data realistis
-
-### Cara Menjalankan:
-```bash
-node prisma/seed-enhanced.js
-```
-
----
-
-## 4️⃣ seed-dummy.js (Performance Testing)
-
-### Tujuan:
-Testing performance dengan volume data besar
-
-### Isi Data:
-```
-✅ Research Methods: 3
-✅ Faculties: 8
-✅ Departments: 32
-✅ Lecturers: 60
-✅ Theses: 110 (BANYAK!)
-   - Semua APPROVED
-   - Random distribution across departments
-   - Random years 2020-2024
-
-✅ Users: 22
-```
-
-### Kapan Digunakan:
-- Load testing
-- Database performance testing
-- Search performance testing
-- Pagination dengan banyak data
-
-### Cara Menjalankan:
-```bash
-npm run seed:dummy
-```
-
----
-
 ## 📊 Perbandingan Lengkap
 
-| Aspek | seed-default.js | seed.js | seed-enhanced.js | seed-dummy.js |
-|-------|----------------|---------|------------------|---------------|
-| **Tujuan** | Production deploy | Dev Univ Garut | Demo/Testing | Performance test |
-| **Research Methods** | 3 | 3 | 3 | 3 |
-| **Faculties** | **0** ❌ | 1 (FKOMINFO) | 8 | 8 |
-| **Departments** | **0** ❌ | 2 | 32 | 32 |
-| **Lecturers** | **0** ❌ | ~20 | 60 | 60 |
-| **Theses** | **0** ❌ | ~5 | 60 | **110** |
-| **Users** | **1** (superadmin) | 2 | 22 | 22 |
-| **Password** | ChangeMe123!SuperSecure | admin123 | admin123 | admin123 |
-| **Ukuran DB** | Minimal | Small | Medium | Large |
-| **Waktu Seed** | < 5 detik | ~10 detik | ~30 detik | ~60 detik |
-| **NPM Command** | `npm run seed` ⭐ | `npm run seed:basic` | Manual | `npm run seed:dummy` |
+| Aspek | seed-default.js | seed.js |
+|-------|-----------------|---------|
+| **Tujuan** | Production deploy | Development Univ Garut |
+| **Research Methods** | 3 | 3 |
+| **Faculties** | **0** ❌ | 1 (FKOMINFO) |
+| **Departments** | **0** ❌ | 2 |
+| **Lecturers** | **0** ❌ | ~20 |
+| **Theses** | **0** ❌ | ~5 |
+| **Users** | **1** (superadmin) | 2 (superadmin + admin) |
+| **Password** | ChangeMe123!SuperSecure | admin123 |
+| **Ukuran DB** | Minimal | Small-Medium |
+| **Waktu Seed** | < 5 detik | ~10 detik |
+| **NPM Command** | `npm run seed` ⭐ | `npm run seed:basic` |
 
 ---
 
@@ -254,21 +174,17 @@ npm run seed
 
 ---
 
-### 🧪 Development Lokal → `seed.js` atau `seed-enhanced.js`
+### 🧪 Development Lokal → `seed.js`
 ```bash
-# Quick testing dengan data Univ Garut:
+# Development dengan data Univ Garut:
 npm run seed:basic
-
-# Demo dengan data lengkap:
-node prisma/seed-enhanced.js
 ```
 
----
-
-### 🚀 Performance Testing → `seed-dummy.js`
-```bash
-npm run seed:dummy
-```
+**Alasan:**
+- Punya data lengkap untuk testing (fakultas, departments, lecturers, thesis)
+- Data real dari Universitas Garut
+- Testing fitur dengan context yang realistis
+- 2 users (superadmin + admin) untuk testing role-based access
 
 ---
 
@@ -350,19 +266,19 @@ SUPERADMIN_DEFAULT_PASSWORD="Your-Very-Strong-Password-2024!" npm run seed
 ```json
 {
   "seed": "node prisma/seed-default.js",        // Production minimal
-  "seed:basic": "node prisma/seed.js",          // Dev Univ Garut
-  "seed:dummy": "node prisma/seed-dummy.js"     // Performance test
+  "seed:basic": "node prisma/seed.js"           // Dev Univ Garut
 }
-```
-
-**Note:** `seed-enhanced.js` tidak punya npm script, jalankan manual:
-```bash
-node prisma/seed-enhanced.js
 ```
 
 ---
 
 ## ❓ FAQ
+
+### Q: Kenapa hanya ada 2 seed files?
+**A:** Karena untuk production cukup minimal (seed-default.js), dan untuk development cukup 1 file dengan data lengkap (seed.js). Tidak perlu banyak variasi seed file yang membingungkan.
+
+### Q: Dimana seed-enhanced.js dan seed-dummy.js?
+**A:** File-file tersebut sudah dihapus karena tidak memiliki implementasi (hanya throw error). Jika butuh data banyak untuk testing, gunakan `seed.js` yang sudah cukup lengkap.
 
 ### Q: Kenapa seed-default.js tidak ada admin user?
 **A:** Admin users akan dibuat via web panel oleh superadmin setelah login. Ini lebih fleksibel - superadmin bisa create berapa admin yang dibutuhkan dengan username dan password sesuai kebijakan organisasi.
@@ -397,6 +313,12 @@ npx prisma migrate reset
 npm run seed
 ```
 
+### Q: Apakah bisa membuat seed file custom sendiri?
+**A:** Ya! Copy `seed.js` sebagai template, modifikasi data sesuai kebutuhan, lalu jalankan dengan:
+```bash
+node prisma/your-custom-seed.js
+```
+
 ---
 
 ## 📝 Rekomendasi
@@ -409,12 +331,23 @@ npm run seed
 ✅ **Create master data manual via admin panel**
 
 ### Untuk Development Lokal:
-✅ **Quick test:** `npm run seed:basic` (data Univ Garut)
-✅ **Demo/UI test:** `node prisma/seed-enhanced.js` (8 fakultas)
-✅ **Load test:** `npm run seed:dummy` (110 thesis)
+✅ **Gunakan:** `seed.js` via `npm run seed:basic`
+✅ **Data sudah lengkap** dengan fakultas, departments, lecturers, thesis
+✅ **2 users** (superadmin + admin) untuk testing role access
+
+---
+
+## 🚫 Files Removed
+
+File-file seed berikut sudah **DIHAPUS** karena tidak memiliki implementasi:
+- ❌ `seed-enhanced.js` - Hanya throw error, tidak ada kode
+- ❌ `seed-dummy.js` - Hanya throw error, tidak ada kode
+- ❌ `seed-production.js` - Sudah diganti dengan seed-default.js
+
+Jika butuh data untuk testing, `seed.js` sudah cukup lengkap.
 
 ---
 
 **File ini:** `docs/seed-files-comparison.md`
 **Last updated:** 2025-11-26
-**Version:** 2.0 (Updated to reflect seed-default.js as primary)
+**Version:** 3.0 (Simplified to 2 seed files only)
