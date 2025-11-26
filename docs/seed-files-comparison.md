@@ -4,14 +4,14 @@
 
 Ada **4 file seed** di folder `prisma/`:
 
-1. ✅ **`seed-production.js`** - **DIGUNAKAN UNTUK DEPLOY PERTAMA KALI**
-2. 🧪 **`seed.js`** - Minimal data untuk development
-3. 🎯 **`seed-enhanced.js`** - Data komprehensif untuk testing
-4. 🎲 **`seed-dummy.js`** - 110 thesis dummy untuk performance testing
+1. ✅ **`seed-default.js`** - **DIGUNAKAN UNTUK DEPLOY (npm run seed)**
+2. 🧪 **`seed.js`** - Development Univ Garut (1 fakultas, 2 prodi)
+3. 🎯 **`seed-enhanced.js`** - Data komprehensif untuk demo (8 fakultas)
+4. 🎲 **`seed-dummy.js`** - 110 thesis untuk performance testing
 
 ---
 
-## 1️⃣ seed-production.js ⭐ (UNTUK DEPLOY AWS)
+## 1️⃣ seed-default.js ⭐ (UNTUK DEPLOY AWS)
 
 ### Tujuan:
 **File yang WAJIB digunakan saat deploy pertama kali ke production/AWS**
@@ -23,135 +23,117 @@ Ada **4 file seed** di folder `prisma/`:
    - Quantitative (Kuantitatif)
    - Mixed Method (Mix-Method)
 
-✅ Users: 2
+✅ Users: 1
    - superadmin (SUPER_ADMIN role)
-   - admin (ADMIN role)
 
-❌ Faculties: 0 (TIDAK ADA)
-❌ Departments: 0 (TIDAK ADA)
-❌ Lecturers: 0 (TIDAK ADA)
-❌ Theses: 0 (TIDAK ADA)
+❌ Admin User: TIDAK ADA (create manual via web nanti)
+❌ Faculties: TIDAK ADA (create manual)
+❌ Departments: TIDAK ADA (create manual)
+❌ Lecturers: TIDAK ADA (create manual)
+❌ Theses: TIDAK ADA (create manual)
 ```
 
 ### Mengapa Minimal?
 Karena ini untuk **production deployment**:
+- Hanya perlu 1 super admin untuk setup awal
+- Admin users akan **dibuat via web panel** oleh superadmin nanti
 - Setiap universitas punya struktur fakultas/jurusan berbeda
-- Admin akan **create manual** sesuai kebutuhan real universitas
+- Fakultas/departments akan **create manual** sesuai kebutuhan real universitas
 - Lebih aman (tidak ada data dummy di production)
 - Database clean dan siap digunakan
 
 ### Password Default:
 ```javascript
 // Di code:
-const defaultPassword = process.env.ADMIN_DEFAULT_PASSWORD || 'ChangeMe123!SecurePassword';
+const defaultPassword = process.env.SUPERADMIN_DEFAULT_PASSWORD || 'ChangeMe123!SuperSecure';
 
 // Jika tidak set environment variable:
 Username: superadmin
-Password: ChangeMe123!SecurePassword
-
-Username: admin
-Password: ChangeMe123!SecurePassword
+Password: ChangeMe123!SuperSecure
 ```
 
 ### Cara Menjalankan:
 ```bash
 # Di AWS saat pertama kali deploy:
 cd /var/www/thesis-repo
-node prisma/seed-production.js
+npm run seed
 
 # Atau dengan custom password:
-ADMIN_DEFAULT_PASSWORD="MySecurePass123!" node prisma/seed-production.js
+SUPERADMIN_DEFAULT_PASSWORD="MySecurePass123!" npm run seed
+
+# Atau langsung:
+node prisma/seed-default.js
 ```
 
 ### Output Saat Run:
 ```
-🌱 Seeding production database...
-Creating default research methods...
-Creating admin users...
+[seed] Seeding minimal defaults (research methods + super admin)...
 
-✅ Production seeding completed!
+  • Research methods ensured (QUALITATIVE, QUANTITATIVE, MIX_METHOD)
+  • Super admin account ready (username: superadmin)
+    > Default password: ChangeMe123!SuperSecure
+    > Please change it immediately after login.
 
-📊 Summary:
-- Research Methods: 3 (Qualitative, Quantitative, Mix-Method)
-- Admin Users: 2 (superadmin, admin)
-
-🔐 Login credentials:
-- Username: superadmin | Password: ChangeMe123!SecurePassword
-- Username: admin | Password: ChangeMe123!SecurePassword
-
-⚠️  IMPORTANT SECURITY STEPS:
-1. Login to admin panel immediately
-2. Change default passwords for both accounts
-3. Update contact settings with real information
-4. Configure branding (logo, site name, etc.)
-
-💡 Next steps:
-1. Create faculties and departments
-2. Add lecturers
-3. Start uploading theses
+[seed] Minimal seed completed.
 ```
 
 ### Setelah Seeding:
-Admin harus **manual create** via web admin panel:
 1. Login sebagai superadmin
-2. Buat fakultas (misal: Fakultas Teknik, Fakultas Ekonomi)
-3. Buat departments untuk setiap fakultas
-4. Buat data lecturer
-5. Upload thesis
+2. **WAJIB**: Change password via menu "Change Password"
+3. Create admin users via web admin panel
+4. Create fakultas via web admin panel
+5. Create departments untuk setiap fakultas
+6. Create data lecturer
+7. Upload thesis
 
 ---
 
-## 2️⃣ seed.js (Minimal Development)
+## 2️⃣ seed.js (Development - Univ Garut)
 
 ### Tujuan:
-Quick testing untuk development lokal
+Development lokal dengan data **real Universitas Garut**
 
 ### Isi Data:
 ```
 ✅ Research Methods: 3
-✅ Faculties: 3
-   - Fakultas Teknik (FT)
-   - Fakultas Ekonomi dan Bisnis (FEB)
-   - Fakultas Ilmu Sosial dan Politik (FISIP)
+✅ Faculties: 1
+   - Fakultas Komunikasi dan Informasi (FKOMINFO)
 
-✅ Departments: 15
-   - 5 departments per faculty
+✅ Departments: 2
+   - Ilmu Komunikasi (Public Relations)
+   - Ilmu Komunikasi (Jurnalistik)
 
-✅ Lecturers: 20
+✅ Lecturers: ~20 (nama dosen real)
 
-✅ Theses: 3 (sample)
+✅ Theses: ~3-5 (sample)
 
-✅ Users: 7
-   - 2 admins (superadmin, admin)
-   - 5 students (user1-user5)
+✅ Users: 2
+   - superadmin (SUPER_ADMIN)
+   - admin (ADMIN)
 ```
 
 ### Password:
 ```
-Admins:
-- Username: superadmin / Password: admin123
-- Username: admin / Password: admin123
-
-Students:
-- Username: user1-user5 / Password: student123
+Username: superadmin / Password: admin123
+Username: admin / Password: admin123
 ```
 
 ### Kapan Digunakan:
 - Development lokal
-- Quick testing feature baru
-- CI/CD testing
+- Testing dengan data real Univ Garut
+- Demo spesifik untuk Univ Garut
 
 ### Cara Menjalankan:
 ```bash
-npm run seed
+npm run seed:basic
 ```
 
 ---
 
-## 3️⃣ seed-enhanced.js (Comprehensive)
+## 3️⃣ seed-enhanced.js (Comprehensive Demo)
 
 ### Tujuan:
-Data realistis dan lengkap untuk testing UI/UX dan performance
+Data realistis dan lengkap untuk demo ke stakeholder
 
 ### Isi Data:
 ```
@@ -179,7 +161,7 @@ Data realistis dan lengkap untuk testing UI/UX dan performance
 ✅ Users: 22
    - 1 superadmin
    - 1 admin
-   - 20 students
+   - 20 additional users
 ```
 
 ### Kapan Digunakan:
@@ -187,7 +169,6 @@ Data realistis dan lengkap untuk testing UI/UX dan performance
 - Testing search & filter
 - Testing pagination
 - UI/UX review dengan data realistis
-- Performance testing
 
 ### Cara Menjalankan:
 ```bash
@@ -230,52 +211,55 @@ npm run seed:dummy
 
 ## 📊 Perbandingan Lengkap
 
-| Aspek | seed-production.js | seed.js | seed-enhanced.js | seed-dummy.js |
-|-------|-------------------|---------|------------------|---------------|
-| **Tujuan** | Production deploy | Quick dev | Realistic testing | Performance test |
+| Aspek | seed-default.js | seed.js | seed-enhanced.js | seed-dummy.js |
+|-------|----------------|---------|------------------|---------------|
+| **Tujuan** | Production deploy | Dev Univ Garut | Demo/Testing | Performance test |
 | **Research Methods** | 3 | 3 | 3 | 3 |
-| **Faculties** | **0** ❌ | 3 | 8 | 8 |
-| **Departments** | **0** ❌ | 15 | 32 | 32 |
-| **Lecturers** | **0** ❌ | 20 | 60 | 60 |
-| **Theses** | **0** ❌ | 3 | 60 | **110** |
-| **Users** | 2 | 7 | 22 | 22 |
-| **Password** | ChangeMe123! | admin123 | admin123 | admin123 |
+| **Faculties** | **0** ❌ | 1 (FKOMINFO) | 8 | 8 |
+| **Departments** | **0** ❌ | 2 | 32 | 32 |
+| **Lecturers** | **0** ❌ | ~20 | 60 | 60 |
+| **Theses** | **0** ❌ | ~5 | 60 | **110** |
+| **Users** | **1** (superadmin) | 2 | 22 | 22 |
+| **Password** | ChangeMe123!SuperSecure | admin123 | admin123 | admin123 |
 | **Ukuran DB** | Minimal | Small | Medium | Large |
 | **Waktu Seed** | < 5 detik | ~10 detik | ~30 detik | ~60 detik |
+| **NPM Command** | `npm run seed` ⭐ | `npm run seed:basic` | Manual | `npm run seed:dummy` |
 
 ---
 
 ## 🎯 Kapan Menggunakan Apa?
 
-### ✅ Deploy AWS Pertama Kali → `seed-production.js`
+### ✅ Deploy AWS Pertama Kali → `seed-default.js`
 ```bash
 # Di AWS:
 cd /var/www/thesis-repo
-node prisma/seed-production.js
+npm run seed
 ```
 
 **Alasan:**
-- Hanya buat user admin
+- Hanya buat 1 superadmin
 - Tidak ada data dummy
 - Database bersih untuk data real
-- Admin create fakultas/jurusan sesuai struktur real universitas
+- Admin users dibuat via web panel oleh superadmin
+- Fakultas/jurusan dibuat manual sesuai struktur real universitas
 
 **Setelah seeding:**
 1. Login admin panel
-2. **Ganti password superadmin & admin** (security!)
-3. Create fakultas manual (1 fakultas saja atau sesuai kebutuhan)
-4. Create departments manual (2 departments atau sesuai kebutuhan)
-5. Create lecturers
-6. Upload thesis real
+2. **Ganti password superadmin** (security!)
+3. Create admin users via web panel (menu Users)
+4. Create fakultas manual via web panel
+5. Create departments manual
+6. Create lecturers
+7. Upload thesis real
 
 ---
 
 ### 🧪 Development Lokal → `seed.js` atau `seed-enhanced.js`
 ```bash
-# Quick testing:
-npm run seed
+# Quick testing dengan data Univ Garut:
+npm run seed:basic
 
-# Realistic data:
+# Demo dengan data lengkap:
 node prisma/seed-enhanced.js
 ```
 
@@ -298,18 +282,36 @@ cd /var/www/thesis-repo
 # Run migrations
 npx prisma migrate deploy
 
-# Seed production (minimal data)
-node prisma/seed-production.js
+# Seed (minimal: superadmin + research methods)
+npm run seed
+```
+
+**Output:**
+```
+[seed] Seeding minimal defaults (research methods + super admin)...
+
+  • Research methods ensured (QUALITATIVE, QUANTITATIVE, MIX_METHOD)
+  • Super admin account ready (username: superadmin)
+    > Default password: ChangeMe123!SuperSecure
+    > Please change it immediately after login.
+
+[seed] Minimal seed completed.
 ```
 
 ### Step 2: Login & Setup Manual
 1. Browser: http://your-ec2-ip:3000
-2. Login superadmin (password: ChangeMe123!SecurePassword)
+2. Login superadmin (password: ChangeMe123!SuperSecure)
 3. **WAJIB:** Change password via menu "Change Password"
 4. Settings → Update branding (logo, nama universitas)
 5. Settings → Update contact info
 
-### Step 3: Create Master Data
+### Step 3: Create Admin Users
+1. **Menu Users** → Create New User
+2. Create admin accounts untuk staff lain
+3. Set role: ADMIN
+4. Set strong password
+
+### Step 4: Create Master Data
 1. **Faculties** → Create manual via admin panel
    - Contoh: Fakultas Teknik, Fakultas Ekonomi
 2. **Departments** → Create manual untuk setiap fakultas
@@ -321,20 +323,20 @@ node prisma/seed-production.js
 
 ## 🔒 Security Notes
 
-### seed-production.js (Production):
+### seed-default.js (Production):
 ```javascript
 // Default password jika tidak set env var:
-'ChangeMe123!SecurePassword'
+'ChangeMe123!SuperSecure'
 
 // Recommended: Set via environment variable
-ADMIN_DEFAULT_PASSWORD="Your-Very-Strong-Password-Here-2024!" node prisma/seed-production.js
+SUPERADMIN_DEFAULT_PASSWORD="Your-Very-Strong-Password-2024!" npm run seed
 ```
 
 ### WAJIB Dilakukan Setelah Deploy:
 1. ✅ Login sebagai superadmin
-2. ✅ Change password (gunakan fitur Change Password yang baru dibuat!)
-3. ✅ Login sebagai admin, change password juga
-4. ✅ Jangan gunakan password default!
+2. ✅ Change password (gunakan fitur Change Password)
+3. ✅ Create admin users dengan password kuat
+4. ✅ Jangan gunakan password default di production!
 
 ### Password Recommendation:
 - Minimal 12 karakter (bukan 8)
@@ -343,48 +345,46 @@ ADMIN_DEFAULT_PASSWORD="Your-Very-Strong-Password-Here-2024!" node prisma/seed-p
 
 ---
 
+## 📝 NPM Scripts Reference
+
+```json
+{
+  "seed": "node prisma/seed-default.js",        // Production minimal
+  "seed:basic": "node prisma/seed.js",          // Dev Univ Garut
+  "seed:dummy": "node prisma/seed-dummy.js"     // Performance test
+}
+```
+
+**Note:** `seed-enhanced.js` tidak punya npm script, jalankan manual:
+```bash
+node prisma/seed-enhanced.js
+```
+
+---
+
 ## ❓ FAQ
 
-### Q: Kenapa seed-production.js tidak ada fakultas/department?
+### Q: Kenapa seed-default.js tidak ada admin user?
+**A:** Admin users akan dibuat via web panel oleh superadmin setelah login. Ini lebih fleksibel - superadmin bisa create berapa admin yang dibutuhkan dengan username dan password sesuai kebijakan organisasi.
+
+### Q: Kenapa seed-default.js tidak ada fakultas/department?
 **A:** Karena setiap universitas punya struktur berbeda. Lebih baik admin create manual sesuai struktur real.
 
 ### Q: File mana yang digunakan saat pertama kali deploy AWS?
-**A:** `seed-production.js` - file ini yang paling minimal dan aman untuk production.
+**A:** `seed-default.js` via command `npm run seed`
 
-### Q: Bagaimana jika saya ingin 1 fakultas dan 2 departments otomatis saat deploy?
-**A:** Bisa modifikasi `seed-production.js` untuk menambahkan:
-```javascript
-// Tambahkan setelah create users:
-const fakultasTeknik = await prisma.faculty.create({
-  data: {
-    code: 'FT',
-    name: 'Fakultas Teknik',
-    nameEn: 'Faculty of Engineering',
-  }
-});
+### Q: Bagaimana create admin user setelah deploy?
+**A:**
+1. Login sebagai superadmin
+2. Menu "Users" → "Create New User"
+3. Isi username, name, email, password
+4. Set role: ADMIN
+5. Save
 
-await prisma.department.createMany({
-  data: [
-    {
-      code: 'TIF',
-      name: 'Teknik Informatika',
-      nameEn: 'Informatics Engineering',
-      facultyId: fakultasTeknik.id,
-    },
-    {
-      code: 'TSI',
-      name: 'Teknik Sipil',
-      nameEn: 'Civil Engineering',
-      facultyId: fakultasTeknik.id,
-    }
-  ]
-});
-```
-
-### Q: Password default seed-production.js terlalu panjang, bisa diubah?
+### Q: Password default terlalu panjang, bisa diubah?
 **A:** Ya, set environment variable:
 ```bash
-ADMIN_DEFAULT_PASSWORD="admin123" node prisma/seed-production.js
+SUPERADMIN_DEFAULT_PASSWORD="admin123" npm run seed
 ```
 
 ### Q: Bagaimana reset database dan seed ulang?
@@ -394,7 +394,7 @@ ADMIN_DEFAULT_PASSWORD="admin123" node prisma/seed-production.js
 npx prisma migrate reset
 
 # Seed ulang
-node prisma/seed-production.js
+npm run seed
 ```
 
 ---
@@ -402,17 +402,19 @@ node prisma/seed-production.js
 ## 📝 Rekomendasi
 
 ### Untuk Production AWS:
-✅ **Gunakan:** `seed-production.js`
-✅ **Set password via env var**
+✅ **Gunakan:** `seed-default.js` via `npm run seed`
+✅ **Set password via env var** untuk security
 ✅ **Change password immediately after login**
+✅ **Create admin users via web panel**
 ✅ **Create master data manual via admin panel**
 
 ### Untuk Development Lokal:
-✅ **Quick test:** `seed.js` (npm run seed)
-✅ **Demo/UI test:** `seed-enhanced.js`
-✅ **Load test:** `seed-dummy.js`
+✅ **Quick test:** `npm run seed:basic` (data Univ Garut)
+✅ **Demo/UI test:** `node prisma/seed-enhanced.js` (8 fakultas)
+✅ **Load test:** `npm run seed:dummy` (110 thesis)
 
 ---
 
 **File ini:** `docs/seed-files-comparison.md`
 **Last updated:** 2025-11-26
+**Version:** 2.0 (Updated to reflect seed-default.js as primary)
