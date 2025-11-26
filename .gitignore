@@ -13,6 +13,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 logs/
+tmp-parse.js
+tmp-parse.cjs
+parsed-theses.json
 
 # OS generated files
 .DS_Store
@@ -37,6 +40,13 @@ prisma/*.db
 .claude/
 !.claude/agent.md
 !.claude/claude.md
+
+# SSH keys and credentials (NEVER commit!)
+.ssh/
+
+# Development scripts (local only)
+scripts/check-auth-status.sh
+scripts/deploy-update.sh
 
 # Testing & temporary files
 *.backup

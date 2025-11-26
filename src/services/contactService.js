@@ -11,11 +11,11 @@ const CONTACT_KEYS = Object.freeze({
 });
 
 const DEFAULT_CONTACT = Object.freeze({
-  heading: 'University Library Contact Center',
+  heading: 'Universitas Suaka Contact Center',
   subheading: 'We are here to help with repository access, research assistance, and student services.',
-  address: 'University Library Building\nJl. Akademia No. 1\nYogyakarta, Indonesia 55281',
-  phone: '+62 274 1234 567',
-  email: 'library@university.edu',
+  address: 'Jl. Ezra Antonius',
+  phone: '+6281234567890',
+  email: 'gusnaldikrist@gmail.com',
   hours: 'Monday – Friday\n08:00 – 16:00',
   mapUrl: 'https://www.google.com/maps'
 });
