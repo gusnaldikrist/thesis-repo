@@ -1,0 +1,322 @@
+<section class="space-y-6">
+  <style>
+    [x-cloak] {
+      display: none !important;
+    }
+  </style>
+
+  <div class="flex flex-col gap-2">
+    <nav class="text-sm text-slate-500">
+      <a href="/admin/dashboard" class="font-medium text-indigo-600 transition hover:text-indigo-700">Dashboard</a>
+      <span class="mx-1 text-slate-400">/</span>
+      <span class="text-slate-700">Change Password</span>
+    </nav>
+    <h1 class="text-2xl font-semibold text-slate-800"><%= pageTitle %></h1>
+    <p class="text-sm text-slate-600">
+      Update your account password to maintain security. Use a strong password with a mix of letters, numbers, and symbols.
+    </p>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm" x-data="passwordChangeForm()">
+    <form method="POST" action="/admin/password/change" class="space-y-6" @submit="handleSubmit($event)">
+      <%- include('../../partials/csrf') %>
+
+      <div class="space-y-4">
+        <!-- Current Password -->
+        <div>
+          <label for="currentPassword" class="flex items-center gap-2 text-sm font-medium text-slate-700">
+            Current Password
+            <span class="inline-flex items-center justify-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">Required</span>
+          </label>
+          <div class="relative mt-2">
+            <input
+              :type="showCurrent ? 'text' : 'password'"
+              id="currentPassword"
+              name="currentPassword"
+              x-model="form.currentPassword"
+              x-ref="currentPasswordInput"
+              required
+              autocomplete="current-password"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 pr-20 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              :class="{ 'border-rose-500 focus:border-rose-500 focus:ring-rose-500': errors.currentPassword }"
+              placeholder="Enter your current password"
+            />
+            <button
+              type="button"
+              class="absolute inset-y-0 right-3 flex items-center text-xs font-medium text-slate-500 hover:text-slate-600"
+              @click="showCurrent = !showCurrent"
+            >
+              <span x-text="showCurrent ? 'Hide' : 'Show'"></span>
+            </button>
+          </div>
+          <% if (validationErrors?.currentPassword) { %>
+            <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.currentPassword %></p>
+          <% } %>
+          <p x-show="errors.currentPassword" x-text="errors.currentPassword" class="mt-1 text-xs font-medium text-rose-600"></p>
+        </div>
+
+        <!-- New Password -->
+        <div>
+          <label for="newPassword" class="flex items-center gap-2 text-sm font-medium text-slate-700">
+            New Password
+            <span class="inline-flex items-center justify-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">Required</span>
+          </label>
+          <div class="relative mt-2">
+            <input
+              :type="showNew ? 'text' : 'password'"
+              id="newPassword"
+              name="newPassword"
+              x-model="form.newPassword"
+              x-ref="newPasswordInput"
+              required
+              minlength="8"
+              autocomplete="new-password"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 pr-20 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              :class="{ 'border-rose-500 focus:border-rose-500 focus:ring-rose-500': errors.newPassword }"
+              placeholder="Enter a strong new password"
+            />
+            <button
+              type="button"
+              class="absolute inset-y-0 right-3 flex items-center text-xs font-medium text-slate-500 hover:text-slate-600"
+              @click="showNew = !showNew"
+            >
+              <span x-text="showNew ? 'Hide' : 'Show'"></span>
+            </button>
+          </div>
+          <% if (validationErrors?.newPassword) { %>
+            <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.newPassword %></p>
+          <% } %>
+          <p x-show="errors.newPassword" x-text="errors.newPassword" class="mt-1 text-xs font-medium text-rose-600"></p>
+
+          <!-- Password Strength Indicator -->
+          <div class="mt-3 space-y-2" x-show="form.newPassword">
+            <div class="flex items-center justify-between text-xs text-slate-600">
+              <span>Password strength</span>
+              <span :class="strength.textClass" class="font-semibold" x-text="strength.label"></span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-slate-100">
+              <div :class="strength.barClass" :style="{ width: strength.percent + '%' }" class="h-full rounded-full transition-all"></div>
+            </div>
+          </div>
+
+          <!-- Password Requirements -->
+          <div class="mt-3 space-y-1">
+            <p class="text-xs font-medium text-slate-600">Password must contain:</p>
+            <ul class="space-y-1 text-xs text-slate-600">
+              <li :class="{ 'text-emerald-600': form.newPassword && form.newPassword.length >= 8 }" class="flex items-center gap-1">
+                <span x-show="form.newPassword && form.newPassword.length >= 8" class="text-emerald-600">✓</span>
+                <span x-show="!form.newPassword || form.newPassword.length < 8" class="text-slate-400">•</span>
+                At least 8 characters
+              </li>
+              <li :class="{ 'text-emerald-600': /[A-Z]/.test(form.newPassword) }" class="flex items-center gap-1">
+                <span x-show="/[A-Z]/.test(form.newPassword)" class="text-emerald-600">✓</span>
+                <span x-show="!/[A-Z]/.test(form.newPassword)" class="text-slate-400">•</span>
+                At least one uppercase letter
+              </li>
+              <li :class="{ 'text-emerald-600': /[a-z]/.test(form.newPassword) }" class="flex items-center gap-1">
+                <span x-show="/[a-z]/.test(form.newPassword)" class="text-emerald-600">✓</span>
+                <span x-show="!/[a-z]/.test(form.newPassword)" class="text-slate-400">•</span>
+                At least one lowercase letter
+              </li>
+              <li :class="{ 'text-emerald-600': /[0-9]/.test(form.newPassword) }" class="flex items-center gap-1">
+                <span x-show="/[0-9]/.test(form.newPassword)" class="text-emerald-600">✓</span>
+                <span x-show="!/[0-9]/.test(form.newPassword)" class="text-slate-400">•</span>
+                At least one number
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div>
+          <label for="confirmPassword" class="flex items-center gap-2 text-sm font-medium text-slate-700">
+            Confirm New Password
+            <span class="inline-flex items-center justify-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">Required</span>
+          </label>
+          <div class="relative mt-2">
+            <input
+              :type="showConfirm ? 'text' : 'password'"
+              id="confirmPassword"
+              name="confirmPassword"
+              x-model="form.confirmPassword"
+              required
+              autocomplete="new-password"
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 pr-20 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              :class="{ 'border-rose-500 focus:border-rose-500 focus:ring-rose-500': errors.confirmPassword }"
+              placeholder="Re-enter your new password"
+            />
+            <button
+              type="button"
+              class="absolute inset-y-0 right-3 flex items-center text-xs font-medium text-slate-500 hover:text-slate-600"
+              @click="showConfirm = !showConfirm"
+            >
+              <span x-text="showConfirm ? 'Hide' : 'Show'"></span>
+            </button>
+          </div>
+          <% if (validationErrors?.confirmPassword) { %>
+            <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.confirmPassword %></p>
+          <% } %>
+          <p x-show="errors.confirmPassword" x-text="errors.confirmPassword" class="mt-1 text-xs font-medium text-rose-600"></p>
+        </div>
+      </div>
+
+      <!-- Security Notice -->
+      <div class="rounded-lg border border-blue-200 bg-blue-50 p-4">
+        <div class="flex gap-3">
+          <i data-lucide="shield-check" class="h-5 w-5 flex-shrink-0 text-blue-600"></i>
+          <div class="text-sm text-blue-900">
+            <p class="font-semibold">Security Tips</p>
+            <ul class="mt-2 space-y-1 text-xs text-blue-800">
+              <li>• Use a unique password that you don't use on other sites</li>
+              <li>• Avoid common words or personal information</li>
+              <li>• Your new password must be different from your current password</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+        <a
+          href="/admin/dashboard"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-800"
+        >
+          Cancel
+        </a>
+        <button
+          type="submit"
+          x-ref="submitButton"
+          class="inline-flex items-center justify-center rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
+          :class="{ 'cursor-not-allowed opacity-70': loading }"
+          :disabled="loading"
+        >
+          <span x-show="!loading">Change Password</span>
+          <span x-cloak x-show="loading" class="flex items-center gap-2">
+            <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
+            </svg>
+            Processing...
+          </span>
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('passwordChangeForm', () => {
+      return {
+        form: {
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: ''
+        },
+        errors: {},
+        loading: false,
+        showCurrent: false,
+        showNew: false,
+        showConfirm: false,
+
+        get strength() {
+          const password = this.form.newPassword || '';
+          let score = 0;
+
+          if (password.length >= 8) score += 1;
+          if (password.length >= 12) score += 1;
+          if (/[A-Z]/.test(password)) score += 1;
+          if (/[a-z]/.test(password)) score += 1;
+          if (/[0-9]/.test(password)) score += 1;
+          if (/[^A-Za-z0-9]/.test(password)) score += 1;
+
+          if (!password) score = 0;
+
+          if (score >= 5) {
+            return {
+              label: 'Strong',
+              percent: 100,
+              barClass: 'bg-emerald-500',
+              textClass: 'text-emerald-600'
+            };
+          }
+          if (score >= 3) {
+            return {
+              label: 'Moderate',
+              percent: 66,
+              barClass: 'bg-amber-500',
+              textClass: 'text-amber-600'
+            };
+          }
+          if (score > 0) {
+            return {
+              label: 'Weak',
+              percent: 33,
+              barClass: 'bg-rose-500',
+              textClass: 'text-rose-600'
+            };
+          }
+
+          return {
+            label: 'No password',
+            percent: 0,
+            barClass: 'bg-slate-300',
+            textClass: 'text-slate-500'
+          };
+        },
+
+        validate() {
+          const errors = {};
+
+          if (!this.form.currentPassword) {
+            errors.currentPassword = 'Current password is required.';
+          }
+
+          if (!this.form.newPassword) {
+            errors.newPassword = 'New password is required.';
+          } else if (this.form.newPassword.length < 8) {
+            errors.newPassword = 'Password must be at least 8 characters long.';
+          } else if (!/[A-Z]/.test(this.form.newPassword)) {
+            errors.newPassword = 'Password must contain at least one uppercase letter.';
+          } else if (!/[a-z]/.test(this.form.newPassword)) {
+            errors.newPassword = 'Password must contain at least one lowercase letter.';
+          } else if (!/[0-9]/.test(this.form.newPassword)) {
+            errors.newPassword = 'Password must contain at least one number.';
+          }
+
+          if (!this.form.confirmPassword) {
+            errors.confirmPassword = 'Please confirm your new password.';
+          } else if (this.form.newPassword !== this.form.confirmPassword) {
+            errors.confirmPassword = 'Passwords do not match.';
+          }
+
+          if (this.form.currentPassword && this.form.newPassword &&
+              this.form.currentPassword === this.form.newPassword) {
+            errors.newPassword = 'New password must be different from current password.';
+          }
+
+          this.errors = errors;
+          return Object.keys(errors).length === 0;
+        },
+
+        handleSubmit(event) {
+          if (!this.validate()) {
+            event.preventDefault();
+
+            if (this.errors.currentPassword && this.$refs.currentPasswordInput) {
+              this.$refs.currentPasswordInput.focus();
+              return;
+            }
+            if (this.errors.newPassword && this.$refs.newPasswordInput) {
+              this.$refs.newPasswordInput.focus();
+              return;
+            }
+            return;
+          }
+
+          this.loading = true;
+        }
+      };
+    });
+  });
+</script>

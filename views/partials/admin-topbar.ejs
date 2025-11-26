@@ -5,6 +5,7 @@
   const userName = currentUser?.name || currentUser?.username || translate('admin.sidebar.brand', 'Thesis Admin');
   const currentLocale = typeof locale === 'string' ? locale : 'en';
   const currentUrl = typeof url === 'string' ? url : (typeof currentPath === 'string' ? currentPath : '/admin/dashboard');
+  const isSuperAdmin = currentUser && currentUser.role === 'SUPER_ADMIN';
 %>
 <header class="relative z-30 border-b border-slate-200 bg-white shadow-sm">
   <div class="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-8">
@@ -93,6 +94,7 @@
             <p class="text-xs text-slate-500"><%= currentUser?.email || 'admin@university.edu' %></p>
           </div>
           <div class="p-1.5">
+            <% if (isSuperAdmin) { %>
             <a
               href="/admin/settings"
               class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
@@ -100,6 +102,15 @@
             >
               <i data-lucide="settings" class="h-4 w-4 text-slate-400"></i>
               <span><%= translate('admin.topbar.profile_settings', 'Profile & Settings') %></span>
+            </a>
+            <% } %>
+            <a
+              href="/admin/password/change"
+              class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
+              role="menuitem"
+            >
+              <i data-lucide="key-round" class="h-4 w-4 text-slate-400"></i>
+              <span>Change Password</span>
             </a>
             <a
               href="/logout"

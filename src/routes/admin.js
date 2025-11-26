@@ -1,7 +1,7 @@
 import fs from 'fs';
 
 import { Router } from '../utils/http.js';
-import { requireAdmin } from '../middleware/role.js';
+import { requireAdmin, requireSuperAdmin } from '../middleware/role.js';
 import adminContext from '../middleware/adminContext.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
 import { verifyToken as csrfVerify, generateToken as csrfGenerate } from '../middleware/csrfProtection.js';
@@ -90,6 +90,10 @@ import {
   update as methodUpdate,
   toggleStatus as methodToggleStatus
 } from '../controllers/researchMethodController.js';
+import {
+  showChangePasswordForm,
+  changePassword
+} from '../controllers/passwordController.js';
 
 const router = Router();
 
@@ -148,8 +152,10 @@ router.delete('/admin/theses/:id', csrfVerify, thesisDestroy);
 router.get('/admin/theses/:id/files', thesisFiles);
 router.post('/admin/theses/:id/publish', csrfVerify, thesisPublish);
 router.get('/admin/theses', thesisIndex);
-router.get('/admin/settings', settingsIndex);
-router.post('/admin/settings/branding', csrfVerify, (req, res, next) => {
+
+// Settings routes - SUPER_ADMIN only
+router.get('/admin/settings', requireSuperAdmin, settingsIndex);
+router.post('/admin/settings/branding', requireSuperAdmin, csrfVerify, (req, res, next) => {
   settingsUploadBrandingLogo(req, res, (error) => {
     if (error) {
       if (req?.session) {
@@ -168,8 +174,8 @@ router.post('/admin/settings/branding', csrfVerify, (req, res, next) => {
     return settingsUpdateBranding(req, res, next);
   });
 });
-router.post('/admin/settings/contact', csrfVerify, settingsUpdateContact);
-router.post('/admin/settings/about', csrfVerify, settingsUpdateAbout);
+router.post('/admin/settings/contact', requireSuperAdmin, csrfVerify, settingsUpdateContact);
+router.post('/admin/settings/about', requireSuperAdmin, csrfVerify, settingsUpdateAbout);
 router.get('/admin/faculties', facultyIndex);
 router.get('/admin/faculties/create', facultyCreate);
 router.post('/admin/faculties', csrfVerify, facultyStore);
@@ -216,5 +222,9 @@ router.post('/admin/research-methods', csrfVerify, methodStore);
 router.get('/admin/research-methods/:code/edit', methodEdit);
 router.put('/admin/research-methods/:code', csrfVerify, methodUpdate);
 router.post('/admin/research-methods/:code/toggle-status', csrfVerify, methodToggleStatus);
+
+// Password change routes
+router.get('/admin/password/change', showChangePasswordForm);
+router.post('/admin/password/change', csrfVerify, changePassword);
 
 export default router;
