@@ -158,44 +158,39 @@ const fetchFormOptions = async () => {
   return { faculties, lecturers: buildLecturerOptions(lecturers), researchMethods };
 };
 
-const buildThesisFormData = (payload = {}) => ({
-  title: sanitize(payload?.title),
-  titleEn: sanitize(payload?.titleEn),
-  authorName: sanitize(payload?.authorName),
-  studentId: sanitize(payload?.studentId),
-  departmentId: sanitize(payload?.departmentId),
-  researchMethod: sanitize(payload?.researchMethod).toUpperCase(),
-  graduationYear: sanitize(payload?.graduationYear),
-  defenseDate: sanitize(payload?.defenseDate),
-  abstractId: sanitize(payload?.abstractId),
-  abstractEn: sanitize(payload?.abstractEn),
-  keywords: sanitize(payload?.keywords),
-  keywordsEn: sanitize(payload?.keywordsEn),
-  advisor1Id: sanitize(payload?.advisor1Id),
-  advisor2Id: sanitize(payload?.advisor2Id),
-  examiner1Id: sanitize(payload?.examiner1Id),
-  examiner2Id: sanitize(payload?.examiner2Id),
-  examiner3Id: sanitize(payload?.examiner3Id)
-});
+const THESIS_FORM_FIELDS = [
+  'title',
+  'titleEn',
+  'authorName',
+  'studentId',
+  'departmentId',
+  'researchMethod',
+  'graduationYear',
+  'defenseDate',
+  'abstractId',
+  'abstractEn',
+  'keywords',
+  'keywordsEn',
+  'advisor1Id',
+  'advisor2Id',
+  'examiner1Id',
+  'examiner2Id',
+  'examiner3Id'
+];
+
+const buildThesisFormData = (payload = {}) =>
+  Object.fromEntries(
+    THESIS_FORM_FIELDS.map((key) => [
+      key,
+      key === 'researchMethod' ? sanitize(payload?.[key]).toUpperCase() : sanitize(payload?.[key])
+    ])
+  );
 
 const mapThesisToFormData = (thesis) => ({
-  title: thesis.title || '',
-  titleEn: thesis.titleEn || '',
-  authorName: thesis.authorName || '',
-  studentId: thesis.studentId || '',
-  departmentId: thesis.departmentId || '',
+  ...buildThesisFormData(thesis),
   researchMethod: thesis.researchMethodCode || '',
   graduationYear: thesis.graduationYear ? String(thesis.graduationYear) : '',
-  defenseDate: thesis.defenseDate ? new Date(thesis.defenseDate).toISOString().slice(0, 10) : '',
-  abstractId: thesis.abstractId || '',
-  abstractEn: thesis.abstractEn || '',
-  keywords: thesis.keywords || '',
-  keywordsEn: thesis.keywordsEn || '',
-  advisor1Id: thesis.advisor1Id || '',
-  advisor2Id: thesis.advisor2Id || '',
-  examiner1Id: thesis.examiner1Id || '',
-  examiner2Id: thesis.examiner2Id || '',
-  examiner3Id: thesis.examiner3Id || ''
+  defenseDate: thesis.defenseDate ? new Date(thesis.defenseDate).toISOString().slice(0, 10) : ''
 });
 
 const thesisFormSchema = z.object({
@@ -511,25 +506,7 @@ export const create = async (req, res, next) => {
         lecturers,
         researchMethods,
         validationErrors: {},
-        formData: {
-          title: '',
-          titleEn: '',
-          authorName: '',
-          studentId: '',
-          departmentId: '',
-          graduationYear: '',
-          defenseDate: '',
-          researchMethod: '',
-          abstractId: '',
-          abstractEn: '',
-          keywords: '',
-          keywordsEn: '',
-          advisor1Id: '',
-          advisor2Id: '',
-          examiner1Id: '',
-          examiner2Id: '',
-          examiner3Id: ''
-        },
+        formData: buildThesisFormData(),
         formAction: '/admin/theses',
         formMethod: 'POST'
       },
