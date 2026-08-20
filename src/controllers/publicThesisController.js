@@ -648,8 +648,7 @@ export const show = async (req, res, next) => {
       });
     }
 
-    const thesis =
-      typeof structuredClone === 'function' ? structuredClone(thesisRaw) : JSON.parse(JSON.stringify(thesisRaw));
+    const thesis = structuredClone(thesisRaw);
 
     const baseUrl = getBaseUrl(req);
     const { thesis: formattedThesis, meta } = await formatThesis(thesis, { baseUrl, currentUser: req.user });
