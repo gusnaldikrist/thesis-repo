@@ -1,16 +1,11 @@
-import { optionalImport } from '../utils/moduleLoader.js';
+import bcrypt from 'bcrypt';
 import prisma from '../config/database.js';
 import { validatePasswordStrength } from '../utils/inputSanitizer.js';
-
-const bcryptModule = await optionalImport('bcrypt', () => import('../utils/stubs/bcrypt.js'));
-const bcrypt = bcryptModule?.default ?? bcryptModule;
 
 /**
  * Show change password form
  */
 export const showChangePasswordForm = async (req, res) => {
-  const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   // Get validation errors from session if any
   const validationErrors = req.session?.validationErrors || {};
 
@@ -19,7 +14,7 @@ export const showChangePasswordForm = async (req, res) => {
     delete req.session.validationErrors;
   }
 
-  return renderer(
+  return res.renderWithLayout(
     'admin/password/change',
     {
       title: 'Change Password',

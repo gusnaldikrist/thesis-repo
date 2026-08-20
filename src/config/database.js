@@ -1,9 +1,5 @@
-import { optionalImport, optionalDefaultImport } from '../utils/moduleLoader.js';
+import { PrismaClient } from '@prisma/client';
 import logger from '../utils/logger.js';
-
-const prismaModule = await optionalImport('@prisma/client', () => import('../utils/stubs/prismaClient.js'));
-const PrismaClient =
-  prismaModule?.PrismaClient ?? prismaModule?.default?.PrismaClient ?? prismaModule?.default ?? prismaModule;
 
 let prisma = null;
 
@@ -45,15 +41,5 @@ const instantiateClient = () => {
 
   return prisma;
 };
-
-try {
-  const instrumentationModule = await optionalDefaultImport('@prisma/instrumentation', () => ({}));
-  const register = instrumentationModule?.register ?? instrumentationModule?.default?.register;
-  if (typeof register === 'function') {
-    register();
-  }
-} catch (error) {
-  logger.info?.('Prisma instrumentation unavailable', { message: error?.message });
-}
 
 export default instantiateClient();

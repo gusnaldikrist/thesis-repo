@@ -14,7 +14,7 @@ import {
   estimateArchiveSize,
   calculateDirectorySize,
 } from '../services/backup/fileBackup.js';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/database.js';
 import {
   BACKUP_TYPES,
   BACKUP_STATUS,
@@ -27,9 +27,7 @@ import logger from '../utils/logger.js';
 import fs from 'fs/promises';
 import { createReadStream } from 'fs';
 import path from 'path';
-import { optionalDefaultImport } from '../utils/moduleLoader.js';
-
-const prisma = new PrismaClient();
+import multer from 'multer';
 
 const ADMIN_BREADCRUMBS = [
   { label: 'Dashboard', href: '/admin/dashboard' },
@@ -51,9 +49,6 @@ const renderWithAdminLayout = (res, view, payload = {}) => {
     'layouts/admin',
   );
 };
-
-const multerModule = await optionalDefaultImport('multer', () => import('../utils/stubs/multer.js'));
-const multer = multerModule?.default ?? multerModule;
 
 const backupFileStorage = multer.diskStorage({
   destination: (req, file, cb) => {

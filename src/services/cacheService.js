@@ -1,4 +1,4 @@
-import { optionalDefaultImport } from '../utils/moduleLoader.js';
+import { createClient } from 'redis';
 import logger from '../utils/logger.js';
 
 const memoryStore = new Map();
@@ -52,27 +52,17 @@ const connectRedis = async () => {
 
   redisClientPromise = (async () => {
     try {
-      const redisModule = await optionalDefaultImport('redis', () => import('../utils/stubs/redis.js'));
-      if (!redisModule || typeof redisModule.createClient !== 'function') {
-        return null;
-      }
-
       const url = process.env.REDIS_URL || process.env.CACHE_REDIS_URL || undefined;
-      const client = redisModule.createClient({ url });
+      const client = createClient({ url });
 
-      if (typeof client.on === 'function') {
-        client.on('error', (error) => {
-          redisAvailable = false;
-          if (error && error.message && !/ECONNREFUSED|ENOTFOUND/.test(error.message)) {
-            logger.warn?.('Redis client error', { message: error.message });
-          }
-        });
-      }
+      client.on?.('error', (error) => {
+        redisAvailable = false;
+        if (error && error.message && !/ECONNREFUSED|ENOTFOUND/.test(error.message)) {
+          logger.warn?.('Redis client error', { message: error.message });
+        }
+      });
 
-      if (typeof client.connect === 'function') {
-        await client.connect();
-      }
-
+      await client.connect();
       redisAvailable = true;
       return client;
     } catch (error) {

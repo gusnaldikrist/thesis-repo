@@ -1,20 +1,8 @@
-import { optionalDefaultImport } from '../utils/moduleLoader.js';
-
-const xssModule = await optionalDefaultImport('xss', () => import('../utils/stubs/xss.js'));
-const xssFilter =
-  typeof xssModule === 'function'
-    ? xssModule
-    : typeof xssModule?.default === 'function'
-    ? xssModule.default
-    : null;
+import xss from 'xss';
 
 const sanitizeValue = (value) => {
-  if (!xssFilter) {
-    return value;
-  }
-
   if (typeof value === 'string') {
-    return xssFilter(value);
+    return xss(value);
   }
 
   if (Array.isArray(value)) {

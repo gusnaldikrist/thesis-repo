@@ -1,8 +1,7 @@
 import fs from 'fs';
 
-import { Router } from '../utils/http.js';
+import { Router } from 'express';
 import { requireAdmin, requireSuperAdmin } from '../middleware/role.js';
-import adminContext from '../middleware/adminContext.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
 import { verifyToken as csrfVerify, generateToken as csrfGenerate } from '../middleware/csrfProtection.js';
 import { dashboard } from '../controllers/adminController.js';
@@ -138,7 +137,7 @@ router.get('/admin/setup', setupCheckMiddleware, csrfGenerate, showSetupPage);
 router.post('/admin/setup', setupCheckMiddleware, csrfVerify, processSetup);
 
 // Apply setup check and auth to all other admin routes
-router.use('/admin', setupCheckMiddleware, requireAdmin, adminContext);
+router.use('/admin', setupCheckMiddleware, requireAdmin);
 
 // Redirect /admin to /admin/dashboard
 router.get('/admin', (req, res) => res.redirect('/admin/dashboard'));

@@ -1,4 +1,4 @@
-import { Router } from '../utils/http.js';
+import { Router } from 'express';
 import passport from '../config/passport.js';
 import { loginRateLimiter } from '../middleware/rateLimit.js';
 import { generateToken } from '../middleware/csrfProtection.js';

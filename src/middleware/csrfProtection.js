@@ -9,17 +9,13 @@
  */
 
 import csrf from 'csrf';
+import { isPlaceholderSecret } from '../utils/secretHelper.js';
 
 const tokens = new csrf();
 
-const isPlaceholderSecret = (value = '') => {
-  const normalized = String(value).trim().toLowerCase();
-  return !normalized || normalized === 'change_me' || normalized.startsWith('your_');
-};
-
 const csrfPepper = (() => {
   const envValue = process.env.CSRF_SECRET;
-  if (isPlaceholderSecret(envValue) || envValue.length < 12) {
+  if (isPlaceholderSecret(envValue) || !envValue || envValue.length < 12) {
     throw new Error('CSRF_SECRET environment variable must be set to a secure value (min 12 characters).');
   }
   return envValue;

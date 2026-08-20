@@ -1,5 +1,4 @@
 import prisma from '../config/database.js';
-import { optionalImport } from '../utils/moduleLoader.js';
 import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache } from '../services/cacheService.js';
 import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 import { getMethodCacheVersion, bumpMethodCacheVersion } from '../services/methodCacheVersion.js';

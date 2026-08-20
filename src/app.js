@@ -1,13 +1,14 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
-import express, { serveStatic, json, urlencoded } from './utils/http.js';
-import { optionalDefaultImport } from './utils/moduleLoader.js';
+import express from 'express';
+import helmet from 'helmet';
+import compression from 'compression';
+import cookieParser from 'cookie-parser';
 import i18n from './config/i18n.js';
 import passport from './config/passport.js';
 import authRoutes from './routes/auth.js';
 import adminRoutes from './routes/admin.js';
 import uploadRoutes from './routes/upload.js';
-import dashboardRoutes from './routes/dashboard.js';
 import publicRoutes from './routes/public.js';
 import backupRoutes from './routes/backup.js';
 import layoutMiddleware from './middleware/layout.js';
@@ -20,13 +21,6 @@ import { getBrandingSettings } from './services/brandingService.js';
 import { getContactSettings } from './services/contactService.js';
 import { getActiveServices } from './controllers/publicServiceController.js';
 import { createSessionMiddleware } from './config/session.js';
-
-const helmetModule = await optionalDefaultImport('helmet', () => import('./utils/stubs/helmet.js'));
-const compressionModule = await optionalDefaultImport('compression', () => import('./utils/stubs/compression.js'));
-const cookieParserModule = await optionalDefaultImport('cookie-parser', () =>
-  import('./utils/stubs/cookieParser.js')
-);
-const csrfModule = await optionalDefaultImport('csurf', () => import('./utils/stubs/csurf.js'));
 
 const availableLocales = (typeof i18n?.getLocales === 'function' && i18n.getLocales().length
   ? i18n.getLocales()
@@ -43,99 +37,32 @@ if (trustProxyEnabled) {
   app.set('trust proxy', trustProxyHops);
 }
 
-app.disable?.('x-powered-by');
+app.disable('x-powered-by');
 
-const helmet =
-  typeof helmetModule === 'function'
-    ? helmetModule
-    : typeof helmetModule?.default === 'function'
-    ? helmetModule.default
-    : null;
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: { policy: 'same-origin' }
+  })
+);
 
-if (helmet) {
-  const contentSecurityPolicyDirectives = {
-    defaultSrc: ["'self'"],
-    baseUri: ["'self'"],
-    childSrc: ["'self'", 'blob:', 'https://www.google.com', 'https://maps.google.com'],
-    connectSrc: ["'self'", 'https://unpkg.com', 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com'],
-    fontSrc: ["'self'", 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'data:'],
-    formAction: ["'self'"],
-    frameAncestors: ["'none'"],
-    imgSrc: ["'self'", 'data:', 'https:'],
-    objectSrc: ["'none'"],
-    scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdn.tailwindcss.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net", "https://unpkg.com"],
-    styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdn.jsdelivr.net', 'https://unpkg.com'],
-    workerSrc: ["'self'", 'blob:', 'https://cdnjs.cloudflare.com']
-  };
-
-  app.use(
-    helmet({
-      contentSecurityPolicy: false,
-      crossOriginEmbedderPolicy: false,
-      crossOriginOpenerPolicy: { policy: 'same-origin' }
-    })
-  );
-
-  // CSP disabled for HTTP deployment - Enable with SSL
-  // if (typeof helmet.contentSecurityPolicy === 'function') {
-  //   app.use(
-  //     helmet.contentSecurityPolicy({
-  //       directives: contentSecurityPolicyDirectives
-  //     })
-  //   );
-  // }
-
-  // HSTS disabled - Enable only when SSL is configured
-  // if (typeof helmet.hsts === 'function' && process.env.NODE_ENV === 'production') {
-  //   app.use(
-  //     helmet.hsts({
-  //       maxAge: 60 * 60 * 24 * 365,
-  //       includeSubDomains: true,
-  //       preload: true
-  //     })
-  //   );
-  // }
-
-  if (typeof helmet.frameguard === 'function') {
-    app.use(helmet.frameguard({ action: 'deny' }));
-  }
-
-  if (typeof helmet.referrerPolicy === 'function') {
-    app.use(helmet.referrerPolicy({ policy: 'no-referrer' }));
-  }
-
-  if (typeof helmet.permittedCrossDomainPolicies === 'function') {
-    app.use(helmet.permittedCrossDomainPolicies());
-  }
-
-  if (typeof helmet.xssFilter === 'function') {
-    app.use(helmet.xssFilter());
-  }
-
-  if (typeof helmet.noSniff === 'function') {
-    app.use(helmet.noSniff());
-  }
-}
+app.use(helmet.frameguard({ action: 'deny' }));
+app.use(helmet.referrerPolicy({ policy: 'no-referrer' }));
+app.use(helmet.permittedCrossDomainPolicies());
+app.use(helmet.xssFilter());
+app.use(helmet.noSniff());
 
 // View engine configuration
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
 
-const compression =
-  typeof compressionModule === 'function'
-    ? compressionModule
-    : typeof compressionModule?.default === 'function'
-    ? compressionModule.default
-    : null;
-
-if (compression) {
-  app.use(compression());
-}
+app.use(compression());
 
 // Static files
 const STATIC_CACHE_SECONDS = Number(process.env.STATIC_CACHE_SECONDS || 60 * 60 * 24);
 app.use(
-  serveStatic(path.join(__dirname, '..', 'public'), {
+  express.static(path.join(__dirname, '..', 'public'), {
     maxAge: STATIC_CACHE_SECONDS * 1000,
     etag: true,
     setHeaders: (res, filePath) => {
@@ -160,8 +87,8 @@ if (typeof generalRateLimiter === 'function') {
 }
 
 // Body parsers
-app.use(json());
-app.use(urlencoded({ extended: true }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use(sanitizeMiddleware());
 
@@ -190,16 +117,7 @@ app.use(methodOverride());
 // Internationalisation middleware
 app.use(i18n.init);
 
-const cookieParser =
-  typeof cookieParserModule === 'function'
-    ? cookieParserModule
-    : typeof cookieParserModule?.default === 'function'
-    ? cookieParserModule.default
-    : null;
-
-if (cookieParser) {
-  app.use(cookieParser(process.env.COOKIE_SECRET || process.env.SESSION_SECRET || 'change_me'));
-}
+app.use(cookieParser(process.env.COOKIE_SECRET || process.env.SESSION_SECRET || 'change_me'));
 
 const applyTemplateVariables = (value, variables = {}) => {
   if (typeof value !== 'string' || !variables || typeof variables !== 'object') {
@@ -321,30 +239,6 @@ app.use(sessionMiddleware);
 app.use(passport.initialize());
 app.use(passport.session());
 
-// DEPRECATED: Old csurf package middleware - replaced by custom CSRF protection
-// const csrfProtection =
-//   typeof csrfModule === 'function'
-//     ? csrfModule({
-//         cookie: {
-//           httpOnly: true,
-//           sameSite: 'lax',
-//           secure: process.env.NODE_ENV === 'production'
-//         }
-//       })
-//     : typeof csrfModule?.default === 'function'
-//     ? csrfModule.default({
-//         cookie: {
-//           httpOnly: true,
-//           sameSite: 'lax',
-//           secure: process.env.NODE_ENV === 'production'
-//         }
-//       })
-//     : null;
-
-// if (csrfProtection && cookieParser) {
-//   app.use(csrfProtection);
-// }
-
 // Generate CSRF token for all requests
 app.use(csrfGenerateToken);
 
@@ -368,24 +262,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// DEPRECATED: Old csurf token getter - now handled by custom csrfGenerateToken middleware
-// app.use((req, res, next) => {
-//   if (typeof req.csrfToken === 'function') {
-//     try {
-//       const token = req.csrfToken();
-//       res.locals.csrfToken = () => token;
-//       res.locals.csrfTokenValue = token;
-//     } catch (error) {
-//       return next(error);
-//     }
-//   } else {
-//     res.locals.csrfToken = null;
-//     res.locals.csrfTokenValue = null;
-//   }
-//
-//   return next();
-// });
-
 // Layout helper middleware
 app.use(layoutMiddleware());
 
@@ -400,7 +276,7 @@ app.use('/', authRoutes);
 app.use('/', adminRoutes);          // Must be before backupRoutes to handle /admin/dashboard etc.
 app.use('/admin', backupRoutes);   // Backup routes require SUPER_ADMIN, so must be after adminRoutes
 app.use('/', uploadRoutes);
-app.use('/', dashboardRoutes);
+app.get('/dashboard', (req, res) => res.redirect('/admin/dashboard'));
 app.use('/', publicRoutes);
 
 // Health check route

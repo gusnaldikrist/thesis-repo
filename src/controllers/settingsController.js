@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-
-import { optionalDefaultImport } from '../utils/moduleLoader.js';
+import multer from 'multer';
 import { getBrandingSettings, updateBrandingSettings } from '../services/brandingService.js';
 import { getContactSettings, updateContactSettings } from '../services/contactService.js';
 import { getAboutSettings, updateAboutSettings } from '../services/aboutService.js';
@@ -92,9 +91,6 @@ export const index = async (req, res, next) => {
     return next(error);
   }
 };
-
-const multerModule = await optionalDefaultImport('multer', () => import('../utils/stubs/multer.js'));
-const multer = multerModule?.default ?? multerModule;
 
 const BRANDING_TEMP_DIR = path.resolve('public', 'uploads', 'branding', 'temp');
 const BRANDING_UPLOAD_DIR = path.resolve('public', 'uploads', 'branding');

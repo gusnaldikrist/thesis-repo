@@ -1,4 +1,4 @@
-import { Router } from '../utils/http.js';
+import { Router } from 'express';
 import publicController from '../controllers/publicController.js';
 import publicThesisController from '../controllers/publicThesisController.js';
 import publicServiceController from '../controllers/publicServiceController.js';

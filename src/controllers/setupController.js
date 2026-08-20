@@ -4,12 +4,9 @@
  * This controller is only accessible when the system has no users.
  */
 
+import bcrypt from 'bcrypt';
 import prisma from '../config/database.js';
-import { optionalImport } from '../utils/moduleLoader.js';
 import { validatePasswordStrength } from '../utils/inputSanitizer.js';
-
-const bcryptModule = await optionalImport('bcrypt', () => import('../utils/stubs/bcrypt.js'));
-const bcrypt = bcryptModule?.default ?? bcryptModule;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;

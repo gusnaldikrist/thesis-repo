@@ -74,3 +74,5 @@ archive/
 /PERFORMANCE_*.md
 /*_REPORT.md
 /*_SUMMARY.md
+scripts/*-report.json
+

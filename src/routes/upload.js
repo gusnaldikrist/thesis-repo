@@ -1,4 +1,4 @@
-import { Router } from '../utils/http.js';
+import { Router } from 'express';
 import upload from '../config/multer.js';
 import { requireAny } from '../middleware/role.js';
 import { verifyToken as csrfVerify } from '../middleware/csrfProtection.js';

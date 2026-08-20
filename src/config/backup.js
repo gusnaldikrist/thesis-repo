@@ -1,5 +1,6 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
+import fs from 'fs/promises';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -191,8 +192,6 @@ export function getRetentionCutoffDate() {
  * Call this on app startup
  */
 export async function ensureBackupDirectoriesExist() {
-  const fs = await import('fs/promises');
-
   const directories = [
     BACKUP_BASE_DIR,
     BACKUP_DATABASE_DIR,

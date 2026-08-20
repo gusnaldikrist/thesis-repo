@@ -1,10 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-
-import { optionalDefaultImport } from '../utils/moduleLoader.js';
-
-const multer = await optionalDefaultImport('multer', () => import('../utils/stubs/multer.js'));
+import multer from 'multer';
 
 const TEMP_UPLOAD_DIR = path.resolve('public', 'uploads', 'theses', 'temp');
 

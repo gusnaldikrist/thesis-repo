@@ -5,10 +5,7 @@ const methodOverride = ({ queryParam = '_method', bodyField = '_method' } = {}) 
     const originalMethod = (req.method || '').toUpperCase();
 
     if (originalMethod !== 'POST') {
-      if (typeof next === 'function') {
-        next();
-      }
-      return;
+      return next();
     }
 
     let overrideMethod = null;
@@ -31,13 +28,11 @@ const methodOverride = ({ queryParam = '_method', bodyField = '_method' } = {}) 
     }
 
     if (overrideMethod && SUPPORTED_METHODS.includes(overrideMethod)) {
-      req.originalMethod = req.method; // eslint-disable-line no-param-reassign
-      req.method = overrideMethod; // eslint-disable-line no-param-reassign
+      req.originalMethod = req.method;
+      req.method = overrideMethod;
     }
 
-    if (typeof next === 'function') {
-      next();
-    }
+    next();
   };
 };
 

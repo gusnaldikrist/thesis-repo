@@ -1,17 +1,14 @@
-import { optionalDefaultImport } from '../utils/moduleLoader.js';
+import session from 'express-session';
+import { createClient } from 'redis';
 import logger from '../utils/logger.js';
+import { isPlaceholderSecret } from '../utils/secretHelper.js';
 
 const isProduction = process.env.NODE_ENV === 'production';
 const trustProxyEnabled = process.env.TRUST_PROXY === 'true' || isProduction;
 
-const isPlaceholderSecret = (value = '') => {
-  const normalized = String(value).trim().toLowerCase();
-  return !normalized || normalized === 'change_me' || normalized.startsWith('your_');
-};
-
 const getRequiredSecret = (key) => {
   const value = process.env[key];
-  if (isPlaceholderSecret(value) || value.length < 12) {
+  if (isPlaceholderSecret(value) || !value || value.length < 12) {
     throw new Error(`${key} environment variable must be set to a secure value (min 12 characters).`);
   }
   return value;
@@ -23,12 +20,8 @@ const parseSessionLifetime = () => {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 };
 
-const createRedisStoreClass = (session) => {
-  if (!session?.Store) {
-    throw new Error('express-session Store is unavailable; cannot initialize Redis-backed sessions.');
-  }
-
-  const { Store } = session;
+const createRedisStoreClass = (sessionInstance) => {
+  const { Store } = sessionInstance;
 
   return class RedisSessionStore extends Store {
     constructor(client, options = {}) {
@@ -79,7 +72,7 @@ const createRedisStoreClass = (session) => {
   };
 };
 
-const buildRedisStore = async (session, sessionLifetimeMs) => {
+const buildRedisStore = async (sessionInstance, sessionLifetimeMs) => {
   const redisUrl = process.env.REDIS_URL;
 
   if (!redisUrl) {
@@ -90,20 +83,11 @@ const buildRedisStore = async (session, sessionLifetimeMs) => {
     return null;
   }
 
-  const redisModule = await optionalDefaultImport('redis', () => import('../utils/stubs/redis.js'));
-  const createClient = redisModule?.createClient;
-
-  if (typeof createClient !== 'function') {
-    throw new Error('Redis client module is unavailable; cannot initialize session store.');
-  }
-
   const client = createClient({ url: redisUrl });
   client.on?.('error', (error) => logger.error(`Redis session client error: ${error.message}`));
 
   try {
-    if (typeof client.connect === 'function') {
-      await client.connect();
-    }
+    await client.connect();
   } catch (error) {
     logger.error(`Failed to connect to Redis at ${redisUrl}: ${error.message}`);
     if (isProduction) {
@@ -112,7 +96,7 @@ const buildRedisStore = async (session, sessionLifetimeMs) => {
     return null;
   }
 
-  const RedisStore = createRedisStoreClass(session);
+  const RedisStore = createRedisStoreClass(sessionInstance);
   const ttlSeconds = Math.max(Math.floor(sessionLifetimeMs / 1000), 60);
   const store = new RedisStore(client, {
     prefix: process.env.SESSION_REDIS_PREFIX || 'session:',
@@ -124,21 +108,6 @@ const buildRedisStore = async (session, sessionLifetimeMs) => {
 };
 
 export const createSessionMiddleware = async () => {
-  const sessionModule = await optionalDefaultImport('express-session', () =>
-    import('../utils/stubs/expressSession.js')
-  );
-
-  const session =
-    typeof sessionModule === 'function'
-      ? sessionModule
-      : typeof sessionModule?.default === 'function'
-      ? sessionModule.default
-      : null;
-
-  if (typeof session !== 'function') {
-    throw new Error('express-session module is required to run the server.');
-  }
-
   const sessionSecret = getRequiredSecret('SESSION_SECRET');
   const sessionLifetimeMs = parseSessionLifetime();
   const sessionName = process.env.SESSION_NAME || 'thesis_session';
