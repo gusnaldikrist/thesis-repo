@@ -77,38 +77,36 @@ export const releaseEmbargoForFile = async (fileId) => {
     return { released: false, file: null };
   }
 
-  return prisma.$transaction(async (tx) => {
-    const file = await tx.thesisFile.findUnique({
-      where: { id: fileId },
-      select: { id: true, accessLevel: true }
-    });
-
-    if (!file || !EMBARGO_ELIGIBLE_STATUSES.includes(file.accessLevel)) {
-      return { released: false, file: null };
-    }
-
-    const releasedFile = await tx.thesisFile.update({
-      where: { id: fileId },
-      data: {
-        accessLevel: PUBLIC_STATUS,
-        embargoUntil: null,
-        embargoReason: null
-      },
-      select: {
-        id: true,
-        thesisId: true,
-        fileType: true,
-        embargoUntil: true,
-        embargoReason: true
-      }
-    });
-
-    if (releasedFile?.thesisId) {
-      invalidateThesisCaches([releasedFile]);
-    }
-
-    return { released: true, file: releasedFile };
+  const file = await prisma.thesisFile.findUnique({
+    where: { id: fileId },
+    select: { id: true, accessLevel: true }
   });
+
+  if (!file || !EMBARGO_ELIGIBLE_STATUSES.includes(file.accessLevel)) {
+    return { released: false, file: null };
+  }
+
+  const releasedFile = await prisma.thesisFile.update({
+    where: { id: fileId },
+    data: {
+      accessLevel: PUBLIC_STATUS,
+      embargoUntil: null,
+      embargoReason: null
+    },
+    select: {
+      id: true,
+      thesisId: true,
+      fileType: true,
+      embargoUntil: true,
+      embargoReason: true
+    }
+  });
+
+  if (releasedFile?.thesisId) {
+    invalidateThesisCaches([releasedFile]);
+  }
+
+  return { released: true, file: releasedFile };
 };
 
 export const getEmbargoedFiles = async () => {
