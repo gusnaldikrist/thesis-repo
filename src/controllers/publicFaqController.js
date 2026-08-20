@@ -4,8 +4,6 @@ import prisma from '../config/database.js';
  * List all active FAQs (public)
  */
 export const index = async (req, res) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   try {
     const faqs = await prisma.fAQ.findMany({
       where: { isActive: true },
@@ -21,7 +19,7 @@ export const index = async (req, res) => {
       }
     });
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'public/faq/index',
       {
         title: 'Frequently Asked Questions',

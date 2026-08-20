@@ -22,9 +22,12 @@ const downloadRateLimitHandler = (req, res) => {
   return res.status(429).send(message);
 };
 
+const isDev = process.env.NODE_ENV !== 'production';
+
 export const generalRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  limit: 100,
+  limit: Number(process.env.RATE_LIMIT_MAX || 1000),
+  skip: () => isDev,
   standardHeaders: true,
   legacyHeaders: false,
   validate: { trustProxy: false }
@@ -32,7 +35,8 @@ export const generalRateLimiter = createRateLimiter({
 
 export const loginRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: Number(process.env.LOGIN_RATE_LIMIT_MAX || 20),
+  skip: () => isDev,
   message: 'Too many login attempts, please try again later.',
   standardHeaders: true,
   legacyHeaders: false,
@@ -41,7 +45,8 @@ export const loginRateLimiter = createRateLimiter({
 
 export const downloadRateLimiter = createRateLimiter({
   windowMs: 60 * 60 * 1000,
-  limit: 20,
+  limit: Number(process.env.DOWNLOAD_RATE_LIMIT_MAX || 100),
+  skip: () => isDev,
   standardHeaders: true,
   legacyHeaders: false,
   handler: downloadRateLimitHandler,

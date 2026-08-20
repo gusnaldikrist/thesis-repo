@@ -1,8 +1,6 @@
 import prisma from '../config/database.js';
 import { sanitizeSearchQuery } from '../utils/inputSanitizer.js';
 
-const isPrismaUnavailable = (error) => typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
-
 const CITATION_NAME_REGEX = /^[^,]+,\s*[^,]+$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 
@@ -59,8 +57,7 @@ const LECTURER_BREADCRUMBS = [
 ];
 
 const renderWithLayout = (res, view, payload = {}) => {
-  const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  return renderer(
+  return res.renderWithLayout(
     view,
     {
       title: 'Lecturer Management',
@@ -190,20 +187,6 @@ export const index = async (req, res, next) => {
       }
     });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyImmediateFlash(
-        res,
-        'warning',
-        'Database client is unavailable; lecturer data cannot be loaded in this environment.'
-      );
-      return renderWithLayout(res, 'admin/lecturers/index', {
-        pageTitle: 'Lecturers',
-        lecturers: [],
-        searchQuery: '',
-        pagination: { currentPage: 1, totalPages: 0, total: 0, perPage: 10, hasNext: false, hasPrev: false }
-      });
-    }
-
     return next(error);
   }
 };
@@ -225,21 +208,6 @@ export const create = async (req, res, next) => {
       methodOverride: null
     });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyImmediateFlash(res, 'error', 'Database client is unavailable; lecturer form cannot be loaded.');
-      return renderWithLayout(res, 'admin/lecturers/form', {
-        title: 'Create Lecturer',
-        pageTitle: 'Create Lecturer',
-        breadcrumbs: [...LECTURER_BREADCRUMBS, { label: 'Create', href: '/admin/lecturers/create' }],
-        formAction: '/admin/lecturers',
-        formMethod: 'POST',
-        submitLabel: 'Create Lecturer',
-        departments: [],
-        formData: consumeFormState(req),
-        methodOverride: null
-      });
-    }
-
     return next(error);
   }
 };
@@ -305,12 +273,6 @@ export const store = async (req, res, next) => {
     applyFlash(req, 'success', 'Lecturer created successfully.');
     return res.redirect('/admin/lecturers');
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      persistFormState(req, formData);
-      applyFlash(req, 'error', 'Database client is unavailable; the lecturer could not be saved.');
-      return res.redirect('/admin/lecturers/create');
-    }
-
     return next(error);
   }
 };
@@ -351,21 +313,6 @@ export const edit = async (req, res, next) => {
       methodOverride: 'PUT'
     });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyImmediateFlash(res, 'error', 'Database client is unavailable; lecturer form cannot be loaded.');
-      return renderWithLayout(res, 'admin/lecturers/form', {
-        title: 'Edit Lecturer',
-        pageTitle: 'Edit Lecturer',
-        breadcrumbs: [...LECTURER_BREADCRUMBS, { label: 'Edit', href: `/admin/lecturers/${id}/edit` }],
-        formAction: `/admin/lecturers/${id}`,
-        formMethod: 'POST',
-        submitLabel: 'Update Lecturer',
-        departments: [],
-        formData: consumeFormState(req),
-        methodOverride: 'PUT'
-      });
-    }
-
     return next(error);
   }
 };
@@ -443,12 +390,6 @@ export const update = async (req, res, next) => {
     applyFlash(req, 'success', 'Lecturer updated successfully.');
     return res.redirect('/admin/lecturers');
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      persistFormState(req, formData);
-      applyFlash(req, 'error', 'Database client is unavailable; the lecturer could not be updated.');
-      return res.redirect(`/admin/lecturers/${id}/edit`);
-    }
-
     return next(error);
   }
 };
@@ -489,11 +430,6 @@ export const destroy = async (req, res, next) => {
     applyFlash(req, 'success', 'Lecturer deleted successfully.');
     return res.redirect('/admin/lecturers');
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyFlash(req, 'error', 'Database client is unavailable; the lecturer could not be deleted.');
-      return res.redirect('/admin/lecturers');
-    }
-
     return next(error);
   }
 };

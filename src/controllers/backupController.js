@@ -35,10 +35,7 @@ const ADMIN_BREADCRUMBS = [
 ];
 
 const renderWithAdminLayout = (res, view, payload = {}) => {
-  const renderer =
-    typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
-  return renderer(
+  return res.renderWithLayout(
     view,
     {
       title: 'Backup & Restore',

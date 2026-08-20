@@ -1,4 +1,5 @@
 import prisma from '../config/database.js';
+import { slugify } from '../utils/inputSanitizer.js';
 
 /**
  * Set flash message in session
@@ -9,19 +10,6 @@ const setFlash = (req, type, message) => {
   }
   const previous = req.session.flash || {};
   req.session.flash = { ...previous, [type]: message };
-};
-
-/**
- * Generate unique slug from title
- */
-const generateSlug = (title) => {
-  return String(title)
-    .normalize('NFKD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 120);
 };
 
 /**
@@ -50,8 +38,6 @@ const ensureUniqueSlug = async (slug, excludeId = null) => {
  * List all services (admin)
  */
 export const index = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   try {
     const services = await prisma.service.findMany({
       orderBy: [
@@ -60,7 +46,7 @@ export const index = async (req, res, next) => {
       ]
     });
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/services/index',
       {
         title: 'Manage Services',
@@ -84,9 +70,7 @@ export const index = async (req, res, next) => {
  * Show create form
  */
 export const create = (req, res) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
-  return layoutRenderer(
+  return res.renderWithLayout(
     'admin/services/create',
     {
       title: 'Add New Service',
@@ -115,7 +99,7 @@ export const store = async (req, res) => {
     }
 
     // Generate unique slug
-    const baseSlug = generateSlug(title);
+    const baseSlug = slugify(title, 120);
     const slug = await ensureUniqueSlug(baseSlug);
 
     // Create service
@@ -143,8 +127,6 @@ export const store = async (req, res) => {
  * Show edit form
  */
 export const edit = async (req, res) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   try {
     const { id } = req.params;
 
@@ -157,7 +139,7 @@ export const edit = async (req, res) => {
       return res.redirect('/admin/services');
     }
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/services/edit',
       {
         title: 'Edit Service',
@@ -193,7 +175,7 @@ export const update = async (req, res) => {
     }
 
     // Generate unique slug if title changed
-    const baseSlug = generateSlug(title);
+    const baseSlug = slugify(title, 120);
     const slug = await ensureUniqueSlug(baseSlug, id);
 
     // Update service

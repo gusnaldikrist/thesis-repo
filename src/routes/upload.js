@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import upload from '../config/multer.js';
-import { requireAny } from '../middleware/role.js';
+import { requireAdmin } from '../middleware/role.js';
 import { verifyToken as csrfVerify } from '../middleware/csrfProtection.js';
 import { deleteFile as deleteThesisFile, uploadFile as uploadThesisFile } from '../controllers/submissionController.js';
 
@@ -26,7 +26,7 @@ const handleUpload = (req, res, next) => {
   });
 };
 
-router.post('/upload/thesis-file', requireAny, csrfVerify, handleUpload, uploadThesisFile);
-router.delete('/upload/thesis-file/:id', requireAny, csrfVerify, deleteThesisFile);
+router.post('/upload/thesis-file', requireAdmin, csrfVerify, handleUpload, uploadThesisFile);
+router.delete('/upload/thesis-file/:id', requireAdmin, csrfVerify, deleteThesisFile);
 
 export default router;

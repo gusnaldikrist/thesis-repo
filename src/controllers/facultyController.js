@@ -1,6 +1,5 @@
 import prisma from '../config/database.js';
-
-const isPrismaUnavailable = (error) => typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
+import { slugifyCode } from '../utils/inputSanitizer.js';
 
 const buildFormState = (source = {}) => ({
   name: typeof source.name === 'string' ? source.name : '',
@@ -48,19 +47,6 @@ const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
 const normalizeDescription = (value) => {
   const sanitized = sanitize(value);
   return sanitized.length > 0 ? sanitized : null;
-};
-
-const slugifyCode = (value) => {
-  if (typeof value !== 'string') {
-    return '';
-  }
-
-  return value
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-Z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 32);
 };
 
 const fallbackCode = () => `FAC-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
@@ -112,8 +98,7 @@ const FACULTY_BREADCRUMBS = [
 ];
 
 const renderWithLayout = (res, view, payload = {}) => {
-  const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  return renderer(
+  return res.renderWithLayout(
     view,
     {
       title: 'Faculty Management',
@@ -160,15 +145,6 @@ export const index = async (req, res, next) => {
       }
     });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyImmediateFlash(res, 'warning', 'Database client is unavailable; faculty data cannot be loaded in this environment.');
-      return renderWithLayout(res, 'admin/faculties/index', {
-        pageTitle: 'Faculties',
-        faculties: [],
-        pagination: { currentPage: 1, totalPages: 0, total: 0, perPage: 10, hasNext: false, hasPrev: false }
-      });
-    }
-
     return next(error);
   }
 };
@@ -226,12 +202,6 @@ export const store = async (req, res, next) => {
     applyFlash(req, 'success', 'Faculty created successfully.');
     return res.redirect('/admin/faculties');
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      persistFormState(req, formData);
-      applyFlash(req, 'error', 'Database client is unavailable; the faculty could not be saved.');
-      return res.redirect('/admin/faculties/create');
-    }
-
     return next(error);
   }
 };
@@ -269,11 +239,6 @@ export const edit = async (req, res, next) => {
       facultyId: faculty.id
     });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyFlash(req, 'error', 'Database client is unavailable; faculty details cannot be loaded.');
-      return res.redirect('/admin/faculties');
-    }
-
     return next(error);
   }
 };
@@ -336,12 +301,6 @@ export const update = async (req, res, next) => {
     applyFlash(req, 'success', 'Faculty updated successfully.');
     return res.redirect('/admin/faculties');
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      persistFormState(req, formData);
-      applyFlash(req, 'error', 'Database client is unavailable; the faculty could not be updated.');
-      return res.redirect(`/admin/faculties/${id}/edit`);
-    }
-
     return next(error);
   }
 };
@@ -374,11 +333,6 @@ export const destroy = async (req, res, next) => {
     applyFlash(req, 'success', 'Faculty deleted successfully.');
     return res.redirect('/admin/faculties');
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyFlash(req, 'error', 'Database client is unavailable; the faculty could not be removed.');
-      return res.redirect('/admin/faculties');
-    }
-
     return next(error);
   }
 };

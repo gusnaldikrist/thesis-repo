@@ -274,11 +274,52 @@ export function validatePasswordStrength(password) {
   };
 }
 
+/**
+ * Convert string to URL-friendly slug
+ *
+ * @param {string} value
+ * @param {number} maxLength
+ * @returns {string}
+ */
+export function slugify(value, maxLength = 80) {
+  if (typeof value !== 'string') {
+    return '';
+  }
+  return value
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, maxLength);
+}
+
+/**
+ * Convert string to uppercase code identifier
+ *
+ * @param {string} value
+ * @param {number} maxLength
+ * @returns {string}
+ */
+export function slugifyCode(value, maxLength = 32) {
+  if (typeof value !== 'string') {
+    return '';
+  }
+  return value
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, maxLength);
+}
+
 export default {
   sanitizeSearchQuery,
   sanitizeUrl,
   sanitizeTextInput,
   isValidEmail,
   sanitizeFilename,
-  validatePasswordStrength
+  validatePasswordStrength,
+  slugify,
+  slugifyCode
 };

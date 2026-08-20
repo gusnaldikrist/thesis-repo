@@ -22,8 +22,6 @@ const parseSortOrder = (value) => {
 };
 
 export const index = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   try {
     const methods = await prisma.researchMethod.findMany({
       orderBy: [
@@ -33,7 +31,7 @@ export const index = async (req, res, next) => {
       ]
     });
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/research-methods/index',
       {
         title: 'Research Methods',
@@ -52,10 +50,8 @@ export const index = async (req, res, next) => {
 };
 
 export const create = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   try {
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/research-methods/form',
       {
         mode: 'create',
@@ -114,12 +110,11 @@ const validateForm = (formData) => {
 };
 
 export const store = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
   const formData = buildFormData(req.body);
   const validation = validateForm(formData);
 
   if (!validation.isValid) {
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/research-methods/form',
       {
         mode: 'create',
@@ -160,7 +155,7 @@ export const store = async (req, res, next) => {
       const validationErrors = {
         code: 'Code must be unique. The provided code is already in use.'
       };
-      return layoutRenderer(
+      return res.renderWithLayout(
         'admin/research-methods/form',
         {
           mode: 'create',
@@ -185,7 +180,6 @@ export const store = async (req, res, next) => {
 };
 
 export const edit = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
   const code = sanitize(req.params?.code).toUpperCase();
 
   if (!code) {
@@ -212,7 +206,7 @@ export const edit = async (req, res, next) => {
       sortOrder: method.sortOrder ?? 0
     };
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/research-methods/form',
       {
         mode: 'edit',
@@ -237,7 +231,6 @@ export const edit = async (req, res, next) => {
 };
 
 export const update = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
   const code = sanitize(req.params?.code).toUpperCase();
 
   if (!code) {
@@ -251,7 +244,7 @@ export const update = async (req, res, next) => {
   const validation = validateForm(formData);
 
   if (!validation.isValid) {
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/research-methods/form',
       {
         mode: 'edit',

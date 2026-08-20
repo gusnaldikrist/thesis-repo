@@ -8,14 +8,8 @@ import {
 } from '../services/publicStatsService.js';
 import { RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 
-/**
- * Render public statistics page
- */
 export const index = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   try {
-    // Parse filters from query
     const filters = {
       facultyId: req.query?.facultyId || '',
       departmentId: req.query?.departmentId || '',
@@ -23,7 +17,6 @@ export const index = async (req, res, next) => {
       yearTo: req.query?.yearTo || ''
     };
 
-    // Fetch data
     const [
       methodologyDist,
       basicStats,
@@ -42,7 +35,6 @@ export const index = async (req, res, next) => {
       getMethodologyEvolution(filters),
       getPopularKeywords({ ...filters, limit: 50 }),
       getKeywordsTrend({ ...filters, limit: 10 }),
-      // Get faculties for filter dropdown
       prisma.faculty.findMany({
         where: { isActive: true },
         orderBy: { name: 'asc' },
@@ -59,7 +51,6 @@ export const index = async (req, res, next) => {
           }
         }
       }),
-      // Get ALL theses with keywords for client-side filtering (Task 3)
       prisma.thesis.findMany({
         where: {
           status: 'APPROVED',
@@ -75,7 +66,6 @@ export const index = async (req, res, next) => {
           graduationYear: true
         }
       }),
-      // Get ALL theses with methodology for client-side filtering (Task 1)
       prisma.thesis.findMany({
         where: {
           status: 'APPROVED',
@@ -87,7 +77,6 @@ export const index = async (req, res, next) => {
           graduationYear: true
         }
       }),
-      // Get ALL theses with methodology for evolution filtering (Task 2)
       prisma.thesis.findMany({
         where: {
           status: 'APPROVED',
@@ -100,7 +89,6 @@ export const index = async (req, res, next) => {
           graduationYear: true
         }
       }),
-      // Get ALL theses with keywords and year for trend filtering (Task 4)
       prisma.thesis.findMany({
         where: {
           status: 'APPROVED',
@@ -131,8 +119,7 @@ export const index = async (req, res, next) => {
       })
     ]);
 
-    // Render view with layout
-    return layoutRenderer('public/statistics', {
+    return res.renderWithLayout('public/statistics', {
       title: res.__('statistics.pageTitle') || 'Research Statistics',
       methodologyDist,
       basicStats,

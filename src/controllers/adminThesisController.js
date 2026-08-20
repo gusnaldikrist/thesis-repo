@@ -367,8 +367,6 @@ const validateThesisForm = async (formData, { submitterId = null, requireSubmitt
 };
 
 export const index = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   const rawStatus = typeof req.query?.status === 'string' ? req.query.status.toUpperCase() : '';
   const searchTerm = typeof req.query?.search === 'string' ? req.query.search.trim() : '';
   const page = parseInt(req.query.page, 10) || 1;
@@ -465,7 +463,7 @@ export const index = async (req, res, next) => {
     const totalTheses = statusCounts.reduce((accumulator, entry) => accumulator + entry.count, 0);
     const totalPages = Math.ceil(total / perPage);
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/theses/index',
       {
         title: 'Thesis Management',
@@ -496,12 +494,10 @@ export const index = async (req, res, next) => {
 };
 
 export const create = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   try {
     const { faculties, lecturers, researchMethods } = await fetchFormOptions();
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/theses/create',
       {
         mode: 'create',
@@ -546,8 +542,6 @@ export const create = async (req, res, next) => {
 };
 
 export const store = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   const formData = buildThesisFormData(req.body);
   const submitterId = req.user?.id || null;
   let validation;
@@ -560,7 +554,7 @@ export const store = async (req, res, next) => {
   if (!validation.isValid) {
     try {
       const { faculties, lecturers, researchMethods } = await fetchFormOptions();
-      return layoutRenderer(
+      return res.renderWithLayout(
         'admin/theses/create',
         {
           mode: 'create',
@@ -618,7 +612,6 @@ export const store = async (req, res, next) => {
 };
 
 export const files = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
   const thesisId = sanitize(req.params?.id);
 
   if (!thesisId) {
@@ -672,7 +665,7 @@ export const files = async (req, res, next) => {
       submitterEmail: thesis.submitter?.email || null
     };
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/theses/files',
       {
         title: `Manage Files – ${formattedThesis.title}`,
@@ -795,7 +788,6 @@ export const publish = async (req, res, next) => {
 };
 
 export const edit = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
   const thesisId = sanitize(req.params?.id);
 
   if (!thesisId) {
@@ -830,7 +822,7 @@ export const edit = async (req, res, next) => {
     const { faculties, lecturers, researchMethods } = await fetchFormOptions();
     const formData = mapThesisToFormData(thesis);
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/theses/create',
       {
         mode: 'edit',
@@ -866,7 +858,6 @@ export const edit = async (req, res, next) => {
 };
 
 export const update = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
   const thesisId = sanitize(req.params?.id);
 
   if (!thesisId) {
@@ -914,7 +905,7 @@ export const update = async (req, res, next) => {
   if (!validation.isValid) {
     try {
       const { faculties, lecturers, researchMethods } = await fetchFormOptions();
-      return layoutRenderer(
+      return res.renderWithLayout(
         'admin/theses/create',
         {
           mode: 'edit',

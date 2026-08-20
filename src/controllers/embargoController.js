@@ -131,8 +131,7 @@ const mapEmbargoRecord = (record) => {
 };
 
 const renderWithLayout = (res, view, payload = {}) => {
-  const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  return renderer(
+  return res.renderWithLayout(
     view,
     {
       title: 'Embargo Management',

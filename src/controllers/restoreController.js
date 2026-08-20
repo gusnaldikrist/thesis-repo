@@ -5,12 +5,11 @@ import {
 } from '../services/restore/restoreService.js';
 import { rollbackToRestorePoint } from '../services/restore/databaseRestore.js';
 import { rollbackFileRestore } from '../services/restore/fileRestore.js';
-import { PrismaClient, RestoreStatus } from '@prisma/client';
+import prisma from '../config/database.js';
+import { RestoreStatus } from '@prisma/client';
 import { formatBytes } from '../config/backup.js';
 import logger from '../utils/logger.js';
 import path from 'path';
-
-const prisma = new PrismaClient();
 
 const ADMIN_BREADCRUMBS = [
   { label: 'Dashboard', href: '/admin/dashboard' },
@@ -19,10 +18,7 @@ const ADMIN_BREADCRUMBS = [
 ];
 
 const renderWithAdminLayout = (res, view, payload = {}) => {
-  const renderer =
-    typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
-  return renderer(
+  return res.renderWithLayout(
     view,
     {
       title: 'Restore History',

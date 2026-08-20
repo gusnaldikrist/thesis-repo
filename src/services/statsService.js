@@ -16,15 +16,12 @@ const GLOBAL_STATS_CACHE_KEY = buildCacheKey('stats', 'global');
 let cachedGlobalStats = null;
 let cachedGlobalStatsAt = 0;
 
-export const isPrismaUnavailable = (error) =>
-  typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
-
 const safeNumber = (value, fallback = 0) => {
   const numeric = Number(value);
   return Number.isFinite(numeric) ? numeric : fallback;
 };
 
-const clone = (value) => JSON.parse(JSON.stringify(value));
+const clone = (value) => structuredClone(value);
 
 const invalidateCache = () => {
   cachedGlobalStats = null;
@@ -33,18 +30,7 @@ const invalidateCache = () => {
 };
 
 const getClientIp = (req) => {
-  if (!req) {
-    return '';
-  }
-
-  return (
-    req.ip ||
-    req.headers?.['x-forwarded-for'] ||
-    req.connection?.remoteAddress ||
-    req.socket?.remoteAddress ||
-    req.connection?.socket?.remoteAddress ||
-    ''
-  );
+  return req?.ip || '';
 };
 
 export const anonymizeIP = (ipAddress) => {
@@ -335,14 +321,6 @@ export const getThesisStats = async (thesisId) => {
       })
     };
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      return {
-        viewCount: 0,
-        downloadCount: 0,
-        files: []
-      };
-    }
-
     throw error;
   }
 };
@@ -845,10 +823,6 @@ export const getGlobalStats = async ({ forceRefresh = false } = {}) => {
 
     return snapshot;
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      return clone(DEFAULT_GLOBAL_STATS);
-    }
-
     throw error;
   }
 };
@@ -925,10 +899,6 @@ export const fetchEventsForExport = async (filters = {}) => {
       }
     });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      return [];
-    }
-
     throw error;
   }
 };
@@ -944,6 +914,5 @@ export default {
   getThesisStats,
   getGlobalStats,
   fetchEventsForExport,
-  isPrismaUnavailable,
   createEmptyGlobalStats
 };

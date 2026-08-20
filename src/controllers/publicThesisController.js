@@ -9,15 +9,11 @@ import {
   logView,
   logFileView,
   logDownload,
-  logMetadataExport,
-  isPrismaUnavailable
+  logMetadataExport
 } from '../services/statsService.js';
 import { buildCacheKey, withCache, setCache as setRemoteCache } from '../services/cacheService.js';
 import { getContactSettings } from '../services/contactService.js';
 import { getBrandingSettings } from '../services/brandingService.js';
-
-const isTransactionUnavailable = (error) =>
-  typeof error?.message === 'string' && error.message.includes('$transaction is not a function');
 
 const THESIS_CACHE_TTL = 5 * 60;
 const TOTAL_APPROVED_CACHE_KEY = buildCacheKey('thesis', 'approved', 'count');
@@ -664,9 +660,6 @@ export const show = async (req, res, next) => {
       return res.redirect(301, `/thesis/${thesis.id}/${formattedThesis.slug}`);
     }
 
-    const render =
-      typeof res.renderWithLayout === 'function' ? res.renderWithLayout.bind(res) : res.render.bind(res);
-
     try {
       const updatedCount = await logView(thesis.id, req);
       if (typeof updatedCount === 'number') {
@@ -681,10 +674,7 @@ export const show = async (req, res, next) => {
         await setRemoteCache(thesisCacheKey, updatedRaw, THESIS_CACHE_TTL);
       }
     } catch (logError) {
-      if (!isPrismaUnavailable(logError) && !isTransactionUnavailable(logError)) {
-        // eslint-disable-next-line no-console
-        console.warn('Failed to record thesis view event', logError);
-      }
+      console.warn('Failed to record thesis view event', logError);
     }
 
     try {
@@ -711,10 +701,7 @@ export const show = async (req, res, next) => {
         }
       }
     } catch (countError) {
-      if (!isPrismaUnavailable(countError)) {
-        // eslint-disable-next-line no-console
-        console.warn('Failed to refresh public thesis count', countError);
-      }
+      console.warn('Failed to refresh public thesis count', countError);
     }
 
     // Get contact settings for embargo notice
@@ -726,21 +713,13 @@ export const show = async (req, res, next) => {
       console.warn('Failed to load contact settings', contactError);
     }
 
-    return render('public/thesis-detail', {
+    return res.renderWithLayout('public/thesis-detail', {
       title: formattedThesis.title,
       thesis: formattedThesis,
       meta,
       contact
     });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      return res.status(503).render('errors/500', {
-        title: 'Service Unavailable',
-        message: 'Database client is unavailable; thesis details cannot be loaded right now.',
-        statusCode: 503
-      });
-    }
-
     return next(error);
   }
 };
@@ -785,10 +764,7 @@ export const exportBibtex = async (req, res, next) => {
     res.send(buffer);
 
     Promise.resolve(logMetadataExport(thesisId, req)).catch((logError) => {
-      if (!isPrismaUnavailable(logError)) {
-        // eslint-disable-next-line no-console
-        console.warn('Failed to log BibTeX export event', logError);
-      }
+      console.warn('Failed to log BibTeX export event', logError);
     });
 
     return null;
@@ -801,7 +777,7 @@ export const exportBibtex = async (req, res, next) => {
       return res.status(422).send(error.message || 'Required thesis metadata is incomplete.');
     }
 
-    if (error.code === 'SERVICE_UNAVAILABLE' || isPrismaUnavailable(error)) {
+    if (error.code === 'SERVICE_UNAVAILABLE') {
       return res
         .status(503)
         .send('Database client is unavailable; BibTeX export cannot be generated at this time.');
@@ -952,10 +928,7 @@ export const download = async (req, res, next) => {
       res.removeListener('finish', logDownloadOnce);
       if (res.statusCode >= 200 && res.statusCode < 400) {
         Promise.resolve(logDownload(thesisId, fileId, req)).catch((logError) => {
-          if (!isPrismaUnavailable(logError)) {
-            // eslint-disable-next-line no-console
-            console.warn('Failed to log download event', logError);
-          }
+          console.warn('Failed to log download event', logError);
         });
       }
     };
@@ -975,13 +948,6 @@ export const download = async (req, res, next) => {
     stream.pipe(res);
     return null;
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      return renderErrorResponse(res, {
-        statusCode: 503,
-        title: 'Service Unavailable',
-        message: 'Database client is unavailable; downloads are temporarily disabled.'
-      });
-    }
 
     if (error.code === 'INVALID_PATH') {
       return renderErrorResponse(res, {
@@ -1060,10 +1026,7 @@ export const preview = async (req, res, next) => {
 
     if (shouldLogPreview(req)) {
       Promise.resolve(logFileView(thesisId, fileId, req)).catch((error) => {
-        if (!isPrismaUnavailable(error)) {
-          // eslint-disable-next-line no-console
-          console.warn('Failed to log preview event', error);
-        }
+        console.warn('Failed to log preview event', error);
       });
     }
 
@@ -1114,9 +1077,6 @@ export const preview = async (req, res, next) => {
     stream.on('error', next);
     return stream.pipe(res);
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      return res.status(503).send('Database client is unavailable; file preview cannot be loaded.');
-    }
 
     if (error.code === 'INVALID_PATH') {
       return res.status(404).send('File not found');

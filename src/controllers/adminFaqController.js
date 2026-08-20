@@ -15,8 +15,6 @@ const setFlash = (req, type, message) => {
  * List all FAQs (admin)
  */
 export const index = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   try {
     const faqs = await prisma.fAQ.findMany({
       orderBy: [
@@ -25,7 +23,7 @@ export const index = async (req, res, next) => {
       ]
     });
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/faqs/index',
       {
         title: 'Manage FAQs',
@@ -49,9 +47,7 @@ export const index = async (req, res, next) => {
  * Show create form
  */
 export const create = (req, res) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
-  return layoutRenderer(
+  return res.renderWithLayout(
     'admin/faqs/create',
     {
       title: 'Add New FAQ',
@@ -102,8 +98,6 @@ export const store = async (req, res) => {
  * Show edit form
  */
 export const edit = async (req, res) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   try {
     const { id } = req.params;
 
@@ -116,7 +110,7 @@ export const edit = async (req, res) => {
       return res.redirect('/admin/faqs');
     }
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/faqs/edit',
       {
         title: 'Edit FAQ',

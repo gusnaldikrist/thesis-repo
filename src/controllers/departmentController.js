@@ -1,6 +1,5 @@
 import prisma from '../config/database.js';
-
-const isPrismaUnavailable = (error) => typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
+import { slugifyCode } from '../utils/inputSanitizer.js';
 
 const buildFormState = (source = {}) => ({
   facultyId: typeof source.facultyId === 'string' ? source.facultyId : '',
@@ -46,19 +45,6 @@ const applyImmediateFlash = (res, type, message) => {
 
 const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
 
-const slugifyCode = (value) => {
-  if (typeof value !== 'string') {
-    return '';
-  }
-
-  return value
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-Z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 32);
-};
-
 const fallbackCode = () => `DEP-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
 const ensureUniqueDepartmentCode = async ({ proposedCode, name, facultyId, excludeId }) => {
@@ -97,8 +83,7 @@ const DEPARTMENT_BREADCRUMBS = [
 ];
 
 const renderWithLayout = (res, view, payload = {}) => {
-  const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  return renderer(
+  return res.renderWithLayout(
     view,
     {
       title: 'Department Management',
@@ -168,20 +153,6 @@ export const index = async (req, res, next) => {
       }
     });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyImmediateFlash(
-        res,
-        'warning',
-        'Database client is unavailable; department data cannot be loaded in this environment.'
-      );
-      return renderWithLayout(res, 'admin/departments/index', {
-        title: 'Department Management',
-        departments: [],
-        faculties: [],
-        pagination: { currentPage: 1, totalPages: 0, total: 0, perPage: 10, hasNext: false, hasPrev: false }
-      });
-    }
-
     return next(error);
   }
 };
@@ -207,24 +178,6 @@ export const create = async (req, res, next) => {
       formData
     });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyImmediateFlash(
-        res,
-        'error',
-        'Database client is unavailable; department form cannot be loaded.'
-      );
-      return renderWithLayout(res, 'admin/departments/form', {
-        title: 'Create Department',
-        pageTitle: 'Create Department',
-        breadcrumbs: [...DEPARTMENT_BREADCRUMBS, { label: 'Create', href: '/admin/departments/create' }],
-        formAction: '/admin/departments',
-        formMethod: 'POST',
-        submitLabel: 'Create Department',
-        faculties: [],
-        formData: consumeFormState(req)
-      });
-    }
-
     return next(error);
   }
 };
@@ -289,12 +242,6 @@ export const store = async (req, res, next) => {
     applyFlash(req, 'success', 'Department created successfully.');
     return res.redirect('/admin/departments');
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      persistFormState(req, formData);
-      applyFlash(req, 'error', 'Database client is unavailable; the department could not be saved.');
-      return res.redirect('/admin/departments/create');
-    }
-
     return next(error);
   }
 };
@@ -339,11 +286,6 @@ export const edit = async (req, res, next) => {
       departmentId: department.id
     });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyFlash(req, 'error', 'Database client is unavailable; department details cannot be loaded.');
-      return res.redirect('/admin/departments');
-    }
-
     return next(error);
   }
 };
@@ -425,12 +367,6 @@ export const update = async (req, res, next) => {
     applyFlash(req, 'success', 'Department updated successfully.');
     return res.redirect('/admin/departments');
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      persistFormState(req, formData);
-      applyFlash(req, 'error', 'Database client is unavailable; the department could not be updated.');
-      return res.redirect(`/admin/departments/${id}/edit`);
-    }
-
     return next(error);
   }
 };
@@ -463,11 +399,6 @@ export const destroy = async (req, res, next) => {
     applyFlash(req, 'success', 'Department deleted successfully.');
     return res.redirect('/admin/departments');
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyFlash(req, 'error', 'Database client is unavailable; the department could not be removed.');
-      return res.redirect('/admin/departments');
-    }
-
     return next(error);
   }
 };

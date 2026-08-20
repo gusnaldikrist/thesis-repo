@@ -1,4 +1,5 @@
 import prisma from '../config/database.js';
+import { Prisma } from '@prisma/client';
 import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache } from '../services/cacheService.js';
 import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 import { getMethodCacheVersion, bumpMethodCacheVersion } from '../services/methodCacheVersion.js';
@@ -99,9 +100,7 @@ const getMethodOptionsPayload = async () => {
     methodOptionsCacheEntry.expiresAt = now + METHOD_CACHE_TTL_MS;
     return payload;
   } catch (error) {
-    if (!isPrismaUnavailable(error)) {
-      console.warn('[search] Failed to load research methods:', error.message);
-    }
+    console.warn('[search] Failed to load research methods:', error.message);
     const fallbackPayload = getFallbackMethodPayload();
     methodOptionsCacheEntry.data = fallbackPayload;
     methodOptionsCacheEntry.expiresAt = now + METHOD_CACHE_TTL_MS;
@@ -109,20 +108,9 @@ const getMethodOptionsPayload = async () => {
   }
 };
 
-let prismaNamespace = null;
-try {
-  const prismaModule = await optionalImport('@prisma/client');
-  prismaNamespace = prismaModule?.Prisma ?? prismaModule?.default?.Prisma ?? null;
-} catch (error) {
-  prismaNamespace = null;
-}
-
-const prismaSql = prismaNamespace?.sql ?? null;
-const prismaJoin = prismaNamespace?.join ?? null;
-const prismaRaw = prismaNamespace?.raw ?? null;
-
-const isPrismaUnavailable = (error) =>
-  typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
+const prismaSql = Prisma.sql;
+const prismaJoin = Prisma.join;
+const prismaRaw = Prisma.raw;
 
 const parsePage = (value) => {
   const parsed = Number.parseInt(value, 10);
@@ -736,7 +724,6 @@ const runPrismaSearch = async ({ query, facultyIds, departmentIds, year, yearFro
 };
 
 const search = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
   const t = typeof req.t === 'function' ? req.t.bind(req) : (key, fallback) => fallback || key;
   const query = trimQuery(req.query.q ?? '');
   const page = parsePage(req.query.page);
@@ -792,7 +779,7 @@ const search = async (req, res, next) => {
 
     const cachedPayload = await getRemoteCache(cacheKey);
     if (cachedPayload) {
-      return layoutRenderer('public/search', cachedPayload);
+      return res.renderWithLayout('public/search', cachedPayload);
     }
 
     const [facultiesRaw, yearGroups] = await Promise.all([
@@ -843,12 +830,7 @@ const search = async (req, res, next) => {
           usedPostgres = true;
         }
       } catch (error) {
-        if (!isPrismaUnavailable(error)) {
-          // fall back to Prisma search for any runtime errors in raw query
-          console.warn('[search] Falling back to Prisma search due to error:', error.message);
-        } else {
-          throw error;
-        }
+        console.warn('[search] Falling back to Prisma search due to error:', error.message);
       }
     }
 
@@ -914,39 +896,8 @@ const search = async (req, res, next) => {
 
     await setRemoteCache(cacheKey, payload, 2 * 60);
 
-    return layoutRenderer('public/search', payload);
+    return res.renderWithLayout('public/search', payload);
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      return layoutRenderer('public/search', {
-        title: t('search.title', 'Search Theses'),
-        query,
-        sort,
-        sortOptions: buildSortOptions(t),
-        faculties: [],
-        years: [],
-        methodOptions,
-        results: [],
-        totalCount: 0,
-        page,
-        pagination: [],
-        totalPages: 0,
-        start: 0,
-        end: 0,
-        terms,
-        activeFilters: [],
-        pageSize: PAGE_SIZE,
-        searchPerformed: shouldSearch,
-        offline: true,
-        facultyIds,
-        departmentIds,
-        selectedMethods: methodFilters,
-        year,
-        yearFrom,
-        yearTo,
-        searchIn,
-      });
-    }
-
     return next(error);
   }
 };

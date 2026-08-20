@@ -174,8 +174,7 @@ const USER_BREADCRUMBS = [
 ];
 
 const renderWithLayout = (res, view, payload = {}) => {
-  const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  return renderer(
+  return res.renderWithLayout(
     view,
     {
       title: 'User Management',
@@ -256,23 +255,6 @@ export const index = async (req, res, next) => {
       credentials: consumeGeneratedCredentials(req)
     });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyImmediateFlash(res, 'warning', 'Database client is unavailable; user data cannot be loaded in this environment.');
-      return renderWithLayout(res, 'admin/users/index', {
-        title: 'User Management',
-        users: [],
-        activeFilter,
-        filterTabs: visibleFilters.map((key) => ({
-          key,
-          label: filterLabels[key],
-          count: 0
-        })),
-        currentPath: redirectPath,
-        isSuperAdmin,
-        currentUserRole,
-        credentials: consumeGeneratedCredentials(req)
-      });
-    }
     return next(error);
   }
 };
@@ -417,15 +399,6 @@ export const store = async (req, res, next) => {
 
     return res.redirect('/admin/users');
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyFlash(
-        req,
-        'error',
-        'Database client is unavailable; cannot create a user account in this environment.'
-      );
-      persistFormState(req, { ...formData, username, name, email, passwordMode, role: requestedRole });
-      return res.redirect('/admin/users/create');
-    }
     return next(error);
   }
 };
@@ -479,10 +452,6 @@ export const resetPassword = async (req, res, next) => {
 
     return res.redirect(redirectTo);
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyFlash(req, 'error', 'Database client is unavailable; unable to reset the password in this environment.');
-      return res.redirect(redirectTo);
-    }
     return next(error);
   }
 };
@@ -528,10 +497,6 @@ export const toggleStatus = async (req, res, next) => {
 
     return res.redirect(redirectTo);
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      applyFlash(req, 'error', 'Database client is unavailable; unable to update the user status in this environment.');
-      return res.redirect(redirectTo);
-    }
     return next(error);
   }
 };

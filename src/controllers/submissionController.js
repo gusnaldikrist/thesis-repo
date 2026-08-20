@@ -11,23 +11,10 @@ import {
   validatePDF
 } from '../utils/fileHandler.js';
 import { MAX_FILE_SIZE, MAX_TOTAL_UPLOAD_SIZE, isSupportedMimeType } from '../constants/thesisFiles.js';
-import { sanitizeUrl } from '../utils/inputSanitizer.js';
 import { buildCacheKey, deleteCache } from '../services/cacheService.js';
-
-const isPrismaUnavailable = (error) =>
-  typeof error?.message === 'string' && error.message.includes('@prisma/client is not installed');
+import { slugify } from '../utils/inputSanitizer.js';
 
 const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
-
-const slugify = (value) =>
-  value
-    .toString()
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .replace(/-{2,}/g, '-');
 
 const toStoredFilename = async (directory, label, originalExt = '.pdf') => {
   const base = slugify(label) || 'dokumen';
@@ -327,10 +314,6 @@ export const uploadFile = async (req, res) => {
       await deletePhysicalFile(req.file.path).catch(() => {});
     }
 
-    if (isPrismaUnavailable(error)) {
-      return res.status(503).json({ success: false, message: 'Database client is unavailable in this environment.' });
-    }
-
     return res.status(500).json({ success: false, message: 'Failed to save file entry.' });
   }
 };
@@ -377,13 +360,6 @@ export const deleteFile = async (req, res) => {
 
     return res.json({ success: true });
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      return res.status(503).json({
-        success: false,
-        message: 'Database client is unavailable in this environment.'
-      });
-    }
-
     return res.status(500).json({ success: false, message: 'Failed to delete file.' });
   }
 };

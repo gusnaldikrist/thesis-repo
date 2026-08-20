@@ -1,7 +1,6 @@
 import prisma from '../config/database.js';
 import {
   getGlobalStats,
-  isPrismaUnavailable,
   createEmptyGlobalStats
 } from '../services/statsService.js';
 import { RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
@@ -12,8 +11,7 @@ const ADMIN_BREADCRUMBS = [
 ];
 
 const renderWithAdminLayout = (res, view, payload = {}) => {
-  const renderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-  return renderer(
+  return res.renderWithLayout(
     view,
     {
       title: 'Repository Statistics',
@@ -114,11 +112,7 @@ export const index = async (req, res, next) => {
     departments = departmentResult;
     methods = methodResult;
   } catch (error) {
-    if (!isPrismaUnavailable(error)) {
-      return next(error);
-    }
-
-    warningMessage = 'Statistics service is unavailable; displaying cached or empty data.';
+    return next(error);
   }
 
   return renderWithAdminLayout(
@@ -364,10 +358,6 @@ export const exportReport = async (req, res, next) => {
     res.setHeader('Content-Disposition', `attachment; filename="thesis_statistics_${Date.now()}.csv"`);
     return res.send(csvContent);
   } catch (error) {
-    if (isPrismaUnavailable(error)) {
-      return respondWithJsonError(res, 503, 'Statistics service is unavailable.');
-    }
-
     return next(error);
   }
 };

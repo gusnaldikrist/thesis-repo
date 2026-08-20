@@ -20,8 +20,6 @@ const normalizeCounts = (map, keys) => {
 };
 
 export const dashboard = async (req, res, next) => {
-  const layoutRenderer = typeof res.renderWithLayout === 'function' ? res.renderWithLayout : res.render.bind(res);
-
   try {
     const now = new Date();
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -247,7 +245,7 @@ export const dashboard = async (req, res, next) => {
       });
     }
 
-    return layoutRenderer(
+    return res.renderWithLayout(
       'admin/dashboard',
       {
         title: 'Admin Dashboard',
@@ -278,39 +276,6 @@ export const dashboard = async (req, res, next) => {
       'layouts/admin'
     );
   } catch (error) {
-    if (error?.message?.includes('@prisma/client is not installed')) {
-      return layoutRenderer(
-        'admin/dashboard',
-        {
-          title: 'Admin Dashboard',
-          pageTitle: 'Dashboard',
-          breadcrumbs: [{ label: 'Dashboard', href: '/admin/dashboard' }],
-          adminName: req.user?.name || req.user?.username || 'Administrator',
-          stats: {
-            pendingReviews: 0,
-            totalTheses: 0,
-            totalStudents: 0,
-            totalLecturers: 0,
-            totalFaculties: 0,
-            totalDepartments: 0,
-            todaySubmissions: 0,
-            weekSubmissions: 0
-          },
-          pendingReviewCount: 0,
-          chart: {
-            labels: THESIS_STATUSES,
-            values: THESIS_STATUSES.map(() => 0)
-          },
-          recentSubmissions: [],
-          mostViewedTheses: [],
-          activityStream: [],
-          priorityTasks: [],
-          hasUrgentTasks: false
-        },
-        'layouts/admin'
-      );
-    }
-
     return next(error);
   }
 };
