@@ -3,6 +3,7 @@ import fs from 'fs/promises';
 import { createReadStream } from 'fs';
 import os from 'os';
 import { parseDatabaseUrl, DB_DUMP_TIMEOUT } from '../../config/backup.js';
+import prisma from '../../config/database.js';
 import logger from '../../utils/logger.js';
 
 /**
@@ -134,19 +135,6 @@ function isPgRestoreAvailable() {
 function isPgDumpAvailable() {
   try {
     execSync(os.platform() === 'win32' ? 'where pg_dump' : 'which pg_dump', { stdio: 'ignore' });
-    return true;
-  } catch (error) {
-    return false;
-  }
-}
-
-/**
- * Check if psql is available in PATH
- * @returns {boolean}
- */
-function isPsqlAvailable() {
-  try {
-    execSync(os.platform() === 'win32' ? 'where psql' : 'which psql', { stdio: 'ignore' });
     return true;
   } catch (error) {
     return false;
@@ -381,85 +369,13 @@ async function validateDumpFile(dumpFilePath) {
  * @returns {Promise<void>}
  */
 async function checkDatabaseConnectivity() {
-  const dbConfig = parseDatabaseUrl();
-
-  return new Promise((resolve, reject) => {
-    const args = [
-      '-h', dbConfig.host,
-      '-p', dbConfig.port,
-      '-U', dbConfig.username,
-      '-d', dbConfig.database,
-      '-c', 'SELECT 1',
-      '-t', // Tuples only
-    ];
-
-    // Detect execution method
-    const dockerContainer = detectDockerContainer();
-    const psqlAvailable = isPgRestoreAvailable(); // pg_restore and psql are usually in the same package
-
-    let command, commandArgs, env;
-
-    if (!psqlAvailable && dockerContainer) {
-      const hostIndex = args.indexOf('-h');
-      const portIndex = args.indexOf('-p');
-
-      const dockerArgs = args.filter(arg =>
-        arg !== '-h' && arg !== args[hostIndex + 1] &&
-        arg !== '-p' && arg !== args[portIndex + 1]
-      );
-
-      const psqlArgs = [
-        '-h', 'localhost',
-        '-p', '5432',
-        ...dockerArgs
-      ];
-
-      command = 'docker';
-      commandArgs = ['exec', '-i', dockerContainer, 'psql', ...psqlArgs];
-      env = {
-        ...process.env,
-        PGPASSWORD: dbConfig.password,
-      };
-    } else if (psqlAvailable) {
-      command = 'psql';
-      commandArgs = args;
-      env = {
-        ...process.env,
-        PGPASSWORD: dbConfig.password,
-      };
-    } else {
-      reject(new Error('psql command not found and Docker container not detected.'));
-      return;
-    }
-
-    const psql = spawn(command, commandArgs, {
-      env,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-
-    let stderr = '';
-
-    psql.stderr.on('data', (data) => {
-      stderr += data.toString();
-    });
-
-    psql.on('error', (error) => {
-      if (error.code === 'ENOENT') {
-        reject(new Error('psql command not found. Please install PostgreSQL client tools.'));
-      } else {
-        reject(error);
-      }
-    });
-
-    psql.on('close', (code) => {
-      if (code === 0) {
-        logger.info('Database connectivity check successful');
-        resolve();
-      } else {
-        reject(new Error(`Database connectivity check failed: ${stderr}`));
-      }
-    });
-  });
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    logger.info('Database connectivity check successful');
+  } catch (error) {
+    logger.error('Database connectivity check failed', { error: error.message });
+    throw new Error(`Database connectivity check failed: ${error.message}`);
+  }
 }
 
 /**
@@ -467,99 +383,22 @@ async function checkDatabaseConnectivity() {
  * @returns {Promise<Object>} Database info
  */
 async function getDatabaseInfo() {
-  const dbConfig = parseDatabaseUrl();
-
-  return new Promise((resolve, reject) => {
-    const query = `
-      SELECT
-        (SELECT COUNT(*) FROM information_schema.tables
-         WHERE table_schema = 'public' AND table_type = 'BASE TABLE') as table_count,
-        (SELECT SUM(n_live_tup) FROM pg_stat_user_tables) as record_count;
+  try {
+    const tableRes = await prisma.$queryRaw`
+      SELECT COUNT(*)::text as count FROM information_schema.tables
+      WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
     `;
-
-    const args = [
-      '-h', dbConfig.host,
-      '-p', dbConfig.port,
-      '-U', dbConfig.username,
-      '-d', dbConfig.database,
-      '-t', // Tuples only
-      '-A', // Unaligned
-      '-F', '|', // Field separator
-      '-c', query,
-    ];
-
-    // Detect execution method
-    const dockerContainer = detectDockerContainer();
-    const psqlAvailable = isPgRestoreAvailable();
-
-    let command, commandArgs, env;
-
-    if (!psqlAvailable && dockerContainer) {
-      const hostIndex = args.indexOf('-h');
-      const portIndex = args.indexOf('-p');
-
-      const dockerArgs = args.filter(arg =>
-        arg !== '-h' && arg !== args[hostIndex + 1] &&
-        arg !== '-p' && arg !== args[portIndex + 1]
-      );
-
-      const psqlArgs = [
-        '-h', 'localhost',
-        '-p', '5432',
-        ...dockerArgs
-      ];
-
-      command = 'docker';
-      commandArgs = ['exec', '-i', dockerContainer, 'psql', ...psqlArgs];
-      env = {
-        ...process.env,
-        PGPASSWORD: dbConfig.password,
-      };
-    } else if (psqlAvailable) {
-      command = 'psql';
-      commandArgs = args;
-      env = {
-        ...process.env,
-        PGPASSWORD: dbConfig.password,
-      };
-    } else {
-      reject(new Error('psql command not found and Docker container not detected.'));
-      return;
-    }
-
-    const psql = spawn(command, commandArgs, {
-      env,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-
-    let stdout = '';
-    let stderr = '';
-
-    psql.stdout.on('data', (data) => {
-      stdout += data.toString();
-    });
-
-    psql.stderr.on('data', (data) => {
-      stderr += data.toString();
-    });
-
-    psql.on('close', (code) => {
-      if (code === 0) {
-        try {
-          const [tableCount, recordCount] = stdout.trim().split('|');
-
-          resolve({
-            tableCount: parseInt(tableCount, 10) || 0,
-            recordCount: parseInt(recordCount, 10) || 0,
-          });
-        } catch (error) {
-          reject(new Error(`Failed to parse database info: ${error.message}`));
-        }
-      } else {
-        reject(new Error(`Failed to get database info: ${stderr}`));
-      }
-    });
-  });
+    const recordRes = await prisma.$queryRaw`
+      SELECT COALESCE(SUM(n_live_tup), 0)::text as count FROM pg_stat_user_tables
+    `;
+    return {
+      tableCount: parseInt(tableRes[0]?.count, 10) || 0,
+      recordCount: parseInt(recordRes[0]?.count, 10) || 0,
+    };
+  } catch (error) {
+    logger.error('Failed to get database info via Prisma', { error: error.message });
+    throw error;
+  }
 }
 
 /**
@@ -829,77 +668,29 @@ async function listDumpContents(dumpFilePath) {
  */
 export async function verifyDatabaseIntegrity() {
   logger.info('Verifying database integrity');
-
-  const dbConfig = parseDatabaseUrl();
-  const dockerContainer = detectDockerContainer();
-
-  return new Promise((resolve, reject) => {
-    // Check for foreign key violations
-    const query = `
+  try {
+    const rows = await prisma.$queryRaw`
       SELECT
-        conrelid::regclass AS table_name,
-        conname AS constraint_name,
-        pg_get_constraintdef(oid) AS constraint_definition
+        conrelid::regclass::text AS table_name,
+        conname::text AS constraint_name,
+        pg_get_constraintdef(oid)::text AS constraint_definition
       FROM pg_constraint
       WHERE contype = 'f'
-        AND convalidated = false;
+        AND convalidated = false
     `;
 
-    let command, args, env;
+    const violations = Array.isArray(rows)
+      ? rows.map((r) => `${r.table_name}: ${r.constraint_name} (${r.constraint_definition})`)
+      : [];
 
-    if (dockerContainer && !isPsqlAvailable()) {
-      // Use docker exec for psql
-      logger.debug('Using docker exec for database integrity check', { container: dockerContainer });
-
-      command = 'docker';
-      args = [
-        'exec',
-        dockerContainer,
-        'sh', '-c',
-        `PGPASSWORD="${dbConfig.password}" psql -h ${dbConfig.host} -p ${dbConfig.port} -U ${dbConfig.username} -d ${dbConfig.database} -t -A -c "${query.replace(/\n/g, ' ').replace(/"/g, '\\"')}"`,
-      ];
-      env = process.env;
-    } else {
-      // Use local psql
-      command = 'psql';
-      args = [
-        '-h', dbConfig.host,
-        '-p', dbConfig.port,
-        '-U', dbConfig.username,
-        '-d', dbConfig.database,
-        '-t', '-A',
-        '-c', query,
-      ];
-      env = {
-        ...process.env,
-        PGPASSWORD: dbConfig.password,
-      };
-    }
-
-    const psql = spawn(command, args, {
-      env,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-
-    let stdout = '';
-
-    psql.stdout.on('data', (data) => {
-      stdout += data.toString();
-    });
-
-    psql.on('close', (code) => {
-      if (code === 0) {
-        const violations = stdout.trim();
-
-        resolve({
-          valid: violations.length === 0,
-          violations: violations.length > 0 ? violations.split('\n') : [],
-        });
-      } else {
-        reject(new Error('Failed to verify database integrity'));
-      }
-    });
-  });
+    return {
+      valid: violations.length === 0,
+      violations
+    };
+  } catch (error) {
+    logger.error('Failed to verify database integrity via Prisma', { error: error.message });
+    throw error;
+  }
 }
 
 export default {

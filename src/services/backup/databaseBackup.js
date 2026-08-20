@@ -9,6 +9,8 @@ import {
   DB_DUMP_FORMAT,
   DB_DUMP_TIMEOUT,
 } from '../../config/backup.js';
+import prisma from '../../config/database.js';
+import { calculateChecksum as calculateFileChecksum } from '../../utils/fileHandler.js';
 import logger from '../../utils/logger.js';
 
 /**
@@ -323,124 +325,17 @@ export async function validateDatabaseDump(dumpFilePath) {
  * @returns {Promise<number>} Database size in bytes
  */
 export async function getDatabaseSize() {
-  const dbConfig = parseDatabaseUrl();
-
-  return new Promise((resolve, reject) => {
-    const args = [
-      '-h', dbConfig.host,
-      '-p', dbConfig.port,
-      '-U', dbConfig.username,
-      '-d', dbConfig.database,
-      '-t', // Tuples only (no headers)
-      '-A', // Unaligned output
-      '-c', "SELECT pg_database_size(current_database())",
-    ];
-
-    // Detect execution method
-    const dockerContainer = detectDockerContainer();
-    const psqlAvailable = isPgDumpAvailable(); // pg_dump and psql are usually in the same package
-
-    let command, commandArgs, env;
-
-    if (!psqlAvailable && dockerContainer) {
-      // Use Docker exec
-      logger.debug('Using Docker container for psql', { container: dockerContainer });
-
-      const hostIndex = args.indexOf('-h');
-      const portIndex = args.indexOf('-p');
-
-      const dockerArgs = args.filter(arg =>
-        arg !== '-h' && arg !== args[hostIndex + 1] &&
-        arg !== '-p' && arg !== args[portIndex + 1]
-      );
-
-      const psqlArgs = [
-        '-h', 'localhost',
-        '-p', '5432',
-        ...dockerArgs
-      ];
-
-      command = 'docker';
-      commandArgs = ['exec', '-i', dockerContainer, 'psql', ...psqlArgs];
-      env = {
-        ...process.env,
-        PGPASSWORD: dbConfig.password,
-      };
-    } else if (psqlAvailable) {
-      command = 'psql';
-      commandArgs = args;
-      env = {
-        ...process.env,
-        PGPASSWORD: dbConfig.password,
-      };
-    } else {
-      reject(new Error('psql command not found and Docker container not detected. Please install PostgreSQL client tools.'));
-      return;
-    }
-
-    const psql = spawn(command, commandArgs, {
-      env,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-
-    let stdout = '';
-    let stderr = '';
-
-    psql.stdout.on('data', (data) => {
-      stdout += data.toString();
-    });
-
-    psql.stderr.on('data', (data) => {
-      stderr += data.toString();
-    });
-
-    psql.on('error', (error) => {
-      if (error.code === 'ENOENT') {
-        reject(new Error('psql command not found. Please install PostgreSQL client tools.'));
-      } else {
-        reject(error);
-      }
-    });
-
-    psql.on('close', (code) => {
-      if (code === 0) {
-        const size = parseInt(stdout.trim(), 10);
-
-        if (isNaN(size)) {
-          reject(new Error('Failed to parse database size'));
-        } else {
-          resolve(size);
-        }
-      } else {
-        reject(new Error(`Failed to get database size: ${stderr}`));
-      }
-    });
-  });
+  try {
+    const result = await prisma.$queryRaw`SELECT pg_database_size(current_database())::text as size`;
+    const size = parseInt(result[0]?.size, 10);
+    return isNaN(size) ? 0 : size;
+  } catch (error) {
+    logger.error('Failed to get database size via Prisma', { error: error.message });
+    throw error;
+  }
 }
 
-/**
- * Calculate SHA-256 checksum of a file
- * @param {string} filePath - Path to file
- * @returns {Promise<string>} Hex-encoded checksum
- */
-export async function calculateFileChecksum(filePath) {
-  return new Promise((resolve, reject) => {
-    const hash = crypto.createHash('sha256');
-    const stream = createReadStream(filePath);
-
-    stream.on('data', (chunk) => {
-      hash.update(chunk);
-    });
-
-    stream.on('end', () => {
-      resolve(hash.digest('hex'));
-    });
-
-    stream.on('error', (error) => {
-      reject(error);
-    });
-  });
-}
+export { calculateFileChecksum };
 
 /**
  * Estimate database backup size (approximate)

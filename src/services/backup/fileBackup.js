@@ -11,6 +11,7 @@ import {
   ARCHIVE_COMPRESSION_LEVEL,
   EXCLUDE_PATTERNS,
 } from '../../config/backup.js';
+import { calculateChecksum as calculateFileChecksum } from '../../utils/fileHandler.js';
 import logger from '../../utils/logger.js';
 
 /**
@@ -332,29 +333,7 @@ export async function extractArchive(archivePath, destinationDir, options = {}) 
   }
 }
 
-/**
- * Calculate SHA-256 checksum of a file
- * @param {string} filePath - Path to file
- * @returns {Promise<string>} Hex-encoded checksum
- */
-export async function calculateFileChecksum(filePath) {
-  return new Promise((resolve, reject) => {
-    const hash = crypto.createHash('sha256');
-    const stream = createReadStream(filePath);
-
-    stream.on('data', (chunk) => {
-      hash.update(chunk);
-    });
-
-    stream.on('end', () => {
-      resolve(hash.digest('hex'));
-    });
-
-    stream.on('error', (error) => {
-      reject(error);
-    });
-  });
-}
+export { calculateFileChecksum };
 
 /**
  * Estimate compressed archive size
