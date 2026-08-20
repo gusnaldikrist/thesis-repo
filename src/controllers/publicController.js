@@ -4,23 +4,13 @@ import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchM
 import { getContactSettings, getAboutSettings } from '../services/systemSettingsService.js';
 import { getMethodCacheVersion } from '../services/methodCacheVersion.js';
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
 const REMOTE_HOME_TTL = 5 * 60;
 const REMOTE_COLLECTION_TTL = 60 * 60;
 const REMOTE_DETAIL_TTL = 10 * 60;
 const REMOTE_YEAR_DETAIL_TTL = 5 * 60;
 
-const caches = {
-  faculties: { data: null, expiresAt: 0 },
-  years: { data: null, expiresAt: 0 },
-  methods: { data: null, expiresAt: 0 },
-  facultyDetails: new Map(),
-  yearDetails: new Map()
-};
-
 export const invalidateMethodBrowseCache = () => {
-  caches.methods.data = null;
-  caches.methods.expiresAt = 0;
+  // Method cache version bumping in methodCacheVersion.js handles invalidation
 };
 
 export const browseIndex = (req, res) => res.redirect('/browse/faculties');
@@ -55,20 +45,6 @@ export const aboutPage = async (req, res, next) => {
   } catch (error) {
     return next(error);
   }
-};
-
-const getCachedValue = (entry) => {
-  if (!entry) return null;
-  if (entry.expiresAt && entry.expiresAt > Date.now()) {
-    return entry.data;
-  }
-  return null;
-};
-
-const setCachedValue = (entry, data) => {
-  if (!entry) return;
-  entry.data = data;
-  entry.expiresAt = Date.now() + CACHE_TTL_MS;
 };
 
 const mapMethodCounts = (groups = [], methodRecords = []) => {
@@ -106,20 +82,6 @@ const mapMethodCounts = (groups = [], methodRecords = []) => {
       }
       return a.label.localeCompare(b.label);
     });
-};
-const getCachedDetail = (map, key) => {
-  if (!map || !map.has(key)) return null;
-  const entry = map.get(key);
-  if (entry.expiresAt > Date.now()) {
-    return entry.data;
-  }
-  map.delete(key);
-  return null;
-};
-
-const setCachedDetail = (map, key, data) => {
-  if (!map) return;
-  map.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
 };
 
 const safeNumber = (value) => {
@@ -548,12 +510,10 @@ export const index = async (req, res, next) => {
 
     const departmentCountMap = mapDepartmentCounts(departmentGroups);
     const faculties = buildFacultyCards(facultiesRaw, departmentCountMap);
-    setCachedValue(caches.faculties, faculties);
     const browseYears = buildYearTimeline(yearGroups);
     const recentTheses = recentThesesRaw.map(buildThesisCard);
     const mostViewedTheses = mostViewedRaw.map(buildThesisCard);
     const methodCounts = mapMethodCounts(methodGroups, researchMethods);
-    setCachedValue(caches.methods, methodCounts);
     const methodHighlights = methodCounts.slice(0, 4);
 
     // Count total departments from all faculties
@@ -609,34 +569,29 @@ export const browseFaculties = async (req, res, next) => {
       });
     }
 
-    let faculties = getCachedValue(caches.faculties);
-
-    if (!faculties) {
-      const [facultiesRaw, departmentGroups] = await Promise.all([
-        prisma.faculty.findMany({
-          orderBy: { name: 'asc' },
-          include: {
-            departments: {
-              select: {
-                id: true,
-                name: true
-              }
+    const [facultiesRaw, departmentGroups] = await Promise.all([
+      prisma.faculty.findMany({
+        orderBy: { name: 'asc' },
+        include: {
+          departments: {
+            select: {
+              id: true,
+              name: true
             }
           }
-        }),
-        prisma.thesis.groupBy({
-          by: ['departmentId'],
-          where: {
-            status: 'APPROVED'
-          },
-          _count: { _all: true }
-        })
-      ]);
+        }
+      }),
+      prisma.thesis.groupBy({
+        by: ['departmentId'],
+        where: {
+          status: 'APPROVED'
+        },
+        _count: { _all: true }
+      })
+    ]);
 
-      const departmentCountMap = mapDepartmentCounts(departmentGroups);
-      faculties = buildFacultyCards(facultiesRaw, departmentCountMap);
-      setCachedValue(caches.faculties, faculties);
-    }
+    const departmentCountMap = mapDepartmentCounts(departmentGroups);
+    const faculties = buildFacultyCards(facultiesRaw, departmentCountMap);
 
     const payload = {
       title: 'Browse by Faculty',
@@ -665,22 +620,17 @@ export const browseYears = async (req, res, next) => {
       });
     }
 
-    let years = getCachedValue(caches.years);
+    const yearGroups = await prisma.thesis.groupBy({
+      by: ['graduationYear'],
+      where: {
+        status: 'APPROVED',
+        graduationYear: { not: null }
+      },
+      _count: { _all: true },
+      orderBy: { graduationYear: 'desc' }
+    });
 
-    if (!years) {
-      const yearGroups = await prisma.thesis.groupBy({
-        by: ['graduationYear'],
-        where: {
-          status: 'APPROVED',
-          graduationYear: { not: null }
-        },
-        _count: { _all: true },
-        orderBy: { graduationYear: 'desc' }
-      });
-
-      years = buildYearTimeline(yearGroups);
-      setCachedValue(caches.years, years);
-    }
+    const years = buildYearTimeline(yearGroups);
 
     const payload = {
       title: 'Browse by Year',
@@ -707,39 +657,34 @@ export const browseMethods = async (req, res, next) => {
       return res.renderWithLayout('public/browse-methods', cachedPayload);
     }
 
-    let methods = getCachedValue(caches.methods);
+    const [methodGroups, researchMethods] = await Promise.all([
+      prisma.thesis.groupBy({
+        by: ['researchMethodCode'],
+        where: {
+          status: 'APPROVED',
+          researchMethodCode: { not: null }
+        },
+        _count: { _all: true }
+      }),
+      prisma.researchMethod.findMany({
+        where: {
+          isActive: true
+        },
+        orderBy: [
+          { sortOrder: 'asc' },
+          { name: 'asc' }
+        ],
+        select: {
+          code: true,
+          name: true,
+          nameEn: true,
+          sortOrder: true,
+          isActive: true
+        }
+      })
+    ]);
 
-    if (!methods) {
-      const [methodGroups, researchMethods] = await Promise.all([
-        prisma.thesis.groupBy({
-          by: ['researchMethodCode'],
-          where: {
-            status: 'APPROVED',
-            researchMethodCode: { not: null }
-          },
-          _count: { _all: true }
-        }),
-        prisma.researchMethod.findMany({
-          where: {
-            isActive: true
-          },
-          orderBy: [
-            { sortOrder: 'asc' },
-            { name: 'asc' }
-          ],
-          select: {
-            code: true,
-            name: true,
-            nameEn: true,
-            sortOrder: true,
-            isActive: true
-          }
-        })
-      ]);
-
-      methods = mapMethodCounts(methodGroups, researchMethods);
-      setCachedValue(caches.methods, methods);
-    }
+    const methods = mapMethodCounts(methodGroups, researchMethods);
 
     const payload = {
       title: 'Browse by Research Method',
@@ -774,65 +719,59 @@ export const facultyDetail = async (req, res, next) => {
       return res.renderWithLayout('public/faculty-detail', cachedPayload);
     }
 
-    let facultyData = getCachedDetail(caches.facultyDetails, facultyId);
-
-    if (!facultyData) {
-      const faculty = await prisma.faculty.findUnique({
-        where: { id: facultyId },
-        include: {
-          departments: {
-            orderBy: { name: 'asc' },
-            select: {
-              id: true,
-              name: true,
-              nameEn: true
-            }
+    const faculty = await prisma.faculty.findUnique({
+      where: { id: facultyId },
+      include: {
+        departments: {
+          orderBy: { name: 'asc' },
+          select: {
+            id: true,
+            name: true,
+            nameEn: true
           }
         }
-      });
-
-      if (!faculty) {
-        return res.status(404).render('errors/404', {
-          title: 'Faculty not found',
-          message: 'The requested faculty could not be located.',
-          statusCode: 404
-        });
       }
+    });
 
-      const departmentIds = faculty.departments.map((department) => department.id);
-      const thesisGroups = departmentIds.length
-        ? await prisma.thesis.groupBy({
-            by: ['departmentId'],
-            where: {
-              status: 'APPROVED',
-              departmentId: { in: departmentIds }
-            },
-            _count: { _all: true }
-          })
-        : [];
-
-      const departmentCountMap = mapDepartmentCounts(thesisGroups);
-      const departments = faculty.departments.map((department) =>
-        buildDepartmentSummary(department, departmentCountMap.get(department.id) || 0)
-      );
-      const totalThesisCount = departments.reduce((total, department) => total + department.thesisCount, 0);
-
-      facultyData = {
-        faculty: {
-          id: faculty.id,
-          name: faculty.name,
-          nameEn: faculty.nameEn || null,
-          code: faculty.code || null,
-          description: faculty.description || '',
-          departmentCount: departments.length,
-          thesisCount: totalThesisCount,
-          thesisCountLabel: formatNumber(totalThesisCount)
-        },
-        departments
-      };
-
-      setCachedDetail(caches.facultyDetails, facultyId, facultyData);
+    if (!faculty) {
+      return res.status(404).render('errors/404', {
+        title: 'Faculty not found',
+        message: 'The requested faculty could not be located.',
+        statusCode: 404
+      });
     }
+
+    const departmentIds = faculty.departments.map((department) => department.id);
+    const thesisGroups = departmentIds.length
+      ? await prisma.thesis.groupBy({
+          by: ['departmentId'],
+          where: {
+            status: 'APPROVED',
+            departmentId: { in: departmentIds }
+          },
+          _count: { _all: true }
+        })
+      : [];
+
+    const departmentCountMap = mapDepartmentCounts(thesisGroups);
+    const departments = faculty.departments.map((department) =>
+      buildDepartmentSummary(department, departmentCountMap.get(department.id) || 0)
+    );
+    const totalThesisCount = departments.reduce((total, department) => total + department.thesisCount, 0);
+
+    const facultyData = {
+      faculty: {
+        id: faculty.id,
+        name: faculty.name,
+        nameEn: faculty.nameEn || null,
+        code: faculty.code || null,
+        description: faculty.description || '',
+        departmentCount: departments.length,
+        thesisCount: totalThesisCount,
+        thesisCountLabel: formatNumber(totalThesisCount)
+      },
+      departments
+    };
 
     const breadcrumbs = [
       { label: 'Home', href: '/' },
@@ -1090,10 +1029,8 @@ export const yearDetail = async (req, res, next) => {
       return res.renderWithLayout('public/year-detail', cachedPayload);
     }
 
-    let browseYears = getCachedValue(caches.years);
-
-    if (!browseYears) {
-      const yearGroups = await prisma.thesis.groupBy({
+    const [yearGroups, departmentGroupsAll, totalYearCount] = await Promise.all([
+      prisma.thesis.groupBy({
         by: ['graduationYear'],
         where: {
           status: 'APPROVED',
@@ -1101,53 +1038,40 @@ export const yearDetail = async (req, res, next) => {
         },
         _count: { _all: true },
         orderBy: { graduationYear: 'desc' }
-      });
+      }),
+      prisma.thesis.groupBy({
+        by: ['departmentId'],
+        where: baseWhere,
+        _count: { _all: true }
+      }),
+      prisma.thesis.count({ where: baseWhere })
+    ]);
 
-      browseYears = buildYearTimeline(yearGroups);
-      setCachedValue(caches.years, browseYears);
-    }
+    const browseYears = buildYearTimeline(yearGroups);
 
-    const overviewKey = `overview:${targetYear}`;
-    let overview = getCachedDetail(caches.yearDetails, overviewKey) || null;
+    const departmentIdsAll = departmentGroupsAll
+      .map((group) => group.departmentId)
+      .filter((id) => typeof id === 'string' && id.trim().length > 0);
 
-    if (!overview) {
-      const [departmentGroupsAll, totalYearCount] = await Promise.all([
-        prisma.thesis.groupBy({
-          by: ['departmentId'],
-          where: {
-            ...baseWhere
-          },
-          _count: { _all: true }
-        }),
-        prisma.thesis.count({ where: baseWhere })
-      ]);
-
-      const departmentIdsAll = departmentGroupsAll
-        .map((group) => group.departmentId)
-        .filter((id) => typeof id === 'string' && id.trim().length > 0);
-
-      const departmentsAll = departmentIdsAll.length
-        ? await prisma.department.findMany({
-            where: { id: { in: departmentIdsAll } },
-            include: {
-              faculty: {
-                select: {
-                  id: true,
-                  name: true
-                }
+    const departmentsAll = departmentIdsAll.length
+      ? await prisma.department.findMany({
+          where: { id: { in: departmentIdsAll } },
+          include: {
+            faculty: {
+              select: {
+                id: true,
+                name: true
               }
             }
-          })
-        : [];
+          }
+        })
+      : [];
 
-      overview = {
-        departmentGroups: departmentGroupsAll,
-        departments: departmentsAll,
-        totalYearCount
-      };
-
-      setCachedDetail(caches.yearDetails, overviewKey, overview);
-    }
+    const overview = {
+      departmentGroups: departmentGroupsAll,
+      departments: departmentsAll,
+      totalYearCount
+    };
 
     const departmentCountMap = mapDepartmentCounts(overview.departmentGroups);
     const departmentSummaries = overview.departments
