@@ -2,7 +2,7 @@ import path from 'path';
 import fs from 'fs/promises';
 import archiver from 'archiver';
 import { createWriteStream } from 'fs';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../../config/database.js';
 import {
   createDatabaseBackup,
   validateDatabaseDump,
@@ -32,8 +32,6 @@ import {
   BACKUP_MIN_RETENTION_COUNT,
 } from '../../config/backup.js';
 import logger from '../../utils/logger.js';
-
-const prisma = new PrismaClient();
 
 /**
  * Create a full backup (database + files)

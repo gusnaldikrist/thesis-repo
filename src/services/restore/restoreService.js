@@ -1,7 +1,7 @@
 import path from 'path';
 import fs from 'fs/promises';
 import * as tar from 'tar';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../../config/database.js';
 import {
   restoreDatabase,
   createRestorePoint as createDbRestorePoint,
@@ -21,8 +21,6 @@ import {
   BACKUP_TYPES,
 } from '../../config/backup.js';
 import logger from '../../utils/logger.js';
-
-const prisma = new PrismaClient();
 
 /**
  * Restore from backup
