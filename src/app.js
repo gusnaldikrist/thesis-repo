@@ -80,10 +80,6 @@ app.use(
   })
 );
 
-if (typeof generalRateLimiter === 'function') {
-  app.use(generalRateLimiter);
-}
-
 // Body parsers
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
