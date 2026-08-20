@@ -1,23 +1,7 @@
 import prisma from '../config/database.js';
 
-const THESIS_STATUSES = ['DRAFT', 'APPROVED', 'REJECTED'];
+const THESIS_STATUSES = ['DRAFT', 'APPROVED'];
 const USER_ROLES = ['SUPER_ADMIN', 'ADMIN'];
-
-const createCountMap = (items, keyField) => {
-  return items.reduce((acc, item) => {
-    const key = item[keyField];
-    const count = item._count?.[keyField] ?? item._count ?? 0;
-    acc[key] = count;
-    return acc;
-  }, {});
-};
-
-const normalizeCounts = (map, keys) => {
-  return keys.reduce((acc, key) => {
-    acc[key] = map[key] ?? 0;
-    return acc;
-  }, {});
-};
 
 export const dashboard = async (req, res, next) => {
   try {
@@ -145,12 +129,22 @@ export const dashboard = async (req, res, next) => {
       })
     ]);
 
-    const thesisStatusMap = normalizeCounts(createCountMap(thesisStatusGroups, 'status'), THESIS_STATUSES);
-    const userRoleMap = normalizeCounts(createCountMap(userRoleGroups, 'role'), USER_ROLES);
+    const thesisStatusMap = Object.fromEntries(
+      THESIS_STATUSES.map((status) => [
+        status,
+        thesisStatusGroups.find((g) => g.status === status)?._count?.status ?? 0
+      ])
+    );
+    const userRoleMap = Object.fromEntries(
+      USER_ROLES.map((role) => [
+        role,
+        userRoleGroups.find((g) => g.role === role)?._count?.role ?? 0
+      ])
+    );
 
-    const totalTheses = THESIS_STATUSES.reduce((total, status) => total + thesisStatusMap[status], 0);
-    const pendingReviews = thesisStatusMap.PENDING;
-    const totalStudents = userRoleMap.STUDENT;
+    const totalTheses = (thesisStatusMap.DRAFT ?? 0) + (thesisStatusMap.APPROVED ?? 0);
+    const pendingReviews = 0;
+    const totalStudents = userRoleMap.STUDENT ?? 0;
 
     const recentSubmissions = recentSubmissionsRaw.map((thesis) => ({
       id: thesis.id,
@@ -174,18 +168,9 @@ export const dashboard = async (req, res, next) => {
       const timeAgo = Math.floor((now - new Date(thesis.updatedAt)) / 1000 / 60); // minutes
       const userName = thesis.submitter?.name || thesis.submitter?.username || 'Unknown';
 
-      let action = 'updated';
-      let icon = '🔄';
-      if (thesis.status === 'APPROVED') {
-        action = 'approved';
-        icon = '✅';
-      } else if (thesis.status === 'PENDING') {
-        action = 'submitted for review';
-        icon = '📝';
-      } else if (thesis.status === 'REJECTED') {
-        action = 'rejected';
-        icon = '❌';
-      }
+      const isApproved = thesis.status === 'APPROVED';
+      const action = isApproved ? 'approved' : 'updated';
+      const icon = isApproved ? '✅' : '🔄';
 
       return {
         id: thesis.id,
