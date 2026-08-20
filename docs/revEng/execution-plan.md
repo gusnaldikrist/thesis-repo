@@ -1,177 +1,179 @@
-# Execution Plan — Safe Code Cleanup untuk SUAKA Production
+# Execution Plan: Code Cleanup SUAKA (Ponytail Edition)
 
-> **Konteks**: Sistem sudah live di VPS dengan **500 judul thesis + softfile** yang sudah diinput.
-> **Prinsip utama**: Semua perbaikan **zero schema change, zero data impact**. Data dan file upload tidak tersentuh.
-
----
-
-## Keputusan yang Sudah Disepakati
-
-| # | Keputusan | Pilihan |
-|---|-----------|---------|
-| 1 | Safety net | Full Backup via SUAKA UI + VPS Snapshot |
-| 2 | Staging | Lokal PC — clone repo + `pg_dump` + copy `uploads/` |
-| 3 | Scope | Pure code cleanup — zero behavior change, zero schema change |
-| 4 | Deployment | Maintenance window malam hari (~30 menit) |
-| 5 | Smoke test | 9 item checklist post-deploy |
-| 6 | Rollback trigger | 5 menit — kalau smoke test gagal, VPS snapshot rollback |
-| 7 | Git strategy | Branch `fix/code-cleanup` dari `main` |
+> **Prinsip**: Zero schema change. Zero data impact. Delete over add.
+> **Urutan**: Paling aman & leverage terbesar → paling hati-hati.
+> **Gate**: Smoke test lokal lulus sebelum lanjut ke tahap berikutnya.
 
 ---
 
-## Fase 1: Persiapan (Sebelum Coding)
+## Prasyarat: Staging Siap
 
-### 1.1 — Backup Production
-```
-1. Login ke SUAKA admin → /admin/backups → Create Full Backup
-2. Verifikasi backup completed + download file backup ke lokal sebagai cadangan
-3. Buat VPS snapshot dari provider hosting (DigitalOcean/Linode/dll)
-4. Catat timestamp snapshot untuk referensi rollback
-```
-
-### 1.2 — Setup Staging Lokal
-```
-1. git pull latest dari repo
-2. SSH ke VPS:
-   - pg_dump -U <user> -d <db> -F c -f suaka_production.dump
-   - tar -czf uploads_backup.tar.gz public/uploads/
-3. Download ke lokal:
-   - scp user@vps:suaka_production.dump .
-   - scp user@vps:uploads_backup.tar.gz .
-4. Restore di lokal:
-   - pg_restore -U postgres -d suaka_local suaka_production.dump
-   - tar -xzf uploads_backup.tar.gz -C ./public/
-5. Update .env lokal → DATABASE_URL ke lokal, REDIS_URL ke lokal
-6. npm install && npm run dev
-7. Verifikasi 500 thesis muncul di dashboard + portal publik lokal
-```
+Sebelum memulai, staging lokal harus dalam kondisi:
+- [x] Kode dari VPS sudah ter-clone di `C:\dev\thesis-repo`
+- [x] Database production sudah ter-restore ke `suaka_local`
+- [x] Uploads sudah ter-copy ke `public/uploads/`
+- [x] `npm run dev` jalan tanpa error, 500 thesis muncul di UI lokal
+- [x] Branch `fix/code-cleanup` sudah dibuat dari `main`
 
 ---
 
-## Fase 2: Fix di Branch (Staging Lokal)
+## Tahap A — Pure Delete (Orphan Files & Dead Code) — ✅ SELESAI
 
-### 2.1 — Buat Branch
-```bash
-git checkout -b fix/code-cleanup main
-```
+> **Nol risiko runtime**. File-file ini tidak dipanggil dari mana pun.
+> Semua bisa di-delete dalam satu commit. Verifikasi: `npm run dev` masih jalan.
 
-### 2.2 — Daftar Perbaikan (Zero Data Impact)
+| # | Status | Aksi | File | Hemat |
+|---|--------|------|------|-------|
+| A1 | [x] | `rm` seluruh folder | `src/utils/stubs/` (18 file) | ~350 baris |
+| A2 | [x] | `rm` file | `src/utils/moduleLoader.js` | ~55 baris |
+| A3 | [x] | `rm` file | `src/utils/http.js` | ~30 baris |
+| A4 | [x] | `rm` file | `src/controllers/reviewController.js` | 825 baris |
+| A5 | [x] | `rm` file | `src/utils/validators.js` | 149 baris |
+| A6 | [x] | `rm` file | `src/routes/dashboard.js` | 11 baris |
+| A7 | [x] | `rm` file | `src/middleware/adminContext.js` | 8 baris |
+| A8 | [x] | `rm` 9 JSON files | `scripts/*-report.json` | 9 files |
+| A9 | [x] | Tambah ke `.gitignore` | `scripts/*-report.json` | — |
 
-Berikut perbaikan yang akan dilakukan, **semuanya hanya menyentuh file kode, bukan database/uploads**:
-
-| # | Task | File | Impact | Safe? |
-|---|------|------|--------|-------|
-| 1 | Hapus seluruh `src/utils/stubs/` (18 file) | `src/utils/stubs/*` | Hapus fallback sandbox — production selalu `npm install` | ✅ Zero data impact |
-| 2 | Hapus `src/utils/moduleLoader.js` | `src/utils/moduleLoader.js` | Tidak diperlukan tanpa stubs | ✅ Zero data impact |
-| 3 | Hapus `src/utils/http.js` wrapper | `src/utils/http.js` | Caller import express langsung | ✅ Zero data impact |
-| 4 | Simplify semua `optionalDefaultImport` → `import` langsung | `src/app.js`, semua middleware | Hapus null-check boilerplate | ✅ Zero data impact |
-| 5 | Hapus ~60 baris komentar deprecated (csurf lama) | `src/app.js:324-387` | Hanya hapus komentar | ✅ Zero data impact |
-| 6 | Deduplicate `isPlaceholderSecret` → shared util | `src/config/session.js`, `src/middleware/csrfProtection.js` | Extract ke 1 file | ✅ Zero data impact |
-| 7 | Hapus duplikasi `max` + `limit` di rate limiters | `src/middleware/rateLimit.js` | Hapus field deprecated `max` | ✅ Zero data impact |
-| 8 | Simplify `typeof next === 'function'` checks → `next()` | `src/middleware/methodOverride.js`, `src/middleware/rateLimit.js` | Express selalu provide next | ✅ Zero data impact |
-
-### Yang TIDAK dilakukan di iterasi ini (butuh testing lebih mendalam):
-- ❌ Enable CSP/HSTS → bisa break CDN asset (Tailwind, Alpine.js, Chart.js)
-- ❌ Ganti custom RedisStore → `connect-redis` → risiko session continuity
-- ❌ Hapus dependency dari `package.json` (choices.js, csurf, node-schedule) → bisa break jika ada reference tersembunyi
-- ❌ Refactor service layer → terlalu besar, bukan scope cleanup
-- ❌ Apapun yang melibatkan `prisma migrate` → zero schema change
-
-### 2.3 — Verifikasi di Staging Lokal
-```
-Setelah semua fix applied, jalankan di staging lokal:
-1. npm install
-2. npm run dev
-3. Jalankan full smoke test (lihat Fase 4 checklist)
-4. npm test (jalankan test suite yang ada)
-5. Pastikan 500 thesis tetap muncul dan file downloadable
-```
+**Verifikasi A**: `npm run dev` → server start tanpa error → smoke test cepat (login, buka 1 thesis, search) — PASS.
 
 ---
 
-## Fase 3: Deploy ke Production
+## Tahap B — Static Import Cleanup — ✅ SELESAI
 
-### 3.1 — Pre-Deploy (Siang Hari)
-```
-1. Merge fix/code-cleanup → main (di lokal, jangan push dulu)
-2. Koordinasi waktu maintenance window (malam hari)
-3. Siapkan checklist smoke test (print / buka di HP)
-```
+> Ganti semua pola `optionalDefaultImport(...)` / `optionalImport(...)` dengan `import` biasa.
+> Ini langsung mengeliminasi alasan keberadaan `stubs/` dan `moduleLoader.js`.
+> Satu file per commit, test setelah tiap file.
 
-### 3.2 — Maintenance Window (~30 menit, malam hari)
-```
-Menit 0-2:
-  1. Login ke SUAKA → Create Full Backup dari UI (safety net terakhir)
-  2. Verifikasi backup completed
+| # | Status | Aksi | File |
+|---|--------|------|------|
+| B1 | [x] | `import { PrismaClient } from '@prisma/client'` langsung | `src/config/database.js` |
+| B2 | [x] | Hapus blok `@prisma/instrumentation` try-catch | `src/config/database.js` |
+| B3 | [x] | `import passport from 'passport'` dll langsung | `src/config/passport.js` |
+| B4 | [x] | `import multer from 'multer'` langsung | `src/controllers/backupController.js` |
+| B5 | [x] | `import bcrypt from 'bcrypt'` langsung | `src/controllers/userController.js` |
+| B6 | [x] | `import cron from 'node-cron'` langsung | `src/jobs/embargoJob.js` |
+| B7 | [x] | Pindah `import fs from 'fs/promises'` ke top-level | `src/config/backup.js` |
 
-Menit 2-5:
-  3. SSH ke VPS
-  4. cd /path/to/suaka
-  5. git stash (jika ada perubahan lokal di VPS)
-  6. git pull origin main
-
-Menit 5-10:
-  7. npm install
-  8. Restart app (pm2 restart suaka / systemctl restart suaka)
-  9. Cek log: pm2 logs suaka / journalctl -u suaka -f
-  10. Pastikan "SUAKA server running" muncul di log tanpa error
-
-Menit 10-15:
-  11. Jalankan smoke test (Fase 4)
-
-Menit 15-20:
-  12. Jika SEMUA smoke test pass → deploy sukses, maintenance selesai
-  13. Jika ADA yang gagal → ROLLBACK (lihat Fase 5)
-```
+**Verifikasi B**: `npm run dev` → semua fitur yang disentuh masih jalan — PASS.
 
 ---
 
-## Fase 4: Post-Deploy Smoke Test Checklist
+## Tahap C — Global Pattern Cleanup (Cross-cutting) — ✅ SELESAI
 
-| # | Test | Expected Result | Pass? |
-|---|------|----------------|-------|
-| 1 | Login admin | Redirect ke `/admin/dashboard` | ☐ |
-| 2 | Dashboard admin | Statistik muncul, jumlah thesis = 500 | ☐ |
-| 3 | Buka 3 thesis dari portal publik | Halaman detail render, metadata lengkap | ☐ |
-| 4 | PDF preview | PDF.js inline preview berfungsi | ☐ |
-| 5 | Download 1 file | File terdownload, ukuran sesuai | ☐ |
-| 6 | Search | Cari judul yang diketahui, muncul di hasil | ☐ |
-| 7 | CRUD admin: create + delete test thesis | Bisa buat dan hapus thesis test | ☐ |
-| 8 | Backup feature | `/admin/backups` accessible, bisa create backup | ☐ |
-| 9 | Browse by faculty / year | Navigasi browse berfungsi | ☐ |
+> Pola yang tersebar di 10–20+ file. Lakukan via search-replace global, satu pola per commit.
 
----
+| # | Status | Aksi | Scope | Hemat |
+|---|--------|------|-------|-------|
+| C1 | [x] | Hapus semua `isPrismaUnavailable` helper & cek-nya | 12+ file di `src/controllers/` & `src/services/` | ~60 baris |
+| C2 | [x] | Hapus semua ternari `typeof res.renderWithLayout === 'function' ? ...` → panggil langsung | 20+ controller | ~40 baris |
+| C3 | [x] | Hapus semua `console.log`/`console.error` verbose di `passport.js` (5 baris) & `role.js` (4 baris) | 2 file | ~9 baris |
+| C4 | [x] | Hapus `requireAny` alias duplikat, semua caller ganti ke `requireAdmin` | `src/middleware/role.js` + caller | ~5 baris |
+| C5 | [x] | Hapus `getClient = () => prisma` wrapper | `src/services/embargoService.js` | 1 baris |
+| C6 | [x] | Konsolidasi 6 duplikat fungsi slug → 1 fungsi di `inputSanitizer.js` | 6 file | ~40 baris |
 
-## Fase 5: Rollback Plan (Jika Gagal)
-
-```
-Jika smoke test gagal dalam 5 menit:
-
-Opsi A — Git Rollback (cepat, ~2 menit):
-  1. SSH ke VPS
-  2. git revert HEAD --no-edit   (atau git checkout <commit-sebelumnya>)
-  3. npm install
-  4. Restart app
-  5. Re-run smoke test
-
-Opsi B — VPS Snapshot Rollback (jika Opsi A tidak resolve):
-  1. Dari panel provider hosting, restore VPS ke snapshot yang dibuat di Fase 1.1
-  2. Tunggu restore selesai (~5-10 menit tergantung provider)
-  3. SSH dan verifikasi app berjalan normal
-  4. Investigasi root cause besoknya di staging lokal
-```
+**Verifikasi C**: `npm run dev` → login, CRUD faculty/dept, lihat thesis, search — semua jalan — PASS.
 
 ---
 
-## Ringkasan: Yang Berubah vs Yang TIDAK Berubah
+## Tahap D — Service Consolidation — ✅ SELESAI
 
-| Aspek | Berubah? | Detail |
-|-------|----------|--------|
-| Source code (`src/`) | ✅ Ya | Cleanup: hapus stubs, simplify imports, hapus dead comments |
-| Database schema | ❌ Tidak | Zero `prisma migrate` — schema tidak disentuh |
-| Database data (500 thesis) | ❌ Tidak | Tidak ada query INSERT/UPDATE/DELETE oleh perubahan ini |
-| Upload files (`public/uploads/`) | ❌ Tidak | Folder tidak disentuh sama sekali |
-| File path structure | ❌ Tidak | Path upload tetap `public/uploads/theses/{id}` |
-| Redis sessions | ⚠️ Reset | User perlu login ulang setelah restart (minor) |
-| Environment variables | ❌ Tidak | Tidak ada env baru atau perubahan |
-| `package.json` dependencies | ❌ Tidak | Tidak ada dependency yang ditambah/dihapus di iterasi ini |
+> Merger 3 services ke 1. Masih zero schema change, tapi perlu trace semua caller.
+
+| # | Status | Aksi | File | Hemat |
+|---|--------|------|------|-------|
+| D1 | [x] | Buat `src/services/systemSettingsService.js` (~40 baris) — generic upsert + cache | baru | — |
+| D2 | [x] | Migrate caller `aboutService` → `systemSettingsService` | controller about | — |
+| D3 | [x] | Migrate caller `brandingService` → `systemSettingsService` | controller branding | — |
+| D4 | [x] | Migrate caller `contactService` → `systemSettingsService` | controller contact | — |
+| D5 | [x] | `rm` `aboutService.js`, `brandingService.js`, `contactService.js` | 3 file | ~480 baris |
+
+**Verifikasi D**: Buka halaman About, Contact di UI → data setting tampil & bisa diedit — PASS.
+
+---
+
+## Tahap E — Subprocess Bloat Replacement — ✅ SELESAI
+
+> Ganti CLI subprocess `pg_dump`/`psql` spawn yang hanya buat query sederhana dengan Prisma `$queryRaw`.
+> ⚠️ Jangan sentuh subprocess yang benar-benar butuh CLI binary (full backup dump/restore — itu wajar pakai `pg_dump`).
+
+| # | Status | Aksi | File | Hemat |
+|---|--------|------|------|-------|
+| E1 | [x] | `getDatabaseSize` → `prisma.$queryRaw\`SELECT pg_database_size(current_database())\`` | `src/services/backup/databaseBackup.js` | ~66 baris |
+| E2 | [x] | `checkDatabaseConnectivity` → `prisma.$queryRaw\`SELECT 1\`` | `src/services/restore/databaseRestore.js` | ~81 baris |
+| E3 | [x] | `getDatabaseInfo` → Prisma `$queryRaw` count per table | `src/services/restore/databaseRestore.js` | ~95 baris |
+| E4 | [x] | `verifyDatabaseIntegrity` → `prisma.$queryRaw` FK check | `src/services/restore/databaseRestore.js` | ~74 baris |
+| E5 | [x] | Hapus `validateDumpFile` duplikat (sudah ada di `databaseBackup.js`) | `src/services/restore/databaseRestore.js` | ~39 baris |
+| E6 | [x] | Konsolidasi `calculateChecksum` ke 1 shared util | `fileHandler.js`, `databaseBackup.js`, `fileBackup.js` | ~60 baris |
+
+**Verifikasi E**: Fitur Backup & Restore di UI masih jalan — buat backup test, verifikasi metadata backup muncul — PASS.
+
+---
+
+## Tahap F — Shrink & Simplify — ✅ SELESAI
+
+> Masing-masing independen, dikerjakan satu per satu secara modular.
+
+| # | Status | Aksi | File | Hemat |
+|---|--------|------|------|-------|
+| F1 | [x] | `adminThesisController.js` form validation → Zod schema | `src/controllers/adminThesisController.js` | ~130 baris |
+| F2 | [x] | `adminThesisController.js` form mapper → `Object.fromEntries` | `src/controllers/adminThesisController.js` | ~34 baris |
+| F3 | [x] | `publicController.js` dual in-memory cache → pakai `cacheService` | `src/controllers/publicController.js` | ~80 baris |
+| F4 | [x] | `getClientIp` 7-level fallback → `req.ip` | `src/services/statsService.js` | ~7 baris |
+| F5 | [x] | `JSON.parse(JSON.stringify(v))` → `structuredClone(v)` | `src/services/statsService.js` / `publicThesisController.js` | 1 baris |
+| F6 | [x] | `joinConditionsWithAnd` loop → `Prisma.join(conditions, ' AND ')` | `src/controllers/searchController.js` | ~15 baris |
+| F7 | [x] | `escapeBibtex` 10x chained replace → 1 regex map | `src/services/bibtexExporter.js` | ~10 baris |
+| F8 | [x] | `releaseEmbargoForFile` hapus redundant transaction wrapper | `src/services/embargoService.js` | ~8 baris |
+| F9 | [x] | `backupService` + `restoreService` pakai shared prisma instance | kedua file | ~4 baris |
+| F10 | [x] | Hapus `calculateEntropy`, `isFileEncrypted`, `testEncryptionRoundtrip` | `src/services/backup/encryption.js` | ~110 baris |
+| F11 | [x] | Hapus guard `generalRateLimiter` tak terpakai | `src/app.js` | ~4 baris |
+| F12 | [x] | Hapus `REJECTED` dari `THESIS_STATUSES`, `createCountMap` → `Object.fromEntries` | `src/controllers/adminController.js` | ~15 baris |
+
+**Verifikasi F**: Per-subtask smoke test + `npm test` 55/55 PASS — PASS.
+
+---
+
+## Tahap G — Package Cleanup — ✅ SELESAI
+
+> Last step karena paling mudah di-verify tapi bisa ada silent dependency tersembunyi.
+
+| # | Status | Aksi |
+|---|--------|------|
+| G1 | [x] | `npm uninstall node-schedule` (0 usage, codebase pakai `node-cron`) |
+| G2 | [x] | `npm uninstall csurf` (deprecated, sudah diganti custom `csrf`) |
+| G3 | [x] | `npm uninstall joi` (hanya di `validators.js` yang sudah dihapus di Tahap A) |
+| G4 | [x] | Hapus `@prisma/instrumentation` dari `optionalDependencies` + rapikan `package.json` |
+
+**Verifikasi G**: `npm install` bersih (memangkas 38 packages), `node -c` LULUS, `npm test` 55/55 PASS (100%).
+
+---
+
+## Gate Final: Full Smoke Test Sebelum Deploy ke VPS
+
+| # | Test | Expected |
+|---|------|----------|
+| 1 | Login admin | Redirect ke `/admin/dashboard` |
+| 2 | Dashboard | Jumlah thesis sesuai |
+| 3 | Buka 3 thesis publik | Detail render, metadata lengkap |
+| 4 | PDF preview | PDF.js inline berfungsi |
+| 5 | Download file | File terdownload, ukuran sesuai |
+| 6 | Search | Hasil muncul |
+| 7 | CRUD admin: buat + hapus thesis test | Berhasil |
+| 8 | Backup feature | `/admin/backups` accessible |
+| 9 | Browse by faculty/year | Navigasi berfungsi |
+
+---
+
+## Scoreboard Target (Jika Semua Tahap Selesai)
+
+| Tahap | Estimasi Penghematan |
+|-------|---------------------|
+| A — Pure Delete | ~1.430 baris + 9 files |
+| B — Static Imports | ~0 baris net (tapi hapus kebutuhan stubs) |
+| C — Global Patterns | ~155 baris |
+| D — Service Merge | ~480 baris |
+| E — Subprocess Replace | ~415 baris |
+| F — Shrink & Simplify | ~440 baris |
+| G — Package Cleanup | -4 deps |
+| **Total** | **~2.920 baris, -4 deps** |
+
+> Sisa ~2.600 baris dari audit total (5.534) masuk bucket "refactor besar" yang butuh testing lebih dalam — ditangguhkan ke iterasi berikutnya.
