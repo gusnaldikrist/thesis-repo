@@ -1,15 +1,5 @@
 import prisma from '../config/database.js';
-
-const createSlug = (value) => {
-  if (!value) return '';
-  return String(value)
-    .normalize('NFKD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 120);
-};
+import { slugify } from '../utils/inputSanitizer.js';
 
 const sanitize = (value) => {
   if (value == null) return null;
@@ -27,20 +17,21 @@ const toBibtexPersonName = (name) => {
   return `${last}, ${parts.join(' ')}`;
 };
 
-const escapeBibtex = (value) => {
-  if (!value) return '';
-  return String(value)
-    .replace(/\\/g, '\\textbackslash{}')
-    .replace(/&/g, '\\&')
-    .replace(/%/g, '\\%')
-    .replace(/\$/g, '\\$')
-    .replace(/#/g, '\\#')
-    .replace(/_/g, '\\_')
-    .replace(/\{/g, '\\{')
-    .replace(/\}/g, '\\}')
-    .replace(/~/g, '\\textasciitilde{}')
-    .replace(/\^/g, '\\textasciicircum{}');
+const BIBTEX_ESCAPE_MAP = {
+  '\\': '\\textbackslash{}',
+  '&': '\\&',
+  '%': '\\%',
+  '$': '\\$',
+  '#': '\\#',
+  '_': '\\_',
+  '{': '\\{',
+  '}': '\\}',
+  '~': '\\textasciitilde{}',
+  '^': '\\textasciicircum{}'
 };
+
+const escapeBibtex = (value) =>
+  value ? String(value).replace(/[\\&%$#_{}~^]/g, (char) => BIBTEX_ESCAPE_MAP[char] || char) : '';
 
 const generateCitationKey = (authorName, year, title) => {
   const cleanAuthor = (authorName || 'Unknown')
@@ -113,7 +104,7 @@ export const generateBibTeX = async (thesisId, options = {}) => {
 
   const authorsString = authors.join(' and ');
   const baseUrl = options.baseUrl || '';
-  const slug = createSlug(thesis.title) || thesis.id;
+  const slug = slugify(thesis.title, 120) || thesis.id;
   const publicUrl = explicitPublicUrl || (baseUrl ? `${baseUrl}/thesis/${thesis.id}/${slug}` : null);
   const universityNameValue = universityName || 'SUAKA: Sistem Unggah-Akses Karya Akademik';
 
