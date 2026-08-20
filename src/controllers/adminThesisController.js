@@ -1,4 +1,5 @@
 import path from 'path';
+import { z } from 'zod';
 
 import prisma from '../config/database.js';
 import { MAX_FILE_SIZE, MAX_TOTAL_UPLOAD_SIZE } from '../constants/thesisFiles.js';
@@ -197,6 +198,53 @@ const mapThesisToFormData = (thesis) => ({
   examiner3Id: thesis.examiner3Id || ''
 });
 
+const thesisFormSchema = z.object({
+  title: z.string().trim().min(1, 'Title is required.'),
+  authorName: z.string().trim().min(1, 'Author name is required.'),
+  studentId: z
+    .string()
+    .trim()
+    .min(1, 'Student ID is required.')
+    .regex(/^\d+$/, 'Student ID must contain only digits.'),
+  departmentId: z.string().trim().min(1, 'Select a department.'),
+  abstractId: z
+    .string()
+    .trim()
+    .min(1, 'Indonesian abstract is required.')
+    .max(2000, 'Indonesian abstract must not exceed 2000 characters.'),
+  abstractEn: z
+    .string()
+    .trim()
+    .max(2000, 'English abstract must not exceed 2000 characters.')
+    .optional()
+    .or(z.literal('')),
+  keywords: z
+    .string()
+    .trim()
+    .min(1, 'Indonesian keywords are required.')
+    .max(500, 'Indonesian keywords must be 500 characters or fewer.'),
+  keywordsEn: z
+    .string()
+    .trim()
+    .max(500, 'English keywords must be 500 characters or fewer.')
+    .optional()
+    .or(z.literal('')),
+  graduationYear: z
+    .string()
+    .trim()
+    .min(1, 'Graduation year is required.')
+    .refine((val) => {
+      const parsed = Number.parseInt(val, 10);
+      return !Number.isNaN(parsed) && parsed >= 1900 && parsed <= 2100;
+    }, 'Graduation year must be between 1900 and 2100.'),
+  defenseDate: z
+    .string()
+    .trim()
+    .optional()
+    .refine((val) => !val || !Number.isNaN(new Date(val).getTime()), 'Defense date must be a valid date.'),
+  advisor1Id: z.string().trim().min(1, 'Main advisor is required.')
+});
+
 const validateThesisForm = async (formData, { submitterId = null, requireSubmitter = false } = {}) => {
   const validationErrors = {};
   let normalizedMethod = null;
@@ -208,75 +256,26 @@ const validateThesisForm = async (formData, { submitterId = null, requireSubmitt
     formData.examiner3Id
   ].filter(Boolean);
 
-  if (!formData.title) {
-    validationErrors.title = 'Title is required.';
-  }
-  if (!formData.authorName) {
-    validationErrors.authorName = 'Author name is required.';
-  }
-  if (!formData.studentId) {
-    validationErrors.studentId = 'Student ID is required.';
-  } else if (!/^\d+$/.test(formData.studentId)) {
-    validationErrors.studentId = 'Student ID must contain only digits.';
-  }
-  if (!formData.departmentId) {
-    validationErrors.departmentId = 'Select a department.';
+  const parsed = thesisFormSchema.safeParse(formData);
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const field = issue.path[0];
+      if (field && !validationErrors[field]) {
+        validationErrors[field] = issue.message;
+      }
+    }
   }
 
   if (requireSubmitter && !submitterId) {
     validationErrors.submitterId = 'Unable to identify the submitting administrator. Please sign in again.';
   }
 
-  if (!formData.abstractId) {
-    validationErrors.abstractId = 'Indonesian abstract is required.';
-  } else if (formData.abstractId.length > 2000) {
-    validationErrors.abstractId = 'Indonesian abstract must not exceed 2000 characters.';
-  }
-
-  if (formData.abstractEn && formData.abstractEn.length > 2000) {
-    validationErrors.abstractEn = 'English abstract must not exceed 2000 characters.';
-  }
-
-  if (!formData.keywords) {
-    validationErrors.keywords = 'Indonesian keywords are required.';
-  } else if (formData.keywords.length > 500) {
-    validationErrors.keywords = 'Indonesian keywords must be 500 characters or fewer.';
-  }
-
-  if (formData.keywordsEn && formData.keywordsEn.length > 500) {
-    validationErrors.keywordsEn = 'English keywords must be 500 characters or fewer.';
+  if (new Set(lecturerIds).size !== lecturerIds.length) {
+    validationErrors.lecturerAssignments = 'Each advisor and examiner must be unique.';
   }
 
   const graduationYearValue = parseGraduationYear(formData.graduationYear);
-  if (!formData.graduationYear) {
-    validationErrors.graduationYear = 'Graduation year is required.';
-  } else if (graduationYearValue === null) {
-    validationErrors.graduationYear = 'Graduation year must be between 1900 and 2100.';
-  }
-
   const defenseDateValue = formData.defenseDate ? parseOptionalDate(formData.defenseDate) : null;
-  if (formData.defenseDate && !defenseDateValue) {
-    validationErrors.defenseDate = 'Defense date must be a valid date.';
-  }
-
-  if (!formData.advisor1Id) {
-    validationErrors.advisor1Id = 'Main advisor is required.';
-  }
-
-  if (lecturerIds.length > 0) {
-    const seen = new Set();
-    let hasDuplicate = false;
-    lecturerIds.forEach((value) => {
-      if (seen.has(value)) {
-        hasDuplicate = true;
-      }
-      seen.add(value);
-    });
-    if (hasDuplicate) {
-      validationErrors.lecturerAssignments = 'Each advisor and examiner must be unique.';
-    }
-  }
-
   let departmentRecord = null;
   let lecturerMap = new Map();
 
