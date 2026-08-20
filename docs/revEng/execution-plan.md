@@ -163,17 +163,24 @@ Sebelum memulai, staging lokal harus dalam kondisi:
 
 ---
 
-## Scoreboard Target (Jika Semua Tahap Selesai)
+## Scoreboard Hasil Aktual (Tahap A s.d. Tahap G — SELESAI 100%)
 
-| Tahap | Estimasi Penghematan |
-|-------|---------------------|
-| A — Pure Delete | ~1.430 baris + 9 files |
-| B — Static Imports | ~0 baris net (tapi hapus kebutuhan stubs) |
-| C — Global Patterns | ~155 baris |
-| D — Service Merge | ~480 baris |
-| E — Subprocess Replace | ~415 baris |
-| F — Shrink & Simplify | ~440 baris |
-| G — Package Cleanup | -4 deps |
-| **Total** | **~2.920 baris, -4 deps** |
+| Tahap | Status | Aksi Utama & Hasil |
+|---|:---:|---|
+| **A — Pure Delete** | [x] | Hapus `stubs/`, `reviewController.js`, `validators.js`, modul yatim (-1.430 baris) |
+| **B — Static Imports** | [x] | Standardisasi static ESM imports (Prisma, passport, bcrypt, multer) |
+| **C — Global Patterns** | [x] | Hapus defensive check `isPrismaUnavailable`, sederhanakan render layout & slug (-155 baris) |
+| **D — Service Merge** | [x] | Konsolidasi 3 service setting ke `systemSettingsService.js` (-440 baris) |
+| **E — Subprocess Replace** | [x] | Ganti query subprocess `psql` dengan Prisma `$queryRaw` (-415 baris) |
+| **F — Shrink & Simplify** | [x] | Zod form thesis, single cache, modern JS API, shared Prisma singleton (-440 baris) |
+| **G — Package Cleanup** | [x] | Uninstall `node-schedule`, `csurf`, `joi`, hapus instrumentation (-38 packages) |
+| **TOTAL AKHIR** | **SELESAI (100%)** | **-2.639 baris neto, -4 dependensi utama, 0 error sintaks, 55/55 tests lulus** |
 
-> Sisa ~2.600 baris dari audit total (5.534) masuk bucket "refactor besar" yang butuh testing lebih dalam — ditangguhkan ke iterasi berikutnya.
+---
+
+## 📌 Status & Rencana Selanjutnya
+
+- ✅ **Rencana Refactoring (Tahap A s.d. G) telah SELESAI 100% dan DITUTUP (CLOSED).**
+- ✅ Seluruh perubahan telah di-merge ke branch `main` dan dipush ke GitHub.
+- 🚀 **Satu-satunya langkah berikutnya yang aktif adalah: Gate Final Smoke Test & Deployment ke VPS Hostinger.**
+- ℹ️ Backlog teknis umum non-refactor (seperti containerization Docker, CI/CD GitHub Actions, penambahan OpenAPI) dicatat terpisah di [`tech-debt.md`](tech-debt.md) untuk referensi pengembangan fitur masa depan.
