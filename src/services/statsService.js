@@ -29,10 +29,6 @@ const invalidateCache = () => {
   Promise.resolve(deleteRemoteCache(GLOBAL_STATS_CACHE_KEY)).catch(() => {});
 };
 
-const getClientIp = (req) => {
-  return req?.ip || '';
-};
-
 export const anonymizeIP = (ipAddress) => {
   if (!ipAddress) {
     return null;
@@ -46,14 +42,11 @@ export const anonymizeIP = (ipAddress) => {
   }
 };
 
-const getRequestMetadata = (req) => {
-  const ipSource = getClientIp(req);
-  return {
-    ipHash: ipSource ? anonymizeIP(ipSource) : null,
-    userAgent: typeof req?.get === 'function' ? req.get('user-agent') || null : req?.headers?.['user-agent'] || null,
-    referer: typeof req?.get === 'function' ? req.get('referer') || null : req?.headers?.referer || null
-  };
-};
+const getRequestMetadata = (req) => ({
+  ipHash: req?.ip ? anonymizeIP(req.ip) : null,
+  userAgent: typeof req?.get === 'function' ? req.get('user-agent') || null : req?.headers?.['user-agent'] || null,
+  referer: typeof req?.get === 'function' ? req.get('referer') || null : req?.headers?.referer || null
+});
 
 const createTimelineBuckets = (days = 30) => {
   const today = new Date();
