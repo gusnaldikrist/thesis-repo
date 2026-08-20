@@ -262,21 +262,8 @@ const buildKeywordTags = (primaryKeywords, secondaryKeywords, terms) => {
   return tags;
 };
 
-const joinConditionsWithAnd = (conditions) => {
-  if (!conditions.length) {
-    return prismaSql``;
-  }
-
-  if (prismaJoin && prismaRaw) {
-    return prismaJoin(conditions, prismaRaw` AND `);
-  }
-
-  let combined = conditions[0];
-  for (let index = 1; index < conditions.length; index += 1) {
-    combined = prismaSql`${combined} AND ${conditions[index]}`;
-  }
-  return combined;
-};
+const joinConditionsWithAnd = (conditions) =>
+  conditions.length ? prismaJoin(conditions, prismaRaw` AND `) : prismaSql``;
 
 const decorateResults = (rows, terms, methodLabelMap = RESEARCH_METHOD_LABELS) =>
   rows.map((item) => {
