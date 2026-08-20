@@ -1,8 +1,7 @@
 import prisma from '../config/database.js';
 import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache } from '../services/cacheService.js';
 import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
-import { getContactSettings } from '../services/contactService.js';
-import { getAboutSettings } from '../services/aboutService.js';
+import { getContactSettings, getAboutSettings } from '../services/systemSettingsService.js';
 import { getMethodCacheVersion } from '../services/methodCacheVersion.js';
 
 const CACHE_TTL_MS = 5 * 60 * 1000;

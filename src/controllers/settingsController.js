@@ -1,9 +1,14 @@
 import fs from 'fs';
 import path from 'path';
 import multer from 'multer';
-import { getBrandingSettings, updateBrandingSettings } from '../services/brandingService.js';
-import { getContactSettings, updateContactSettings } from '../services/contactService.js';
-import { getAboutSettings, updateAboutSettings } from '../services/aboutService.js';
+import {
+  getBrandingSettings,
+  updateBrandingSettings,
+  getContactSettings,
+  updateContactSettings,
+  getAboutSettings,
+  updateAboutSettings
+} from '../services/systemSettingsService.js';
 import { validateImage } from '../utils/fileHandler.js';
 
 const SETTINGS_BREADCRUMBS = [

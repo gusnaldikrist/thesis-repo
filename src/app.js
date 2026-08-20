@@ -15,10 +15,8 @@ import layoutMiddleware from './middleware/layout.js';
 import methodOverride from './middleware/methodOverride.js';
 import errorHandler from './middleware/errorHandler.js';
 import sanitizeMiddleware from './middleware/sanitize.js';
-import { generalRateLimiter } from './middleware/rateLimit.js';
 import { generateToken as csrfGenerateToken } from './middleware/csrfProtection.js';
-import { getBrandingSettings } from './services/brandingService.js';
-import { getContactSettings } from './services/contactService.js';
+import { getBrandingSettings, getContactSettings } from './services/systemSettingsService.js';
 import { getActiveServices } from './controllers/publicServiceController.js';
 import { createSessionMiddleware } from './config/session.js';
 

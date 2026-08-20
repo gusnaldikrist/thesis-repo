@@ -12,11 +12,9 @@ import {
   logMetadataExport
 } from '../services/statsService.js';
 import { buildCacheKey, withCache, setCache as setRemoteCache } from '../services/cacheService.js';
-import { getContactSettings } from '../services/contactService.js';
-import { getBrandingSettings } from '../services/brandingService.js';
+import { getBrandingSettings, getContactSettings } from '../services/systemSettingsService.js';
 
 const THESIS_CACHE_TTL = 5 * 60;
-const TOTAL_APPROVED_CACHE_KEY = buildCacheKey('thesis', 'approved', 'count');
 
 const formatDate = (value, options = {}) => {
   if (!value) {
