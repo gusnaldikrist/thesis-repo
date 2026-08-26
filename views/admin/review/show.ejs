@@ -899,13 +899,11 @@
   </div>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha512-/tDnp3nkBJJ1GOFgh2hrDZqbi1GY1Wb67s7NXI37AKuVPcIoXu81J9QfkM4wo4ALJ6kU6qtQ/6LJrVN6aCMsyw==" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" integrity="sha512-zGj33jjXNMTvEihQ/HtS4sJuSADAG4Z8/BggWQOd/HC9exJT9cDANILg6zJZSLyHpch4r/U10cGsFHJ/7ZW7iw==" crossorigin="anonymous"></script>
+<script src="/vendor/pdf.min.js"></script>
 <script>
   document.addEventListener('alpine:init', () => {
     if (window.pdfjsLib) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.js';
     }
 
     window.reviewDetail = function reviewDetail(config = {}) {

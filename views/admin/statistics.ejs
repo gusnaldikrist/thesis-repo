@@ -1,4 +1,4 @@
-<%
+﻿<%
   const totals = stats?.totals || {};
   const facultyDistribution = Array.isArray(stats?.facultyDistribution) ? stats.facultyDistribution : [];
   const departmentDistribution = Array.isArray(stats?.departmentDistribution) ? stats.departmentDistribution : [];
@@ -225,14 +225,14 @@
           <div class="text-sm text-slate-700">
             <span class="font-semibold">Peak activity:</span> <%= timelineInsights.peakDate %> with <%= numberFormatter.format(timelineInsights.maxViewsDay) %> views
             <% if (totals.viewsChange !== 0) { %>
-              · <span class="font-semibold">Trend:</span>
+              Â· <span class="font-semibold">Trend:</span>
               <% if (totals.viewsChange > 0) { %>
-                <span class="text-green-700">↗ <%= Math.abs(totals.viewsChange).toFixed(1) %>%</span>
+                <span class="text-green-700">â†— <%= Math.abs(totals.viewsChange).toFixed(1) %>%</span>
               <% } else { %>
-                <span class="text-red-700">↘ <%= Math.abs(totals.viewsChange).toFixed(1) %>%</span>
+                <span class="text-red-700">â†˜ <%= Math.abs(totals.viewsChange).toFixed(1) %>%</span>
               <% } %>
             <% } %>
-            · <span class="font-semibold">Downloads:</span> <%= numberFormatter.format(timelineInsights.totalDownloads30d) %> in 30 days
+            Â· <span class="font-semibold">Downloads:</span> <%= numberFormatter.format(timelineInsights.totalDownloads30d) %> in 30 days
           </div>
         </div>
       </div>
@@ -593,7 +593,7 @@
               data-faculty-id="<%= department.faculty?.id || '' %>"
               <%= filters.departmentId === department.id ? 'selected' : '' %>
             >
-              <%= department.name %> — <%= department.faculty?.name || 'Unassigned' %>
+              <%= department.name %> â€” <%= department.faculty?.name || 'Unassigned' %>
             </option>
           <% }) %>
         </select>
@@ -664,7 +664,7 @@
                         hour: '2-digit',
                         minute: '2-digit'
                       })
-                    : '—' %>
+                    : 'â€”' %>
                 </time>
               </td>
               <td class="px-4 py-3">
@@ -678,7 +678,7 @@
                   <div class="text-slate-500">
                     <%= event.authorName %>
                     <% if (event.graduationYear) { %>
-                      · <%= event.graduationYear %>
+                      Â· <%= event.graduationYear %>
                     <% } %>
                   </div>
                 </div>
@@ -686,9 +686,9 @@
               <td class="px-4 py-3 text-slate-700">
                 <% if (event.fileType) { %>
                   <span class="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold uppercase text-slate-600"><%= event.fileType %></span>
-                  <div class="mt-0.5 text-xs text-slate-500"><%= event.filename || '—' %></div>
+                  <div class="mt-0.5 text-xs text-slate-500"><%= event.filename || 'â€”' %></div>
                 <% } else { %>
-                  <span class="text-xs text-slate-400">—</span>
+                  <span class="text-xs text-slate-400">â€”</span>
                 <% } %>
               </td>
             </tr>
@@ -702,7 +702,7 @@
 </section>
 
 <script
-  src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
+  src="/vendor/chart.umd.min.js"
   integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4"
   crossorigin="anonymous"
 ></script>

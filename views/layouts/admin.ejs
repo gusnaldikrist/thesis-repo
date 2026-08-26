@@ -19,8 +19,9 @@
     <% if (csrfToken) { %>
       <meta name="csrf-token" content="<%= csrfToken %>" />
     <% } %>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js@11.0.2/public/assets/styles/choices.min.css">
+    <link rel="stylesheet" href="/fonts/inter.css">
+    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/vendor/choices.min.css">
     <style>
       /* Custom Choices.js styling to match Tailwind form inputs */
       .choices {
@@ -129,9 +130,9 @@
         background-color: rgba(148, 163, 184, 0.7);
       }
     </style>
-    <script defer src="https://unpkg.com/alpinejs@3.13.1/dist/cdn.min.js"></script>
-    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/choices.js@11.0.2/public/assets/scripts/choices.min.js"></script>
+    <script defer src="/vendor/alpine.min.js"></script>
+    <script defer src="/vendor/lucide.min.js"></script>
+    <script src="/vendor/choices.min.js"></script>
     <% if (csrfToken) { %>
       <script>
         window.csrfToken = '<%= csrfToken %>';
