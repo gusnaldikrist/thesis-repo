@@ -205,12 +205,10 @@ const thesisFormSchema = z.object({
   abstractId: z
     .string()
     .trim()
-    .min(1, 'Indonesian abstract is required.')
-    .max(2000, 'Indonesian abstract must not exceed 2000 characters.'),
+    .min(1, 'Indonesian abstract is required.'),
   abstractEn: z
     .string()
     .trim()
-    .max(2000, 'English abstract must not exceed 2000 characters.')
     .optional()
     .or(z.literal('')),
   keywords: z

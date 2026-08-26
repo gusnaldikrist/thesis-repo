@@ -151,6 +151,7 @@
         <% if (authorName) { %>
         <a href="/search?q=<%= encodeURIComponent(authorName) %>" class="font-semibold transition-colors hover:text-blue-700 hover:underline"><%= authorName %></a>
         <% } %>
+        <% if (studentId) { %><span class="text-gray-600">&middot; NIM: <%= studentId %></span><% } %>
         <% if (graduationYear) { %>
         (<a href="/search?year=<%= graduationYear %>" class="transition-colors hover:text-blue-700 hover:underline"><%= graduationYear %></a>)
         <% } %>
@@ -236,7 +237,7 @@
           <% if (abstractId) { %>
           <div id="abstract-id" class="tab-content active">
             <div class="prose prose-lg max-w-none">
-              <p class="text-gray-700 leading-relaxed" style="font-size: 1rem; line-height: 1.7;">
+              <p class="text-justify text-gray-700 leading-relaxed" style="font-size: 1rem; line-height: 1.7;">
                 <%- abstractId.replace(/\n/g, '<br/>') %>
               </p>
             </div>
@@ -245,7 +246,7 @@
           <% if (abstractEn) { %>
           <div id="abstract-en" class="tab-content <%= abstractId ? '' : 'active' %>">
             <div class="prose prose-lg max-w-none">
-              <p class="text-gray-700 leading-relaxed" style="font-size: 1rem; line-height: 1.7;">
+              <p class="text-justify text-gray-700 leading-relaxed" style="font-size: 1rem; line-height: 1.7;">
                 <%- abstractEn.replace(/\n/g, '<br/>') %>
               </p>
             </div>
