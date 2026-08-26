@@ -41,7 +41,12 @@ app.use(
   helmet({
     contentSecurityPolicy: false,
     crossOriginEmbedderPolicy: false,
-    crossOriginOpenerPolicy: { policy: 'same-origin' }
+    crossOriginOpenerPolicy: { policy: 'same-origin' },
+    // ponytail: gated on USE_HTTPS to match secure-cookie flag; add preload only after domain confirmed HTTPS-only
+    strictTransportSecurity:
+      process.env.USE_HTTPS === 'true'
+        ? { maxAge: 60 * 60 * 24 * 365, includeSubDomains: true }
+        : false
   })
 );
 
