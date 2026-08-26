@@ -2,6 +2,8 @@ import prisma from '../config/database.js';
 import { buildCacheKey, getCache as getRemoteCache, setCache as setRemoteCache } from '../services/cacheService.js';
 import { RESEARCH_METHODS, RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
 import { getContactSettings, getAboutSettings } from '../services/systemSettingsService.js';
+import { escapeXml, getBaseUrl } from '../utils/seo.js';
+import { createSlug } from './publicThesisController.js';
 import { getMethodCacheVersion } from '../services/methodCacheVersion.js';
 
 const REMOTE_HOME_TTL = 5 * 60;
@@ -1182,6 +1184,45 @@ export const yearDetail = async (req, res, next) => {
   }
 };
 
+// ponytail: single sitemap response — split into indexes only if APPROVED count approaches 45k URLs
+export const sitemap = async (req, res, next) => {
+  try {
+    const theses = await prisma.thesis.findMany({
+      where: { status: 'APPROVED' },
+      select: { id: true, title: true, updatedAt: true }
+    });
+    const base = getBaseUrl(req);
+    const urls = theses
+      .map((t) => {
+        const slug = createSlug(t.title) || t.id;
+        const lastmod = t.updatedAt ? `<lastmod>${t.updatedAt.toISOString().slice(0, 10)}</lastmod>` : '';
+        return `  <url><loc>${escapeXml(`${base}/thesis/${t.id}/${slug}`)}</loc>${lastmod}</url>`;
+      })
+      .join('\n');
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// ponytail: dynamic so the Sitemap line carries the real absolute host
+export const robotsTxt = (req, res) => {
+  const base = getBaseUrl(req);
+  res.type('text/plain').send(
+    [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /login',
+      'Disallow: /thesis/*/files/',
+      'Disallow: /setup',
+      '',
+      `Sitemap: ${base}/sitemap.xml`,
+      ''
+    ].join('\n')
+  );
+};
+
 export default {
   browseIndex,
   browseRecent,
@@ -1194,5 +1235,7 @@ export default {
   aboutPage,
   facultyDetail,
   departmentDetail,
-  yearDetail
+  yearDetail,
+  sitemap,
+  robotsTxt
 };

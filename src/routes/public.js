@@ -6,10 +6,14 @@ import publicFaqController from '../controllers/publicFaqController.js';
 import publicStatisticsController from '../controllers/publicStatisticsController.js';
 import searchController from '../controllers/searchController.js';
 import { downloadRateLimiter } from '../middleware/rateLimit.js';
+import oaiController from '../controllers/oaiController.js';
 
 const router = Router();
 
 router.get('/', publicController.index);
+router.get('/robots.txt', publicController.robotsTxt);
+router.get('/sitemap.xml', publicController.sitemap);
+router.get('/oai', oaiController.handle);
 router.get('/contact', publicController.contactPage);
 router.get('/about', publicController.aboutPage);
 router.get('/faq', publicFaqController.index);

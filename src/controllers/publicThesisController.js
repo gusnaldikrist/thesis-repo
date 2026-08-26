@@ -61,7 +61,7 @@ const toPublicPath = (filePath) => {
   return filePath.startsWith('/') ? filePath : `/${filePath}`;
 };
 
-const createSlug = (value) => {
+export const createSlug = (value) => {
   if (!value) {
     return '';
   }
@@ -388,7 +388,7 @@ const buildMeta = (thesis, canonicalUrl) => {
 
   const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'ScholarlyArticle',
+    '@type': 'Thesis',
     name: thesis.title,
     headline: thesis.title,
     url: canonicalUrl,
