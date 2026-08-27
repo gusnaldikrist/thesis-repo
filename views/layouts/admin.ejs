@@ -18,6 +18,12 @@
     <% } %>
     <% if (csrfToken) { %>
       <meta name="csrf-token" content="<%= csrfToken %>" />
+      <script>
+        window.csrfToken = '<%= csrfToken %>';
+        window.getCsrfToken = function () {
+          return window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        };
+      </script>
     <% } %>
     <link rel="stylesheet" href="/fonts/inter.css">
     <link rel="stylesheet" href="/css/app.css">

@@ -314,13 +314,16 @@
           return;
         }
 
+        const csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         try {
           const response = await fetch('/admin/backups/cleanup', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRF-Token': csrfToken,
             },
+            body: JSON.stringify({ _csrf: csrfToken }),
             credentials: 'same-origin',
           });
 
@@ -351,13 +354,16 @@
           return;
         }
 
+        const csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         try {
           const response = await fetch('/admin/backups/' + encodeURIComponent(id), {
             method: 'DELETE',
             headers: {
               'Content-Type': 'application/json',
               'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRF-Token': csrfToken,
             },
+            body: JSON.stringify({ _csrf: csrfToken }),
             credentials: 'same-origin',
           });
 

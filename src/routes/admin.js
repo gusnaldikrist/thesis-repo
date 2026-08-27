@@ -2,7 +2,7 @@ import fs from 'fs';
 
 import { Router } from 'express';
 import { requireAdmin, requireSuperAdmin } from '../middleware/role.js';
-import { createRateLimiter } from '../middleware/rateLimit.js';
+import { createRateLimiter, generalRateLimiter } from '../middleware/rateLimit.js';
 import { verifyToken as csrfVerify, generateToken as csrfGenerate } from '../middleware/csrfProtection.js';
 import { dashboard } from '../controllers/adminController.js';
 import {
@@ -136,8 +136,8 @@ const setupCheckMiddleware = async (req, res, next) => {
 router.get('/admin/setup', setupCheckMiddleware, csrfGenerate, showSetupPage);
 router.post('/admin/setup', setupCheckMiddleware, csrfVerify, processSetup);
 
-// Apply setup check and auth to all other admin routes
-router.use('/admin', setupCheckMiddleware, requireAdmin);
+// Apply rate limiting, setup check and auth to all other admin routes
+router.use('/admin', generalRateLimiter, setupCheckMiddleware, requireAdmin);
 
 // Redirect /admin to /admin/dashboard
 router.get('/admin', (req, res) => res.redirect('/admin/dashboard'));

@@ -380,13 +380,16 @@
     progressMessage.textContent = 'Running preview (dry-run)...';
     progressModal.classList.remove('hidden');
 
+    const csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     try {
       const response = await fetch(`/admin/backups/${backupId}/restore/preview`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
         },
         body: JSON.stringify({
+          _csrf: csrfToken,
           restoreDatabase,
           restoreFiles,
         }),
@@ -479,13 +482,16 @@
     progressModal.classList.remove('hidden');
     restoreBtn.disabled = true;
 
+    const csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     try {
       const response = await fetch(`/admin/backups/${backupId}/restore`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
         },
         body: JSON.stringify({
+          _csrf: csrfToken,
           confirmation,
           restoreDatabase,
           restoreFiles,

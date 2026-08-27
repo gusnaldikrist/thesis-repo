@@ -188,6 +188,7 @@ export async function calculateDirectorySize(dirPath) {
  * @returns {boolean} True if should be excluded
  */
 function shouldExclude(relativePath) {
+  const normalizedPath = relativePath.replace(/\\/g, '/');
   return EXCLUDE_PATTERNS.some(pattern => {
     // Convert glob pattern to regex (simplified)
     const regexPattern = pattern
@@ -196,7 +197,7 @@ function shouldExclude(relativePath) {
       .replace(/\?/g, '.');
 
     const regex = new RegExp(regexPattern);
-    return regex.test(relativePath);
+    return regex.test(normalizedPath);
   });
 }
 

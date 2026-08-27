@@ -76,10 +76,9 @@ export function verifyToken(req, res, next) {
     });
   }
 
-  // Get token from request (body, query, or header)
+  // Get token from request (body or header)
   const token =
     req.body?._csrf ||
-    req.query?._csrf ||
     req.headers['x-csrf-token'] ||
     req.headers['x-xsrf-token'];
 

@@ -1,3 +1,4 @@
+import path from 'path';
 import { spawn, execSync } from 'child_process';
 import fs from 'fs/promises';
 import { createReadStream } from 'fs';
@@ -142,7 +143,34 @@ function isPgDumpAvailable() {
 }
 
 /**
- * Execute pg_restore command (either locally or via Docker)
+ * Detect if WSL is available on Windows
+ * @returns {boolean}
+ */
+function detectWsl() {
+  if (os.platform() !== 'win32') return false;
+  try {
+    execSync('wsl which pg_restore', { stdio: 'ignore' });
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
+ * Convert Windows path to WSL path (/mnt/<drive>/...)
+ * @param {string} windowsPath
+ * @returns {string}
+ */
+function toWslPath(windowsPath) {
+  const resolved = path.resolve(windowsPath);
+  return resolved
+    .replace(/^([A-Za-z]):[\\/]?/, (m, d) => `/mnt/${d.toLowerCase()}/`)
+    .split(path.sep)
+    .join('/');
+}
+
+/**
+ * Execute pg_restore command (either locally, via Docker, or via WSL)
  * @param {string} dumpFilePath - Path to dump file
  * @param {Object} options - Restore options
  * @returns {Promise<void>}
@@ -189,6 +217,7 @@ function executePgRestore(dumpFilePath, options) {
     // Detect execution method
     const dockerContainer = detectDockerContainer();
     const pgRestoreAvailable = isPgRestoreAvailable();
+    const wslAvailable = !pgRestoreAvailable && !dockerContainer && detectWsl();
 
     let command, commandArgs, env;
 
@@ -226,6 +255,28 @@ function executePgRestore(dumpFilePath, options) {
         container: dockerContainer,
         args: pgRestoreArgs
       });
+    } else if (wslAvailable) {
+      const wslDumpPath = toWslPath(dumpFilePath);
+      const host = dbConfig.host === 'localhost' ? '127.0.0.1' : dbConfig.host;
+      const flags = [
+        '-h', host,
+        '-p', dbConfig.port,
+        '-U', dbConfig.username,
+        '-d', dbConfig.database,
+        '-v',
+        '--disable-triggers',
+        '--exit-on-error',
+      ];
+      if (clean) flags.push('--clean');
+      if (dataOnly) flags.push('--data-only');
+      if (schemaOnly) flags.push('--schema-only');
+      if (createDatabase) flags.push('--create');
+
+      const fullCmd = `PGPASSWORD="${dbConfig.password}" pg_restore ${flags.join(' ')} "${wslDumpPath}"`;
+      logger.info('Executing pg_restore via WSL fallback', { host, port: dbConfig.port, database: dbConfig.database });
+      command = 'wsl';
+      commandArgs = ['bash', '-c', fullCmd];
+      env = process.env;
     } else if (pgRestoreAvailable) {
       // Use local pg_restore
       command = 'pg_restore';
@@ -412,10 +463,12 @@ export async function createRestorePoint(snapshotPath) {
   try {
     const dbConfig = parseDatabaseUrl();
     const dockerContainer = detectDockerContainer();
+    const pgDumpAvailable = isPgDumpAvailable();
+    const wslAvailable = !pgDumpAvailable && !dockerContainer && detectWsl();
 
     let command, args, env;
 
-    if (dockerContainer && !isPgDumpAvailable()) {
+    if (dockerContainer && !pgDumpAvailable) {
       // Use docker exec for pg_dump
       logger.debug('Using docker exec for restore point pg_dump', { container: dockerContainer });
 
@@ -427,7 +480,15 @@ export async function createRestorePoint(snapshotPath) {
         `PGPASSWORD="${dbConfig.password}" pg_dump -h ${dbConfig.host} -p ${dbConfig.port} -U ${dbConfig.username} -d ${dbConfig.database} -F c > /tmp/restore-point.dump`,
       ];
       env = process.env;
-    } else {
+    } else if (wslAvailable) {
+      const wslSnapshotPath = toWslPath(snapshotPath);
+      const host = dbConfig.host === 'localhost' ? '127.0.0.1' : dbConfig.host;
+      const fullCmd = `PGPASSWORD="${dbConfig.password}" pg_dump -h ${host} -p ${dbConfig.port} -U ${dbConfig.username} -d ${dbConfig.database} -F c -b -f "${wslSnapshotPath}"`;
+      logger.info('Creating restore point via WSL fallback', { host, port: dbConfig.port, database: dbConfig.database });
+      command = 'wsl';
+      args = ['bash', '-c', fullCmd];
+      env = process.env;
+    } else if (pgDumpAvailable) {
       // Use local pg_dump
       command = 'pg_dump';
       args = [
@@ -442,6 +503,8 @@ export async function createRestorePoint(snapshotPath) {
         ...process.env,
         PGPASSWORD: dbConfig.password,
       };
+    } else {
+      throw new Error('pg_dump command not found and Docker container not detected.');
     }
 
     const pgDump = spawn(command, args, {
@@ -451,6 +514,10 @@ export async function createRestorePoint(snapshotPath) {
 
     await new Promise((resolve, reject) => {
       let stderr = '';
+
+      pgDump.on('error', (error) => {
+        reject(error);
+      });
 
       pgDump.stderr.on('data', (data) => {
         stderr += data.toString();
@@ -577,11 +644,13 @@ export async function dryRunRestore(dumpFilePath) {
 async function listDumpContents(dumpFilePath) {
   const dbConfig = parseDatabaseUrl();
   const dockerContainer = detectDockerContainer();
+  const pgRestoreAvailable = isPgRestoreAvailable();
+  const wslAvailable = !pgRestoreAvailable && !dockerContainer && detectWsl();
 
   return new Promise((resolve, reject) => {
     let command, args, env, childProcess;
 
-    if (dockerContainer && !isPgRestoreAvailable()) {
+    if (dockerContainer && !pgRestoreAvailable) {
       // Use docker exec with stdin for pg_restore --list
       logger.debug('Using docker exec for pg_restore --list', { container: dockerContainer });
 
@@ -605,7 +674,21 @@ async function listDumpContents(dumpFilePath) {
       const fileStream = createReadStream(dumpFilePath);
       fileStream.pipe(childProcess.stdin);
 
-    } else {
+    } else if (wslAvailable) {
+      const wslDumpPath = toWslPath(dumpFilePath);
+      const host = dbConfig.host === 'localhost' ? '127.0.0.1' : dbConfig.host;
+      const fullCmd = `PGPASSWORD="${dbConfig.password}" pg_restore -h ${host} -p ${dbConfig.port} -U ${dbConfig.username} -d ${dbConfig.database} --list "${wslDumpPath}"`;
+      logger.info('Listing dump contents via WSL fallback', { host, port: dbConfig.port });
+
+      command = 'wsl';
+      args = ['bash', '-c', fullCmd];
+      env = process.env;
+
+      childProcess = spawn(command, args, {
+        env,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } else if (pgRestoreAvailable) {
       // Use local pg_restore
       command = 'pg_restore';
       args = [
@@ -625,9 +708,16 @@ async function listDumpContents(dumpFilePath) {
         env,
         stdio: ['ignore', 'pipe', 'pipe'],
       });
+    } else {
+      reject(new Error('pg_restore command not found and Docker container not detected. Please install PostgreSQL client tools or ensure Docker container is running.'));
+      return;
     }
 
     const pgRestore = childProcess;
+
+    pgRestore.on('error', (error) => {
+      reject(error);
+    });
 
     let stdout = '';
     let stderr = '';

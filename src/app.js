@@ -44,7 +44,8 @@ app.use(
       useDefaults: false,
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'"],
+        // ponytail: unsafe-eval needed by Alpine.js standard build (new Function for directives)
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:', 'blob:'],
         fontSrc: ["'self'"],
@@ -79,6 +80,9 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
 
 app.use(compression());
+
+// ponytail: block direct static access to private thesis uploads; force authorized controller route
+app.use('/uploads/theses', (req, res) => res.status(404).end());
 
 // Static files
 const STATIC_CACHE_SECONDS = Number(process.env.STATIC_CACHE_SECONDS || 60 * 60 * 24);

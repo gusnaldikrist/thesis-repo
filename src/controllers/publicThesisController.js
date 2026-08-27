@@ -993,7 +993,8 @@ export const preview = async (req, res, next) => {
         ? new Date(file.embargoUntil) > now
         : false;
 
-    if (file.accessLevel === 'RESTRICTED' && req.user?.role !== 'ADMIN') {
+    const isAdmin = req.user?.role === 'ADMIN' || req.user?.role === 'SUPER_ADMIN';
+    if (file.accessLevel === 'RESTRICTED' && !isAdmin) {
       return res.status(403).send('Access restricted to administrators.');
     }
 

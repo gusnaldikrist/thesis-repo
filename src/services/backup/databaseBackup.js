@@ -119,6 +119,23 @@ function detectDockerContainer() {
 }
 
 /**
+ * Detect if WSL is available with pg_dump on Windows
+ * @returns {boolean}
+ */
+function detectWsl() {
+  if (os.platform() !== 'win32') {
+    return false;
+  }
+
+  try {
+    execSync('wsl which pg_dump', { stdio: 'ignore' });
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
  * Check if pg_dump is available in PATH
  * @returns {boolean}
  */
@@ -142,6 +159,7 @@ function executePgDump(args, password) {
     // Detect execution method
     const dockerContainer = detectDockerContainer();
     const pgDumpAvailable = isPgDumpAvailable();
+    const wslAvailable = !pgDumpAvailable && !dockerContainer && detectWsl();
 
     let command, commandArgs, env;
 
@@ -196,6 +214,25 @@ function executePgDump(args, password) {
       };
 
       logger.debug('Executing local pg_dump', { args: args.filter(a => a !== password) });
+    } else if (wslAvailable) {
+      // Use WSL pg_dump fallback
+      const hostIndex = args.indexOf('-h');
+      const portIndex = args.indexOf('-p');
+      const userIndex = args.indexOf('-U');
+      const dbIndex = args.indexOf('-d');
+
+      const database = args[dbIndex + 1];
+      const username = args[userIndex + 1];
+      const rawHost = args[hostIndex + 1];
+      const host = rawHost === 'localhost' ? '127.0.0.1' : rawHost;
+      const port = args[portIndex + 1];
+
+      const wslBashCmd = `PGPASSWORD="${password}" pg_dump -h ${host} -p ${port} -U ${username} -d ${database} -F c -b`;
+      command = 'wsl';
+      commandArgs = ['bash', '-c', wslBashCmd];
+      env = process.env;
+
+      logger.info('Using WSL pg_dump fallback', { host, port, database, username });
     } else {
       reject(new Error('pg_dump command not found and Docker container not detected. Please install PostgreSQL client tools or ensure Docker container is running.'));
       return;
@@ -209,8 +246,8 @@ function executePgDump(args, password) {
     let stderr = '';
     let stdout = '';
 
-    // For Docker exec, we need to capture stdout and write to file
-    if (!pgDumpAvailable && dockerContainer) {
+    // For Docker exec or WSL, we need to capture stdout and write to file
+    if ((!pgDumpAvailable && dockerContainer) || wslAvailable) {
       const outputPath = args[args.indexOf('-f') + 1];
       const writeStream = createWriteStream(outputPath);
 

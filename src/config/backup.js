@@ -78,7 +78,6 @@ export const BACKUP_METADATA_VERSION = '1.0';
 
 // File patterns to exclude from file backup
 export const EXCLUDE_PATTERNS = [
-  '**/temp/**',
   '**/.DS_Store',
   '**/Thumbs.db',
   '**/*.tmp',

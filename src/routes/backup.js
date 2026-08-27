@@ -1,6 +1,7 @@
 import express from 'express';
 import { isAuthenticated } from '../middleware/auth.js';
 import { requireSuperAdmin } from '../middleware/role.js';
+import { verifyToken as csrfVerify } from '../middleware/csrfProtection.js';
 import * as backupController from '../controllers/backupController.js';
 import * as restoreController from '../controllers/restoreController.js';
 
@@ -9,6 +10,14 @@ const router = express.Router();
 // Apply authentication and authorization middleware to all routes
 router.use(isAuthenticated);
 router.use(requireSuperAdmin);
+
+// ponytail: enforce CSRF on all mutating backup/restore actions
+router.use((req, res, next) => {
+  if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method)) {
+    return csrfVerify(req, res, next);
+  }
+  return next();
+});
 
 // ==================== BACKUP ROUTES ====================
 

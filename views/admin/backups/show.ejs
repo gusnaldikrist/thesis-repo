@@ -377,12 +377,15 @@
     result.classList.add('hidden');
     closeBtn.classList.add('hidden');
 
+    const csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     try {
       const response = await fetch('/admin/backups/<%= backup.id %>/validate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
         },
+        body: JSON.stringify({ _csrf: csrfToken }),
       });
 
       const data = await response.json();
@@ -433,12 +436,15 @@
       return;
     }
 
+    const csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     try {
       const response = await fetch('/admin/backups/<%= backup.id %>', {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
         },
+        body: JSON.stringify({ _csrf: csrfToken }),
       });
 
       const data = await response.json();
