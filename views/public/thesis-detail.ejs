@@ -146,25 +146,31 @@
     <% } %>
 
     <!-- Author and Metadata -->
-    <div class="mb-3">
-      <p class="text-sm text-slate-900 sm:text-base">
-        <% if (authorName) { %>
-        <a href="/search?q=<%= encodeURIComponent(authorName) %>" class="font-semibold transition-colors hover:text-indigo-700 hover:underline"><%= authorName %></a>
-        <% } %>
-        <% if (studentId) { %><span class="tabular-nums text-slate-500">&middot; NIM: <%= studentId %></span><% } %>
-        <% if (graduationYear) { %>
-        (<a href="/search?year=<%= graduationYear %>" class="tabular-nums transition-colors hover:text-indigo-700 hover:underline"><%= graduationYear %></a>)
-        <% } %>
-        <% if (departmentName || facultyName) { %>
-          <% if (departmentName) { %>
-          <a href="/search?department=<%= departmentId %>" class="transition-colors hover:text-indigo-700 hover:underline"><%= departmentName %></a>
-          <% } %>
-          <% if (departmentName && facultyName) { %>, <% } %>
-          <% if (facultyName) { %>
-          <a href="/search?faculty=<%= facultyId %>" class="transition-colors hover:text-indigo-700 hover:underline"><%= facultyName %></a></a>
-          <% } %>
-        <% } %>
+    <div class="border-b border-slate-200 pb-6">
+      <% if (authorName) { %>
+      <p class="text-base font-semibold text-slate-900 sm:text-lg">
+        <a href="/search?q=<%= encodeURIComponent(authorName) %>" class="transition-colors hover:text-indigo-700 hover:underline"><%= authorName %></a>
       </p>
+      <% } %>
+      <% if (studentId || graduationYear || departmentName || facultyName) { %>
+      <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
+        <% if (studentId) { %>
+        <span class="tabular-nums">NIM: <%= studentId %></span>
+        <% } %>
+        <% if (graduationYear) { %>
+        <% if (studentId) { %><span class="text-slate-300">&middot;</span><% } %>
+        <a href="/search?year=<%= graduationYear %>" class="tabular-nums transition-colors hover:text-indigo-700 hover:underline"><%= graduationYear %></a>
+        <% } %>
+        <% if (departmentName) { %>
+        <% if (studentId || graduationYear) { %><span class="text-slate-300">&middot;</span><% } %>
+        <a href="/search?department=<%= departmentId %>" class="transition-colors hover:text-indigo-700 hover:underline"><%= departmentName %></a>
+        <% } %>
+        <% if (facultyName) { %>
+        <% if (studentId || graduationYear || departmentName) { %><span class="text-slate-300">&middot;</span><% } %>
+        <a href="/search?faculty=<%= facultyId %>" class="transition-colors hover:text-indigo-700 hover:underline"><%= facultyName %></a>
+        <% } %>
+      </div>
+      <% } %>
     </div>
   </header>
 
