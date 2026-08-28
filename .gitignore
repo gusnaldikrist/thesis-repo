@@ -24,6 +24,8 @@ Thumbs.db
 # Build outputs
 /dist
 /build
+stitch-previews/
+previews/
 
 # Uploaded files
 public/uploads
