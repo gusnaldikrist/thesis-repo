@@ -43,6 +43,7 @@ prisma/*.db
 .claude/
 !.claude/agent.md
 !.claude/claude.md
+.impeccable/
 
 # SSH keys and credentials (NEVER commit!)
 .ssh/
