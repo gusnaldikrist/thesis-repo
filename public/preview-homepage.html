@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview Polish Sederhana Opsi 1 — SUAKA</title>
+  <link rel="stylesheet" href="/fonts/inter.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <!-- Tailwind CSS CDN Fallback jika dibuka langsung via file:// -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script defer src="/vendor/alpine.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <script defer src="/vendor/lucide.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased" x-data="{ recentsOption: 'opt-1-ledger', polishLevel: '1a-clean', subFeedTab: 'recent' }">
+
+  <!-- ========================================================================= -->
+  <!-- DEMO COMPARISON CONTROL BAR                                               -->
+  <!-- ========================================================================= -->
+  <aside style="background-color: #0f172a; color: #f8fafc;" class="border-b border-slate-700 px-4 py-3 shadow-md sticky top-0 z-[100]">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-bold uppercase tracking-wider text-indigo-300">Polish Sederhana Opsi 1</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-slate-300 font-medium">Bandingkan Tingkat Kesederhanaan:</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-900 p-1 border border-slate-700">
+        <!-- 1A Clean Academic -->
+        <button 
+          @click="recentsOption = 'opt-1-ledger'; polishLevel = '1a-clean'" 
+          :class="recentsOption === 'opt-1-ledger' && polishLevel === '1a-clean' ? 'bg-indigo-600 text-white shadow-xs font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800'"
+          class="rounded-md px-2.5 py-1.5 transition cursor-pointer flex items-center gap-1.5 border border-indigo-400/30">
+          <i data-lucide="sparkles" class="h-3.5 w-3.5 text-indigo-300"></i>
+          <span>1A: Clean Academic (Rekomendasi) ⭐</span>
+        </button>
+
+        <!-- 1B Pure Minimalist -->
+        <button 
+          @click="recentsOption = 'opt-1-ledger'; polishLevel = '1b-pure'" 
+          :class="recentsOption === 'opt-1-ledger' && polishLevel === '1b-pure' ? 'bg-indigo-600 text-white shadow-xs font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800'"
+          class="rounded-md px-2.5 py-1.5 transition cursor-pointer flex items-center gap-1.5">
+          <i data-lucide="align-left" class="h-3.5 w-3.5"></i>
+          <span>1B: Pure Typography (Nol Badge)</span>
+        </button>
+
+        <!-- 1C Horizon One-Liner -->
+        <button 
+          @click="recentsOption = 'opt-1-ledger'; polishLevel = '1c-horizon'" 
+          :class="recentsOption === 'opt-1-ledger' && polishLevel === '1c-horizon' ? 'bg-indigo-600 text-white shadow-xs font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800'"
+          class="rounded-md px-2.5 py-1.5 transition cursor-pointer flex items-center gap-1.5">
+          <i data-lucide="minus" class="h-3.5 w-3.5"></i>
+          <span>1C: 1-Liner Horizon (Paling Ramping)</span>
+        </button>
+
+        <!-- 1-Baseline Awal -->
+        <button 
+          @click="recentsOption = 'opt-1-ledger'; polishLevel = '1-baseline'" 
+          :class="recentsOption === 'opt-1-ledger' && polishLevel === '1-baseline' ? 'bg-slate-700 text-white shadow-xs font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800'"
+          class="rounded-md px-2.5 py-1.5 transition cursor-pointer flex items-center gap-1.5">
+          <i data-lucide="history" class="h-3.5 w-3.5"></i>
+          <span>Opsi 1 Awal (Sebelum Dipoles)</span>
+        </button>
+
+        <span class="text-slate-700">|</span>
+
+        <!-- Opsi 2 -->
+        <button 
+          @click="recentsOption = 'opt-2-segmented'" 
+          :class="recentsOption === 'opt-2-segmented' ? 'bg-indigo-600 text-white shadow-xs font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800'"
+          class="rounded-md px-2 py-1.5 transition cursor-pointer">
+          <span>Opsi 2 (Dual Tab)</span>
+        </button>
+
+        <!-- Pembanding Lama -->
+        <button 
+          @click="recentsOption = 'opt-old-cards'" 
+          :class="recentsOption === 'opt-old-cards' ? 'bg-amber-600 text-white shadow-xs font-semibold' : 'text-amber-400 hover:text-white hover:bg-slate-800'"
+          class="rounded-md px-2 py-1.5 transition cursor-pointer flex items-center gap-1">
+          <i data-lucide="alert-triangle" class="h-3 w-3"></i>
+          <span>Desain Lama (Boros)</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================================= -->
+  <!-- NAVBAR SISTEM                                                             -->
+  <!-- ========================================================================= -->
+  <header class="border-b border-slate-200 bg-white shadow-xs">
+    <div class="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3.5">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-base font-bold text-white shadow-xs">
+          SK
+        </span>
+        <div class="flex flex-col">
+          <span class="text-base font-bold text-slate-900 leading-tight">SUAKA</span>
+          <span class="text-xs text-slate-500 font-medium leading-tight">Sistem Unggah-Akses Karya Akademik</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="/" class="text-indigo-600 font-semibold transition">Beranda</a>
+        <a href="/browse/faculties" class="transition hover:text-indigo-600">Fakultas</a>
+        <a href="/search" class="transition hover:text-indigo-600">Pencarian Lanjutan</a>
+        <a href="/statistics" class="transition hover:text-indigo-600">Statistik Riset</a>
+        <a href="/services" class="transition hover:text-indigo-600">Layanan</a>
+        <a href="/about" class="transition hover:text-indigo-600">Tentang</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600">
+          <i data-lucide="globe" class="h-3.5 w-3.5 text-slate-400"></i>
+          ID
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- HERO SEARCH SECTION                                                       -->
+  <!-- ========================================================================= -->
+  <section class="border-b border-slate-200 bg-white px-4 py-10 sm:py-14">
+    <div class="mx-auto flex max-w-4xl flex-col items-center gap-7 text-center">
+      
+      <div class="space-y-2.5">
+        <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600">Universitas Garut</p>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          Temukan Penelitian Berkualitas
+        </h1>
+        <p class="mx-auto max-w-2xl text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Jelajahi skripsi dan tesis yang telah disetujui, pantau penelitian terkini, dan selami karya ilmiah melalui pengalaman pencarian yang modern.
+        </p>
+      </div>
+
+      <!-- Search Bar Kapsul Ramping -->
+      <form action="/search" method="get" class="relative w-full max-w-2xl">
+        <div class="group relative flex items-center rounded-xl border border-slate-300 bg-white p-1.5 shadow-2xs transition duration-150 hover:border-slate-400 focus-within:border-indigo-600 focus-within:ring-2 focus-within:ring-indigo-600/10">
+          <div class="flex items-center pl-3 pr-2 text-slate-400 transition-colors duration-150 group-focus-within:text-indigo-600 shrink-0">
+            <i data-lucide="search" class="h-4 w-4"></i>
+          </div>
+          <input
+            id="homepage-search"
+            type="search"
+            name="q"
+            autocomplete="off"
+            placeholder="Cari berdasarkan judul, abstrak, atau kata kunci..."
+            class="min-w-0 flex-1 border-0 bg-transparent py-1.5 px-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0"
+          />
+          <kbd class="hidden md:inline-flex items-center justify-center h-5 min-w-[1.25rem] px-1.5 rounded border border-slate-200 bg-slate-50 text-[10px] font-mono text-slate-400 select-none mr-2">
+            /
+          </kbd>
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 active:scale-[0.98] cursor-pointer shrink-0"
+          >
+            <span>Cari</span>
+            <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+      </form>
+
+
+      <!-- Quick Stats Strip -->
+      <div class="grid grid-cols-3 divide-x divide-slate-200 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-1.5 shadow-2xs">
+        <div class="flex flex-col items-center justify-center px-4 py-1 sm:px-6">
+          <p class="text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">447</p>
+          <p class="text-[11px] font-medium text-slate-500">Total Skripsi</p>
+        </div>
+        <div class="flex flex-col items-center justify-center px-4 py-1 sm:px-6">
+          <p class="text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">6</p>
+          <p class="text-[11px] font-medium text-slate-500">Fakultas</p>
+        </div>
+        <div class="flex flex-col items-center justify-center px-4 py-1 sm:px-6">
+          <p class="text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">18</p>
+          <p class="text-[11px] font-medium text-slate-500">Departemen</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- WORKSTATION 2-COLUMN LAYOUT                                               -->
+  <!-- ========================================================================= -->
+  <main class="mx-auto w-full max-w-6xl px-4 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- ===================================================================== -->
+      <!-- KOLOM KIRI (4 Cols): Unified Institutional Navigation Pillar          -->
+      <!-- ===================================================================== -->
+      <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
+        
+        <!-- Box 1: Direktori Fakultas -->
+        <div class="rounded-xl border border-slate-200/90 bg-white shadow-2xs divide-y divide-slate-100 overflow-hidden">
+          <div class="p-4 bg-slate-50/50 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="flex h-6 w-6 items-center justify-center rounded bg-indigo-50 text-indigo-600">
+                <i data-lucide="layers" class="h-3.5 w-3.5"></i>
+              </span>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Direktori Fakultas</h3>
+            </div>
+            <span class="text-[11px] font-mono text-slate-400 tabular-nums">6 Bidang</span>
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            <a href="#" class="group flex items-center justify-between p-3 hover:bg-slate-50/80 transition-colors">
+              <div class="min-w-0 pr-2">
+                <p class="text-xs font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
+                  Fakultas Komunikasi dan Informasi
+                </p>
+                <p class="text-[11px] text-slate-500 mt-0.5">3 Program Studi</p>
+              </div>
+              <span class="font-mono text-xs font-medium tabular-nums text-slate-500 bg-slate-100 px-2 py-0.5 rounded group-hover:bg-indigo-50 group-hover:text-indigo-700 transition-colors">
+                124
+              </span>
+            </a>
+
+            <a href="#" class="group flex items-center justify-between p-3 hover:bg-slate-50/80 transition-colors">
+              <div class="min-w-0 pr-2">
+                <p class="text-xs font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
+                  Fakultas Teknik
+                </p>
+                <p class="text-[11px] text-slate-500 mt-0.5">4 Program Studi</p>
+              </div>
+              <span class="font-mono text-xs font-medium tabular-nums text-slate-500 bg-slate-100 px-2 py-0.5 rounded group-hover:bg-indigo-50 group-hover:text-indigo-700 transition-colors">
+                98
+              </span>
+            </a>
+
+            <a href="#" class="group flex items-center justify-between p-3 hover:bg-slate-50/80 transition-colors">
+              <div class="min-w-0 pr-2">
+                <p class="text-xs font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
+                  Fakultas Ekonomi dan Bisnis
+                </p>
+                <p class="text-[11px] text-slate-500 mt-0.5">3 Program Studi</p>
+              </div>
+              <span class="font-mono text-xs font-medium tabular-nums text-slate-500 bg-slate-100 px-2 py-0.5 rounded group-hover:bg-indigo-50 group-hover:text-indigo-700 transition-colors">
+                85
+              </span>
+            </a>
+
+            <a href="#" class="group flex items-center justify-between p-3 hover:bg-slate-50/80 transition-colors">
+              <div class="min-w-0 pr-2">
+                <p class="text-xs font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
+                  Fakultas Hukum
+                </p>
+                <p class="text-[11px] text-slate-500 mt-0.5">2 Program Studi</p>
+              </div>
+              <span class="font-mono text-xs font-medium tabular-nums text-slate-500 bg-slate-100 px-2 py-0.5 rounded group-hover:bg-indigo-50 group-hover:text-indigo-700 transition-colors">
+                62
+              </span>
+            </a>
+          </div>
+
+          <div class="p-3 bg-slate-50/30 text-center">
+            <a href="/browse/faculties" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+              <span>Indeks Seluruh Program Studi</span>
+              <i data-lucide="arrow-right" class="h-3 w-3"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Box 2: Kronologi Tahun Kelulusan -->
+        <div class="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="flex h-6 w-6 items-center justify-center rounded bg-slate-100 text-slate-600">
+                <i data-lucide="calendar" class="h-3.5 w-3.5"></i>
+              </span>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Arsip per Tahun</h3>
+            </div>
+            <span class="text-[11px] text-slate-400 font-medium">Kohort</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <a href="#" class="group flex flex-col items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50/50 p-2 text-center hover:border-indigo-300 hover:bg-indigo-50/50 transition">
+              <span class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 tabular-nums">2026</span>
+              <span class="text-[10px] text-slate-500 group-hover:text-indigo-700 tabular-nums">42 Naskah</span>
+            </a>
+            <a href="#" class="group flex flex-col items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50/50 p-2 text-center hover:border-indigo-300 hover:bg-indigo-50/50 transition">
+              <span class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 tabular-nums">2025</span>
+              <span class="text-[10px] text-slate-500 group-hover:text-indigo-700 tabular-nums">188 Naskah</span>
+            </a>
+            <a href="#" class="group flex flex-col items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50/50 p-2 text-center hover:border-indigo-300 hover:bg-indigo-50/50 transition">
+              <span class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 tabular-nums">2024</span>
+              <span class="text-[10px] text-slate-500 group-hover:text-indigo-700 tabular-nums">145 Naskah</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Box 3: Pintasan Riset -->
+        <div class="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Pintasan Riset</h3>
+          <a href="/browse/methods" class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-indigo-600 transition group">
+            <span class="flex items-center gap-2">
+              <i data-lucide="git-branch" class="h-3.5 w-3.5 text-slate-400 group-hover:text-indigo-600"></i>
+              <span>Klasifikasi Metode Riset</span>
+            </span>
+            <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-slate-400"></i>
+          </a>
+          <a href="/statistics" class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-indigo-600 transition group">
+            <span class="flex items-center gap-2">
+              <i data-lucide="bar-chart-2" class="h-3.5 w-3.5 text-slate-400 group-hover:text-indigo-600"></i>
+              <span>Statistik & Tren Riset</span>
+            </span>
+            <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-slate-400"></i>
+          </a>
+        </div>
+
+      </aside>
+
+      <!-- ===================================================================== -->
+      <!-- KOLOM KANAN (8 Cols): POLISHED RECENT ADDITIONS                       -->
+      <!-- ===================================================================== -->
+      <section class="lg:col-span-8 space-y-4">
+        
+        <!-- Live Concept Header & Sub-Switcher -->
+        <div class="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-900">Format Aktif:</span>
+            <span class="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700" x-text="
+              polishLevel === '1a-clean' ? '1A: Clean Academic Feed' :
+              polishLevel === '1b-pure' ? '1B: Pure Typography (Nol Badge)' :
+              polishLevel === '1c-horizon' ? '1C: 1-Liner Horizon' : '1-Baseline: Versi Awal'
+            "></span>
+          </div>
+
+          <!-- Quick Selector Button Pills -->
+          <div class="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 text-[11px]">
+            <button 
+              @click="polishLevel = '1a-clean'" 
+              :class="polishLevel === '1a-clean' ? 'bg-white font-bold text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
+              class="px-2.5 py-1 rounded transition cursor-pointer">
+              1A: Clean ⭐
+            </button>
+            <button 
+              @click="polishLevel = '1b-pure'" 
+              :class="polishLevel === '1b-pure' ? 'bg-white font-bold text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
+              class="px-2.5 py-1 rounded transition cursor-pointer">
+              1B: Pure
+            </button>
+            <button 
+              @click="polishLevel = '1c-horizon'" 
+              :class="polishLevel === '1c-horizon' ? 'bg-white font-bold text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
+              class="px-2.5 py-1 rounded transition cursor-pointer">
+              1C: 1-Liner
+            </button>
+            <button 
+              @click="polishLevel = '1-baseline'" 
+              :class="polishLevel === '1-baseline' ? 'bg-white font-bold text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
+              class="px-2 py-1 rounded transition cursor-pointer text-slate-500">
+              Awal
+            </button>
+          </div>
+        </div>
+
+        <!-- ------------------------------------------------------------------- -->
+        <!-- OPSI 1: KONTEN POLISHED                                             -->
+        <!-- ------------------------------------------------------------------- -->
+        <div x-show="recentsOption === 'opt-1-ledger'" x-transition class="space-y-4">
+          
+          <!-- ================================================================= -->
+          <!-- VARIASI 1A: CLEAN ACADEMIC FEED (REKOMENDASI UTAMA)              -->
+          <!-- ================================================================= -->
+          <!-- Ciri: Nomor 01-05 tetap ada tapi halus, HILANGKAN badge pill      -->
+          <!-- "Akses Terbuka" repetitif di setiap baris, HILANGKAN panah chevron,-->
+          <!-- Metrik ditaruh di ujung kanan dengan tenang & rapi.              -->
+          <div x-show="polishLevel === '1a-clean'" class="rounded-xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden">
+            
+            <div class="border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                  <i data-lucide="clock" class="h-3.5 w-3.5"></i>
+                </span>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">
+                  Publikasi Skripsi Terkini
+                </h2>
+              </div>
+              <a href="/search?sort=newest" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                Lihat Semua (447) →
+              </a>
+            </div>
+
+            <div class="divide-y divide-slate-100">
+              <!-- Item 1 -->
+              <article class="group flex items-start justify-between gap-4 px-4 sm:px-5 py-3 sm:py-3.5 hover:bg-slate-50/70 transition-colors">
+                <div class="flex items-start gap-3.5 min-w-0">
+                  <span class="shrink-0 pt-0.5 font-mono text-xs font-semibold tabular-nums text-slate-300 group-hover:text-indigo-600 transition-colors w-5">01</span>
+                  <div class="min-w-0">
+                    <h3 class="text-xs sm:text-[13px] font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-snug">
+                      <a href="#" class="group-hover:underline decoration-indigo-200 underline-offset-2">Rancang Bangun Sistem Klasifikasi Naskah Ilmiah Berbasis NLP Menggunakan Model IndoBERT</a>
+                    </h3>
+                    <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+                      <span class="font-medium text-slate-800">Ahmad Fauzi</span>
+                      <span class="text-slate-300">&middot;</span>
+                      <span>Teknik Informatika</span>
+                      <span class="text-slate-300">&middot;</span>
+                      <span class="font-mono tabular-nums text-slate-500">2026</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="shrink-0 pt-0.5 text-right text-xs text-slate-400 group-hover:text-slate-600 transition-colors tabular-nums font-mono">
+                  <span class="hidden sm:inline">142 dilihat</span>
+                  <span class="sm:hidden">142👁</span>
+                </div>
+              </article>
+
+              <!-- Item 2 -->
+              <article class="group flex items-start justify-between gap-4 px-4 sm:px-5 py-3 sm:py-3.5 hover:bg-slate-50/70 transition-colors">
+                <div class="flex items-start gap-3.5 min-w-0">
+                  <span class="shrink-0 pt-0.5 font-mono text-xs font-semibold tabular-nums text-slate-300 group-hover:text-indigo-600 transition-colors w-5">02</span>
+                  <div class="min-w-0">
+                    <h3 class="text-xs sm:text-[13px] font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-snug">
+                      <a href="#" class="group-hover:underline decoration-indigo-200 underline-offset-2">Pengaruh Adopsi Teknologi Finansial Terhadap Keberlanjutan Usaha Mikro di Priangan Timur</a>
+                    </h3>
+                    <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+                      <span class="font-medium text-slate-800">Siti Nurhaliza</span>
+                      <span class="text-slate-300">&middot;</span>
+                      <span>Manajemen Keuangan</span>
+                      <span class="text-slate-300">&middot;</span>
+                      <span class="font-mono tabular-nums text-slate-500">2025</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="shrink-0 pt-0.5 text-right text-xs text-slate-400 group-hover:text-slate-600 transition-colors tabular-nums font-mono">
+                  <span class="hidden sm:inline">89 dilihat</span>
+                  <span class="sm:hidden">89👁</span>
+                </div>
+              </article>
+
+              <!-- Item 3: Embargo Highlight Hanya Jika Perlu -->
+              <article class="group flex items-start justify-between gap-4 px-4 sm:px-5 py-3 sm:py-3.5 hover:bg-slate-50/70 transition-colors">
+                <div class="flex items-start gap-3.5 min-w-0">
+                  <span class="shrink-0 pt-0.5 font-mono text-xs font-semibold tabular-nums text-slate-300 group-hover:text-indigo-600 transition-colors w-5">03</span>
+                  <div class="min-w-0">
+                    <h3 class="text-xs sm:text-[13px] font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-snug">
+                      <a href="#" class="group-hover:underline decoration-indigo-200 underline-offset-2">Tinjauan Yuridis Perlindungan Hak Cipta Atas Karya yang Dihasilkan AI Generatif</a>
+                    </h3>
+                    <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+                      <span class="font-medium text-slate-800">Budi Santoso</span>
+                      <span class="text-slate-300">&middot;</span>
+                      <span>Ilmu Hukum</span>
+                      <span class="text-slate-300">&middot;</span>
+                      <span class="font-mono tabular-nums text-slate-500">2025</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="shrink-0 pt-0.5 flex items-center gap-2 text-right text-xs tabular-nums">
+                  <span class="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 border border-amber-200/60">Embargo</span>
+                  <span class="text-slate-400 group-hover:text-slate-600 font-mono hidden sm:inline">210 dilihat</span>
+                </div>
+              </article>
+
+              <!-- Item 4 -->
+              <article class="group flex items-start justify-between gap-4 px-4 sm:px-5 py-3 sm:py-3.5 hover:bg-slate-50/70 transition-colors">
+                <div class="flex items-start gap-3.5 min-w-0">
+                  <span class="shrink-0 pt-0.5 font-mono text-xs font-semibold tabular-nums text-slate-300 group-hover:text-indigo-600 transition-colors w-5">04</span>
+                  <div class="min-w-0">
+                    <h3 class="text-xs sm:text-[13px] font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-snug">
+                      <a href="#" class="group-hover:underline decoration-indigo-200 underline-offset-2">Implementasi Arsitektur Microservices Docker & Kubernetes pada Sistem Informasi Akademik</a>
+                    </h3>
+                    <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+                      <span class="font-medium text-slate-800">Rian Hidayat</span>
+                      <span class="text-slate-300">&middot;</span>
+                      <span>Sistem Informasi</span>
+                      <span class="text-slate-300">&middot;</span>
+                      <span class="font-mono tabular-nums text-slate-500">2025</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="shrink-0 pt-0.5 text-right text-xs text-slate-400 group-hover:text-slate-600 transition-colors tabular-nums font-mono">
+                  <span class="hidden sm:inline">175 dilihat</span>
+                  <span class="sm:hidden">175👁</span>
+                </div>
+              </article>
+
+              <!-- Item 5 -->
+              <article class="group flex items-start justify-between gap-4 px-4 sm:px-5 py-3 sm:py-3.5 hover:bg-slate-50/70 transition-colors">
+                <div class="flex items-start gap-3.5 min-w-0">
+                  <span class="shrink-0 pt-0.5 font-mono text-xs font-semibold tabular-nums text-slate-300 group-hover:text-indigo-600 transition-colors w-5">05</span>
+                  <div class="min-w-0">
+                    <h3 class="text-xs sm:text-[13px] font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-snug">
+                      <a href="#" class="group-hover:underline decoration-indigo-200 underline-offset-2">Analisis Efektivitas Kebijakan Hilirisasi Komoditas Pertanian Terhadap Kesejahteraan Petani</a>
+                    </h3>
+                    <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+                      <span class="font-medium text-slate-800">Dewi Anggraeni</span>
+                      <span class="text-slate-300">&middot;</span>
+                      <span>Agribisnis</span>
+                      <span class="text-slate-300">&middot;</span>
+                      <span class="font-mono tabular-nums text-slate-500">2024</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="shrink-0 pt-0.5 text-right text-xs text-slate-400 group-hover:text-slate-600 transition-colors tabular-nums font-mono">
+                  <span class="hidden sm:inline">118 dilihat</span>
+                  <span class="sm:hidden">118👁</span>
+                </div>
+              </article>
+            </div>
+
+            <!-- Bottom Utility Anchor -->
+            <div class="border-t border-slate-100 bg-slate-50/50 px-5 py-2.5 flex items-center justify-between text-xs shrink-0">
+              <span class="font-mono text-[11px] text-slate-400 tabular-nums">
+                5 naskah skripsi terverifikasi
+              </span>
+              <a href="/search" class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-800 transition group">
+                <span>Pencarian Lanjutan</span>
+                <i data-lucide="chevron-right" class="h-3 w-3 transition-transform group-hover:translate-x-0.5"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- ================================================================= -->
+          <!-- VARIASI 1B: PURE MINIMALIST TYPOGRAPHY (ZERO CLUTTER)            -->
+          <!-- ================================================================= -->
+          <!-- Ciri: Tanpa nomor urut 01-05 (rata kiri murni), tanpa kotak card -->
+          <!-- kaku, hanya divider garis halus. Seperti Google Scholar / Nature.-->
+          <div x-show="polishLevel === '1b-pure'" class="rounded-xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-3.5">
+            
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Publikasi Skripsi Terkini</h2>
+              <a href="/search" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                Semua Publikasi →
+              </a>
+            </div>
+
+            <div class="divide-y divide-slate-100">
+              <!-- Item 1 -->
+              <div class="py-2.5 first:pt-0 last:pb-0 group">
+                <a href="#" class="text-xs sm:text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1 leading-snug">
+                  Rancang Bangun Sistem Klasifikasi Naskah Ilmiah Berbasis NLP Menggunakan Model IndoBERT
+                </a>
+                <div class="mt-0.5 text-[11px] sm:text-xs text-slate-500">
+                  <span class="font-medium text-slate-700">Ahmad Fauzi</span>
+                  <span class="text-slate-400"> (Teknik Informatika, 2026)</span>
+                  <span class="text-slate-300 mx-1">&middot;</span>
+                  <span class="tabular-nums text-slate-400">142 kali dilihat</span>
+                </div>
+              </div>
+
+              <!-- Item 2 -->
+              <div class="py-2.5 group">
+                <a href="#" class="text-xs sm:text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1 leading-snug">
+                  Pengaruh Adopsi Teknologi Finansial Terhadap Keberlanjutan Usaha Mikro di Priangan Timur
+                </a>
+                <div class="mt-0.5 text-[11px] sm:text-xs text-slate-500">
+                  <span class="font-medium text-slate-700">Siti Nurhaliza</span>
+                  <span class="text-slate-400"> (Manajemen Keuangan, 2025)</span>
+                  <span class="text-slate-300 mx-1">&middot;</span>
+                  <span class="tabular-nums text-slate-400">89 kali dilihat</span>
+                </div>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="py-2.5 group">
+                <a href="#" class="text-xs sm:text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1 leading-snug">
+                  Tinjauan Yuridis Perlindungan Hak Cipta Atas Karya yang Dihasilkan AI Generatif
+                </a>
+                <div class="mt-0.5 text-[11px] sm:text-xs text-slate-500">
+                  <span class="font-medium text-slate-700">Budi Santoso</span>
+                  <span class="text-slate-400"> (Ilmu Hukum, 2025)</span>
+                  <span class="text-slate-300 mx-1">&middot;</span>
+                  <span class="tabular-nums text-slate-400">210 kali dilihat</span>
+                </div>
+              </div>
+
+              <!-- Item 4 -->
+              <div class="py-2.5 group">
+                <a href="#" class="text-xs sm:text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1 leading-snug">
+                  Implementasi Arsitektur Microservices Docker & Kubernetes pada Sistem Informasi Akademik
+                </a>
+                <div class="mt-0.5 text-[11px] sm:text-xs text-slate-500">
+                  <span class="font-medium text-slate-700">Rian Hidayat</span>
+                  <span class="text-slate-400"> (Sistem Informasi, 2025)</span>
+                  <span class="text-slate-300 mx-1">&middot;</span>
+                  <span class="tabular-nums text-slate-400">175 kali dilihat</span>
+                </div>
+              </div>
+
+              <!-- Item 5 -->
+              <div class="py-2.5 group">
+                <a href="#" class="text-xs sm:text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1 leading-snug">
+                  Analisis Efektivitas Kebijakan Hilirisasi Komoditas Pertanian Terhadap Kesejahteraan Petani
+                </a>
+                <div class="mt-0.5 text-[11px] sm:text-xs text-slate-500">
+                  <span class="font-medium text-slate-700">Dewi Anggraeni</span>
+                  <span class="text-slate-400"> (Agribisnis, 2024)</span>
+                  <span class="text-slate-300 mx-1">&middot;</span>
+                  <span class="tabular-nums text-slate-400">118 kali dilihat</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ================================================================= -->
+          <!-- VARIASI 1C: ONE-LINER HORIZON (PALING RAMPING & PADAT)           -->
+          <!-- ================================================================= -->
+          <!-- Ciri: Format 1 baris di desktop (Tahun | Judul | Penulis).      -->
+          <!-- Tinggi hanya ~42px per item! 5 naskah hanya butuh ~210px!        -->
+          <div x-show="polishLevel === '1c-horizon'" class="rounded-xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden">
+            
+            <div class="border-b border-slate-100 px-4 py-2.5 bg-slate-50/50 flex items-center justify-between text-xs">
+              <span class="font-bold uppercase tracking-wider text-slate-700">Registri Publikasi Terbaru</span>
+              <a href="/search" class="font-semibold text-indigo-600 hover:text-indigo-800">Semua Naskah →</a>
+            </div>
+
+            <div class="divide-y divide-slate-100 text-xs">
+              <!-- Item 1 -->
+              <a href="#" class="group flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 px-4 py-2.5 hover:bg-slate-50/80 transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">2026</span>
+                  <span class="font-medium text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
+                    Rancang Bangun Sistem Klasifikasi Naskah Ilmiah NLP Model IndoBERT
+                  </span>
+                </div>
+                <div class="shrink-0 text-[11px] text-slate-500 pl-7 sm:pl-0 flex items-center gap-2">
+                  <span>Ahmad Fauzi (Informatika)</span>
+                  <span class="text-slate-300 hidden sm:inline">&middot;</span>
+                  <span class="text-slate-400 tabular-nums hidden sm:inline">142 views</span>
+                </div>
+              </a>
+
+              <!-- Item 2 -->
+              <a href="#" class="group flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 px-4 py-2.5 hover:bg-slate-50/80 transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">2025</span>
+                  <span class="font-medium text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
+                    Pengaruh Adopsi Fintech Terhadap Keberlanjutan Usaha Mikro di Priangan Timur
+                  </span>
+                </div>
+                <div class="shrink-0 text-[11px] text-slate-500 pl-7 sm:pl-0 flex items-center gap-2">
+                  <span>Siti Nurhaliza (Manajemen)</span>
+                  <span class="text-slate-300 hidden sm:inline">&middot;</span>
+                  <span class="text-slate-400 tabular-nums hidden sm:inline">89 views</span>
+                </div>
+              </a>
+
+              <!-- Item 3 -->
+              <a href="#" class="group flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 px-4 py-2.5 hover:bg-slate-50/80 transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">2025</span>
+                  <span class="font-medium text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
+                    Tinjauan Yuridis Perlindungan Hak Cipta Atas Karya AI Generatif
+                  </span>
+                </div>
+                <div class="shrink-0 text-[11px] text-slate-500 pl-7 sm:pl-0 flex items-center gap-2">
+                  <span>Budi Santoso (Hukum)</span>
+                  <span class="text-slate-300 hidden sm:inline">&middot;</span>
+                  <span class="text-slate-400 tabular-nums hidden sm:inline">210 views</span>
+                </div>
+              </a>
+
+              <!-- Item 4 -->
+              <a href="#" class="group flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 px-4 py-2.5 hover:bg-slate-50/80 transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">2025</span>
+                  <span class="font-medium text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
+                    Implementasi Arsitektur Microservices Docker & Kubernetes Sistem Akademik
+                  </span>
+                </div>
+                <div class="shrink-0 text-[11px] text-slate-500 pl-7 sm:pl-0 flex items-center gap-2">
+                  <span>Rian Hidayat (Sistem Info)</span>
+                  <span class="text-slate-300 hidden sm:inline">&middot;</span>
+                  <span class="text-slate-400 tabular-nums hidden sm:inline">175 views</span>
+                </div>
+              </a>
+
+              <!-- Item 5 -->
+              <a href="#" class="group flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 px-4 py-2.5 hover:bg-slate-50/80 transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">2024</span>
+                  <span class="font-medium text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
+                    Analisis Efektivitas Kebijakan Hilirisasi Komoditas Pertanian
+                  </span>
+                </div>
+                <div class="shrink-0 text-[11px] text-slate-500 pl-7 sm:pl-0 flex items-center gap-2">
+                  <span>Dewi Anggraeni (Agribisnis)</span>
+                  <span class="text-slate-300 hidden sm:inline">&middot;</span>
+                  <span class="text-slate-400 tabular-nums hidden sm:inline">118 views</span>
+                </div>
+              </a>
+            </div>
+
+          </div>
+
+          <!-- ================================================================= -->
+          <!-- VARIASI 1-BASELINE: OPSI 1 VERSI AWAL (SEBELUM DIPOLES)          -->
+          <!-- ================================================================= -->
+          <div x-show="polishLevel === '1-baseline'" class="rounded-xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden">
+            <div class="border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Opsi 1 Versi Awal (Sebelum Dipoles)</h2>
+                <p class="text-[11px] text-slate-400">Masih memuat badge Akses Terbuka pill & chevron di setiap baris</p>
+              </div>
+              <a href="#" class="text-xs font-semibold text-indigo-600">Semua →</a>
+            </div>
+            <div class="divide-y divide-slate-100">
+              <article class="group flex items-center justify-between gap-3 p-3.5 hover:bg-slate-50/80">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="font-mono text-xs font-semibold text-slate-300 w-5">01</span>
+                  <div class="min-w-0">
+                    <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate">Rancang Bangun Sistem Klasifikasi Naskah Ilmiah NLP</h4>
+                    <p class="text-xs text-slate-500 truncate">Ahmad Fauzi · Teknik Informatika · 2026 · 👁 142 · 📥 38</p>
+                  </div>
+                </div>
+                <div class="shrink-0 flex items-center gap-2">
+                  <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200/60">Akses Terbuka</span>
+                  <i data-lucide="chevron-right" class="h-4 w-4 text-slate-300"></i>
+                </div>
+              </article>
+              <article class="group flex items-center justify-between gap-3 p-3.5 hover:bg-slate-50/80">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="font-mono text-xs font-semibold text-slate-300 w-5">02</span>
+                  <div class="min-w-0">
+                    <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate">Pengaruh Adopsi Fintech Terhadap Keberlanjutan UMKM</h4>
+                    <p class="text-xs text-slate-500 truncate">Siti Nurhaliza · Manajemen Keuangan · 2025 · 👁 89 · 📥 24</p>
+                  </div>
+                </div>
+                <div class="shrink-0 flex items-center gap-2">
+                  <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200/60">Akses Terbuka</span>
+                  <i data-lucide="chevron-right" class="h-4 w-4 text-slate-300"></i>
+                </div>
+              </article>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ------------------------------------------------------------------- -->
+        <!-- OPSI 2: SEGMENTED DUAL-FEED TAB                                     -->
+        <!-- ------------------------------------------------------------------- -->
+        <div x-show="recentsOption === 'opt-2-segmented'" x-transition class="rounded-xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden">
+          <div class="border-b border-slate-100 bg-slate-50/60 p-2.5 sm:p-3 flex items-center justify-between">
+            <div class="inline-flex rounded-lg bg-slate-200/70 p-1 text-xs font-semibold">
+              <button @click="subFeedTab = 'recent'" :class="subFeedTab === 'recent' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'" class="px-3 py-1.5 rounded-md cursor-pointer">Terbaru</button>
+              <button @click="subFeedTab = 'popular'" :class="subFeedTab === 'popular' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'" class="px-3 py-1.5 rounded-md cursor-pointer">Terpopuler</button>
+            </div>
+            <a href="/search" class="text-xs font-semibold text-indigo-600">Semua →</a>
+          </div>
+          <div class="p-4 text-xs text-slate-500 text-center">
+            (Pilih opsi 1 di atas untuk melihat variasi yang sudah dipoles lebih sederhana)
+          </div>
+        </div>
+
+        <!-- ------------------------------------------------------------------- -->
+        <!-- PEMBANDING LAMA                                                     -->
+        <!-- ------------------------------------------------------------------- -->
+        <div x-show="recentsOption === 'opt-old-cards'" x-transition class="space-y-4">
+          <div class="rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-800">
+            <strong>Catatan:</strong> Layout lama memakan ruang ~760px vertikal hanya untuk 3 naskah skripsi karena abstrak panjang dan tombol besar.
+          </div>
+          <article class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+            <span class="text-xs font-semibold text-slate-500">Teknik Informatika · 2026</span>
+            <h3 class="mt-2 text-base font-bold text-slate-900">Rancang Bangun Sistem Klasifikasi Naskah Ilmiah NLP Model IndoBERT</h3>
+            <p class="mt-2 text-xs text-slate-600 line-clamp-2">Penelitian ini mengimplementasikan transformer IndoBERT untuk otomatisasi penentuan bidang keilmuan...</p>
+            <div class="mt-4 border-t border-slate-100 pt-3 flex justify-between text-xs text-slate-500">
+              <span>142 dilihat</span>
+              <span class="font-semibold text-indigo-600">Lihat Naskah Lengkap →</span>
+            </div>
+          </article>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- FOOTER RESMI                                                              -->
+  <!-- ========================================================================= -->
+  <footer class="border-t border-slate-200 bg-white pt-10 text-slate-600 mt-12">
+    <div class="mx-auto w-full max-w-6xl px-4">
+      <div class="grid grid-cols-1 gap-8 pb-10 md:grid-cols-4">
+        <div class="space-y-2.5 md:col-span-1">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-xs font-bold text-white">SK</span>
+            <span class="font-bold text-slate-900 text-sm">SUAKA</span>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Sistem Unggah-Akses Karya Akademik institusional untuk mengarsipkan dan mempublikasikan karya akhir mahasiswa.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2.5">Penelusuran</h4>
+          <ul class="space-y-1.5 text-xs text-slate-600">
+            <li><a href="/browse/faculties" class="hover:text-indigo-600 transition">Berdasarkan Fakultas</a></li>
+            <li><a href="/browse/years" class="hover:text-indigo-600 transition">Berdasarkan Tahun</a></li>
+            <li><a href="/browse/methods" class="hover:text-indigo-600 transition">Berdasarkan Metode</a></li>
+            <li><a href="/search" class="hover:text-indigo-600 transition">Pencarian Lanjutan</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2.5">Layanan Repositori</h4>
+          <ul class="space-y-1.5 text-xs text-slate-600">
+            <li><a href="/services" class="hover:text-indigo-600 transition">Unggah Mandiri</a></li>
+            <li><a href="/services" class="hover:text-indigo-600 transition">Bebas Pustaka</a></li>
+            <li><a href="/faq" class="hover:text-indigo-600 transition">Panduan & FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2.5">Informasi</h4>
+          <ul class="space-y-1.5 text-xs text-slate-600">
+            <li><a href="/about" class="hover:text-indigo-600 transition">Tentang Repositori</a></li>
+            <li><a href="/statistics" class="hover:text-indigo-600 transition">Statistik Penelitian</a></li>
+            <li><a href="/contact" class="hover:text-indigo-600 transition">Kontak Perpustakaan</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-slate-100 bg-slate-50 py-3.5 text-center text-xs text-slate-500">
+      <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between px-4 gap-2">
+        <p>© 2026 Universitas Garut — SUAKA. Hak cipta dilindungi.</p>
+        <p class="text-slate-400">Classical Academic Repository Design System (Slate & Indigo)</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script Inisialisasi Ikon Lucide & Keyboard Shortcut -->
+  <script>
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', refreshIcons);
+
+    document.addEventListener('alpine:initialized', () => {
+      Alpine.effect(() => {
+        setTimeout(refreshIcons, 50);
+      });
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        const searchInput = document.getElementById('homepage-search');
+        if (searchInput) {
+          searchInput.focus();
+          searchInput.select();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

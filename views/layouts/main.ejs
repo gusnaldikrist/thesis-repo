@@ -88,7 +88,7 @@
         }
       }
 
-      @media (max-width: 767px) {
+      @media (max-width: 1023px) {
         .mobile-nav-scroll-lock {
           overflow: hidden;
           position: fixed;
@@ -143,12 +143,12 @@
     >
       <div
         id="mobile-navigation-backdrop"
-        class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm md:hidden"
+        class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm lg:hidden"
         data-mobile-menu-close
         @click="mobileOpen = false"
       ></div>
       <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
-        <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-3.5 md:flex-row md:items-center md:justify-between">
+        <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
           <div class="flex items-center justify-between gap-6">
             <a href="/" class="flex items-center gap-3 group">
               <% if (logoUrl) { %>
@@ -163,7 +163,7 @@
                 <span class="text-xs text-slate-500 font-medium leading-tight"><%= motto %></span>
               </span>
             </a>
-            <div class="flex items-center gap-2 md:hidden">
+            <div class="flex items-center gap-2 lg:hidden">
               <button
                 type="button"
                 class="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600"
@@ -185,8 +185,8 @@
               </button>
             </div>
           </div>
-          <div class="hidden flex-col gap-4 md:flex md:flex-row md:items-center md:gap-6">
-            <nav class="flex flex-col gap-3 text-sm font-medium text-slate-600 md:flex-row md:items-center md:gap-5">
+          <div class="hidden flex-col gap-4 lg:flex lg:flex-row lg:items-center lg:gap-6">
+            <nav class="flex flex-col gap-3 text-sm font-medium text-slate-600 lg:flex-row lg:items-center lg:gap-5">
               <a href="/" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.home', 'Home') : 'Home' %></a>
               <details class="relative nav-dropdown group">
                 <summary
@@ -249,7 +249,7 @@
               <a href="/search" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></a>
               <a href="/statistics" class="transition hover:text-indigo-600"><%= typeof t === 'function' ? t('navigation.statistics', 'Statistics') : 'Statistics' %></a>
             </nav>
-            <form action="/search" method="get" class="relative w-full md:w-60">
+            <form action="/search" method="get" class="relative w-full lg:w-60">
               <label for="site-search" class="sr-only"><%= typeof t === 'function' ? t('app.searchLabel', 'Search theses') : 'Search theses' %></label>
               <% const searchPlaceholder = typeof t === 'function' ? t('app.searchPlaceholder', 'Search theses...') : 'Search theses...'; %>
               <input
@@ -285,7 +285,7 @@
           x-cloak
           x-show="searchOpen"
           x-transition
-          class="mx-auto mt-3 w-full max-w-6xl px-4 md:hidden"
+          class="mx-auto mt-3 w-full max-w-6xl px-4 lg:hidden"
         >
           <form action="/search" method="get" class="relative">
             <label for="mobile-site-search" class="sr-only"><%= typeof t === 'function' ? t('app.searchLabel', 'Search theses') : 'Search theses' %></label>
@@ -406,7 +406,7 @@
     </div>
     <div
       id="mobile-navigation-panel"
-      class="fixed inset-y-0 right-0 z-50 w-80 max-w-full translate-x-full transform overflow-y-auto border-l border-slate-200 bg-white px-6 py-8 shadow-xl transition duration-200 ease-in-out md:hidden"
+      class="fixed inset-y-0 right-0 z-50 w-80 max-w-full translate-x-full transform overflow-y-auto border-l border-slate-200 bg-white px-6 py-8 shadow-xl transition duration-200 ease-in-out lg:hidden"
       role="dialog"
       aria-modal="true"
     >

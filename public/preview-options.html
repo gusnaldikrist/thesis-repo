@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview Komponen Naskah SUAKA — 4 Opsi Desain</title>
+  <link rel="stylesheet" href="/fonts/inter.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script defer src="/vendor/alpine.min.js"></script>
+  <script defer src="/vendor/lucide.min.js"></script>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen pb-24" x-data="{ activeTab: 'all', viewMode: 'list' }">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-sm px-6 py-3.5 shadow-xs">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+          <span>Kembali ke Beranda</span>
+        </a>
+        <span class="text-slate-300">|</span>
+        <h1 class="text-base font-bold text-slate-900">Eksplorasi Desain Komponen Naskah Ilmiah</h1>
+      </div>
+
+      <!-- Tab Navigation Switcher -->
+      <nav class="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+        <button 
+          @click="activeTab = 'all'" 
+          :class="activeTab === 'all' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+          class="rounded-lg px-3 py-1.5 transition cursor-pointer">
+          Semua Opsi
+        </button>
+        <button 
+          @click="activeTab = 'opsi1'" 
+          :class="activeTab === 'opsi1' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+          class="rounded-lg px-3 py-1.5 transition cursor-pointer">
+          1. Academic Feed (Row)
+        </button>
+        <button 
+          @click="activeTab = 'opsi2'" 
+          :class="activeTab === 'opsi2' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+          class="rounded-lg px-3 py-1.5 transition cursor-pointer">
+          2. Segmented Tabs
+        </button>
+        <button 
+          @click="activeTab = 'opsi3'" 
+          :class="activeTab === 'opsi3' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+          class="rounded-lg px-3 py-1.5 transition cursor-pointer">
+          3. Editorial Spotlight
+        </button>
+        <button 
+          @click="activeTab = 'opsi4'" 
+          :class="activeTab === 'opsi4' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+          class="rounded-lg px-3 py-1.5 transition cursor-pointer">
+          4. Hybrid Switcher
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-6 pt-10 space-y-20">
+
+    <!-- ================================================================= -->
+    <!-- OPSI 1: STRUCTURED HORIZONTAL LIST / ACADEMIC FEED -->
+    <!-- ================================================================= -->
+    <section id="opsi1" x-show="activeTab === 'all' || activeTab === 'opsi1'" class="space-y-6">
+      <div class="border-b border-slate-200 pb-4 flex flex-wrap items-baseline justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-600 mb-2">
+            <i data-lucide="award" class="h-3.5 w-3.5"></i>
+            Opsi 1 — Paling Direkomendasikan
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight text-slate-900">Academic Feed (Structured Horizontal Rows)</h2>
+          <p class="text-sm text-slate-500 mt-1">Naskah dirender melebar dari kiri ke kanan. Judul panjang terbaca nyaman, scanning vertikal cepat, dan ruang bernapas maksimal.</p>
+        </div>
+        <a href="/browse/recent" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 hover:underline inline-flex items-center gap-1">
+          Lihat semua naskah <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </a>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Row Item 1 -->
+        <article class="group relative rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-200 hover:border-slate-300 hover:shadow-md">
+          <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div class="space-y-2.5 flex-1 min-w-0">
+              <!-- Meta Pills -->
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="inline-flex items-center rounded-md bg-indigo-50 px-2.5 py-1 font-semibold uppercase tracking-wider text-indigo-700">
+                  Ilmu Komunikasi (PR)
+                </span>
+                <span class="text-slate-300">•</span>
+                <span class="font-medium text-slate-500 tabular-nums">Tahun 2026</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-500">Oleh <strong class="font-semibold text-slate-800">Hirka Fatihah</strong></span>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-500">NIM: <span class="font-mono tabular-nums text-slate-700">2406112001</span></span>
+              </div>
+
+              <!-- Title -->
+              <a href="#" class="block">
+                <h3 class="text-lg font-bold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-600 leading-snug">
+                  Pengaruh Fear Of Missing Out (FOMO) Terhadap Perilaku Konsumtif Mahasiswa Pengguna E-Commerce di Garut
+                </h3>
+              </a>
+
+              <!-- Abstract Snippet -->
+              <p class="text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                Penelitian ini dilatarbelakangi oleh fenomena dinamika interaksi media sosial yang membentuk kecemasan sosial terhadap ketertinggalan tren, yang berdampak secara signifikan pada pola belanja impulsive buying di kalangan generasi muda...
+              </p>
+
+              <!-- Supervisors & Tags -->
+              <div class="pt-2 text-xs text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span>Pembimbing: <span class="font-medium text-slate-700">Novie Susanti Suseno & Chotijah Fanaqi</span></span>
+                <span class="text-slate-300">•</span>
+                <span>Metode: <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Kuantitatif</span></span>
+              </div>
+            </div>
+
+            <!-- Stats & Action Right Column -->
+            <div class="flex md:flex-col items-center md:items-end justify-between gap-4 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100">
+              <div class="flex items-center gap-3 text-xs text-slate-500">
+                <span class="inline-flex items-center gap-1.5" title="Jumlah Dilihat">
+                  <i data-lucide="eye" class="h-4 w-4 text-slate-400"></i>
+                  <span class="font-semibold tabular-nums text-slate-700">174</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5" title="Jumlah Diunduh">
+                  <i data-lucide="download" class="h-4 w-4 text-slate-400"></i>
+                  <span class="font-semibold tabular-nums text-slate-700">152</span>
+                </span>
+              </div>
+
+              <a href="#" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 hover:border-slate-400 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 shadow-2xs">
+                <span>Lihat Detail</span>
+                <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row Item 2 -->
+        <article class="group relative rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-200 hover:border-slate-300 hover:shadow-md">
+          <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div class="space-y-2.5 flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="inline-flex items-center rounded-md bg-indigo-50 px-2.5 py-1 font-semibold uppercase tracking-wider text-indigo-700">
+                  Ilmu Komunikasi (PR)
+                </span>
+                <span class="text-slate-300">•</span>
+                <span class="font-medium text-slate-500 tabular-nums">Tahun 2026</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-500">Oleh <strong class="font-semibold text-slate-800">Fitri Fauziah</strong></span>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-500">NIM: <span class="font-mono tabular-nums text-slate-700">2406112045</span></span>
+              </div>
+
+              <a href="#" class="block">
+                <h3 class="text-lg font-bold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-600 leading-snug">
+                  STRATEGI KOMUNIKASI KPID DALAM PENERAPAN PERATURAN P3SPS DI MASA PANDEMI COVID-19
+                </h3>
+              </a>
+
+              <p class="text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                Studi deskriptif kualitatif mengenai implementasi pengawasan konten penyiaran televisi dan radio daerah di Jawa Barat saat krisis kesehatan global berlangsung...
+              </p>
+
+              <div class="pt-2 text-xs text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span>Pembimbing: <span class="font-medium text-slate-700">Dr. Asep Saepudin, M.Si</span></span>
+                <span class="text-slate-300">•</span>
+                <span>Metode: <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Kualitatif</span></span>
+              </div>
+            </div>
+
+            <div class="flex md:flex-col items-center md:items-end justify-between gap-4 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100">
+              <div class="flex items-center gap-3 text-xs text-slate-500">
+                <span class="inline-flex items-center gap-1.5" title="Jumlah Dilihat">
+                  <i data-lucide="eye" class="h-4 w-4 text-slate-400"></i>
+                  <span class="font-semibold tabular-nums text-slate-700">142</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5" title="Jumlah Diunduh">
+                  <i data-lucide="download" class="h-4 w-4 text-slate-400"></i>
+                  <span class="font-semibold tabular-nums text-slate-700">118</span>
+                </span>
+              </div>
+
+              <a href="#" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 hover:border-slate-400 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 shadow-2xs">
+                <span>Lihat Detail</span>
+                <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- OPSI 2: SEGMENTED TABBED FEED -->
+    <!-- ================================================================= -->
+    <section id="opsi2" x-show="activeTab === 'all' || activeTab === 'opsi2'" class="space-y-6" x-data="{ feedTab: 'recent' }">
+      <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-600 mb-2">
+            <i data-lucide="layers" class="h-3.5 w-3.5"></i>
+            Opsi 2 — Ringkas & Hemat Ruang (50% Vertikal)
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight text-slate-900">Segmented Tabbed Feed</h2>
+          <p class="text-sm text-slate-500 mt-1">Menggabungkan Recent Additions dan Most Viewed dalam satu panggung tab interaktif.</p>
+        </div>
+
+        <!-- Tab Toggle Control -->
+        <div class="inline-flex items-center rounded-xl bg-slate-200/70 p-1 text-sm font-semibold">
+          <button 
+            @click="feedTab = 'recent'"
+            :class="feedTab === 'recent' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+            class="flex items-center gap-2 rounded-lg px-4 py-2 transition cursor-pointer">
+            <i data-lucide="clock" class="h-4 w-4"></i>
+            <span>Terbaru (Recent)</span>
+          </button>
+          <button 
+            @click="feedTab = 'popular'"
+            :class="feedTab === 'popular' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+            class="flex items-center gap-2 rounded-lg px-4 py-2 transition cursor-pointer">
+            <i data-lucide="flame" class="h-4 w-4 text-orange-500"></i>
+            <span>Paling Populer (Most Viewed)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Recent Content -->
+      <div x-show="feedTab === 'recent'" class="grid gap-6 md:grid-cols-2">
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:shadow-md transition">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span class="font-semibold uppercase tracking-wider text-indigo-600">Teknik Informatika</span>
+            <span class="tabular-nums">2026</span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 line-clamp-2 hover:text-indigo-600 transition">
+            Implementasi Deep Learning untuk Deteksi Pneumonia pada Citra Rontgen Paru-Paru
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">Oleh: <span class="font-medium text-slate-700">Muhammad Rizky</span></p>
+          <p class="text-sm text-slate-600 mt-3 line-clamp-2">Pemanfaatan convolutional neural network arsitektur ResNet-50 untuk membantu efisiensi diagnosa klinis...</p>
+          <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Pembimbing: Dr. Hendra, M.T.</span>
+            <span class="font-semibold text-indigo-600 hover:underline">Detail ↗</span>
+          </div>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:shadow-md transition">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span class="font-semibold uppercase tracking-wider text-indigo-600">Sistem Informasi</span>
+            <span class="tabular-nums">2026</span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 line-clamp-2 hover:text-indigo-600 transition">
+            Audit Tata Kelola Teknologi Informasi Berbasis Kerangka Kerja COBIT 2019
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">Oleh: <span class="font-medium text-slate-700">Anisa Rahmawati</span></p>
+          <p class="text-sm text-slate-600 mt-3 line-clamp-2">Evaluasi kematangan kapabilitas domain tata kelola sistem informasi akademik di perguruan tinggi...</p>
+          <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Pembimbing: Yudi Santoso, M.Kom</span>
+            <span class="font-semibold text-indigo-600 hover:underline">Detail ↗</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Tab 2: Popular Content -->
+      <div x-show="feedTab === 'popular'" class="grid gap-6 md:grid-cols-2" style="display: none;">
+        <article class="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/30 to-white p-6 shadow-xs hover:shadow-md transition">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span class="font-semibold uppercase tracking-wider text-amber-700 flex items-center gap-1">
+              <i data-lucide="trending-up" class="h-3.5 w-3.5"></i> Terpopuler #1
+            </span>
+            <span class="font-bold tabular-nums text-slate-700 flex items-center gap-1">
+              <i data-lucide="eye" class="h-3.5 w-3.5"></i> 1.250 views
+            </span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 line-clamp-2 hover:text-indigo-600 transition">
+            Pengaruh Fear Of Missing Out (FOMO) Terhadap Perilaku Konsumtif Mahasiswa
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">Oleh: <span class="font-medium text-slate-700">Hirka Fatihah</span> · Ilmu Komunikasi</p>
+          <p class="text-sm text-slate-600 mt-3 line-clamp-2">Naskah skripsi dengan jumlah kutipan dan unduhan softfile PDF tertinggi bulan ini...</p>
+          <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Pembimbing: Novie Susanti Suseno</span>
+            <span class="font-semibold text-indigo-600 hover:underline">Detail ↗</span>
+          </div>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:shadow-md transition">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span class="font-semibold uppercase tracking-wider text-slate-600">Terpopuler #2</span>
+            <span class="font-bold tabular-nums text-slate-700 flex items-center gap-1">
+              <i data-lucide="eye" class="h-3.5 w-3.5"></i> 980 views
+            </span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 line-clamp-2 hover:text-indigo-600 transition">
+            Pekerja Seks Komersial (PSK) di Kabupaten Garut: Studi Deskriptif Kualitatif
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">Oleh: <span class="font-medium text-slate-700">Abdul Aziz</span> · Ilmu Komunikasi</p>
+          <p class="text-sm text-slate-600 mt-3 line-clamp-2">Studi kualitatif mengenai realitas sosial dan faktor pendorong di Kabupaten Garut...</p>
+          <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Pembimbing: Zikri Fachrul Nurhadi</span>
+            <span class="font-semibold text-indigo-600 hover:underline">Detail ↗</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- OPSI 3: EDITORIAL BENTO / SPOTLIGHT -->
+    <!-- ================================================================= -->
+    <section id="opsi3" x-show="activeTab === 'all' || activeTab === 'opsi3'" class="space-y-6">
+      <div class="border-b border-slate-200 pb-4 flex flex-wrap items-baseline justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 mb-2">
+            <i data-lucide="star" class="h-3.5 w-3.5"></i>
+            Opsi 3 — Gaya Jurnal Editorial (Asymmetric Spotlight)
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight text-slate-900">Editorial Spotlight Showcase</h2>
+          <p class="text-sm text-slate-500 mt-1">1 naskah unggulan terpopuler di sisi kiri (hero card besar), didampingi daftar naskah terbaru di sisi kanan.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Left: Big Spotlight Card (7 Cols) -->
+        <article class="lg:col-span-7 rounded-3xl border border-slate-200/90 bg-white p-8 shadow-sm flex flex-col justify-between space-y-6 hover:shadow-md transition">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
+                <i data-lucide="sparkles" class="h-3.5 w-3.5 text-amber-600"></i>
+                Naskah Terbanyak Dibaca (Spotlight)
+              </span>
+              <span class="text-xs font-medium text-slate-400 tabular-nums">Tahun Akademik 2026</span>
+            </div>
+
+            <h3 class="text-2xl font-bold text-slate-900 tracking-tight leading-snug">
+              Pengaruh Fear Of Missing Out (FOMO) Terhadap Perilaku Konsumtif Mahasiswa Pengguna E-Commerce di Garut
+            </h3>
+
+            <p class="text-sm text-slate-500">
+              Ditulis oleh <strong class="text-slate-800 font-semibold">Hirka Fatihah</strong> (NIM: 2406112001) · Program Studi <strong class="text-indigo-600">Ilmu Komunikasi (PR)</strong>
+            </p>
+
+            <p class="text-sm text-slate-600 leading-relaxed pt-2">
+              Penelitian ini meneliti dinamika kecemasan sosial pada mahasiswa ketika terpapar tren konsumsi digital di media sosial Instagram dan TikTok. Menggunakan metode kuantitatif dengan 150 responden terverifikasi, hasil analisis regresi menunjukkan korelasi kuat antara intensitas FOMO dengan frekuensi pembelian impulsif...
+            </p>
+          </div>
+
+          <div class="pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4 text-xs text-slate-500">
+              <span class="flex items-center gap-1.5"><i data-lucide="eye" class="h-4 w-4 text-slate-400"></i> <strong class="text-slate-700 tabular-nums">174</strong> views</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="download" class="h-4 w-4 text-slate-400"></i> <strong class="text-slate-700 tabular-nums">152</strong> downloads</span>
+            </div>
+            <a href="#" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 transition shadow-xs">
+              <span>Buka Naskah Lengkap</span>
+              <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- Right: Compact List (5 Cols) -->
+        <div class="lg:col-span-5 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+              <h4 class="text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
+                <i data-lucide="clock" class="h-4 w-4 text-indigo-600"></i>
+                Naskah Terbaru Lainnya
+              </h4>
+              <a href="/browse/recent" class="text-xs font-semibold text-indigo-600 hover:underline">Semua</a>
+            </div>
+
+            <div class="divide-y divide-slate-100">
+              <div class="py-3 group cursor-pointer">
+                <div class="flex items-center gap-2 text-2xl text-[10px] text-slate-400 font-medium">
+                  <span class="text-indigo-600 font-semibold">ILMU KOMUNIKASI</span> • 2026
+                </div>
+                <h5 class="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 line-clamp-1 transition mt-1">
+                  STRATEGI KOMUNIKASI KPID DALAM PENERAPAN PERATURAN P3SPS
+                </h5>
+                <p class="text-xs text-slate-500 mt-0.5">Fitri Fauziah</p>
+              </div>
+
+              <div class="py-3 group cursor-pointer">
+                <div class="flex items-center gap-2 text-[10px] text-slate-400 font-medium">
+                  <span class="text-indigo-600 font-semibold">TEKNIK INFORMATIKA</span> • 2026
+                </div>
+                <h5 class="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 line-clamp-1 transition mt-1">
+                  Implementasi Deep Learning untuk Klasifikasi Citra Medis
+                </h5>
+                <p class="text-xs text-slate-500 mt-0.5">Muhammad Rizky</p>
+              </div>
+
+              <div class="py-3 group cursor-pointer">
+                <div class="flex items-center gap-2 text-[10px] text-slate-400 font-medium">
+                  <span class="text-indigo-600 font-semibold">SISTEM INFORMASI</span> • 2025
+                </div>
+                <h5 class="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 line-clamp-1 transition mt-1">
+                  Audit Tata Kelola Teknologi Informasi Menggunakan COBIT 2019
+                </h5>
+                <p class="text-xs text-slate-500 mt-0.5">Anisa Rahmawati</p>
+              </div>
+
+              <div class="py-3 group cursor-pointer">
+                <div class="flex items-center gap-2 text-[10px] text-slate-400 font-medium">
+                  <span class="text-indigo-600 font-semibold">ILMU KOMUNIKASI</span> • 2025
+                </div>
+                <h5 class="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 line-clamp-1 transition mt-1">
+                  Pekerja Seks Komersial (PSK) di Kabupaten Garut
+                </h5>
+                <p class="text-xs text-slate-500 mt-0.5">Abdul Aziz</p>
+              </div>
+            </div>
+          </div>
+
+          <a href="/browse/recent" class="mt-4 block text-center rounded-xl bg-slate-50 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition border border-slate-200">
+            Jelajahi Arsip Skripsi Terbaru →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- OPSI 4: HYBRID VIEW SWITCHER (LIST / GRID TOGGLE) -->
+    <!-- ================================================================= -->
+    <section id="opsi4" x-show="activeTab === 'all' || activeTab === 'opsi4'" class="space-y-6">
+      <div class="border-b border-slate-200 pb-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-700 mb-2">
+            <i data-lucide="layout-grid" class="h-3.5 w-3.5"></i>
+            Opsi 4 — Fleksibel (User-Controlled Toggle)
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight text-slate-900">Hybrid View Switcher</h2>
+          <p class="text-sm text-slate-500 mt-1">Pengunjung diberi kebebasan memilih antara tampilan Grid (visual) atau List (cepat di-scan).</p>
+        </div>
+
+        <!-- View Mode Switcher Button -->
+        <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
+          <button 
+            @click="viewMode = 'list'"
+            :class="viewMode === 'list' ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-400 hover:text-slate-700'"
+            class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition cursor-pointer"
+            title="Tampilan List">
+            <i data-lucide="list" class="h-4 w-4"></i>
+            <span>List</span>
+          </button>
+          <button 
+            @click="viewMode = 'grid'"
+            :class="viewMode === 'grid' ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-400 hover:text-slate-700'"
+            class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition cursor-pointer"
+            title="Tampilan Grid">
+            <i data-lucide="grid" class="h-4 w-4"></i>
+            <span>Grid</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Content Mode: LIST -->
+      <div x-show="viewMode === 'list'" class="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+        <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+          <div class="space-y-1 flex-1">
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span class="font-semibold text-indigo-600">ILMU KOMUNIKASI</span> • 2026 • Oleh: Hirka Fatihah
+            </div>
+            <h4 class="text-base font-bold text-slate-900 hover:text-indigo-600 transition">
+              Pengaruh Fear Of Missing Out (FOMO) Terhadap Perilaku Konsumtif Mahasiswa Pengguna E-Commerce di Garut
+            </h4>
+            <p class="text-xs text-slate-500 line-clamp-1">Studi kuantitatif terhadap 150 responden mengenai dinamika belanja online...</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-slate-500 shrink-0">
+            <span>👁️ 174</span>
+            <span>📥 152</span>
+            <a href="#" class="rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition">Detail ↗</a>
+          </div>
+        </div>
+
+        <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+          <div class="space-y-1 flex-1">
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span class="font-semibold text-indigo-600">ILMU KOMUNIKASI</span> • 2026 • Oleh: Fitri Fauziah
+            </div>
+            <h4 class="text-base font-bold text-slate-900 hover:text-indigo-600 transition">
+              STRATEGI KOMUNIKASI KPID DALAM PENERAPAN PERATURAN P3SPS DI MASA PANDEMI COVID-19
+            </h4>
+            <p class="text-xs text-slate-500 line-clamp-1">Studi deskriptif kualitatif mengenai pengawasan siaran televisi daerah...</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-slate-500 shrink-0">
+            <span>👁️ 142</span>
+            <span>📥 118</span>
+            <a href="#" class="rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition">Detail ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Mode: GRID -->
+      <div x-show="viewMode === 'grid'" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" style="display: none;">
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+              <span class="font-semibold text-indigo-600 uppercase">Ilmu Komunikasi</span>
+              <span>2026</span>
+            </div>
+            <h4 class="text-base font-bold text-slate-900 line-clamp-2">Pengaruh Fear Of Missing Out (FOMO) Terhadap Perilaku Konsumtif Mahasiswa</h4>
+            <p class="text-xs text-slate-500 mt-1">Oleh: Hirka Fatihah</p>
+            <p class="text-xs text-slate-600 mt-3 line-clamp-2">Studi kuantitatif fenomena media sosial pada mahasiswa di Garut...</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>👁️ 174 | 📥 152</span>
+            <span class="font-semibold text-indigo-600">Detail ↗</span>
+          </div>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+              <span class="font-semibold text-indigo-600 uppercase">Ilmu Komunikasi</span>
+              <span>2026</span>
+            </div>
+            <h4 class="text-base font-bold text-slate-900 line-clamp-2">STRATEGI KOMUNIKASI KPID DALAM PENERAPAN PERATURAN P3SPS</h4>
+            <p class="text-xs text-slate-500 mt-1">Oleh: Fitri Fauziah</p>
+            <p class="text-xs text-slate-600 mt-3 line-clamp-2">Studi deskriptif kualitatif pengawasan media penyiaran...</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>👁️ 142 | 📥 118</span>
+            <span class="font-semibold text-indigo-600">Detail ↗</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
