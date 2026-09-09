@@ -1,9 +1,9 @@
-import prisma from '../config/database.js';
+import prisma from "../config/database.js";
 import {
   buildCacheKey,
   getCache as getRemoteCache,
   setCache as setRemoteCache,
-} from './cacheService.js';
+} from "./cacheService.js";
 
 const CACHE_TTL_SECONDS = 10 * 60; // 10 minutes
 
@@ -13,7 +13,11 @@ const CACHE_TTL_SECONDS = 10 * 60; // 10 minutes
  * @returns {Promise<Object>} { QUALITATIVE: number, QUANTITATIVE: number, MIX_METHOD: number, SECONDARY_RESEARCH: number, OTHER: number }
  */
 export async function getMethodologyDistribution(filters = {}) {
-  const cacheKey = buildCacheKey('public_stats', 'methodology_dist', JSON.stringify(filters));
+  const cacheKey = buildCacheKey(
+    "public_stats",
+    "methodology_dist",
+    JSON.stringify(filters),
+  );
 
   // Try cache first
   const cached = await getRemoteCache(cacheKey);
@@ -23,8 +27,8 @@ export async function getMethodologyDistribution(filters = {}) {
 
   // Build where clause
   const where = {
-    status: 'APPROVED',
-    researchMethodCode: { not: null }
+    status: "APPROVED",
+    researchMethodCode: { not: null },
   };
 
   // Apply filters
@@ -32,7 +36,7 @@ export async function getMethodologyDistribution(filters = {}) {
     where.departmentId = filters.departmentId;
   } else if (filters.facultyId) {
     where.department = {
-      facultyId: filters.facultyId
+      facultyId: filters.facultyId,
     };
   }
 
@@ -61,9 +65,9 @@ export async function getMethodologyDistribution(filters = {}) {
 
   try {
     const data = await prisma.thesis.groupBy({
-      by: ['researchMethodCode'],
+      by: ["researchMethodCode"],
       where,
-      _count: { _all: true }
+      _count: { _all: true },
     });
 
     const buckets = {
@@ -71,7 +75,7 @@ export async function getMethodologyDistribution(filters = {}) {
       QUANTITATIVE: 0,
       MIX_METHOD: 0,
       SECONDARY_RESEARCH: 0,
-      OTHER: 0
+      OTHER: 0,
     };
 
     data.forEach((item) => {
@@ -81,12 +85,12 @@ export async function getMethodologyDistribution(filters = {}) {
       }
       const normalized = String(code).toUpperCase();
       const isKnown =
-        normalized === 'QUALITATIVE' ||
-        normalized === 'QUANTITATIVE' ||
-        normalized === 'MIX_METHOD' ||
-        normalized === 'SECONDARY_RESEARCH' ||
-        normalized === 'OTHER';
-      const bucketKey = isKnown ? normalized : 'OTHER';
+        normalized === "QUALITATIVE" ||
+        normalized === "QUANTITATIVE" ||
+        normalized === "MIX_METHOD" ||
+        normalized === "SECONDARY_RESEARCH" ||
+        normalized === "OTHER";
+      const bucketKey = isKnown ? normalized : "OTHER";
       buckets[bucketKey] += item._count?._all || 0;
     });
 
@@ -95,7 +99,7 @@ export async function getMethodologyDistribution(filters = {}) {
       QUANTITATIVE: buckets.QUANTITATIVE,
       MIX_METHOD: buckets.MIX_METHOD,
       SECONDARY_RESEARCH: buckets.SECONDARY_RESEARCH,
-      OTHER: buckets.OTHER
+      OTHER: buckets.OTHER,
     };
 
     // Cache result
@@ -103,13 +107,13 @@ export async function getMethodologyDistribution(filters = {}) {
 
     return result;
   } catch (error) {
-    console.error('Error fetching methodology distribution:', error);
+    console.error("Error fetching methodology distribution:", error);
     return {
       QUALITATIVE: 0,
       QUANTITATIVE: 0,
       MIX_METHOD: 0,
       SECONDARY_RESEARCH: 0,
-      OTHER: 0
+      OTHER: 0,
     };
   }
 }
@@ -119,7 +123,7 @@ export async function getMethodologyDistribution(filters = {}) {
  * @returns {Promise<Object>}
  */
 export async function getBasicStats() {
-  const cacheKey = buildCacheKey('public_stats', 'basic');
+  const cacheKey = buildCacheKey("public_stats", "basic");
 
   const cached = await getRemoteCache(cacheKey);
   if (cached) {
@@ -128,49 +132,46 @@ export async function getBasicStats() {
 
   try {
     const totalTheses = await prisma.thesis.count({
-      where: { status: 'APPROVED' }
+      where: { status: "APPROVED" },
     });
 
     // Get all theses with keywords to count unique keywords
     const thesesWithKeywords = await prisma.thesis.findMany({
       where: {
-        status: 'APPROVED',
-        OR: [
-          { keywords: { not: null } },
-          { keywordsEn: { not: null } }
-        ]
+        status: "APPROVED",
+        OR: [{ keywords: { not: null } }, { keywordsEn: { not: null } }],
       },
       select: {
         keywords: true,
-        keywordsEn: true
-      }
+        keywordsEn: true,
+      },
     });
 
     // Count unique keywords
     const uniqueKeywords = new Set();
-    thesesWithKeywords.forEach(thesis => {
+    thesesWithKeywords.forEach((thesis) => {
       const allKeywords = [thesis.keywords, thesis.keywordsEn]
         .filter(Boolean)
-        .join(',')
-        .split(',')
-        .map(k => k.trim().toLowerCase())
+        .join(",")
+        .split(",")
+        .map((k) => k.trim().toLowerCase())
         .filter(Boolean);
 
-      allKeywords.forEach(keyword => uniqueKeywords.add(keyword));
+      allKeywords.forEach((keyword) => uniqueKeywords.add(keyword));
     });
 
     const result = {
       totalTheses,
-      totalKeywords: uniqueKeywords.size
+      totalKeywords: uniqueKeywords.size,
     };
 
     await setRemoteCache(cacheKey, result, CACHE_TTL_SECONDS);
     return result;
   } catch (error) {
-    console.error('Error fetching basic stats:', error);
+    console.error("Error fetching basic stats:", error);
     return {
       totalTheses: 0,
-      totalKeywords: 0
+      totalKeywords: 0,
     };
   }
 }
@@ -181,7 +182,11 @@ export async function getBasicStats() {
  * @returns {Promise<Array>} Array of { year, QUALITATIVE, QUANTITATIVE, MIX_METHOD, SECONDARY_RESEARCH, OTHER }
  */
 export async function getMethodologyEvolution(filters = {}) {
-  const cacheKey = buildCacheKey('public_stats', 'methodology_evolution', JSON.stringify(filters));
+  const cacheKey = buildCacheKey(
+    "public_stats",
+    "methodology_evolution",
+    JSON.stringify(filters),
+  );
 
   // Try cache first
   const cached = await getRemoteCache(cacheKey);
@@ -191,9 +196,9 @@ export async function getMethodologyEvolution(filters = {}) {
 
   // Build where clause
   const where = {
-    status: 'APPROVED',
+    status: "APPROVED",
     researchMethodCode: { not: null },
-    graduationYear: { not: null }
+    graduationYear: { not: null },
   };
 
   // Apply filters
@@ -201,7 +206,7 @@ export async function getMethodologyEvolution(filters = {}) {
     where.departmentId = filters.departmentId;
   } else if (filters.facultyId) {
     where.department = {
-      facultyId: filters.facultyId
+      facultyId: filters.facultyId,
     };
   }
 
@@ -230,10 +235,10 @@ export async function getMethodologyEvolution(filters = {}) {
 
   try {
     const data = await prisma.thesis.groupBy({
-      by: ['graduationYear', 'researchMethodCode'],
+      by: ["graduationYear", "researchMethodCode"],
       where,
       _count: { _all: true },
-      orderBy: { graduationYear: 'asc' }
+      orderBy: { graduationYear: "asc" },
     });
 
     // Transform data to year-based structure
@@ -242,30 +247,16 @@ export async function getMethodologyEvolution(filters = {}) {
     data.forEach((item) => {
       const year = item.graduationYear;
       if (!yearMap.has(year)) {
-        yearMap.set(year, {
-          year,
-          QUALITATIVE: 0,
-          QUANTITATIVE: 0,
-          MIX_METHOD: 0,
-          SECONDARY_RESEARCH: 0,
-          OTHER: 0
-        });
+        yearMap.set(year, { year });
       }
 
       const code = item.researchMethodCode;
       if (!code) {
         return;
       }
-      const normalized = String(code).toUpperCase();
-      const isKnown =
-        normalized === 'QUALITATIVE' ||
-        normalized === 'QUANTITATIVE' ||
-        normalized === 'MIX_METHOD' ||
-        normalized === 'SECONDARY_RESEARCH' ||
-        normalized === 'OTHER';
-      const bucketKey = isKnown ? normalized : 'OTHER';
-
-      yearMap.get(year)[bucketKey] += item._count._all || 0;
+      const bucketKey = String(code).toUpperCase();
+      yearMap.get(year)[bucketKey] =
+        (yearMap.get(year)[bucketKey] || 0) + (item._count._all || 0);
     });
 
     const result = Array.from(yearMap.values()).sort((a, b) => a.year - b.year);
@@ -275,7 +266,7 @@ export async function getMethodologyEvolution(filters = {}) {
 
     return result;
   } catch (error) {
-    console.error('Error fetching methodology evolution:', error);
+    console.error("Error fetching methodology evolution:", error);
     return [];
   }
 }
@@ -285,15 +276,89 @@ export async function getMethodologyEvolution(filters = {}) {
  */
 const STOP_WORDS = new Set([
   // Indonesian
-  'yang', 'dan', 'di', 'dari', 'ke', 'pada', 'untuk', 'dengan', 'dalam', 'adalah',
-  'ini', 'itu', 'atau', 'oleh', 'sebagai', 'karena', 'jika', 'akan', 'telah', 'dapat',
-  'tidak', 'ada', 'sudah', 'belum', 'lebih', 'sangat', 'bisa', 'hanya', 'juga', 'saja',
-  'tentang', 'antara', 'sebuah', 'suatu', 'tersebut', 'terhadap', 'setelah', 'kepada',
+  "yang",
+  "dan",
+  "di",
+  "dari",
+  "ke",
+  "pada",
+  "untuk",
+  "dengan",
+  "dalam",
+  "adalah",
+  "ini",
+  "itu",
+  "atau",
+  "oleh",
+  "sebagai",
+  "karena",
+  "jika",
+  "akan",
+  "telah",
+  "dapat",
+  "tidak",
+  "ada",
+  "sudah",
+  "belum",
+  "lebih",
+  "sangat",
+  "bisa",
+  "hanya",
+  "juga",
+  "saja",
+  "tentang",
+  "antara",
+  "sebuah",
+  "suatu",
+  "tersebut",
+  "terhadap",
+  "setelah",
+  "kepada",
   // English
-  'the', 'is', 'at', 'which', 'on', 'a', 'an', 'and', 'or', 'but', 'in', 'with',
-  'to', 'for', 'of', 'as', 'by', 'that', 'this', 'from', 'are', 'was', 'were',
-  'been', 'be', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'should',
-  'could', 'may', 'might', 'can', 'it', 'its', 'their', 'there', 'where', 'when'
+  "the",
+  "is",
+  "at",
+  "which",
+  "on",
+  "a",
+  "an",
+  "and",
+  "or",
+  "but",
+  "in",
+  "with",
+  "to",
+  "for",
+  "of",
+  "as",
+  "by",
+  "that",
+  "this",
+  "from",
+  "are",
+  "was",
+  "were",
+  "been",
+  "be",
+  "have",
+  "has",
+  "had",
+  "do",
+  "does",
+  "did",
+  "will",
+  "would",
+  "should",
+  "could",
+  "may",
+  "might",
+  "can",
+  "it",
+  "its",
+  "their",
+  "there",
+  "where",
+  "when",
 ]);
 
 /**
@@ -303,7 +368,11 @@ const STOP_WORDS = new Set([
  */
 export async function getPopularKeywords(filters = {}) {
   const limit = filters.limit || 50;
-  const cacheKey = buildCacheKey('public_stats', 'popular_keywords', JSON.stringify(filters));
+  const cacheKey = buildCacheKey(
+    "public_stats",
+    "popular_keywords",
+    JSON.stringify(filters),
+  );
 
   // Try cache first
   const cached = await getRemoteCache(cacheKey);
@@ -313,11 +382,8 @@ export async function getPopularKeywords(filters = {}) {
 
   // Build where clause
   const where = {
-    status: 'APPROVED',
-    OR: [
-      { keywords: { not: null } },
-      { keywordsEn: { not: null } }
-    ]
+    status: "APPROVED",
+    OR: [{ keywords: { not: null } }, { keywordsEn: { not: null } }],
   };
 
   // Apply filters
@@ -325,7 +391,7 @@ export async function getPopularKeywords(filters = {}) {
     where.departmentId = filters.departmentId;
   } else if (filters.facultyId) {
     where.department = {
-      facultyId: filters.facultyId
+      facultyId: filters.facultyId,
     };
   }
 
@@ -357,26 +423,26 @@ export async function getPopularKeywords(filters = {}) {
       where,
       select: {
         keywords: true,
-        keywordsEn: true
-      }
+        keywordsEn: true,
+      },
     });
 
     // Aggregate keyword frequencies
     const keywordFrequency = new Map();
 
-    theses.forEach(thesis => {
+    theses.forEach((thesis) => {
       // Process both Indonesian and English keywords
       const allKeywords = [thesis.keywords, thesis.keywordsEn]
         .filter(Boolean)
-        .join(',')
-        .split(',')
-        .map(k => k.trim().toLowerCase())
-        .filter(k => {
+        .join(",")
+        .split(",")
+        .map((k) => k.trim().toLowerCase())
+        .filter((k) => {
           // Filter out empty strings, stop words, and very short keywords
           return k.length > 2 && !STOP_WORDS.has(k);
         });
 
-      allKeywords.forEach(keyword => {
+      allKeywords.forEach((keyword) => {
         keywordFrequency.set(keyword, (keywordFrequency.get(keyword) || 0) + 1);
       });
     });
@@ -392,7 +458,7 @@ export async function getPopularKeywords(filters = {}) {
 
     return result;
   } catch (error) {
-    console.error('Error fetching popular keywords:', error);
+    console.error("Error fetching popular keywords:", error);
     return [];
   }
 }
@@ -405,7 +471,11 @@ export async function getPopularKeywords(filters = {}) {
  */
 export async function getKeywordsTrend(filters = {}) {
   const topN = filters.limit || 10;
-  const cacheKey = buildCacheKey('public_stats', 'keywords_trend', JSON.stringify(filters));
+  const cacheKey = buildCacheKey(
+    "public_stats",
+    "keywords_trend",
+    JSON.stringify(filters),
+  );
 
   // Try cache first
   const cached = await getRemoteCache(cacheKey);
@@ -421,16 +491,13 @@ export async function getKeywordsTrend(filters = {}) {
       return { years: [], keywordTrends: [] };
     }
 
-    const topKeywordNames = topKeywords.map(k => k.keyword);
+    const topKeywordNames = topKeywords.map((k) => k.keyword);
 
     // Step 2: Build where clause for fetching theses with year data
     const where = {
-      status: 'APPROVED',
+      status: "APPROVED",
       graduationYear: { not: null },
-      OR: [
-        { keywords: { not: null } },
-        { keywordsEn: { not: null } }
-      ]
+      OR: [{ keywords: { not: null } }, { keywordsEn: { not: null } }],
     };
 
     // Apply filters
@@ -438,7 +505,7 @@ export async function getKeywordsTrend(filters = {}) {
       where.departmentId = filters.departmentId;
     } else if (filters.facultyId) {
       where.department = {
-        facultyId: filters.facultyId
+        facultyId: filters.facultyId,
       };
     }
 
@@ -471,15 +538,15 @@ export async function getKeywordsTrend(filters = {}) {
       select: {
         graduationYear: true,
         keywords: true,
-        keywordsEn: true
+        keywordsEn: true,
       },
-      orderBy: { graduationYear: 'asc' }
+      orderBy: { graduationYear: "asc" },
     });
 
     // Step 4: Build year-keyword frequency map
     const yearKeywordMap = new Map(); // year -> Map(keyword -> count)
 
-    theses.forEach(thesis => {
+    theses.forEach((thesis) => {
       const year = thesis.graduationYear;
 
       if (!yearKeywordMap.has(year)) {
@@ -491,12 +558,15 @@ export async function getKeywordsTrend(filters = {}) {
       // Process keywords
       const allKeywords = [thesis.keywords, thesis.keywordsEn]
         .filter(Boolean)
-        .join(',')
-        .split(',')
-        .map(k => k.trim().toLowerCase())
-        .filter(k => k.length > 2 && !STOP_WORDS.has(k) && topKeywordNames.includes(k));
+        .join(",")
+        .split(",")
+        .map((k) => k.trim().toLowerCase())
+        .filter(
+          (k) =>
+            k.length > 2 && !STOP_WORDS.has(k) && topKeywordNames.includes(k),
+        );
 
-      allKeywords.forEach(keyword => {
+      allKeywords.forEach((keyword) => {
         yearMap.set(keyword, (yearMap.get(keyword) || 0) + 1);
       });
     });
@@ -505,21 +575,21 @@ export async function getKeywordsTrend(filters = {}) {
     const years = Array.from(yearKeywordMap.keys()).sort((a, b) => a - b);
 
     // Step 6: Build trend data for each top keyword
-    const keywordTrends = topKeywordNames.map(keyword => {
-      const counts = years.map(year => {
+    const keywordTrends = topKeywordNames.map((keyword) => {
+      const counts = years.map((year) => {
         const yearMap = yearKeywordMap.get(year);
-        return yearMap ? (yearMap.get(keyword) || 0) : 0;
+        return yearMap ? yearMap.get(keyword) || 0 : 0;
       });
 
       return {
         keyword,
-        counts
+        counts,
       };
     });
 
     const result = {
       years,
-      keywordTrends
+      keywordTrends,
     };
 
     // Cache result
@@ -527,7 +597,7 @@ export async function getKeywordsTrend(filters = {}) {
 
     return result;
   } catch (error) {
-    console.error('Error fetching keywords trend:', error);
+    console.error("Error fetching keywords trend:", error);
     return { years: [], keywordTrends: [] };
   }
 }
@@ -537,5 +607,5 @@ export default {
   getBasicStats,
   getMethodologyEvolution,
   getPopularKeywords,
-  getKeywordsTrend
+  getKeywordsTrend,
 };
