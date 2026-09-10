@@ -5,6 +5,7 @@ import { getContactSettings, getAboutSettings } from '../services/systemSettings
 import { escapeXml, getBaseUrl } from '../utils/seo.js';
 import { createSlug } from './publicThesisController.js';
 import { getMethodCacheVersion } from '../services/methodCacheVersion.js';
+import { getPopularKeywords } from '../services/publicStatsService.js';
 
 const REMOTE_HOME_TTL = 5 * 60;
 const REMOTE_COLLECTION_TTL = 60 * 60;
@@ -352,7 +353,8 @@ export const index = async (req, res, next) => {
       mostViewedRaw,
       methodGroups,
       yearGroups,
-      researchMethods
+      researchMethods,
+      popularKeywords
     ] = await Promise.all([
       prisma.thesis.count({
         where: { status: 'APPROVED' }
@@ -507,7 +509,8 @@ export const index = async (req, res, next) => {
           sortOrder: true,
           isActive: true
         }
-      })
+      }),
+      getPopularKeywords({ limit: 4 })
     ]);
 
     const departmentCountMap = mapDepartmentCounts(departmentGroups);
@@ -540,6 +543,7 @@ export const index = async (req, res, next) => {
       methodHighlights,
       recentTheses,
       mostViewedTheses,
+      popularKeywords,
       offline: false,
       meta: {}
     };
