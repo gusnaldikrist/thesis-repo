@@ -21,7 +21,7 @@
     <div class="space-y-4">
       <p class="font-semibold uppercase tracking-widest text-indigo-600"><%= heroUniversityName %></p>
       <h1 class="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl"><%= heroMotto %></h1>
-      <p class="text-lg text-slate-600">
+      <p class="mt-3 text-base text-slate-600 leading-relaxed max-w-xl mx-auto">
         <%= heroSubheadingValue %>
       </p>
     </div>
@@ -67,16 +67,16 @@
 
     <div class="mt-8 grid grid-cols-3 gap-0 divide-x divide-slate-200/60">
       <div class="flex flex-col items-center justify-center px-3 py-4 sm:px-6">
-        <p class="text-2xl font-bold tabular-nums text-slate-900 sm:text-3xl"><%= quickStats.totalThesesLabel || '0' %></p>
-        <p class="mt-1 text-xs font-medium text-slate-500 sm:text-sm"><%= typeof t === 'function' ? t('homepage.stats.totalTheses') : 'Total Skripsi' %></p>
+        <p class="text-2xl sm:text-3xl font-bold tabular-nums tracking-tight text-slate-900"><%= quickStats.totalThesesLabel || '0' %></p>
+        <p class="mt-1 text-xs font-medium uppercase tracking-wider text-slate-500"><%= typeof t === 'function' ? t('homepage.stats.totalTheses') : 'Total Skripsi' %></p>
       </div>
       <div class="flex flex-col items-center justify-center px-3 py-4 sm:px-6">
-        <p class="text-2xl font-bold tabular-nums text-slate-900 sm:text-3xl"><%= quickStats.facultyCountLabel || '0' %></p>
-        <p class="mt-1 text-xs font-medium text-slate-500 sm:text-sm"><%= typeof t === 'function' ? t('homepage.stats.faculties') : 'Total Fakultas' %></p>
+        <p class="text-2xl sm:text-3xl font-bold tabular-nums tracking-tight text-slate-900"><%= quickStats.facultyCountLabel || '0' %></p>
+        <p class="mt-1 text-xs font-medium uppercase tracking-wider text-slate-500"><%= typeof t === 'function' ? t('homepage.stats.faculties') : 'Total Fakultas' %></p>
       </div>
       <div class="flex flex-col items-center justify-center px-3 py-4 sm:px-6">
-        <p class="text-2xl font-bold tabular-nums text-slate-900 sm:text-3xl"><%= quickStats.departmentCountLabel || '0' %></p>
-        <p class="mt-1 text-xs font-medium text-slate-500 sm:text-sm"><%= typeof t === 'function' ? t('homepage.stats.departments') : 'Total Departemen' %></p>
+        <p class="text-2xl sm:text-3xl font-bold tabular-nums tracking-tight text-slate-900"><%= quickStats.departmentCountLabel || '0' %></p>
+        <p class="mt-1 text-xs font-medium uppercase tracking-wider text-slate-500"><%= typeof t === 'function' ? t('homepage.stats.departments') : 'Total Departemen' %></p>
       </div>
     </div>
   </div>
@@ -130,7 +130,7 @@
                     <%= faculty.departmentCount %> <%= typeof t === 'function' ? t('homepage.stats.departments', 'Program Studi') : 'Program Studi' %>
                   </p>
                 </div>
-                <span class="text-xs font-medium tabular-nums text-slate-500 bg-slate-100 px-2 py-0.5 rounded group-hover:bg-indigo-50 group-hover:text-indigo-700 transition-colors shrink-0">
+                <span class="text-xs font-medium tabular-nums text-slate-600 bg-slate-100/80 px-2 py-0.5 rounded group-hover:bg-indigo-50 group-hover:text-indigo-700 transition-colors shrink-0">
                   <%= faculty.thesisCountLabel || faculty.thesisCount %>
                 </span>
               </a>
@@ -224,11 +224,11 @@
         <!-- Header Container: Editorial Academic Header -->
         <div class="border-b border-slate-100 px-5 sm:px-6 py-4 flex items-center justify-between shrink-0 bg-white">
           <div class="flex items-center gap-2">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-600">
               <%= typeof t === 'function' ? t('homepage.sections.recentAdditions', 'Recent Additions') : 'Recent Additions' %>
             </h2>
           </div>
-          <a class="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-indigo-600 transition group" href="/search?sort=newest">
+          <a class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition group" href="/search?sort=newest">
             <span><%= typeof t === 'function' ? t('homepage.sections.viewMore', 'View more') : 'View more' %></span>
             <i data-lucide="arrow-right" class="h-3 w-3 transition-transform group-hover:translate-x-0.5"></i>
           </a>
