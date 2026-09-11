@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUAKA - Hasil Pencarian Naskah Skripsi &amp; Tesis | LIB FKOMINFO UNIGA</title>
+  
+  <!-- Local SUAKA Assets (Compliant with Content Security Policy) -->
+  <link rel="stylesheet" href="/fonts/inter.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script defer src="/vendor/alpine.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800 flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-800" x-data="{ density: 'high' }">
+
+  <!-- DEMO COMPARISON CONTROL BAR -->
+  <aside style="background-color: #0f172a; color: #f8fafc;" class="border-b border-slate-700 px-4 py-2.5 shadow-md sticky top-0 z-[100]">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-bold uppercase tracking-wider text-indigo-300">SUAKA: Desain Repositori Autentik</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-slate-300 font-medium">Bandingkan Densitas Layar:</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-900 p-1 border border-slate-700">
+        <!-- High-Density Button -->
+        <button 
+          @click="density = 'high'" 
+          :class="density === 'high' ? 'bg-indigo-600 text-white shadow-xs font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800'"
+          class="rounded-md px-2.5 py-1 transition cursor-pointer flex items-center gap-1.5 border border-indigo-400/30">
+          <span>✨ High-Density (~165px / 3-4 Naskah) ⭐</span>
+        </button>
+
+        <!-- Eksisting Button -->
+        <button 
+          @click="density = 'classic'" 
+          :class="density === 'classic' ? 'bg-indigo-600 text-white shadow-xs font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800'"
+          class="rounded-md px-2.5 py-1 transition cursor-pointer flex items-center gap-1.5">
+          <span>Eksisting (~280px / 1.5 Naskah)</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 1. HEADER NAVBAR -->
+  <header class="border-b border-slate-200 bg-white/95 shadow-xs backdrop-blur">
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-2.5 lg:flex-row lg:items-center lg:justify-between">
+      
+      <!-- Brand & Title -->
+      <div class="flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-3 group">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-white font-bold text-sm tracking-wider shadow-xs ring-1 ring-indigo-700/20 group-hover:bg-indigo-700 transition">
+            TR
+          </span>
+          <span class="flex flex-col">
+            <span class="text-sm font-bold tracking-tight text-slate-900 group-hover:text-indigo-600 transition leading-tight">
+              LIB FKOMINFO UNIGA
+            </span>
+            <span class="text-[11px] text-slate-500 font-medium leading-tight mt-0.5">
+              Discover groundbreaking research from our faculty scholars
+            </span>
+          </span>
+        </a>
+
+        <!-- Mobile toggles -->
+        <div class="flex items-center gap-2 lg:hidden">
+          <button type="button" class="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation & Utility -->
+      <div class="hidden lg:flex lg:items-center lg:gap-6">
+        <nav class="flex items-center gap-5 text-xs font-medium text-slate-600">
+          <a href="/" class="hover:text-indigo-600 transition">Home</a>
+          
+          <div class="relative group cursor-pointer flex items-center gap-1 hover:text-indigo-600 transition py-1">
+            <span>Browse</span>
+            <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg>
+          </div>
+
+          <div class="relative group cursor-pointer flex items-center gap-1 hover:text-indigo-600 transition py-1">
+            <span>Services</span>
+            <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg>
+          </div>
+
+          <a href="/search" class="text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-0.5">
+            Advanced Search
+          </a>
+          <a href="/statistics" class="hover:text-indigo-600 transition">Statistics</a>
+        </nav>
+
+        <!-- Quick Search + Language Pill -->
+        <div class="flex items-center gap-3 pl-2 border-l border-slate-200">
+          <div class="relative w-48">
+            <input
+              type="search"
+              placeholder="Search theses..."
+              class="w-full rounded-md border border-slate-200 bg-slate-50/80 py-1.5 pl-8.5 pr-2.5 text-xs text-slate-700 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/20 transition"
+            />
+            <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          </div>
+
+          <!-- Language Segmented Control -->
+          <div class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
+            <span class="rounded bg-white px-2 py-0.5 text-slate-900 shadow-2xs">ID</span>
+            <span class="px-2 py-0.5 text-slate-500 hover:text-slate-900 cursor-pointer">EN</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. MAIN TWO-COLUMN CONTENT AREA -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6">
+    <div class="flex flex-col lg:flex-row lg:items-start gap-6">
+
+      <!-- LEFT SIDEBAR: FILTERS (Sticky, High-Density) -->
+      <aside class="hidden lg:block lg:w-72 shrink-0 lg:sticky lg:top-20">
+        <div class="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+          
+          <!-- Sidebar Header -->
+          <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3 bg-slate-50/60">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <line x1="4" x2="20" y1="21" y2="21"></line>
+                <line x1="4" x2="20" y1="3" y2="3"></line>
+                <line x1="4" x2="20" y1="12" y2="12"></line>
+                <line x1="14" x2="14" y1="1" y2="5"></line>
+                <line x1="8" x2="8" y1="10" y2="14"></line>
+                <line x1="16" x2="16" y1="19" y2="23"></line>
+              </svg>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">
+                Refine results
+              </h2>
+            </div>
+            <span class="inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-700/10">
+              4 aktif
+            </span>
+          </div>
+
+          <!-- Filter Form Sections -->
+          <form class="space-y-4 px-4 py-4 text-xs">
+            
+            <!-- Faculty Filter Section -->
+            <section class="space-y-2">
+              <div class="flex items-center justify-between text-slate-500">
+                <h3 class="font-bold uppercase tracking-wider text-[11px]">Faculty</h3>
+                <span class="tabular-nums font-medium text-slate-400">1</span>
+              </div>
+              <div class="space-y-1">
+                <label class="flex items-center justify-between rounded-md px-2 py-1.5 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" checked class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                    <span class="font-medium text-slate-900 truncate">Fakultas Komunikasi dan Informasi</span>
+                  </span>
+                  <span class="tabular-nums text-slate-400 text-[11px] shrink-0 ml-1">447</span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Department Filter Section -->
+            <section class="space-y-2 border-t border-slate-100 pt-3">
+              <div class="flex items-center justify-between text-slate-500">
+                <h3 class="font-bold uppercase tracking-wider text-[11px]">Department</h3>
+                <span class="tabular-nums font-medium text-slate-400">2</span>
+              </div>
+              <div class="space-y-1 pl-1">
+                <label class="flex items-center justify-between rounded-md px-2 py-1 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" checked class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                    <span class="text-slate-800 truncate">Ilmu Komunikasi (PR)</span>
+                  </span>
+                  <span class="tabular-nums text-slate-400 text-[11px] shrink-0 ml-1">382</span>
+                </label>
+
+                <label class="flex items-center justify-between rounded-md px-2 py-1 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                    <span class="text-slate-600 truncate">Ilmu Komunikasi (Jurnalistik)</span>
+                  </span>
+                  <span class="tabular-nums text-slate-400 text-[11px] shrink-0 ml-1">65</span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Published Year Filter -->
+            <section class="space-y-2 border-t border-slate-100 pt-3">
+              <div class="flex items-center justify-between text-slate-500">
+                <h3 class="font-bold uppercase tracking-wider text-[11px]">Published Year</h3>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-1">From</label>
+                  <input
+                    type="number"
+                    value="2024"
+                    class="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/20 tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-1">To</label>
+                  <input
+                    type="number"
+                    value="2026"
+                    class="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/20 tabular-nums"
+                  />
+                </div>
+              </div>
+              <!-- Quick Presets -->
+              <div class="flex items-center gap-1.5 pt-0.5">
+                <button type="button" class="rounded border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 transition cursor-pointer">
+                  2026
+                </button>
+                <button type="button" class="rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:border-indigo-200 hover:text-indigo-600 transition cursor-pointer">
+                  2025
+                </button>
+                <button type="button" class="rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:border-indigo-200 hover:text-indigo-600 transition cursor-pointer">
+                  5 Thn Terakhir
+                </button>
+              </div>
+            </section>
+
+            <!-- Research Method Filter -->
+            <section class="space-y-2 border-t border-slate-100 pt-3">
+              <div class="flex items-center justify-between text-slate-500">
+                <h3 class="font-bold uppercase tracking-wider text-[11px]">Research Method</h3>
+                <span class="tabular-nums font-medium text-slate-400">4</span>
+              </div>
+              <div class="space-y-1">
+                <label class="flex items-center justify-between rounded-md px-2 py-1 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                  <span class="flex items-center gap-2">
+                    <input type="checkbox" checked class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                    <span class="text-slate-800">Kuantitatif</span>
+                  </span>
+                  <span class="tabular-nums text-slate-400 text-[11px]">248</span>
+                </label>
+
+                <label class="flex items-center justify-between rounded-md px-2 py-1 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                  <span class="flex items-center gap-2">
+                    <input type="checkbox" checked class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                    <span class="text-slate-800">Kualitatif</span>
+                  </span>
+                  <span class="tabular-nums text-slate-400 text-[11px]">162</span>
+                </label>
+
+                <label class="flex items-center justify-between rounded-md px-2 py-1 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                  <span class="flex items-center gap-2">
+                    <input type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                    <span class="text-slate-600">Campuran (Mixed Methods)</span>
+                  </span>
+                  <span class="tabular-nums text-slate-400 text-[11px]">21</span>
+                </label>
+
+                <label class="flex items-center justify-between rounded-md px-2 py-1 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                  <span class="flex items-center gap-2">
+                    <input type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                    <span class="text-slate-600">R&amp;D</span>
+                  </span>
+                  <span class="tabular-nums text-slate-400 text-[11px]">16</span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Filter Buttons -->
+            <div class="flex flex-col gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700 transition cursor-pointer active:scale-[0.99]"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"></path></svg>
+                <span>Terapkan Filter</span>
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                <span>Reset Filter</span>
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </aside>
+
+      <!-- RIGHT CONTENT: HIGH-DENSITY VIEWPORT-OPTIMIZED STREAM -->
+      <section :class="density === 'high' ? 'space-y-3' : 'space-y-6'" class="flex-1 min-w-0 transition-all">
+        
+        <!-- Search Bar & Results Summary Box -->
+        <div class="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-xs space-y-3">
+          
+          <!-- Unified Input Bar -->
+          <div class="flex flex-col sm:flex-row items-stretch rounded-lg border border-slate-300 bg-white shadow-2xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition overflow-hidden">
+            <div class="relative flex-1 flex items-center min-w-0">
+              <span class="pointer-events-none absolute left-3 text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              </span>
+              <input
+                type="search"
+                value="media sosial instagram citra"
+                placeholder="Cari naskah skripsi berdasarkan judul, abstrak, kata kunci..."
+                class="w-full bg-transparent py-2 pl-10 pr-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              />
+            </div>
+            
+            <div class="flex items-center border-t sm:border-t-0 sm:border-l border-slate-200 bg-slate-50/50 sm:bg-white shrink-0">
+              <select class="bg-transparent py-1.5 pl-2.5 pr-7 text-xs font-medium text-slate-600 focus:outline-none cursor-pointer">
+                <option selected>Semua Kolom</option>
+                <option>Judul Naskah</option>
+                <option>Abstrak</option>
+                <option>Kata Kunci</option>
+                <option>Nama Penulis</option>
+              </select>
+              <button
+                type="button"
+                class="m-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700 transition cursor-pointer active:scale-[0.98]"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                <span>Cari</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Meta Summary Bar + Sort Dropdown -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs pt-1 gap-2 border-t border-slate-100">
+            <div class="text-slate-500 tabular-nums">
+              Menampilkan <span class="font-semibold text-slate-900">1</span> sampai <span class="font-semibold text-slate-900">10</span> dari <span class="font-semibold text-slate-900">447</span> hasil
+            </div>
+            
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="text-slate-500 font-medium">Urutkan:</label>
+              <select class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/20 shadow-2xs cursor-pointer font-medium">
+                <option selected>Relevansi</option>
+                <option>Terbaru (Newest First)</option>
+                <option>Terlama (Oldest First)</option>
+                <option>Judul (A-Z)</option>
+                <option>Paling Banyak Dilihat</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Single Container: High-Density Result Item Cards (Height ~165px each) -->
+        <div class="rounded-xl border border-slate-200/90 bg-white shadow-xs divide-y divide-slate-100 overflow-hidden">
+          
+          <!-- Card 1 -->
+          <article :class="density === 'high' ? 'p-3.5 sm:p-4' : 'p-5 sm:p-6'" class="hover:bg-slate-50/70 transition group">
+            <!-- Meta Row -->
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-700/10">
+                  Kuantitatif
+                </span>
+                <span class="text-slate-300 font-light">·</span>
+                <span class="inline-flex items-center gap-1 text-xs text-slate-500 tabular-nums font-medium">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+                  <span>2026</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-400">
+                <span class="inline-flex items-center gap-1" title="Views">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  <span class="tabular-nums text-slate-600 font-medium">59</span>
+                </span>
+                <span class="inline-flex items-center gap-1" title="Downloads">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+                  <span class="tabular-nums text-slate-600 font-medium">19</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <h3 class="text-base font-semibold text-slate-900 group-hover:text-indigo-600 transition leading-snug tracking-tight mb-1.5">
+              <a href="/theses/1" class="block">
+                Pengaruh konten media sosial Instagram @plnip.ubpkamojang terhadap pembentukan citra di kalangan pengguna Instagram
+              </a>
+            </h3>
+
+            <!-- Metadata Line -->
+            <p class="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 text-xs text-slate-600 mb-2">
+              <span class="font-bold text-slate-900 uppercase tracking-wide">ZAHRA PURNAMA</span>
+              <span class="text-slate-400">·</span>
+              <span class="text-slate-600">Ilmu Komunikasi (PR)</span>
+              <span class="text-slate-400">·</span>
+              <span class="text-slate-500">Fakultas Komunikasi dan Informasi</span>
+            </p>
+
+            <!-- Abstract Snippet (line-clamp-2) -->
+            <div class="text-xs leading-normal text-slate-600 line-clamp-2 mb-2.5">
+              <p>Penelitian ini dilatarbelakangi oleh pesatnya perkembangan teknologi digital yang menjadikan Instagram sebagai media komunikasi strategis perusahaan dalam menyampaikan informasi dan membangun citra positif institusi energi bersih...</p>
+            </div>
+
+            <!-- Bottom Row: Keywords & Action Link -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <a href="/search?q=S-O-R" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>S-O-R</span>
+                </a>
+                <a href="/search?q=Instagram" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>Instagram</span>
+                </a>
+                <a href="/search?q=Pembentukan+Citra" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>Pembentukan Citra</span>
+                </a>
+              </div>
+              
+              <div class="flex items-center shrink-0 text-xs">
+                <a href="/theses/1" class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                  <span>Lihat Detail Naskah</span>
+                  <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article :class="density === 'high' ? 'p-3.5 sm:p-4' : 'p-5 sm:p-6'" class="hover:bg-slate-50/70 transition group">
+            <!-- Meta Row -->
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-700/10">
+                  Kuantitatif
+                </span>
+                <span class="text-slate-300 font-light">·</span>
+                <span class="inline-flex items-center gap-1 text-xs text-slate-500 tabular-nums font-medium">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+                  <span>2026</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-400">
+                <span class="inline-flex items-center gap-1" title="Views">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  <span class="tabular-nums text-slate-600 font-medium">53</span>
+                </span>
+                <span class="inline-flex items-center gap-1" title="Downloads">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+                  <span class="tabular-nums text-slate-600 font-medium">12</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <h3 class="text-base font-semibold text-slate-900 group-hover:text-indigo-600 transition leading-snug tracking-tight mb-1.5">
+              <a href="/theses/2" class="block">
+                Pengaruh Fear Of Missing Out (FOMO) Terhadap Perilaku Konsumtif Pengguna Media Sosial Instagram di Kalangan Mahasiswa Fkominfo Uniga
+              </a>
+            </h3>
+
+            <!-- Metadata Line -->
+            <p class="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 text-xs text-slate-600 mb-2">
+              <span class="font-bold text-slate-900 uppercase tracking-wide">DHEA PERMATA SOFIAN</span>
+              <span class="text-slate-400">·</span>
+              <span class="text-slate-600">Ilmu Komunikasi (PR)</span>
+              <span class="text-slate-400">·</span>
+              <span class="text-slate-500">Fakultas Komunikasi dan Informasi</span>
+            </p>
+
+            <!-- Abstract Snippet (line-clamp-2) -->
+            <div class="text-xs leading-normal text-slate-600 line-clamp-2 mb-2.5">
+              <p>Penelitian ini dilatarbelakangi oleh perkembangan media sosial, khususnya Instagram, yang memudahkan mahasiswa untuk melihat aktivitas, gaya hidup, dan tren yang memicu dorongan komparatif antarteman sebaya...</p>
+            </div>
+
+            <!-- Bottom Row: Keywords & Action Link -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <a href="/search?q=FOMO" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>FOMO</span>
+                </a>
+                <a href="/search?q=Social+Comparison" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>Social Comparison</span>
+                </a>
+                <a href="/search?q=Perilaku+Konsumtif" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>Perilaku Konsumtif</span>
+                </a>
+              </div>
+              
+              <div class="flex items-center shrink-0 text-xs">
+                <a href="/theses/2" class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                  <span>Lihat Detail Naskah</span>
+                  <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3 -->
+          <article :class="density === 'high' ? 'p-3.5 sm:p-4' : 'p-5 sm:p-6'" class="hover:bg-slate-50/70 transition group">
+            <!-- Meta Row -->
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-700/10">
+                  Kualitatif
+                </span>
+                <span class="text-slate-300 font-light">·</span>
+                <span class="inline-flex items-center gap-1 text-xs text-slate-500 tabular-nums font-medium">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+                  <span>2026</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-400">
+                <span class="inline-flex items-center gap-1" title="Views">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  <span class="tabular-nums text-slate-600 font-medium">66</span>
+                </span>
+                <span class="inline-flex items-center gap-1" title="Downloads">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+                  <span class="tabular-nums text-slate-600 font-medium">9</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <h3 class="text-base font-semibold text-slate-900 group-hover:text-indigo-600 transition leading-snug tracking-tight mb-1.5">
+              <a href="/theses/3" class="block">
+                MEDIASI KOMUNIKASI DIGITAL @kpkm.id DALAM PENGUATAN LITERASI AGROFORESTRI GENERASI Z
+              </a>
+            </h3>
+
+            <!-- Metadata Line -->
+            <p class="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 text-xs text-slate-600 mb-2">
+              <span class="font-bold text-slate-900 uppercase tracking-wide">ZENAL ARIFIN</span>
+              <span class="text-slate-400">·</span>
+              <span class="text-slate-600">Ilmu Komunikasi (PR)</span>
+              <span class="text-slate-400">·</span>
+              <span class="text-slate-500">Fakultas Komunikasi dan Informasi</span>
+            </p>
+
+            <!-- Abstract Snippet (line-clamp-2) -->
+            <div class="text-xs leading-normal text-slate-600 line-clamp-2 mb-2.5">
+              <p>Rendahnya tingkat literasi agroforestri pada Gen Z di tengah tingginya intensitas penggunaan media sosial menunjukkan perlunya pemanfaatan komunikasi digital sebagai sarana edukasi yang interaktif...</p>
+            </div>
+
+            <!-- Bottom Row: Keywords & Action Link -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <a href="/search?q=Generasi+Z" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>Generasi Z</span>
+                </a>
+                <a href="/search?q=Literasi+Agroforestri" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>Literasi Agroforestri</span>
+                </a>
+                <a href="/search?q=Komunikasi+Digital" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>Komunikasi Digital</span>
+                </a>
+              </div>
+              
+              <div class="flex items-center shrink-0 text-xs">
+                <a href="/theses/3" class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                  <span>Lihat Detail Naskah</span>
+                  <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4 -->
+          <article :class="density === 'high' ? 'p-3.5 sm:p-4' : 'p-5 sm:p-6'" class="hover:bg-slate-50/70 transition group">
+            <!-- Meta Row -->
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-700/10">
+                  Kualitatif
+                </span>
+                <span class="text-slate-300 font-light">·</span>
+                <span class="inline-flex items-center gap-1 text-xs text-slate-500 tabular-nums font-medium">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+                  <span>2026</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-400">
+                <span class="inline-flex items-center gap-1" title="Views">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  <span class="tabular-nums text-slate-600 font-medium">28</span>
+                </span>
+                <span class="inline-flex items-center gap-1" title="Downloads">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+                  <span class="tabular-nums text-slate-600 font-medium">14</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <h3 class="text-base font-semibold text-slate-900 group-hover:text-indigo-600 transition leading-snug tracking-tight mb-1.5">
+              <a href="/theses/4" class="block">
+                KOMUNIKASI KOLABORATIF DALAM MENINGKATKAN SUMBER DAYA MANUSIA PENGELOLA DESTINASI WISATA SITU BAGENDIT
+              </a>
+            </h3>
+
+            <!-- Metadata Line -->
+            <p class="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 text-xs text-slate-600 mb-2">
+              <span class="font-bold text-slate-900 uppercase tracking-wide">HISNU BAROKAH</span>
+              <span class="text-slate-400">·</span>
+              <span class="text-slate-600">Ilmu Komunikasi (PR)</span>
+              <span class="text-slate-400">·</span>
+              <span class="text-slate-500">Fakultas Komunikasi dan Informasi</span>
+            </p>
+
+            <!-- Abstract Snippet (line-clamp-2) -->
+            <div class="text-xs leading-normal text-slate-600 line-clamp-2 mb-2.5">
+              <p>Penelitian ini dilatarbelakangi oleh kesenjangan antara revitalisasi fisik Destinasi Wisata Situ Bagendit dengan kunjungan wisatawan yang justru menurun. Diperlukan kemitraan strategis pentahelix...</p>
+            </div>
+
+            <!-- Bottom Row: Keywords & Action Link -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <a href="/search?q=Situ+Bagendit" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>Situ Bagendit</span>
+                </a>
+                <a href="/search?q=Komunikasi+Kolaboratif" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>Komunikasi Kolaboratif</span>
+                </a>
+                <a href="/search?q=Meningkatkan+SDM" class="inline-flex items-center gap-0.5 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 px-2 py-0.5 text-xs font-medium text-slate-600 transition">
+                  <span class="text-slate-400">#</span>
+                  <span>Meningkatkan SDM</span>
+                </a>
+              </div>
+              
+              <div class="flex items-center shrink-0 text-xs">
+                <a href="/theses/4" class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                  <span>Lihat Detail Naskah</span>
+                  <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Academic Pagination -->
+        <nav class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs text-slate-600 shadow-2xs" aria-label="Pagination">
+          <button
+            type="button"
+            disabled
+            class="inline-flex items-center justify-center gap-1 rounded-md border border-slate-200 px-3 py-1.5 opacity-50 cursor-not-allowed text-slate-400 font-medium"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m15 18-6-6 6-6"></path></svg>
+            <span>Previous</span>
+          </button>
+
+          <div class="flex flex-wrap items-center justify-center gap-1">
+            <button class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-white font-semibold text-xs tabular-nums shadow-2xs">
+              1
+            </button>
+            <button class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs tabular-nums transition">
+              2
+            </button>
+            <button class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs tabular-nums transition">
+              3
+            </button>
+            <span class="px-1 text-slate-400">…</span>
+            <button class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs tabular-nums transition">
+              45
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="inline-flex items-center justify-center gap-1 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-slate-700 hover:border-indigo-300 hover:text-indigo-600 transition font-medium"
+          >
+            <span>Next</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </nav>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 3. INSTITUTIONAL FOOTER -->
+  <footer class="border-t border-slate-200 bg-white mt-12 text-xs text-slate-600">
+    <div class="max-w-6xl mx-auto px-4 py-10">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        
+        <!-- Brand & Address Column -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded bg-indigo-600 text-white font-bold text-xs tracking-wider">
+              TR
+            </span>
+            <h3 class="text-sm font-bold text-slate-900 tracking-tight">LIB FKOMINFO UNIGA</h3>
+          </div>
+          <address class="not-italic text-xs leading-relaxed text-slate-600 space-y-1">
+            <p>Jl. Raya Samarang No.52A, Tarogong Kaler, Kabupaten Garut, Jawa Barat 44151.</p>
+            <p class="pt-1 text-slate-500 font-mono text-[11px]">ISSN: 2828-3015 · OAI-PMH Compliant</p>
+          </address>
+        </div>
+
+        <!-- Services Column -->
+        <div class="space-y-2.5">
+          <h4 class="font-bold uppercase tracking-wider text-slate-900 text-[11px]">Services</h4>
+          <ul class="space-y-1.5 text-slate-600">
+            <li><a href="/services/pengumpulan-laporan" class="hover:text-indigo-600 transition">Pengumpulan Laporan</a></li>
+            <li><a href="/services/administrasi-perpustakaan" class="hover:text-indigo-600 transition">Administrasi Perpustakaan</a></li>
+            <li><a href="/services/layanan-research-support" class="hover:text-indigo-600 transition">Layanan Research Support</a></li>
+            <li><a href="/services/layanan-sirkulasi" class="hover:text-indigo-600 transition">Layanan Sirkulasi</a></li>
+            <li><a href="/services/layanan-cek-plagiasi" class="hover:text-indigo-600 transition">Layanan Cek Plagiasi Turnitin</a></li>
+          </ul>
+        </div>
+
+        <!-- Browse Column -->
+        <div class="space-y-2.5">
+          <h4 class="font-bold uppercase tracking-wider text-slate-900 text-[11px]">Browse</h4>
+          <ul class="space-y-1.5 text-slate-600">
+            <li><a href="/browse/faculties" class="hover:text-indigo-600 transition">By Faculty</a></li>
+            <li><a href="/browse/years" class="hover:text-indigo-600 transition">By Year</a></li>
+            <li><a href="/browse/methods" class="hover:text-indigo-600 transition">By Method</a></li>
+            <li><a href="/search" class="hover:text-indigo-600 transition font-semibold text-indigo-600">Advanced Search</a></li>
+            <li><a href="/browse/recent" class="hover:text-indigo-600 transition">Recent Theses</a></li>
+          </ul>
+        </div>
+
+        <!-- Quick Access Column -->
+        <div class="space-y-2.5">
+          <h4 class="font-bold uppercase tracking-wider text-slate-900 text-[11px]">Quick Access</h4>
+          <ul class="space-y-1.5 text-slate-600">
+            <li><a href="/about" class="hover:text-indigo-600 transition">About Repository</a></li>
+            <li><a href="/ethics" class="hover:text-indigo-600 transition">Ethics Statement</a></li>
+            <li><a href="/api" class="hover:text-indigo-600 transition">API Documentation</a></li>
+            <li><a href="/contact" class="hover:text-indigo-600 transition">Contact Library</a></li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Copyright Bar -->
+    <div class="border-t border-slate-100 bg-slate-50/70 py-4">
+      <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-500 text-[11px]">
+        <p>© 2026 LIB FKOMINFO UNIGA - SUAKA Digital Archive System. All rights reserved.</p>
+        <div class="flex items-center gap-4">
+          <a href="/about" class="hover:text-slate-800 transition">About</a>
+          <span class="text-slate-300">·</span>
+          <a href="/contact" class="hover:text-slate-800 transition">Contact</a>
+          <span class="text-slate-300">·</span>
+          <span class="text-slate-400">v2.4-academic</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
