@@ -302,61 +302,50 @@
       <!-- RIGHT CONTENT: HIGH-DENSITY VIEWPORT-OPTIMIZED STREAM -->
       <section :class="density === 'high' ? 'space-y-3' : 'space-y-6'" class="flex-1 min-w-0 transition-all">
         
-        <!-- Search Bar & Results Summary Box -->
-        <div class="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-xs space-y-3">
+        <!-- Standalone Unified Input Bar (Zero outer card bloat) -->
+        <div class="flex items-center bg-white border border-slate-300 rounded-lg p-1 shadow-2xs focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500/20 transition">
+          <div class="pl-2.5 pr-1 text-slate-400 flex items-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          </div>
+          <input
+            type="search"
+            value="media sosial instagram citra"
+            placeholder="Search theses by title, abstract, or keywords..."
+            class="flex-1 border-0 focus:ring-0 text-sm text-slate-800 placeholder:text-slate-400 px-2 h-7.5 sm:h-8 bg-transparent focus:outline-none min-w-0"
+          />
+          <div class="h-5 w-px bg-slate-200 mx-1 shrink-0"></div>
+          <select class="h-7.5 sm:h-8 text-xs border-0 bg-transparent text-slate-600 pr-7 py-0 focus:ring-0 focus:outline-none cursor-pointer hover:text-slate-900 transition shrink-0">
+            <option selected>Semua Kolom</option>
+            <option>Judul Naskah</option>
+            <option>Abstrak</option>
+            <option>Kata Kunci</option>
+            <option>Nama Penulis</option>
+          </select>
+          <button
+            type="button"
+            class="h-7.5 sm:h-8 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer active:scale-[0.98]"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <span>Cari</span>
+          </button>
+        </div>
+
+        <!-- Summary & Sorting Meta Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+          <div class="text-slate-500 tabular-nums">
+            Menampilkan <strong class="font-semibold text-slate-900">1</strong> sampai <strong class="font-semibold text-slate-900">10</strong> dari <strong class="font-semibold text-slate-900">447</strong> hasil
+          </div>
           
-          <!-- Unified Input Bar -->
-          <div class="flex flex-col sm:flex-row items-stretch rounded-lg border border-slate-300 bg-white shadow-2xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition overflow-hidden">
-            <div class="relative flex-1 flex items-center min-w-0 pl-3.5 sm:pl-4">
-              <span class="pointer-events-none text-slate-400 shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-              </span>
-              <input
-                type="search"
-                value="media sosial instagram citra"
-                placeholder="Cari naskah skripsi berdasarkan judul, abstrak, kata kunci..."
-                class="w-full bg-transparent py-2.5 pl-2.5 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
-              />
-            </div>
-            
-            <div class="flex items-stretch justify-between sm:justify-start border-t sm:border-t-0 sm:border-l border-slate-200 bg-slate-50/50 sm:bg-white shrink-0">
-              <div class="flex-1 sm:flex-initial flex items-center pl-3 pr-2 min-w-0">
-                <select class="w-full sm:w-auto bg-transparent py-2 pl-1 pr-6 text-xs font-medium text-slate-600 focus:outline-none cursor-pointer hover:text-slate-900 transition">
-                  <option selected>Semua Kolom</option>
-                  <option>Judul Naskah</option>
-                  <option>Abstrak</option>
-                  <option>Kata Kunci</option>
-                  <option>Nama Penulis</option>
-                </select>
-              </div>
-              <button
-                type="button"
-                class="inline-flex items-center justify-center gap-1.5 bg-indigo-600 px-4 sm:px-5 py-2 sm:py-0 text-xs font-semibold text-white transition hover:bg-indigo-700 active:bg-indigo-800 shrink-0 cursor-pointer"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-                <span>Cari</span>
-              </button>
-            </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="text-slate-500 font-medium">Urutkan:</label>
+            <select class="h-7 py-0 pl-2 pr-6 text-xs bg-white border border-slate-200 rounded-md text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/20 shadow-2xs cursor-pointer">
+              <option selected>Relevansi</option>
+              <option>Terbaru (Newest First)</option>
+              <option>Terlama (Oldest First)</option>
+              <option>Judul (A-Z)</option>
+              <option>Paling Banyak Dilihat</option>
+            </select>
           </div>
-
-          <!-- Meta Summary Bar + Sort Dropdown -->
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs pt-1 gap-2 border-t border-slate-100">
-            <div class="text-slate-500 tabular-nums">
-              Menampilkan <span class="font-semibold text-slate-900">1</span> sampai <span class="font-semibold text-slate-900">10</span> dari <span class="font-semibold text-slate-900">447</span> hasil
-            </div>
-            
-            <div class="flex items-center gap-2 shrink-0">
-              <label class="text-slate-500 font-medium">Urutkan:</label>
-              <select class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/20 shadow-2xs cursor-pointer font-medium">
-                <option selected>Relevansi</option>
-                <option>Terbaru (Newest First)</option>
-                <option>Terlama (Oldest First)</option>
-                <option>Judul (A-Z)</option>
-                <option>Paling Banyak Dilihat</option>
-              </select>
-            </div>
-          </div>
-
         </div>
 
         <!-- Single Container: High-Density Result Item Cards (Height ~165px each) -->
