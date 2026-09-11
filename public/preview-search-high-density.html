@@ -300,11 +300,11 @@
       </aside>
 
       <!-- RIGHT CONTENT: HIGH-DENSITY VIEWPORT-OPTIMIZED STREAM -->
-      <section :class="density === 'high' ? 'space-y-3' : 'space-y-6'" class="flex-1 min-w-0 transition-all">
+      <section :class="density === 'high' ? 'space-y-2.5' : 'space-y-6'" class="flex-1 min-w-0 transition-all">
         
         <!-- Standalone Unified Input Bar (Zero outer card bloat) -->
-        <div class="flex items-center bg-white border border-slate-300 rounded-lg p-1.5 shadow-2xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition">
-          <div class="pl-3 pr-1.5 text-slate-400 flex items-center shrink-0">
+        <div class="flex items-center bg-white border border-slate-300 rounded-lg p-1 shadow-2xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition">
+          <div class="pl-2.5 pr-1 text-slate-400 flex items-center shrink-0">
             <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
           </div>
           <input
@@ -313,8 +313,8 @@
             placeholder="Search theses by title, abstract, or keywords..."
             class="flex-1 border-0 focus:ring-0 text-sm text-slate-800 placeholder:text-slate-400 px-2 h-9 sm:h-10 bg-transparent focus:outline-none min-w-0"
           />
-          <div class="h-6 w-px bg-slate-200 mx-1.5 shrink-0"></div>
-          <select class="h-9 sm:h-10 text-xs sm:text-sm border-0 bg-transparent text-slate-600 pr-6 sm:pr-8 py-0 focus:ring-0 focus:outline-none cursor-pointer hover:text-slate-900 transition shrink-0">
+          <div class="h-5 w-px bg-slate-200 mx-1 shrink-0"></div>
+          <select class="h-9 sm:h-10 text-xs sm:text-sm border-0 bg-transparent text-slate-600 pr-6 py-0 focus:ring-0 focus:outline-none cursor-pointer hover:text-slate-900 transition shrink-0">
             <option selected>Semua Kolom</option>
             <option>Judul Naskah</option>
             <option>Abstrak</option>
@@ -323,7 +323,7 @@
           </select>
           <button
             type="button"
-            class="h-9 sm:h-10 px-3 sm:px-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer active:scale-[0.98]"
+            class="h-9 sm:h-10 px-3 sm:px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer active:scale-[0.98]"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
             <span class="hidden sm:inline">Cari</span>
