@@ -370,9 +370,9 @@
         <% } %>
         <input type="hidden" name="page" value="1" />
 
-        <div class="flex items-center bg-white border border-slate-300 rounded-lg p-1 shadow-2xs focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500/20 transition">
-          <div class="pl-2.5 pr-1 text-slate-400 flex items-center shrink-0">
-            <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
+        <div class="flex items-center bg-white border border-slate-300 rounded-lg p-1.5 shadow-2xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition">
+          <div class="pl-3 pr-1.5 text-slate-400 flex items-center shrink-0">
+            <i data-lucide="search" class="h-4.5 w-4.5" aria-hidden="true"></i>
           </div>
           <input
             id="search-input"
@@ -380,14 +380,14 @@
             name="q"
             value="<%= query %>"
             placeholder="<%= typeof t === 'function' ? t('search.header.searchPlaceholder', currentLocale === 'id' ? 'Cari naskah berdasarkan judul, abstrak, atau kata kunci...' : 'Search theses by title, abstract, or keywords...') : (currentLocale === 'id' ? 'Cari naskah berdasarkan judul, abstrak, atau kata kunci...' : 'Search theses by title, abstract, or keywords...') %>"
-            class="flex-1 border-0 focus:ring-0 text-sm text-slate-800 placeholder:text-slate-400 px-2 h-7.5 sm:h-8 bg-transparent focus:outline-none min-w-0"
+            class="flex-1 border-0 focus:ring-0 text-sm text-slate-800 placeholder:text-slate-400 px-2 h-9 sm:h-10 bg-transparent focus:outline-none min-w-0"
           />
-          <div class="h-5 w-px bg-slate-200 mx-1 shrink-0"></div>
+          <div class="h-6 w-px bg-slate-200 mx-1.5 shrink-0"></div>
           <label class="sr-only" for="search-in">Search in</label>
           <select
             id="search-in"
             name="searchIn"
-            class="h-7.5 sm:h-8 text-xs border-0 bg-transparent text-slate-600 pr-7 py-0 focus:ring-0 focus:outline-none cursor-pointer hover:text-slate-900 transition shrink-0"
+            class="h-9 sm:h-10 text-xs sm:text-sm border-0 bg-transparent text-slate-600 pr-6 sm:pr-8 py-0 focus:ring-0 focus:outline-none cursor-pointer hover:text-slate-900 transition shrink-0"
           >
             <option value="all" <%= !searchIn || searchIn === 'all' ? 'selected' : '' %>><%= currentLocale === 'id' ? 'Semua Kolom' : 'All Fields' %></option>
             <option value="title" <%= searchIn === 'title' ? 'selected' : '' %>><%= currentLocale === 'id' ? 'Hanya Judul' : 'Title Only' %></option>
@@ -397,10 +397,10 @@
           </select>
           <button
             type="submit"
-            class="h-7.5 sm:h-8 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer active:scale-[0.98]"
+            class="h-9 sm:h-10 px-3 sm:px-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer active:scale-[0.98]"
           >
-            <i data-lucide="search" class="h-3.5 w-3.5" aria-hidden="true"></i>
-            <span><%= typeof t === 'function' ? t('search.header.searchButton', currentLocale === 'id' ? 'Cari' : 'Search') : (currentLocale === 'id' ? 'Cari' : 'Search') %></span>
+            <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
+            <span class="hidden sm:inline"><%= typeof t === 'function' ? t('search.header.searchButton', currentLocale === 'id' ? 'Cari' : 'Search') : (currentLocale === 'id' ? 'Cari' : 'Search') %></span>
           </button>
         </div>
       </form>
