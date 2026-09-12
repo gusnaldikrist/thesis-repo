@@ -1,7 +1,5 @@
 <% 
   const hasServices = Array.isArray(services) && services.length > 0;
-  const internalCount = hasServices ? services.filter(s => !s.externalLink).length : 0;
-  const externalCount = hasServices ? services.filter(s => !!s.externalLink).length : 0;
 
   function getMonogram(title) {
     if (!title) return 'SR';
@@ -41,51 +39,6 @@
       </div>
     <% } else { %>
 
-      <!-- Interactive Quick Filter & Search Bar -->
-      <div class="mb-8 space-y-4">
-        <!-- Search Input -->
-        <div class="relative">
-          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-            <i data-lucide="search" class="h-4 w-4"></i>
-          </div>
-          <input
-            type="text"
-            id="service-search-input"
-            placeholder="<%= typeof t === 'function' ? t('services.searchPlaceholder', 'Cari layanan, panduan SOP, atau berkas administrasi...') : 'Cari layanan, panduan SOP, atau berkas administrasi...' %>"
-            class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 transition-colors"
-          />
-        </div>
-
-        <!-- Filter Pills Row -->
-        <div class="flex flex-wrap items-center gap-2 text-xs font-medium" id="service-filter-pills">
-          <button
-            type="button"
-            data-filter="all"
-            class="service-filter-btn rounded-full bg-slate-900 px-3.5 py-1.5 text-white transition-colors cursor-pointer"
-          >
-            <%= typeof t === 'function' ? t('services.filterAll', 'Semua Layanan') : 'Semua Layanan' %> (<%= services.length %>)
-          </button>
-          
-          <button
-            type="button"
-            data-filter="internal"
-            class="service-filter-btn rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <%= typeof t === 'function' ? t('services.filterInternal', 'Panduan Internal') : 'Panduan Internal' %> (<%= internalCount %>)
-          </button>
-
-          <% if (externalCount > 0) { %>
-            <button
-              type="button"
-              data-filter="external"
-              class="service-filter-btn rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              <%= typeof t === 'function' ? t('services.filterExternal', 'Portal Mitra') : 'Portal Mitra' %> (<%= externalCount %>)
-            </button>
-          <% } %>
-        </div>
-      </div>
-
       <!-- High-Density 2-Column Grid -->
       <div class="grid gap-6 sm:grid-cols-2" id="services-grid">
         <% services.forEach((service) => { 
@@ -94,10 +47,7 @@
         %>
           <a
             href="/services/<%= service.slug %>"
-            class="service-card group flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-slate-300 hover:shadow-md"
-            data-title="<%= (service.title || '').toLowerCase() %>"
-            data-excerpt="<%= (service.excerpt || '').toLowerCase() %>"
-            data-type="<%= isExternal ? 'external' : 'internal' %>"
+            class="group flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-slate-300 hover:shadow-md"
           >
             <div>
               <!-- Card Header: Monogram & Badge -->
@@ -149,13 +99,6 @@
         <% }) %>
       </div>
 
-      <!-- Live Search Empty Message -->
-      <div id="service-empty-search" class="hidden rounded-lg border border-slate-200 bg-white p-10 text-center my-6">
-        <i data-lucide="search-x" class="mx-auto h-8 w-8 text-slate-400 mb-2"></i>
-        <p class="text-sm font-semibold text-slate-800">Tidak ada layanan yang sesuai kriteria</p>
-        <p class="text-xs text-slate-500 mt-1">Coba gunakan kata kunci lain atau pilih filter kategori yang berbeda.</p>
-      </div>
-
       <!-- Support & Help Desk Callout Banner -->
       <div class="mt-12 rounded-lg border border-slate-200 bg-slate-50 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div class="flex items-start gap-4">
@@ -179,69 +122,3 @@
     <% } %>
 </div>
 
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const searchInput = document.getElementById('service-search-input');
-    const filterBtns = document.querySelectorAll('.service-filter-btn');
-    const cards = document.querySelectorAll('.service-card');
-    const emptyNotice = document.getElementById('service-empty-search');
-    if (!cards.length) return;
-
-    let currentFilter = 'all';
-    let searchQuery = '';
-
-    function filterCards() {
-      let visibleCount = 0;
-      cards.forEach((card) => {
-        const title = card.dataset.title || '';
-        const excerpt = card.dataset.excerpt || '';
-        const type = card.dataset.type || '';
-
-        const matchesType = currentFilter === 'all' || type === currentFilter;
-        const matchesQuery = !searchQuery || title.includes(searchQuery) || excerpt.includes(searchQuery);
-
-        if (matchesType && matchesQuery) {
-          card.classList.remove('hidden');
-          visibleCount++;
-        } else {
-          card.classList.add('hidden');
-        }
-      });
-
-      if (emptyNotice) {
-        if (visibleCount === 0) {
-          emptyNotice.classList.remove('hidden');
-        } else {
-          emptyNotice.classList.add('hidden');
-        }
-      }
-    }
-
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = (e.target.value || '').trim().toLowerCase();
-        filterCards();
-      });
-    }
-
-    filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentFilter = btn.dataset.filter || 'all';
-
-        filterBtns.forEach((b) => {
-          b.classList.remove('bg-slate-900', 'text-white');
-          b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
-        });
-
-        btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
-        btn.classList.add('bg-slate-900', 'text-white');
-
-        filterCards();
-      });
-    });
-
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-  });
-</script>
