@@ -313,6 +313,151 @@ export function slugifyCode(value, maxLength = 32) {
     .slice(0, maxLength);
 }
 
+/**
+ * Normalize and validate external URL
+ * - Prefixes https:// if no protocol scheme provided (e.g. forms.gle/xyz -> https://forms.gle/xyz)
+ * - Only allows http: and https: protocols
+ * - Rejects unsafe schemes like javascript:, data:, etc.
+ *
+ * @param {string} input - Raw URL
+ * @returns {object} - { valid: boolean, url: string|null, error: string|null }
+ */
+export function normalizeExternalUrl(input) {
+  if (input === undefined || input === null) {
+    return { valid: true, url: null, error: null };
+  }
+
+  if (typeof input !== 'string') {
+    return { valid: false, url: null, error: 'External link must be a valid URL string' };
+  }
+
+  const trimmed = input.trim();
+  if (trimmed === '') {
+    return { valid: true, url: null, error: null };
+  }
+
+  // Prepend https:// if no scheme is provided
+  let urlToParse = trimmed;
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(urlToParse)) {
+    urlToParse = `https://${urlToParse}`;
+  }
+
+  try {
+    const parsed = new URL(urlToParse);
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      return {
+        valid: false,
+        url: null,
+        error: 'External link must use HTTP or HTTPS protocol'
+      };
+    }
+
+    return { valid: true, url: parsed.href, error: null };
+  } catch (error) {
+    return { valid: false, url: null, error: 'Invalid URL format' };
+  }
+}
+
+/**
+ * Strip HTML tags and entities to create clean plain-text excerpt
+ * Handles HTML entities, multiple whitespaces, block element breaks, and truncates cleanly.
+ *
+ * @param {string} html - HTML string
+ * @param {number} maxLength - Maximum length (default: 130, for 120-140 target range)
+ * @returns {string} - Clean plain-text excerpt
+ */
+export function stripHtmlToExcerpt(html, maxLength = 130) {
+  if (!html || typeof html !== 'string') {
+    return '';
+  }
+
+  // Remove HTML comments
+  let text = html.replace(/<!--[\s\S]*?-->/g, '');
+
+  // Remove non-visual tags and their inner content (scripts, styles, svg, math)
+  text = text.replace(/<(script|style|svg|math)\b[\s\S]*?<\/\1>/gi, '');
+
+  // Replace block tags, table elements, and breaks with spaces so words do not collide
+  text = text.replace(/<\/?(p|div|h[1-6]|li|blockquote|tr|td|th|table|ul|ol|header|footer|section|article|aside|dt|dd)\b[^>]*>|<br\s*\/?>/gi, ' ');
+
+  // Remove all remaining HTML tags
+  text = text.replace(/<[^>]+>/g, '');
+
+  // Decode standard and academic named HTML entities
+  const namedEntities = {
+    '&nbsp;': ' ',
+    '&amp;': '&',
+    '&lt;': '<',
+    '&gt;': '>',
+    '&quot;': '"',
+    '&#39;': "'",
+    '&apos;': "'",
+    '&ndash;': '–',
+    '&mdash;': '—',
+    '&hellip;': '…',
+    '&copy;': '©',
+    '&reg;': '®',
+    '&trade;': '™',
+    '&bull;': '•',
+    '&middot;': '·',
+    '&lsquo;': "'",
+    '&rsquo;': "'",
+    '&ldquo;': '"',
+    '&rdquo;': '"',
+    '&plusmn;': '±',
+    '&times;': '×',
+    '&divide;': '÷'
+  };
+
+  text = text.replace(
+    /&(?:nbsp|amp|lt|gt|quot|apos|ndash|mdash|hellip|copy|reg|trade|bull|middot|lsquo|rsquo|ldquo|rdquo|plusmn|times|divide);|&#39;/gi,
+    (match) => namedEntities[match.toLowerCase()] || match
+  );
+
+  // Decode decimal & hex numeric entities safely without throwing RangeError on out-of-range code points
+  text = text
+    .replace(/&#(\d+);/g, (_, code) => {
+      const cp = parseInt(code, 10);
+      try {
+        return cp > 0 && cp <= 0x10ffff && !(cp >= 0xd800 && cp <= 0xdfff)
+          ? String.fromCodePoint(cp)
+          : '';
+      } catch {
+        return '';
+      }
+    })
+    .replace(/&#x([a-f0-9]+);/gi, (_, code) => {
+      const cp = parseInt(code, 16);
+      try {
+        return cp > 0 && cp <= 0x10ffff && !(cp >= 0xd800 && cp <= 0xdfff)
+          ? String.fromCodePoint(cp)
+          : '';
+      } catch {
+        return '';
+      }
+    });
+
+  // Collapse whitespace and trim
+  text = text.replace(/\s+/g, ' ').trim();
+
+  if (!text) {
+    return '';
+  }
+
+  if (text.length <= maxLength) {
+    return text;
+  }
+
+  // Truncate at word boundary within the last 20 characters if possible
+  const truncated = text.slice(0, maxLength);
+  const lastSpace = truncated.lastIndexOf(' ');
+  const clean = (lastSpace > maxLength - 20) ? truncated.slice(0, lastSpace) : truncated;
+
+  // Clean trailing punctuation before appending ellipsis
+  const cleanedPunctuation = clean.replace(/[,;:\-–—.\s]+$/, '');
+  return cleanedPunctuation ? `${cleanedPunctuation}…` : '';
+}
+
 export default {
   sanitizeSearchQuery,
   sanitizeUrl,
@@ -321,5 +466,8 @@ export default {
   sanitizeFilename,
   validatePasswordStrength,
   slugify,
-  slugifyCode
+  slugifyCode,
+  normalizeExternalUrl,
+  stripHtmlToExcerpt
 };
+

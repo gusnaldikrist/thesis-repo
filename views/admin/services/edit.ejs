@@ -1,4 +1,4 @@
-﻿<section class="space-y-8">
+<section class="space-y-8">
 
   <!-- Back Link -->
   <div class="flex items-center gap-4">
@@ -51,7 +51,7 @@
           </label>
           <div class="mt-2">
             <div id="editor" class="bg-white" style="min-height: 300px;"></div>
-            <input type="hidden" id="content" name="content" value="<%= service.content %>" required />
+            <textarea id="content" name="content" class="hidden" style="display:none;" required><%= service.content %></textarea>
           </div>
           <p class="mt-1 text-xs text-slate-500">
             Describe the service, procedures, requirements, or instructions
@@ -194,11 +194,107 @@
       }
     });
 
-    // Load existing content into Quill
+    // Prevent base64/binary image pasting into Quill
+    const Delta = Quill.import ? Quill.import('delta') : null;
+
+    // 1. Clipboard matcher for IMG tags
+    if (quill.clipboard && typeof quill.clipboard.addMatcher === 'function') {
+      const blockImageMatcher = () => {
+        alert('Menempelkan gambar langsung (base64) tidak diizinkan. Silakan gunakan tautan eksternal.');
+        return Delta ? new Delta() : { ops: [] };
+      };
+      quill.clipboard.addMatcher('IMG', blockImageMatcher);
+      quill.clipboard.addMatcher('img', blockImageMatcher);
+    }
+
+    // 2. DOM paste event interceptor (capturing phase)
+    quill.root.addEventListener(
+      'paste',
+      (e) => {
+        const clipboardData = e.clipboardData || window.clipboardData;
+        if (!clipboardData) return;
+
+        let hasImage = false;
+
+        // Check clipboard items for image files
+        const items = clipboardData.items;
+        if (items && items.length > 0) {
+          for (let i = 0; i < items.length; i++) {
+            if (items[i].type && items[i].type.startsWith('image/')) {
+              hasImage = true;
+              break;
+            }
+          }
+        }
+
+        // Check pasted HTML for img tags, Office shapes, or base64 data URIs
+        const html = clipboardData.getData('text/html');
+        if (html && /(<img\b|<v:imagedata\b|<v:shape\b|data:\s*image\/|data:\s*[^"'\s>]+;base64)/i.test(html)) {
+          hasImage = true;
+        }
+
+        if (hasImage) {
+          e.preventDefault();
+          e.stopPropagation();
+          alert('Menempelkan gambar langsung (base64) tidak diizinkan. Silakan gunakan tautan eksternal.');
+          return false;
+        }
+      },
+      true
+    );
+
+    // 3. DOM drop event interceptor (capturing phase)
+    quill.root.addEventListener(
+      'drop',
+      (e) => {
+        let hasImage = false;
+
+        // Check dragged files
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) {
+          for (let i = 0; i < files.length; i++) {
+            if (files[i].type && files[i].type.startsWith('image/')) {
+              hasImage = true;
+              break;
+            }
+          }
+        }
+
+        // Check dragged items
+        const items = e.dataTransfer?.items;
+        if (items && items.length > 0) {
+          for (let i = 0; i < items.length; i++) {
+            if (items[i].type && items[i].type.startsWith('image/')) {
+              hasImage = true;
+              break;
+            }
+          }
+        }
+
+        // Check dragged HTML snippet (e.g. dragging image element from another browser tab)
+        const html = e.dataTransfer?.getData('text/html');
+        if (html && /(<img\b|data:\s*image\/|data:\s*[^"'\s>]+;base64)/i.test(html)) {
+          hasImage = true;
+        }
+
+        if (hasImage) {
+          e.preventDefault();
+          e.stopPropagation();
+          alert('Menempelkan gambar langsung (base64) tidak diizinkan.');
+          return false;
+        }
+      },
+      true
+    );
+
+    // Load existing content into Quill and synchronize internal model
     const contentInput = document.getElementById('content');
     const existingContent = contentInput.value;
     if (existingContent) {
       quill.root.innerHTML = existingContent;
+      if (typeof quill.update === 'function') {
+        quill.update();
+      }
     }
 
     // Sync Quill content to hidden input on form submit
@@ -208,9 +304,16 @@
       const html = quill.root.innerHTML;
 
       // Check if editor is empty
-      if (html === '<p><br></p>' || quill.getText().trim().length === 0) {
+      if (html === '<p><br></p>' || html.trim() === '' || quill.getText().trim().length === 0) {
         e.preventDefault();
         alert('Please enter service content');
+        return false;
+      }
+
+      // Safeguard against embedded base64 images (supports all MIME types including svg+xml, icon, etc.)
+      if (/data:\s*image\/|data:\s*[^"'\s>]+;base64/i.test(html)) {
+        e.preventDefault();
+        alert('Konten tidak boleh mengandung gambar base64.');
         return false;
       }
 

@@ -41,6 +41,11 @@
               <h2 class="text-base font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug">
                 <%= service.title %>
               </h2>
+              <% if (service.excerpt) { %>
+                <p class="text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                  <%= service.excerpt %>
+                </p>
+              <% } %>
               <% if (service.externalLink) { %>
                 <div class="mt-1 flex items-center gap-1.5 text-xs font-medium text-slate-500">
                   <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
@@ -48,6 +53,7 @@
                 </div>
               <% } %>
             </div>
+
           </a>
         <% }) %>
       </div>

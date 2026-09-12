@@ -1,4 +1,7 @@
 import prisma from '../config/database.js';
+import { stripHtmlToExcerpt } from '../utils/inputSanitizer.js';
+
+export { stripHtmlToExcerpt };
 
 /**
  * List all active services (public)
@@ -15,16 +18,22 @@ export const index = async (req, res) => {
         id: true,
         title: true,
         slug: true,
+        content: true,
         externalLink: true,
         displayOrder: true
       }
     });
 
+    const servicesWithExcerpt = services.map((service) => ({
+      ...service,
+      excerpt: stripHtmlToExcerpt(service.content, 130)
+    }));
+
     return res.renderWithLayout(
       'public/services/index',
       {
         title: 'Our Services',
-        services
+        services: servicesWithExcerpt
       },
       'layouts/main'
     );
@@ -44,7 +53,7 @@ export const show = async (req, res, next) => {
   try {
     const { slug } = req.params;
 
-    const service = await prisma.service.findUnique({
+    const service = await prisma.service.findFirst({
       where: { slug, isActive: true }
     });
 
@@ -100,5 +109,7 @@ export const getActiveServices = async (req, res, next) => {
 export default {
   index,
   show,
-  getActiveServices
+  getActiveServices,
+  stripHtmlToExcerpt
 };
+

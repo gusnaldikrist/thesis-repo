@@ -1,5 +1,7 @@
 import prisma from '../config/database.js';
-import { slugify } from '../utils/inputSanitizer.js';
+import { slugify, normalizeExternalUrl, stripHtmlToExcerpt } from '../utils/inputSanitizer.js';
+
+export { normalizeExternalUrl };
 
 /**
  * Set flash message in session
@@ -93,23 +95,47 @@ export const store = async (req, res) => {
     const { title, content, externalLink, displayOrder, isActive } = req.body;
 
     // Validation
-    if (!title || !content) {
+    const trimmedTitle = title ? String(title).trim() : '';
+    const trimmedContent = content ? String(content).trim() : '';
+    const cleanExcerpt = stripHtmlToExcerpt(trimmedContent);
+    if (!trimmedTitle || !trimmedContent || trimmedContent === '<p><br></p>' || cleanExcerpt.length === 0) {
       setFlash(req, 'error', 'Title and content are required');
       return res.redirect('/admin/services/create');
     }
 
+    // Safeguard against embedded base64 images to prevent database bloat
+    if (/data:\s*image\/|data:\s*[^"'\s>]+;base64/i.test(trimmedContent)) {
+      setFlash(req, 'error', 'Konten tidak boleh memuat gambar langsung (base64). Gunakan tautan eksternal.');
+      return res.redirect('/admin/services/create');
+    }
+
+    // Validate and sanitize externalLink
+    let sanitizedExternalLink = null;
+    if (externalLink !== undefined && externalLink !== null && String(externalLink).trim() !== '') {
+      const urlResult = normalizeExternalUrl(externalLink);
+      if (!urlResult.valid) {
+        setFlash(req, 'error', urlResult.error || 'Invalid external link');
+        return res.redirect('/admin/services/create');
+      }
+      sanitizedExternalLink = urlResult.url;
+    }
+
     // Generate unique slug
-    const baseSlug = slugify(title, 120);
+    const baseSlug = slugify(trimmedTitle, 120) || 'service';
     const slug = await ensureUniqueSlug(baseSlug);
+
+    // Safely parse displayOrder to prevent NaN database errors
+    const parsedOrder = parseInt(displayOrder, 10);
+    const finalDisplayOrder = Number.isInteger(parsedOrder) && parsedOrder >= 0 ? parsedOrder : 0;
 
     // Create service
     await prisma.service.create({
       data: {
-        title: title.trim(),
+        title: trimmedTitle,
         slug,
-        content: content.trim(),
-        externalLink: externalLink?.trim() || null,
-        displayOrder: displayOrder ? parseInt(displayOrder, 10) : 0,
+        content: trimmedContent,
+        externalLink: sanitizedExternalLink,
+        displayOrder: finalDisplayOrder,
         isActive: isActive === 'true' || isActive === true
       }
     });
@@ -169,24 +195,48 @@ export const update = async (req, res) => {
     const { title, content, externalLink, displayOrder, isActive } = req.body;
 
     // Validation
-    if (!title || !content) {
+    const trimmedTitle = title ? String(title).trim() : '';
+    const trimmedContent = content ? String(content).trim() : '';
+    const cleanExcerpt = stripHtmlToExcerpt(trimmedContent);
+    if (!trimmedTitle || !trimmedContent || trimmedContent === '<p><br></p>' || cleanExcerpt.length === 0) {
       setFlash(req, 'error', 'Title and content are required');
       return res.redirect(`/admin/services/${id}/edit`);
     }
 
+    // Safeguard against embedded base64 images to prevent database bloat
+    if (/data:\s*image\/|data:\s*[^"'\s>]+;base64/i.test(trimmedContent)) {
+      setFlash(req, 'error', 'Konten tidak boleh memuat gambar langsung (base64). Gunakan tautan eksternal.');
+      return res.redirect(`/admin/services/${id}/edit`);
+    }
+
+    // Validate and sanitize externalLink
+    let sanitizedExternalLink = null;
+    if (externalLink !== undefined && externalLink !== null && String(externalLink).trim() !== '') {
+      const urlResult = normalizeExternalUrl(externalLink);
+      if (!urlResult.valid) {
+        setFlash(req, 'error', urlResult.error || 'Invalid external link');
+        return res.redirect(`/admin/services/${id}/edit`);
+      }
+      sanitizedExternalLink = urlResult.url;
+    }
+
     // Generate unique slug if title changed
-    const baseSlug = slugify(title, 120);
+    const baseSlug = slugify(trimmedTitle, 120) || 'service';
     const slug = await ensureUniqueSlug(baseSlug, id);
+
+    // Safely parse displayOrder to prevent NaN database errors
+    const parsedOrder = parseInt(displayOrder, 10);
+    const finalDisplayOrder = Number.isInteger(parsedOrder) && parsedOrder >= 0 ? parsedOrder : 0;
 
     // Update service
     await prisma.service.update({
       where: { id },
       data: {
-        title: title.trim(),
+        title: trimmedTitle,
         slug,
-        content: content.trim(),
-        externalLink: externalLink?.trim() || null,
-        displayOrder: displayOrder ? parseInt(displayOrder, 10) : 0,
+        content: trimmedContent,
+        externalLink: sanitizedExternalLink,
+        displayOrder: finalDisplayOrder,
         isActive: isActive === 'true' || isActive === true
       }
     });
@@ -226,5 +276,7 @@ export default {
   store,
   edit,
   update,
-  destroy
+  destroy,
+  normalizeExternalUrl
 };
+
