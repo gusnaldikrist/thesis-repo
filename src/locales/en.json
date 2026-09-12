@@ -297,10 +297,27 @@
     }
   },
   "services": {
-    "title": "Services",
-    "description": "Explore available services to support your academic and research needs.",
-    "externalService": "External service",
-    "visitService": "Visit Service",
+    "title": "Services & Guidelines Directory",
+    "description": "Explore standard operating procedures, thesis administration guidelines, and service portals to support your academic journey.",
+    "directoryBadge": "ACADEMIC SERVICES DIRECTORY",
+    "academicGuideBadge": "ACADEMIC GUIDELINE",
+    "readingTime": "min read",
+    "tableOfContents": "Table of Contents",
+    "otherServices": "Related Services",
+    "helpDesk": {
+      "title": "Repository Help Desk",
+      "description": "Need technical assistance regarding documents or service procedures?",
+      "action": "Contact Help Desk →"
+    },
+    "searchPlaceholder": "Search services, guidelines, or SOPs...",
+    "filterAll": "All Services",
+    "filterInternal": "Internal Guidelines",
+    "filterExternal": "Partner Portals",
+    "internalService": "Internal Guideline",
+    "readGuide": "Read Guidelines & Requirements →",
+    "openPortal": "Open Service Portal ↗",
+    "externalService": "Partner Portal",
+    "visitService": "Open Service Portal",
     "backToServices": "Back to Services",
     "lastUpdated": "Last updated",
     "empty": {

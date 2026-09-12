@@ -297,10 +297,27 @@
     }
   },
   "services": {
-    "title": "Layanan",
-    "description": "Jelajahi layanan yang tersedia untuk mendukung kebutuhan akademik dan penelitian Anda.",
-    "externalService": "Layanan eksternal",
-    "visitService": "Kunjungi Layanan",
+    "title": "Layanan & Panduan Repositori",
+    "description": "Jelajahi panduan SOP, administrasi tugas akhir, dan portal layanan untuk mendukung kebutuhan akademik Anda.",
+    "directoryBadge": "DIREKTORI LAYANAN AKADEMIK",
+    "academicGuideBadge": "PANDUAN AKADEMIK",
+    "readingTime": "menit baca",
+    "tableOfContents": "Daftar Isi Halaman",
+    "otherServices": "Layanan Terkait",
+    "helpDesk": {
+      "title": "Pusat Bantuan Repositori",
+      "description": "Butuh asistensi teknis mengenai berkas atau administrasi layanan?",
+      "action": "Hubungi Meja Bantuan →"
+    },
+    "searchPlaceholder": "Cari layanan, panduan SOP, atau berkas administrasi...",
+    "filterAll": "Semua Layanan",
+    "filterInternal": "Panduan Internal",
+    "filterExternal": "Portal Mitra",
+    "internalService": "Panduan Internal",
+    "readGuide": "Baca Prosedur & Syarat →",
+    "openPortal": "Buka Portal Layanan ↗",
+    "externalService": "Portal Mitra",
+    "visitService": "Buka Portal Layanan",
     "backToServices": "Kembali ke Layanan",
     "lastUpdated": "Terakhir diperbarui",
     "empty": {
