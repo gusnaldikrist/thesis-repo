@@ -236,9 +236,16 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
 
     it('should implement WCAG AA keyboard focus-visible rings and min touch target', () => {
       expect(templateContent).toContain('focus-visible:ring-indigo-600');
-      expect(templateContent).toContain('min-h-[5rem]');
+      expect(templateContent).toContain('min-h-[44px]');
       expect(templateContent).toContain(':aria-pressed="activeYear === <%= entry.year %>"');
       expect(templateContent).toContain('aria-pressed="<%= isInitialActive ? \'true\' : \'false\' %>"');
+    });
+
+    it('should implement right pane detail dossier matching browse faculties styling', () => {
+      expect(templateContent).toContain('divide-y divide-slate-100');
+      expect(templateContent).toContain('Telusuri Koleksi Skripsi');
+      expect(templateContent).toContain('border-dashed border-slate-200');
+      expect(templateContent).toContain('d="M7 17L17 7M17 7H7M17 7V17"');
     });
 
     it('should provide accessible aria-label on interactive chips', () => {
@@ -257,9 +264,13 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
       expect(templateContent).toContain('window.history.replaceState');
     });
 
-    it('should provide institutional breadcrumbs navigation with active browse link', () => {
-      expect(templateContent).toContain('aria-label="Breadcrumb"');
-      expect(templateContent).toContain('href="/browse"');
+    it('should implement compact left rail without archive splitting and volume indicators', () => {
+      expect(templateContent).not.toContain('aria-label="Breadcrumb"');
+      expect(templateContent).toContain('rounded-lg');
+      expect(templateContent).toContain('w-1 h-5');
+      expect(templateContent).not.toContain('showOlderYears');
+      expect(templateContent).not.toContain('% Vol');
+      expect(templateContent).not.toContain('Arsip');
     });
 
     it('should use search parameter q for research topic keyword links without legacy keyword param', () => {
@@ -287,7 +298,10 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
             thesisCountLabel: '42',
             volumePercentage: 100,
             searchUrl: '/search?year=2024',
-            popularKeywords: [{ keyword: 'Deep Learning', count: 3 }]
+            popularKeywords: [{ keyword: 'Deep Learning', count: 3 }],
+            departments: [
+              { id: 'dept-1', name: 'Informatika', code: 'IF', thesisCount: 25, thesisCountLabel: '25' }
+            ]
           },
           {
             year: 2023,
@@ -307,10 +321,13 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
       expect(html).toContain('Indeks Naskah Berdasarkan Tahun');
       expect(html).toContain('2024');
       expect(html).toContain('2023');
+      expect(html).toContain('Informatika');
+      expect(html).toContain('Telusuri Koleksi Skripsi');
       expect(html).toContain('/search?year=2024');
       expect(html).toContain('/search?year=2023');
-      expect(html).toContain('href="/browse"');
-      expect(html).toContain(':aria-pressed="activeYear === 2024"');
+      expect(html).not.toContain('aria-label="Breadcrumb"');
+      expect(html).toContain('w-1 h-5');
+      expect(html).toContain('rounded-lg');
       expect(html).toContain('aria-pressed="true"');
       expect(html).toContain('aria-pressed="false"');
       expect((html.match(/:aria-pressed="activeYear === 2024"/g) || []).length).toBeGreaterThanOrEqual(2);
@@ -318,8 +335,48 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
       expect(html).not.toContain('&keyword=');
       expect(html).not.toContain('Akses Repositori');
       expect(html).not.toContain('Repository Access');
+      expect(html).not.toContain('% Vol');
+      expect(html).not.toContain('Dossier');
+      expect(html).not.toContain('dossier');
+      expect(html).not.toContain('dari Repositori');
+      expect(html).not.toContain('of Repository');
+      expect(html).toContain('Koleksi Tahunan');
       expect(html).toContain('tabular-nums');
       expect(html).not.toContain('undefined');
+    });
+
+    it('should render all years directly in master rail even when year count is large (13 years)', () => {
+      const mockPayload = {
+        title: 'Browse by Year',
+        locale: 'id',
+        years: [
+          { year: 2026, thesisCount: 25, thesisCountLabel: '25', volumePercentage: 23, searchUrl: '/search?year=2026' },
+          { year: 2025, thesisCount: 48, thesisCountLabel: '48', volumePercentage: 45, searchUrl: '/search?year=2025' },
+          { year: 2024, thesisCount: 76, thesisCountLabel: '76', volumePercentage: 71, searchUrl: '/search?year=2024' },
+          { year: 2023, thesisCount: 107, thesisCountLabel: '107', volumePercentage: 100, searchUrl: '/search?year=2023' },
+          { year: 2022, thesisCount: 80, thesisCountLabel: '80', volumePercentage: 75, searchUrl: '/search?year=2022' },
+          { year: 2021, thesisCount: 32, thesisCountLabel: '32', volumePercentage: 30, searchUrl: '/search?year=2021' },
+          { year: 2020, thesisCount: 6, thesisCountLabel: '6', volumePercentage: 6, searchUrl: '/search?year=2020' },
+          { year: 2019, thesisCount: 11, thesisCountLabel: '11', volumePercentage: 10, searchUrl: '/search?year=2019' },
+          { year: 2018, thesisCount: 38, thesisCountLabel: '38', volumePercentage: 36, searchUrl: '/search?year=2018' },
+          { year: 2017, thesisCount: 10, thesisCountLabel: '10', volumePercentage: 9, searchUrl: '/search?year=2017' },
+          { year: 2016, thesisCount: 10, thesisCountLabel: '10', volumePercentage: 9, searchUrl: '/search?year=2016' },
+          { year: 2015, thesisCount: 1, thesisCountLabel: '1', volumePercentage: 1, searchUrl: '/search?year=2015' },
+          { year: 2014, thesisCount: 3, thesisCountLabel: '3', volumePercentage: 3, searchUrl: '/search?year=2014' }
+        ],
+        activeYear: 2026,
+        maxYearCount: 107,
+        offline: false,
+        t: (key, fallback) => fallback
+      };
+
+      const html = ejs.render(templateContent, mockPayload);
+      expect(html).toContain('Linimasa Repositori');
+      expect(html).toContain('13 Tahun');
+      expect(html).not.toContain('Arsip');
+      expect(html).not.toContain('% Vol');
+      expect(html).toContain('2014');
+      expect(html).toContain('2026');
     });
 
     it('should safely render in English when locale is en', () => {

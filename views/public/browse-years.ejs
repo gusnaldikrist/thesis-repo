@@ -25,22 +25,8 @@
     }
   }"
 >
-  <!-- Institutional Breadcrumbs & Header Block -->
+  <!-- Page Header Block & Total Coverage Stats Banner -->
   <header class="border-b border-slate-200 pb-6">
-    <nav class="flex items-center gap-1.5 text-xs text-slate-500 mb-3" aria-label="Breadcrumb">
-      <a href="/" class="hover:text-indigo-600 transition">
-        <%= isIndonesian ? 'Beranda' : 'Home' %>
-      </a>
-      <span class="text-slate-300 select-none" aria-hidden="true">/</span>
-      <a href="/browse" class="hover:text-indigo-600 transition">
-        <%= isIndonesian ? 'Jelajah' : 'Browse' %>
-      </a>
-      <span class="text-slate-300 select-none" aria-hidden="true">/</span>
-      <span class="text-slate-900 font-medium" aria-current="page">
-        <%= isIndonesian ? 'Tahun' : 'Years' %>
-      </span>
-    </nav>
-
     <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
       <div class="space-y-1.5 max-w-2xl">
         <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
@@ -48,8 +34,8 @@
         </h1>
         <p class="text-sm text-slate-600 leading-relaxed">
           <%= isIndonesian
-            ? 'Penelusuran kronologis karya ilmiah dan naskah skripsi terindeks berdasarkan tahun kelulusan mahasiswa.'
-            : 'Explore theses by publication year. Select a year to discover all academic works published in that period.' %>
+            ? 'Jelajahi karya ilmiah dan naskah skripsi berdasarkan tahun kelulusan mahasiswa.'
+            : 'Browse academic theses grouped by graduation year.' %>
         </p>
       </div>
 
@@ -142,11 +128,11 @@
       </div>
     </div>
 
-    <!-- Desktop Split Dossier Layout (5:7 Grid) -->
+    <!-- Desktop Split Layout (5:7 Grid) -->
     <div class="grid grid-cols-12 gap-8 items-start">
       
       <!-- Left Column: Master Rail (5/12 Grid on Desktop) -->
-      <aside class="hidden lg:flex lg:col-span-5 flex-col space-y-2 border-r border-transparent lg:border-slate-200 lg:pr-6">
+      <aside class="hidden lg:flex lg:col-span-5 flex-col space-y-2 border-r border-slate-200 pr-6">
         <div class="sticky top-24 max-h-[calc(100vh-7rem)] flex flex-col space-y-2 w-full">
           <!-- Master Rail Header -->
           <div class="text-xs font-bold uppercase tracking-wider text-slate-500 pb-2 flex items-center justify-between shrink-0">
@@ -154,85 +140,58 @@
             <span class="font-mono text-slate-400 font-normal tabular-nums"><%= yearList.length %> <%= isIndonesian ? 'Tahun' : 'Years' %></span>
           </div>
 
-          <!-- Master Rail List (Scrollable) -->
-          <div class="space-y-2 overflow-y-auto pr-1 pb-4 flex-1">
+          <!-- Master Rail List -->
+          <div class="overflow-y-auto pr-1 pb-4 flex-1 space-y-1.5">
             <% yearList.forEach((entry) => {
                  const isInitialActive = Number(entry.year) === initialActiveYear;
                  const thesisCountFormatted = (entry.thesisCount || 0).toLocaleString(isIndonesian ? 'id-ID' : 'en-US');
-                 const vol = Math.min(100, Math.max(0, Number(entry.volumePercentage) || 0));
             %>
               <button
                 type="button"
                 @click="setActiveYear(<%= entry.year %>)"
-                class="group cursor-pointer rounded-lg p-3.5 flex flex-col justify-between transition duration-150 relative text-left w-full border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 <%= isInitialActive ? 'bg-white border-indigo-200 shadow-xs' : 'bg-slate-50/50 border-slate-200/80 hover:border-slate-300 hover:bg-white' %>"
-                :class="{
-                  'bg-white border-indigo-200 shadow-xs': activeYear === <%= entry.year %>,
-                  'bg-slate-50/50 border-slate-200/80 hover:border-slate-300 hover:bg-white': activeYear !== <%= entry.year %>
-                }"
+                class="group cursor-pointer rounded-lg px-3 py-2 flex items-center justify-between transition duration-150 relative text-left w-full border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 <%= isInitialActive ? 'bg-white border-indigo-300 shadow-sm ring-1 ring-indigo-200' : 'bg-slate-50/60 border-slate-200 hover:border-slate-300 hover:bg-white' %>"
+                :class="activeYear === <%= entry.year %> ? 'bg-white border-indigo-300 shadow-sm ring-1 ring-indigo-200' : 'bg-slate-50/60 border-slate-200 hover:border-slate-300 hover:bg-white'"
                 aria-pressed="<%= isInitialActive ? 'true' : 'false' %>"
                 :aria-pressed="activeYear === <%= entry.year %>"
                 aria-label="<%= entry.year %>, <%= thesisCountFormatted %> <%= isIndonesian ? 'Skripsi' : 'Theses' %>"
               >
-                <div class="flex items-center justify-between w-full">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <!-- Active Indicator Pill Bar -->
-                    <div
-                      class="w-1.5 h-8 rounded-full shrink-0 transition <%= isInitialActive ? 'bg-indigo-600' : 'bg-transparent group-hover:bg-slate-300' %>"
-                      :class="{
-                        'bg-indigo-600': activeYear === <%= entry.year %>,
-                        'bg-transparent group-hover:bg-slate-300': activeYear !== <%= entry.year %>
-                      }"
-                      aria-hidden="true"
-                    ></div>
-                    <div class="min-w-0">
-                      <span
-                        class="text-base font-bold tabular-nums transition-colors <%= isInitialActive ? 'text-slate-900' : 'text-slate-700 group-hover:text-slate-900' %>"
-                        :class="{
-                          'text-slate-900': activeYear === <%= entry.year %>,
-                          'text-slate-700 group-hover:text-slate-900': activeYear !== <%= entry.year %>
-                        }"
-                      >
-                        <%= entry.year %>
-                      </span>
-                      <p class="text-xs text-slate-500 mt-0.5 truncate">
-                        <span class="tabular-nums font-semibold text-slate-700"><%= thesisCountFormatted %></span> <%= isIndonesian ? 'Naskah Skripsi' : 'Theses' %>
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="text-right shrink-0">
-                    <span
-                      class="text-xs font-medium px-2 py-0.5 rounded tabular-nums <%= isInitialActive
-                        ? 'bg-indigo-50 text-indigo-700 font-semibold'
-                        : 'bg-slate-100 text-slate-600' %>"
-                      :class="{
-                        'bg-indigo-50 text-indigo-700 font-semibold': activeYear === <%= entry.year %>,
-                        'bg-slate-100 text-slate-600': activeYear !== <%= entry.year %>
-                      }"
-                    >
-                      <%= vol %>% Volume
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Micro Horizontal Volume Bar -->
-                <div class="mt-3 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden" aria-hidden="true">
+                <div class="flex items-center gap-2.5 min-w-0">
                   <div
-                    class="h-full rounded-full transition-all duration-300 <%= isInitialActive ? 'bg-indigo-600' : 'bg-slate-300 group-hover:bg-indigo-400' %>"
-                    :class="{
-                      'bg-indigo-600': activeYear === <%= entry.year %>,
-                      'bg-slate-300 group-hover:bg-indigo-400': activeYear !== <%= entry.year %>
-                    }"
-                    style="width: <%= vol %>%;"
+                    class="w-1 h-5 rounded-full shrink-0 transition <%= isInitialActive ? 'bg-indigo-600' : 'bg-transparent group-hover:bg-slate-300' %>"
+                    :class="activeYear === <%= entry.year %> ? 'bg-indigo-600' : 'bg-transparent group-hover:bg-slate-300'"
+                    aria-hidden="true"
                   ></div>
+                  <div class="flex items-baseline gap-2 truncate">
+                    <span
+                      class="text-sm font-bold tabular-nums transition-colors <%= isInitialActive ? 'text-slate-900' : 'text-slate-700' %>"
+                      :class="activeYear === <%= entry.year %> ? 'text-slate-900' : 'text-slate-700'"
+                    >
+                      <%= entry.year %>
+                    </span>
+                    <p class="text-xs text-slate-500 truncate">
+                      <span class="tabular-nums font-semibold text-slate-700"><%= thesisCountFormatted %></span> <%= isIndonesian ? 'Skripsi' : 'Theses' %>
+                    </p>
+                  </div>
                 </div>
+
+                <svg
+                  class="h-4 w-4 shrink-0 transition duration-150 <%= isInitialActive ? 'text-indigo-600' : 'text-slate-300 group-hover:text-slate-500 group-hover:translate-x-0.5' %>"
+                  :class="activeYear === <%= entry.year %> ? 'text-indigo-600' : 'text-slate-300 group-hover:text-slate-500 group-hover:translate-x-0.5'"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+                </svg>
               </button>
             <% }); %>
           </div>
         </div>
       </aside>
 
-      <!-- Right Column: Detail Dossier Stage (7/12 Grid on Desktop) -->
+      <!-- Right Column: Detail Panel (7/12 Grid on Desktop) -->
       <section class="col-span-12 lg:col-span-7 flex flex-col space-y-6">
         <% yearList.forEach((entry) => {
              const isInitialActive = Number(entry.year) === initialActiveYear;
@@ -244,7 +203,6 @@
                return null;
              }).filter(k => k && k.keyword);
              const thesisCountFormatted = (entry.thesisCount || 0).toLocaleString(isIndonesian ? 'id-ID' : 'en-US');
-             const contributionPct = totalTheses > 0 ? Math.round(((entry.thesisCount || 0) / totalTheses) * 100) : 0;
         %>
           <article
             x-show="activeYear === <%= entry.year %>"
@@ -254,109 +212,102 @@
             class="space-y-6"
             <%- !isInitialActive ? 'style="display: none;"' : '' %>
           >
-            <!-- Dossier Header -->
-            <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold font-mono text-xs border border-indigo-100 tabular-nums">
-                    <%= entry.year %>
-                  </span>
-                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    <%= isIndonesian ? 'Dossier Publikasi Tahunan' : 'Annual Publication Dossier' %>
-                  </span>
-                </div>
-                <div class="text-xs text-slate-500 font-medium">
-                  <span class="font-bold text-slate-800 tabular-nums"><%= contributionPct %>%</span> <%= isIndonesian ? 'dari total repositori' : 'of total repository' %>
-                </div>
+            <!-- Detail Header -->
+            <div class="pb-6 border-b border-slate-200">
+              <div class="flex items-center gap-2.5 mb-2.5">
+                <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-600 font-bold font-mono text-xs border border-indigo-100 tabular-nums">
+                  <%= entry.year %>
+                </span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <%= isIndonesian ? 'Koleksi Tahunan' : 'Annual Collection' %>
+                </span>
               </div>
 
-              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h2 class="text-2xl font-bold text-slate-900 tracking-tight">
                 <%= isIndonesian ? `Koleksi Skripsi Tahun ${entry.year}` : `Academic Works of ${entry.year}` %>
               </h2>
 
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p class="text-sm text-slate-600 leading-relaxed mt-3">
                 <%= isIndonesian
-                  ? `Sebanyak ${thesisCountFormatted} naskah skripsi terdata dan terverifikasi untuk tahun kelulusan ${entry.year}.`
-                  : `A total of ${thesisCountFormatted} verified academic theses recorded for graduation year ${entry.year}.` %>
+                  ? `Sebanyak ${thesisCountFormatted} naskah skripsi terdata untuk tahun kelulusan ${entry.year}.`
+                  : `A total of ${thesisCountFormatted} academic theses recorded for graduation year ${entry.year}.` %>
               </p>
 
               <!-- Micro Stats Bar -->
-              <div class="flex flex-wrap items-center gap-4 pt-3 border-t border-slate-200/80 text-xs text-slate-600">
-                <div class="flex items-center gap-1.5">
-                  <svg class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                  </svg>
-                  <span><strong class="text-slate-900 tabular-nums"><%= thesisCountFormatted %></strong> <%= isIndonesian ? 'Naskah Skripsi' : 'Theses' %></span>
-                </div>
-                <span class="text-slate-300 select-none" aria-hidden="true">·</span>
+              <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-3 border-t border-dashed border-slate-200">
                 <div class="flex items-center gap-1.5">
                   <svg class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                   </svg>
-                  <span><strong class="text-slate-900 tabular-nums"><%= deptList.length %></strong> <%= isIndonesian ? 'Program Studi Aktif' : 'Active Departments' %></span>
+                  <span><strong class="text-slate-800 tabular-nums"><%= deptList.length %></strong> <%= isIndonesian ? 'Program Studi Aktif' : 'Active Departments' %></span>
+                </div>
+                <span class="text-slate-300 select-none" aria-hidden="true">·</span>
+                <div class="flex items-center gap-1.5">
+                  <svg class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                  </svg>
+                  <span><strong class="text-slate-800 tabular-nums"><%= thesisCountFormatted %></strong> <%= isIndonesian ? 'Total Skripsi' : 'Total Theses' %></span>
                 </div>
               </div>
             </div>
 
-            <!-- Program Studi Terproduktif (2-Column Grid) -->
-            <div class="space-y-3">
-              <div class="flex items-center justify-between pb-1 border-b border-slate-200">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  <%= isIndonesian ? 'Program Studi Terproduktif' : 'Top Contributing Departments' %>
+            <!-- Program Studi & Collections List -->
+            <div class="space-y-4">
+              <div class="flex items-center justify-between pb-1">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <%= isIndonesian ? 'Daftar Program Studi & Koleksi' : 'Academic Departments & Collections' %>
                 </h3>
-                <span class="text-xs text-slate-500 font-medium tabular-nums">
+                <span class="text-xs text-slate-400 font-medium tabular-nums">
                   <%= deptList.length %> <%= isIndonesian ? 'Program Studi' : 'Departments' %>
                 </span>
               </div>
 
               <% if (deptList.length === 0) { %>
-                <div class="rounded-lg border border-slate-200 bg-white p-6 text-center text-slate-500 text-xs shadow-xs">
+                <div class="rounded-xl border border-slate-200/80 bg-white p-8 text-center text-slate-500 text-sm shadow-xs">
                   <%= isIndonesian ? 'Belum ada rincian program studi untuk tahun ini.' : 'No department breakdown available for this year.' %>
                 </div>
               <% } else { %>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <% deptList.forEach((dept) => {
+                <div class="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+                  <% deptList.filter(Boolean).forEach((dept) => {
                        const deptUrl = dept.searchUrl || `/search?year=${entry.year}&department=${encodeURIComponent(dept.id || '')}`;
                        const deptCountFormatted = (dept.thesisCount || 0).toLocaleString(isIndonesian ? 'id-ID' : 'en-US');
                   %>
-                    <a
-                      href="<%= deptUrl %>"
-                      class="group flex flex-col justify-between p-3.5 min-h-[5rem] rounded-lg border border-slate-200 bg-white hover:border-indigo-300 hover:shadow-xs transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                      aria-label="<%= dept.name %>, <%= deptCountFormatted %> <%= isIndonesian ? 'Skripsi' : 'Theses' %>"
-                    >
-                      <div>
-                        <div class="flex items-center justify-between gap-2">
+                    <div class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50/70 transition">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
                           <span class="text-xs font-bold font-mono text-indigo-600">
                             <%= dept.code || 'PRODI' %>
                           </span>
-                          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
-                          </svg>
+                          <h4 class="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition truncate">
+                            <%= dept.name || 'Program Studi' %>
+                          </h4>
                         </div>
-                        <h4 class="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition mt-1 line-clamp-1">
-                          <%= dept.name %>
-                        </h4>
                         <% if (dept.facultyName) { %>
-                          <p class="text-xs text-slate-500 mt-0.5 truncate"><%= dept.facultyName %></p>
+                          <p class="text-xs text-slate-400 mt-0.5 truncate"><%= dept.facultyName %></p>
                         <% } %>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                          <span class="tabular-nums font-medium text-slate-700"><%= deptCountFormatted %></span> <%= isIndonesian ? 'Skripsi' : 'Theses' %>
+                        </p>
                       </div>
-                      <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <span class="text-slate-500">
-                          <strong class="text-slate-800 tabular-nums"><%= deptCountFormatted %></strong> <%= isIndonesian ? 'Skripsi' : 'Theses' %>
-                        </span>
-                        <span class="text-indigo-600 font-medium group-hover:underline">
-                          <%= isIndonesian ? 'Lihat Skripsi →' : 'View Theses →' %>
-                        </span>
-                      </div>
-                    </a>
+                      <a
+                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition shrink-0 self-start sm:self-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded"
+                        href="<%= deptUrl %>"
+                        aria-label="<%= isIndonesian ? 'Telusuri Koleksi Skripsi' : 'Browse Theses' %> <%= dept.name %>"
+                      >
+                        <span><%= isIndonesian ? 'Telusuri Koleksi Skripsi' : 'Browse Theses' %></span>
+                        <svg class="h-3.5 w-3.5 group-hover:translate-x-0.5 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                      </a>
+                    </div>
                   <% }); %>
                 </div>
               <% } %>
             </div>
 
-            <!-- Tren Topik & Kata Kunci Populer -->
-            <div class="space-y-2.5">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <!-- Research Highlights / Topik Populer -->
+            <div class="space-y-2 pt-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
                 <%= isIndonesian ? 'Topik Riset & Kata Kunci Populer' : 'Popular Research Topics & Keywords' %>
               </h3>
               <div class="flex flex-wrap gap-2">
@@ -364,7 +315,7 @@
                   <% validKeywords.forEach((kw) => { %>
                     <a
                       href="/search?year=<%= entry.year %>&q=<%= encodeURIComponent(kw.keyword) %>"
-                      class="text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-600 hover:bg-slate-50 transition duration-150 inline-flex items-center gap-1.5 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                      class="text-xs px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-600 hover:border-indigo-200 hover:text-indigo-600 transition inline-flex items-center gap-1 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                     >
                       <span class="font-medium text-indigo-600">#</span>
                       <span><%= kw.keyword %></span>
@@ -374,24 +325,23 @@
                     </a>
                   <% }); %>
                 <% } else { %>
-                  <p class="text-xs text-slate-500 italic">
-                    <%= isIndonesian ? 'Belum ada data kata kunci riset untuk tahun ini.' : 'No research keyword trends recorded for this year.' %>
+                  <p class="text-xs text-slate-400 italic">
+                    <%= isIndonesian ? 'Belum ada data tren kata kunci untuk tahun ini.' : 'No research keyword trends recorded for this year.' %>
                   </p>
                 <% } %>
               </div>
             </div>
 
-            <!-- Bilah Aksi Utama Penuh (CTA) -->
-            <div class="pt-2">
+            <!-- Primary Action Bar -->
+            <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <a
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                 href="<%= entry.searchUrl %>"
-                class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition duration-150 hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 text-center"
               >
-                <span>
-                  <%= isIndonesian
-                    ? `Jelajahi Seluruh ${thesisCountFormatted} Naskah Tahun ${entry.year} →`
-                    : `Explore All ${thesisCountFormatted} Theses from ${entry.year} →` %>
-                </span>
+                <span><%= isIndonesian ? `Jelajahi Seluruh Koleksi Tahun ${entry.year} (${thesisCountFormatted})` : `Explore All Theses from ${entry.year} (${thesisCountFormatted})` %></span>
+                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7V17" />
+                </svg>
               </a>
             </div>
           </article>
