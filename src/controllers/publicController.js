@@ -10,7 +10,6 @@ import { getPopularKeywords } from '../services/publicStatsService.js';
 const REMOTE_HOME_TTL = 5 * 60;
 const REMOTE_COLLECTION_TTL = 60 * 60;
 const REMOTE_DETAIL_TTL = 10 * 60;
-const REMOTE_YEAR_DETAIL_TTL = 5 * 60;
 
 export const invalidateMethodBrowseCache = () => {
   // Method cache version bumping in methodCacheVersion.js handles invalidation
@@ -156,38 +155,14 @@ const buildYearTimeline = (groups) => {
     }));
 };
 
-const YEAR_PAGE_SIZE = 20;
-
-const normalizeYearSort = (value) => {
-  const allowed = new Set(['published_desc', 'title_asc', 'views_desc', 'author_asc']);
-  if (!value || !allowed.has(value)) {
-    return 'published_desc';
-  }
-  return value;
-};
-
-const buildYearOrderBy = (sort) => {
-  switch (sort) {
-    case 'title_asc':
-      return [{ title: 'asc' }, { publishedAt: 'desc' }];
-    case 'views_desc':
-      return [{ viewCount: 'desc' }, { publishedAt: 'desc' }];
-    case 'author_asc':
-      return [{ authorName: 'asc' }, { title: 'asc' }];
-    case 'published_desc':
-    default:
-      return [{ publishedAt: 'desc' }, { title: 'asc' }];
-  }
-};
-
-const buildFacultyBreakdown = (departments, departmentCountMap) => {
+const buildFacultyBreakdown = (departments, departmentCountMap, totalYearCount = 0) => {
   const facultyMap = new Map();
 
   departments.forEach((department) => {
     const thesisCount = departmentCountMap.get(department.id) || 0;
     const facultyId = department.faculty?.id;
 
-    if (!facultyId) {
+    if (!facultyId || thesisCount === 0) {
       return;
     }
 
@@ -195,6 +170,7 @@ const buildFacultyBreakdown = (departments, departmentCountMap) => {
       facultyMap.set(facultyId, {
         id: facultyId,
         name: department.faculty.name,
+        code: department.faculty.code || null,
         thesisCount: 0
       });
     }
@@ -206,9 +182,10 @@ const buildFacultyBreakdown = (departments, departmentCountMap) => {
   return Array.from(facultyMap.values())
     .map((summary) => ({
       ...summary,
-      thesisCountLabel: formatNumber(summary.thesisCount)
+      thesisCountLabel: formatNumber(summary.thesisCount),
+      percentage: totalYearCount > 0 ? Math.round((summary.thesisCount / totalYearCount) * 100) : 0
     }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => b.thesisCount - a.thesisCount);
 };
 
 const buildThesisCard = (thesis) => {
@@ -272,9 +249,11 @@ const parseIdentifier = (value) => {
 };
 
 const parseYearFilter = (value) => {
-  if (value === undefined || value === null || value === '') return null;
-  const parsed = Number.parseInt(value, 10);
-  return Number.isFinite(parsed) ? parsed : null;
+  if (value === undefined || value === null) return null;
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (typeof raw !== 'string' && typeof raw !== 'number') return null;
+  const parsed = Number.parseInt(String(raw).trim(), 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 };
 
 const normalizeSort = (value) => {
@@ -285,39 +264,6 @@ const normalizeSort = (value) => {
   return value;
 };
 
-const buildDepartmentResult = (thesis) => {
-  const keywords = [];
-  const pushKeywords = (value) => {
-    if (!value) return;
-    value
-      .split(',')
-      .map((keyword) => keyword.trim())
-      .filter(Boolean)
-      .forEach((keyword) => {
-        if (!keywords.includes(keyword)) {
-          keywords.push(keyword);
-        }
-      });
-  };
-
-  pushKeywords(thesis.keywords);
-  pushKeywords(thesis.keywordsEn);
-
-  return {
-    id: thesis.id,
-    title: thesis.title,
-    detailUrl: `/theses/${thesis.id}`,
-    author: thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || 'Unknown Student',
-    year: thesis.graduationYear || null,
-    departmentName: thesis.department?.name || null,
-    facultyName: thesis.department?.faculty?.name || null,
-    viewCountLabel: formatNumber(thesis.viewCount),
-    downloadCountLabel: formatNumber(thesis.downloadCount),
-    snippet: truncateText(thesis.abstractId || thesis.abstractEn),
-    keywords,
-    publishedLabel: formatDate(thesis.publishedAt)
-  };
-};
 
 export const index = async (req, res, next) => {
   console.log('🏠 Homepage accessed');
@@ -696,36 +642,128 @@ export const browseFaculties = async (req, res, next) => {
 
 export const browseYears = async (req, res, next) => {
   const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
-  const cacheKey = buildCacheKey('public', 'years', locale);
+  const cacheKey = buildCacheKey('public', 'years-dossier', locale);
 
   try {
-    const cachedPayload = await getRemoteCache(cacheKey);
-    if (cachedPayload) {
-      return res.renderWithLayout('public/browse-years', {
-        offline: false,
-        ...cachedPayload
+    let cached = await getRemoteCache(cacheKey);
+    let years = cached?.years;
+    let maxYearCount = cached?.maxYearCount;
+
+    if (!years) {
+      const [yearGroups, yearDeptGroups, departments] = await Promise.all([
+        prisma.thesis.groupBy({
+          by: ['graduationYear'],
+          where: {
+            status: 'APPROVED',
+            graduationYear: { not: null }
+          },
+          _count: { _all: true },
+          orderBy: { graduationYear: 'desc' }
+        }),
+        prisma.thesis.groupBy({
+          by: ['graduationYear', 'departmentId'],
+          where: {
+            status: 'APPROVED',
+            graduationYear: { not: null }
+          },
+          _count: { _all: true }
+        }),
+        prisma.department.findMany({
+          select: {
+            id: true,
+            name: true,
+            code: true,
+            faculty: {
+              select: { id: true, name: true, code: true }
+            }
+          }
+        })
+      ]);
+
+      const departmentMap = new Map();
+      departments.forEach((dept) => {
+        departmentMap.set(dept.id, dept);
       });
+
+      const yearDeptCountMap = new Map();
+      yearDeptGroups.forEach((group) => {
+        const y = group.graduationYear;
+        if (typeof y !== 'number') return;
+        if (!yearDeptCountMap.has(y)) {
+          yearDeptCountMap.set(y, new Map());
+        }
+        yearDeptCountMap.get(y).set(group.departmentId, safeNumber(group?._count?._all));
+      });
+
+      const validYearGroups = yearGroups.filter((g) => typeof g.graduationYear === 'number');
+      maxYearCount = Math.max(1, ...validYearGroups.map((g) => safeNumber(g?._count?._all)));
+
+      const popularKeywordsMap = new Map();
+      await Promise.all(
+        validYearGroups.map(async (group) => {
+          const y = group.graduationYear;
+          try {
+            const keywords = await getPopularKeywords({ yearFrom: y, yearTo: y, limit: 4 });
+            popularKeywordsMap.set(y, keywords);
+          } catch {
+            popularKeywordsMap.set(y, []);
+          }
+        })
+      );
+
+      years = validYearGroups.map((group) => {
+        const y = group.graduationYear;
+        const count = safeNumber(group?._count?._all);
+        const volumePercentage = Math.min(100, Math.max(0, Math.round((count / maxYearCount) * 100)));
+        const deptCounts = yearDeptCountMap.get(y) || new Map();
+        const faculties = buildFacultyBreakdown(departments, deptCounts, count);
+
+        const departmentsList = Array.from(deptCounts.entries())
+          .map(([deptId, deptCount]) => {
+            const dept = departmentMap.get(deptId);
+            return {
+              id: deptId,
+              name: dept?.name || 'Unknown Department',
+              code: dept?.code || null,
+              facultyName: dept?.faculty?.name || null,
+              thesisCount: deptCount,
+              thesisCountLabel: formatNumber(deptCount),
+              searchUrl: `/search?year=${y}&department=${encodeURIComponent(deptId)}`
+            };
+          })
+          .sort((a, b) => b.thesisCount - a.thesisCount);
+
+        return {
+          year: y,
+          thesisCount: count,
+          thesisCountLabel: formatNumber(count),
+          volumePercentage,
+          faculties,
+          departments: departmentsList,
+          popularKeywords: popularKeywordsMap.get(y) || [],
+          searchUrl: `/search?year=${y}`,
+          href: `/browse/years?year=${y}`
+        };
+      });
+
+      await setRemoteCache(cacheKey, { years, maxYearCount }, REMOTE_COLLECTION_TTL);
     }
 
-    const yearGroups = await prisma.thesis.groupBy({
-      by: ['graduationYear'],
-      where: {
-        status: 'APPROVED',
-        graduationYear: { not: null }
-      },
-      _count: { _all: true },
-      orderBy: { graduationYear: 'desc' }
-    });
-
-    const years = buildYearTimeline(yearGroups);
+    const requestedYear = parseYearFilter(req.query?.year);
+    let activeYear = null;
+    if (requestedYear && years.some((entry) => entry.year === requestedYear)) {
+      activeYear = requestedYear;
+    } else if (years.length > 0) {
+      activeYear = years[0].year;
+    }
 
     const payload = {
       title: 'Browse by Year',
       years,
+      activeYear,
+      maxYearCount: maxYearCount || 1,
       offline: false
     };
-
-    await setRemoteCache(cacheKey, payload, REMOTE_COLLECTION_TTL);
 
     return res.renderWithLayout('public/browse-years', payload);
   } catch (error) {
@@ -803,207 +841,12 @@ export const departmentDetail = (req, res) => {
   return res.redirect(301, `/search?department=${encodeURIComponent(id)}`);
 };
 
-export const yearDetail = async (req, res, next) => {
+export const yearDetail = (req, res) => {
   const targetYear = parseYearFilter(req.params.year);
-
   if (targetYear === null) {
-    return res.status(404).render('errors/404', {
-      title: 'Year not found',
-      message: 'The requested year does not exist in the repository.',
-      statusCode: 404
-    });
+    return res.redirect(301, '/browse/years');
   }
-
-  const selectedFaculty = parseIdentifier(req.query.faculty);
-  const selectedDepartment = parseIdentifier(req.query.department);
-  const page = parsePositiveInt(req.query.page, 1);
-  const sort = normalizeYearSort(req.query.sort);
-  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
-  const cacheKey = buildCacheKey(
-    'public',
-    'year-detail',
-    targetYear,
-    locale,
-    selectedFaculty ?? 'all',
-    selectedDepartment ?? 'all',
-    sort || 'published_desc',
-    page
-  );
-
-  const baseWhere = {
-    status: 'APPROVED',
-    graduationYear: targetYear
-  };
-
-  const filteredWhere = {
-    ...baseWhere
-  };
-
-  if (selectedDepartment) {
-    filteredWhere.departmentId = selectedDepartment;
-  }
-
-  if (selectedFaculty) {
-    filteredWhere.department = { ...(filteredWhere.department || {}), facultyId: selectedFaculty };
-  }
-
-  try {
-    const cachedPayload = await getRemoteCache(cacheKey);
-    if (cachedPayload) {
-      return res.renderWithLayout('public/year-detail', cachedPayload);
-    }
-
-    const [yearGroups, departmentGroupsAll, totalYearCount] = await Promise.all([
-      prisma.thesis.groupBy({
-        by: ['graduationYear'],
-        where: {
-          status: 'APPROVED',
-          graduationYear: { not: null }
-        },
-        _count: { _all: true },
-        orderBy: { graduationYear: 'desc' }
-      }),
-      prisma.thesis.groupBy({
-        by: ['departmentId'],
-        where: baseWhere,
-        _count: { _all: true }
-      }),
-      prisma.thesis.count({ where: baseWhere })
-    ]);
-
-    const browseYears = buildYearTimeline(yearGroups);
-
-    const departmentIdsAll = departmentGroupsAll
-      .map((group) => group.departmentId)
-      .filter((id) => typeof id === 'string' && id.trim().length > 0);
-
-    const departmentsAll = departmentIdsAll.length
-      ? await prisma.department.findMany({
-          where: { id: { in: departmentIdsAll } },
-          include: {
-            faculty: {
-              select: {
-                id: true,
-                name: true
-              }
-            }
-          }
-        })
-      : [];
-
-    const overview = {
-      departmentGroups: departmentGroupsAll,
-      departments: departmentsAll,
-      totalYearCount
-    };
-
-    const departmentCountMap = mapDepartmentCounts(overview.departmentGroups);
-    const departmentSummaries = overview.departments
-      .map((department) => ({
-        id: department.id,
-        name: department.name,
-        facultyId: department.faculty?.id || null,
-        facultyName: department.faculty?.name || null,
-        thesisCount: departmentCountMap.get(department.id) || 0,
-        thesisCountLabel: formatNumber(departmentCountMap.get(department.id) || 0)
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-
-    const facultyBreakdown = buildFacultyBreakdown(overview.departments, departmentCountMap);
-
-    const totalCount = await prisma.thesis.count({ where: filteredWhere });
-    const totalPages = Math.max(1, Math.ceil(totalCount / YEAR_PAGE_SIZE));
-    const currentPage = Math.min(page, totalPages);
-    const skip = (currentPage - 1) * YEAR_PAGE_SIZE;
-
-    const thesesRaw = await prisma.thesis.findMany({
-      where: filteredWhere,
-      include: {
-        submitter: {
-          select: {
-            name: true,
-            username: true
-          }
-        },
-        department: {
-          select: {
-            id: true,
-            name: true,
-            faculty: {
-              select: {
-                id: true,
-                name: true
-              }
-            }
-          }
-        }
-      },
-      orderBy: buildYearOrderBy(sort),
-      skip,
-      take: YEAR_PAGE_SIZE
-    });
-
-    const theses = thesesRaw.map(buildDepartmentResult);
-    const from = totalCount === 0 ? 0 : skip + 1;
-    const to = totalCount === 0 ? 0 : Math.min(skip + YEAR_PAGE_SIZE, totalCount);
-
-    const breadcrumbs = [
-      { label: 'Home', href: '/' },
-      { label: 'Browse', href: '/browse/years' },
-      { label: `Year ${targetYear}`, href: `/browse/years/${targetYear}` }
-    ];
-
-    const sortOptions = [
-      { value: 'published_desc', label: 'Published (Newest)' },
-      { value: 'title_asc', label: 'Title A-Z' },
-      { value: 'views_desc', label: 'Most Viewed' },
-      { value: 'author_asc', label: 'Author A-Z' }
-    ];
-
-    const paginationQuery = {};
-    if (selectedFaculty) {
-      paginationQuery.faculty = selectedFaculty;
-    }
-    if (selectedDepartment) {
-      paginationQuery.department = selectedDepartment;
-    }
-    if (sort && sort !== 'published_desc') {
-      paginationQuery.sort = sort;
-    }
-
-    const payload = {
-      title: `Theses from ${targetYear}`,
-      year: targetYear,
-      stats: {
-        totalTheses: overview.totalYearCount,
-        totalThesesLabel: formatNumber(overview.totalYearCount),
-        facultyBreakdown
-      },
-      breadcrumbs,
-      years: browseYears,
-      theses,
-      selectedFaculty,
-      selectedDepartment,
-      faculties: facultyBreakdown,
-      departments: departmentSummaries,
-      sort,
-      sortOptions,
-      page: currentPage,
-      totalPages,
-      totalCount,
-      from,
-      to,
-      baseUrl: `/browse/years/${targetYear}`,
-      paginationQuery,
-      offline: false
-    };
-
-    await setRemoteCache(cacheKey, payload, REMOTE_YEAR_DETAIL_TTL);
-
-    return res.renderWithLayout('public/year-detail', payload);
-  } catch (error) {
-    return next(error);
-  }
+  return res.redirect(301, `/browse/years?year=${encodeURIComponent(targetYear)}`);
 };
 
 // ponytail: single sitemap response — split into indexes only if APPROVED count approaches 45k URLs
