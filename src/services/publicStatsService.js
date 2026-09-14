@@ -395,6 +395,11 @@ export async function getPopularKeywords(filters = {}) {
     };
   }
 
+  // Apply research method filter
+  if (filters.researchMethodCode || filters.method) {
+    where.researchMethodCode = filters.researchMethodCode || filters.method;
+  }
+
   // Apply year range filter
   if (filters.yearFrom || filters.yearTo) {
     const yearConditions = {};

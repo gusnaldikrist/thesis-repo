@@ -741,47 +741,141 @@ export const browseMethods = async (req, res, next) => {
   const cacheKey = buildCacheKey('public', 'methods', locale, `methods-v${methodCacheVersion}`);
 
   try {
-    const cachedPayload = await getRemoteCache(cacheKey);
-    if (cachedPayload) {
-      return res.renderWithLayout('public/browse-methods', cachedPayload);
+    let cached = await getRemoteCache(cacheKey);
+    let methods = cached?.methods;
+
+    if (!methods || !Array.isArray(methods) || (methods.length > 0 && !Array.isArray(methods[0].departments))) {
+      const [methodGroups, methodDeptGroups, researchMethods, departments] = await Promise.all([
+        prisma.thesis.groupBy({
+          by: ['researchMethodCode'],
+          where: {
+            status: 'APPROVED',
+            researchMethodCode: { not: null }
+          },
+          _count: { _all: true }
+        }),
+        prisma.thesis.groupBy({
+          by: ['researchMethodCode', 'departmentId'],
+          where: {
+            status: 'APPROVED',
+            researchMethodCode: { not: null }
+          },
+          _count: { _all: true }
+        }),
+        prisma.researchMethod.findMany({
+          where: {
+            isActive: true
+          },
+          orderBy: [
+            { sortOrder: 'asc' },
+            { name: 'asc' }
+          ],
+          select: {
+            code: true,
+            name: true,
+            nameEn: true,
+            sortOrder: true,
+            isActive: true
+          }
+        }),
+        prisma.department.findMany({
+          select: {
+            id: true,
+            name: true,
+            code: true,
+            faculty: {
+              select: { id: true, name: true }
+            }
+          }
+        })
+      ]);
+
+      const departmentMap = new Map();
+      departments.forEach((dept) => {
+        departmentMap.set(dept.id, dept);
+      });
+
+      const methodDeptCountMap = new Map();
+      methodDeptGroups.forEach((group) => {
+        const m = group.researchMethodCode;
+        if (!m) return;
+        if (!methodDeptCountMap.has(m)) {
+          methodDeptCountMap.set(m, new Map());
+        }
+        methodDeptCountMap.get(m).set(group.departmentId, safeNumber(group?._count?._all));
+      });
+
+      const baseMethods = mapMethodCounts(methodGroups, researchMethods);
+
+      const popularKeywordsMap = new Map();
+      await Promise.all(
+        baseMethods.map(async (method) => {
+          try {
+            const keywords = await getPopularKeywords({ researchMethodCode: method.value, limit: 4 });
+            popularKeywordsMap.set(method.value, keywords);
+          } catch {
+            popularKeywordsMap.set(method.value, []);
+          }
+        })
+      );
+
+      methods = baseMethods.map((method) => {
+        const deptCounts = methodDeptCountMap.get(method.value) || new Map();
+
+        const departmentsList = Array.from(deptCounts.entries())
+          .map(([deptId, deptCount]) => {
+            const dept = departmentMap.get(deptId);
+            return {
+              id: deptId,
+              name: dept?.name || 'Unknown Department',
+              code: dept?.code || null,
+              facultyName: dept?.faculty?.name || null,
+              thesisCount: deptCount,
+              thesisCountLabel: formatNumber(deptCount),
+              searchUrl: `/search?method=${encodeURIComponent(method.value)}&department=${encodeURIComponent(deptId)}`
+            };
+          })
+          .sort((a, b) => b.thesisCount - a.thesisCount);
+
+        return {
+          ...method,
+          thesisCount: method.count,
+          thesisCountLabel: formatNumber(method.count),
+          departments: departmentsList,
+          popularKeywords: popularKeywordsMap.get(method.value) || [],
+          searchUrl: `/search?method=${encodeURIComponent(method.value)}`
+        };
+      });
+
+      await setRemoteCache(cacheKey, { methods }, REMOTE_COLLECTION_TTL);
     }
 
-    const [methodGroups, researchMethods] = await Promise.all([
-      prisma.thesis.groupBy({
-        by: ['researchMethodCode'],
-        where: {
-          status: 'APPROVED',
-          researchMethodCode: { not: null }
-        },
-        _count: { _all: true }
-      }),
-      prisma.researchMethod.findMany({
-        where: {
-          isActive: true
-        },
-        orderBy: [
-          { sortOrder: 'asc' },
-          { name: 'asc' }
-        ],
-        select: {
-          code: true,
-          name: true,
-          nameEn: true,
-          sortOrder: true,
-          isActive: true
-        }
-      })
-    ]);
-
-    const methods = mapMethodCounts(methodGroups, researchMethods);
+    const requestedMethod = typeof req.query?.method === 'string' ? req.query.method.trim() : '';
+    let activeMethod = '';
+    if (requestedMethod) {
+      const normalize = (str) => String(str || '').toUpperCase().replace(/[-_\s]+/g, '_');
+      const cleanRequested = requestedMethod.toLowerCase();
+      const matched = methods.find(
+        (m) =>
+          (m.value && m.value.toUpperCase() === requestedMethod.toUpperCase()) ||
+          normalize(m.value) === normalize(requestedMethod) ||
+          (m.label && m.label.toLowerCase() === cleanRequested) ||
+          (m.nameEn && m.nameEn.toLowerCase() === cleanRequested)
+      );
+      if (matched) {
+        activeMethod = matched.value;
+      }
+    }
+    if (!activeMethod && methods.length > 0) {
+      activeMethod = methods[0].value;
+    }
 
     const payload = {
       title: 'Browse by Research Method',
       methods,
+      activeMethod,
       offline: false
     };
-
-    await setRemoteCache(cacheKey, payload, REMOTE_COLLECTION_TTL);
 
     return res.renderWithLayout('public/browse-methods', payload);
   } catch (error) {
@@ -811,6 +905,14 @@ export const yearDetail = (req, res) => {
     return res.redirect(301, '/browse/years');
   }
   return res.redirect(301, `/browse/years?year=${encodeURIComponent(targetYear)}`);
+};
+
+export const methodDetail = (req, res) => {
+  const method = typeof req.params.method === 'string' ? req.params.method.trim() : '';
+  if (!method) {
+    return res.redirect(301, '/browse/methods');
+  }
+  return res.redirect(301, `/browse/methods?method=${encodeURIComponent(method)}`);
 };
 
 // ponytail: single sitemap response — split into indexes only if APPROVED count approaches 45k URLs
@@ -865,6 +967,7 @@ export default {
   facultyDetail,
   departmentDetail,
   yearDetail,
+  methodDetail,
   sitemap,
   robotsTxt
 };

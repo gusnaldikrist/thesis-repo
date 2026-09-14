@@ -26,6 +26,7 @@ router.get('/browse/departments/:id', publicController.departmentDetail);
 router.get('/browse/years', publicController.browseYears);
 router.get('/browse/years/:year', publicController.yearDetail);
 router.get('/browse/methods', publicController.browseMethods);
+router.get('/browse/methods/:method', publicController.methodDetail);
 router.get('/search', searchController.search);
 router.get('/statistics', publicStatisticsController.index);
 router.get('/services', publicServiceController.index);
