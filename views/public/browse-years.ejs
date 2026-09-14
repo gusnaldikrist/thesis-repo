@@ -3,405 +3,112 @@
   const totalTheses = hasYears ? years.reduce((sum, y) => sum + (y.thesisCount || 0), 0) : 0;
 %>
 
-<style>
-  .browse-years-page {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background: #F8FAFC;
-  }
+<div class="space-y-6 sm:space-y-8">
+  <!-- Header Institusional Terpusat -->
+  <header class="text-center space-y-2 max-w-2xl mx-auto">
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+      <%= typeof t === 'function' ? t('browse.years.title', 'Publication Years') : 'Publication Years' %>
+    </h1>
+    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+      <%= typeof t === 'function' ? t('browse.years.subtitle', 'Explore theses by publication year. Select a year to discover all academic works published in that period.') : 'Explore theses by publication year. Select a year to discover all academic works published in that period.' %>
+    </p>
 
-  .browse-years-container {
-    max-width: 56rem;
-    margin: 0 auto;
-    padding: 1.25rem 1rem;
-  }
+    <!-- Strip Quick Stats -->
+    <div class="pt-2 flex justify-center gap-3 sm:gap-4">
+      <div class="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-center min-w-[7rem] shadow-xs">
+        <div class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
+          <%= hasYears ? years.length : 0 %>
+        </div>
+        <div class="text-xs font-medium uppercase tracking-wider text-slate-500 mt-0.5">
+          <%= typeof t === 'function' ? t('browse.years.stats.years', 'Years') : 'Years' %>
+        </div>
+      </div>
+      <div class="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-center min-w-[7rem] shadow-xs">
+        <div class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
+          <%= typeof totalTheses === 'number' ? totalTheses.toLocaleString('id-ID') : 0 %>
+        </div>
+        <div class="text-xs font-medium uppercase tracking-wider text-slate-500 mt-0.5">
+          <%= typeof t === 'function' ? t('browse.years.stats.theses', 'Theses') : 'Theses' %>
+        </div>
+      </div>
+    </div>
+  </header>
 
-  @media (min-width: 480px) {
-    .browse-years-container {
-      padding: 1.5rem 1.25rem;
-    }
-  }
+  <% if (offline) { %>
+    <!-- Offline Banner -->
+    <div class="rounded-lg border border-amber-200 bg-amber-50 p-4 flex items-start gap-3 max-w-2xl mx-auto" role="alert">
+      <i data-lucide="alert-triangle" class="h-5 w-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true"></i>
+      <div class="space-y-0.5">
+        <h2 class="text-sm font-semibold text-amber-900">
+          <%= typeof t === 'function' ? t('browse.years.offline.title', 'Offline mode') : 'Offline mode' %>
+        </h2>
+        <p class="text-xs sm:text-sm text-amber-800 leading-relaxed">
+          <%= typeof t === 'function' ? t('browse.years.offline.description', 'Database connectivity is unavailable. Year data may be incomplete.') : 'Database connectivity is unavailable. Year data may be incomplete.' %>
+        </p>
+      </div>
+    </div>
+  <% } %>
 
-  @media (min-width: 768px) {
-    .browse-years-container {
-      padding: 2rem 1.5rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .browse-years-container {
-      padding: 2.5rem 2rem;
-    }
-  }
-
-  /* Header */
-  .browse-years-header {
-    text-align: center;
-    margin-bottom: 1.5rem;
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-header {
-      margin-bottom: 2rem;
-    }
-  }
-
-  .browse-years-label {
-    display: inline-block;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    color: #2563EB;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin: 0 0 0.375rem 0;
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-label {
-      font-size: 0.75rem;
-      margin: 0 0 0.5rem 0;
-    }
-  }
-
-  .browse-years-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #0F172A;
-    margin: 0;
-    line-height: 1.3;
-    letter-spacing: -0.02em;
-  }
-
-  @media (min-width: 480px) {
-    .browse-years-title {
-      font-size: 1.5rem;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-title {
-      font-size: 1.75rem;
-      line-height: 1.25;
-      letter-spacing: -0.025em;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .browse-years-title {
-      font-size: 2rem;
-    }
-  }
-
-  .browse-years-subtitle {
-    margin: 0.5rem auto 0;
-    font-size: 0.8125rem;
-    color: #64748B;
-    line-height: 1.5;
-    max-width: 100%;
-    padding: 0 0.5rem;
-  }
-
-  @media (min-width: 480px) {
-    .browse-years-subtitle {
-      font-size: 0.875rem;
-      line-height: 1.6;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-subtitle {
-      font-size: 0.9375rem;
-      max-width: 32rem;
-      padding: 0;
-    }
-  }
-
-  /* Stats Row */
-  .browse-years-stats {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 1.25rem;
-  }
-
-  .browse-years-stat {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 0.5rem;
-    padding: 0.625rem 1rem;
-    text-align: center;
-    min-width: 5rem;
-  }
-
-  .browse-years-stat-value {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #0F172A;
-    line-height: 1.2;
-  }
-
-  .browse-years-stat-label {
-    font-size: 0.6875rem;
-    font-weight: 500;
-    color: #64748B;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    margin-top: 0.125rem;
-  }
-
-  /* Offline Banner */
-  .browse-years-offline {
-    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
-    border: 1px solid #FDE68A;
-    border-radius: 0.625rem;
-    padding: 0.875rem 1rem;
-    display: flex;
-    align-items: flex-start;
-    gap: 0.625rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .browse-years-offline-icon {
-    color: #D97706;
-    flex-shrink: 0;
-    width: 1.125rem;
-    height: 1.125rem;
-    margin-top: 0.0625rem;
-  }
-
-  .browse-years-offline-content h2 {
-    font-weight: 600;
-    color: #92400E;
-    margin: 0;
-    font-size: 0.875rem;
-  }
-
-  .browse-years-offline-content p {
-    color: #B45309;
-    margin: 0.125rem 0 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-  }
-
-  /* Empty State */
-  .browse-years-empty {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 0.625rem;
-    padding: 3rem 1.5rem;
-    text-align: center;
-  }
-
-  .browse-years-empty-icon {
-    width: 3.5rem;
-    height: 3.5rem;
-    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
-    border-radius: 0.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #2563EB;
-    margin: 0 auto 1rem;
-  }
-
-  .browse-years-empty-icon svg {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-
-  .browse-years-empty-title {
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: #1E293B;
-    margin: 0 0 0.5rem 0;
-  }
-
-  .browse-years-empty-text {
-    font-size: 0.875rem;
-    color: #64748B;
-    margin: 0;
-    line-height: 1.5;
-  }
-
-  /* Years Content Card */
-  .browse-years-content {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 0.625rem;
-    padding: 1.25rem;
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-content {
-      padding: 1.5rem;
-    }
-  }
-
-  .browse-years-section-header {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    margin-bottom: 1rem;
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-section-header {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-
-  .browse-years-section-title {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #1E293B;
-    margin: 0;
-  }
-
-  .browse-years-section-count {
-    font-size: 0.8125rem;
-    color: #64748B;
-  }
-
-  /* Years List - Compact Chips */
-  .years-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  @media (min-width: 768px) {
-    .years-list {
-      gap: 0.625rem;
-    }
-  }
-
-  /* Year Chip */
-  .year-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    border-radius: 0.5rem;
-    padding: 0.5rem 0.875rem;
-    text-decoration: none;
-    transition: all 0.15s ease;
-  }
-
-  .year-chip:hover {
-    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
-    border-color: #BFDBFE;
-    transform: translateY(-1px);
-  }
-
-  .year-chip-year {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #0F172A;
-  }
-
-  .year-chip:hover .year-chip-year {
-    color: #1D4ED8;
-  }
-
-  .year-chip-count {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    color: #64748B;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    padding: 0.125rem 0.375rem;
-    border-radius: 0.25rem;
-  }
-
-  .year-chip:hover .year-chip-count {
-    background: #FFFFFF;
-    border-color: #BFDBFE;
-    color: #2563EB;
-  }
-
-  .year-chip-arrow {
-    width: 0.875rem;
-    height: 0.875rem;
-    color: #CBD5E1;
-    transition: all 0.15s ease;
-  }
-
-  .year-chip:hover .year-chip-arrow {
-    color: #2563EB;
-    transform: translateX(2px);
-  }
-</style>
-
-<main class="browse-years-page">
-  <div class="browse-years-container">
-    <!-- Header -->
-    <header class="browse-years-header">
-      <p class="browse-years-label"><%= typeof t === 'function' ? t('browse.years.label', 'Browse Repository') : 'Browse Repository' %></p>
-      <h1 class="browse-years-title"><%= typeof t === 'function' ? t('browse.years.title', 'Publication Years') : 'Publication Years' %></h1>
-      <p class="browse-years-subtitle">
-        <%= typeof t === 'function' ? t('browse.years.subtitle', 'Explore theses by publication year. Select a year to discover all academic works published in that period.') : 'Explore theses by publication year. Select a year to discover all academic works published in that period.' %>
+  <% if (!hasYears) { %>
+    <!-- Empty State -->
+    <div class="rounded-lg border border-slate-200 bg-white p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-xs">
+      <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+        <i data-lucide="calendar-off" class="h-6 w-6 text-slate-400" aria-hidden="true"></i>
+      </div>
+      <h2 class="text-base sm:text-lg font-semibold text-slate-900">
+        <%= typeof t === 'function' ? t('browse.years.empty.title', 'No publication years available') : 'No publication years available' %>
+      </h2>
+      <p class="mt-1.5 text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
+        <%= typeof t === 'function' ? t('browse.years.empty.description', 'Once theses are published, they will appear here grouped by year.') : 'Once theses are published, they will appear here grouped by year.' %>
       </p>
-      <div class="browse-years-stats">
-        <div class="browse-years-stat">
-          <div class="browse-years-stat-value"><%= hasYears ? years.length : 0 %></div>
-          <div class="browse-years-stat-label"><%= typeof t === 'function' ? t('browse.years.stats.years', 'Years') : 'Years' %></div>
-        </div>
-        <div class="browse-years-stat">
-          <div class="browse-years-stat-value"><%= totalTheses %></div>
-          <div class="browse-years-stat-label"><%= typeof t === 'function' ? t('browse.years.stats.theses', 'Theses') : 'Theses' %></div>
-        </div>
+    </div>
+  <% } else { %>
+    <!-- Content Card -->
+    <div class="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 md:p-8 shadow-xs max-w-4xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 pb-4 mb-5 border-b border-slate-100">
+        <h2 class="text-base font-semibold text-slate-900">
+          <%= typeof t === 'function' ? t('browse.years.section.title', 'Select a publication year') : 'Select a publication year' %>
+        </h2>
+        <span class="text-xs font-medium text-slate-500 tabular-nums">
+          <%= typeof t === 'function' ? t('browse.years.section.count', 'Showing {{count}} years', { count: years.length }) : 'Showing ' + years.length + ' years' %>
+        </span>
       </div>
-    </header>
 
-    <% if (offline) { %>
-      <!-- Offline Banner -->
-      <div class="browse-years-offline">
-        <svg class="browse-years-offline-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-          <path d="M12 9v4"/>
-          <path d="M12 17h.01"/>
-        </svg>
-        <div class="browse-years-offline-content">
-          <h2><%= typeof t === 'function' ? t('browse.years.offline.title', 'Offline mode') : 'Offline mode' %></h2>
-          <p><%= typeof t === 'function' ? t('browse.years.offline.description', 'Database connectivity is unavailable. Year data may be incomplete.') : 'Database connectivity is unavailable. Year data may be incomplete.' %></p>
-        </div>
+      <!-- Years Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+        <% years.forEach((entry) => { %>
+          <a
+            href="<%= entry.searchUrl || ('/search?year=' + entry.year) %>"
+            class="group relative flex flex-col justify-between overflow-hidden rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 sm:p-4 min-h-[5rem] transition hover:border-indigo-300 hover:bg-white hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+            aria-label="<%= entry.year %>, <%= entry.thesisCountLabel %> <%= typeof t === 'function' ? t('browse.years.stats.theses', 'Theses') : 'Theses' %>"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-base sm:text-lg font-bold text-slate-900 tabular-nums group-hover:text-indigo-600 transition-colors">
+                <%= entry.year %>
+              </span>
+              <i data-lucide="arrow-up-right" class="h-4 w-4 text-slate-400 group-hover:text-indigo-600 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true"></i>
+            </div>
+            <div class="mt-3 flex items-center justify-between text-xs">
+              <span class="font-medium text-slate-500 tabular-nums">
+                <%= entry.thesisCountLabel %> <span class="font-normal text-slate-400"><%= typeof t === 'function' ? t('browse.years.stats.theses', 'Theses') : 'Theses' %></span>
+              </span>
+            </div>
+            <!-- Micro Density Volume Bar -->
+            <div class="absolute bottom-0 inset-x-0 h-1 bg-slate-200/70 overflow-hidden" aria-hidden="true">
+              <div class="h-full bg-indigo-500 transition-all duration-300 group-hover:bg-indigo-600" style="width: <%= entry.volumePercentage || 0 %>%"></div>
+            </div>
+          </a>
+        <% }); %>
       </div>
-    <% } %>
 
-    <% if (!hasYears) { %>
-      <!-- Empty State -->
-      <div class="browse-years-empty">
-        <div class="browse-years-empty-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-          </svg>
-        </div>
-        <h3 class="browse-years-empty-title"><%= typeof t === 'function' ? t('browse.years.empty.title', 'No publication years available') : 'No publication years available' %></h3>
-        <p class="browse-years-empty-text"><%= typeof t === 'function' ? t('browse.years.empty.description', 'Once theses are published, they will appear here grouped by year.') : 'Once theses are published, they will appear here grouped by year.' %></p>
+      <!-- Discovery Footer Strip -->
+      <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+        <span><%= typeof t === 'function' ? t('browse.years.footerPrompt', 'Looking for specific keywords, authors, or advisors?') : 'Looking for specific keywords, authors, or advisors?' %></span>
+        <a href="/search" class="font-medium text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1 transition-colors">
+          <span><%= typeof t === 'function' ? t('navigation.advanced_search', 'Advanced Search') : 'Advanced Search' %></span>
+          <i data-lucide="arrow-right" class="h-3.5 w-3.5" aria-hidden="true"></i>
+        </a>
       </div>
-    <% } else { %>
-      <!-- Years Content -->
-      <div class="browse-years-content">
-        <div class="browse-years-section-header">
-          <h2 class="browse-years-section-title"><%= typeof t === 'function' ? t('browse.years.section.title', 'Select a publication year') : 'Select a publication year' %></h2>
-          <span class="browse-years-section-count"><%= typeof t === 'function' ? t('browse.years.section.count', 'Showing {{count}} years', { count: years.length }) : 'Showing ' + years.length + ' years' %></span>
-        </div>
-
-        <!-- Years List - Compact Chips -->
-        <div class="years-list">
-          <% years.forEach((entry) => { %>
-            <a href="/browse/years/<%= entry.year %>" class="year-chip">
-              <span class="year-chip-year"><%= entry.year %></span>
-              <span class="year-chip-count"><%= entry.thesisCountLabel %></span>
-              <svg class="year-chip-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-              </svg>
-            </a>
-          <% }) %>
-        </div>
-      </div>
-    <% } %>
-  </div>
-</main>
+    </div>
+  <% } %>
+</div>

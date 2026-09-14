@@ -8,6 +8,7 @@ import {
 } from '../../src/controllers/publicController.js';
 import fs from 'fs';
 import path from 'path';
+import ejs from 'ejs';
 
 describe('Public Browse by Year & Chronological Dossier Suite', () => {
   const clearTestCache = async () => {
@@ -208,6 +209,116 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
     it('views/public/year-detail.ejs should not exist', () => {
       const yearDetailPath = path.resolve('views/public/year-detail.ejs');
       expect(fs.existsSync(yearDetailPath)).toBe(false);
+    });
+  });
+
+  describe('4. Browse Years View Template Design & Accessibility Compliance', () => {
+    const templatePath = path.resolve('views/public/browse-years.ejs');
+    const templateContent = fs.readFileSync(templatePath, 'utf-8');
+
+    it('should eliminate all inline <style> tags', () => {
+      expect(templateContent).not.toMatch(/<style>/i);
+    });
+
+    it('should not contain banned gradients or undocumented hex colors', () => {
+      expect(templateContent).not.toMatch(/linear-gradient/i);
+      expect(templateContent).not.toContain('#2563EB');
+      expect(templateContent).not.toContain('#0F172A');
+    });
+
+    it('should mandate tabular-nums on numerals', () => {
+      expect(templateContent).toContain('tabular-nums');
+    });
+
+    it('should not contain legacy 301 redirect paths', () => {
+      expect(templateContent).not.toContain('/browse/years/<%= entry.year %>');
+    });
+
+    it('should use direct searchUrl for year chips', () => {
+      expect(templateContent).toContain('entry.searchUrl');
+    });
+
+    it('should implement WCAG AA keyboard focus-visible rings and min touch target', () => {
+      expect(templateContent).toContain('focus-visible:ring-indigo-600');
+      expect(templateContent).toContain('min-h-[5rem]');
+    });
+
+    it('should provide accessible aria-label on interactive chips', () => {
+      expect(templateContent).toContain('aria-label=');
+    });
+
+    it('should have h2 for empty state to prevent heading skips', () => {
+      expect(templateContent).toMatch(/<h2[\s\S]*?browse\.years\.empty\.title/);
+    });
+  });
+
+  describe('5. EJS Live Render Evaluation', () => {
+    const templatePath = path.resolve('views/public/browse-years.ejs');
+    const templateContent = fs.readFileSync(templatePath, 'utf-8');
+
+    it('should safely render with populated years array and verify output', () => {
+      const mockPayload = {
+        title: 'Browse by Year',
+        years: [
+          {
+            year: 2024,
+            thesisCount: 42,
+            thesisCountLabel: '42',
+            volumePercentage: 100,
+            searchUrl: '/search?year=2024'
+          },
+          {
+            year: 2023,
+            thesisCount: 20,
+            thesisCountLabel: '20',
+            volumePercentage: 48,
+            searchUrl: '/search?year=2023'
+          }
+        ],
+        activeYear: 2024,
+        maxYearCount: 42,
+        offline: false,
+        t: (key, fallback) => fallback
+      };
+
+      const html = ejs.render(templateContent, mockPayload);
+      expect(html).toContain('Publication Years');
+      expect(html).toContain('2024');
+      expect(html).toContain('2023');
+      expect(html).toContain('/search?year=2024');
+      expect(html).toContain('/search?year=2023');
+      expect(html).toContain('tabular-nums');
+      expect(html).not.toContain('undefined');
+    });
+
+    it('should safely render with empty years array without throwing', () => {
+      const mockPayload = {
+        title: 'Browse by Year',
+        years: [],
+        activeYear: null,
+        maxYearCount: 1,
+        offline: false,
+        t: (key, fallback) => fallback
+      };
+
+      const html = ejs.render(templateContent, mockPayload);
+      expect(html).toContain('No publication years available');
+      expect(html).not.toContain('undefined');
+    });
+
+    it('should safely render offline banner when offline is true', () => {
+      const mockPayload = {
+        title: 'Browse by Year',
+        years: [],
+        activeYear: null,
+        maxYearCount: 1,
+        offline: true,
+        t: (key, fallback) => fallback
+      };
+
+      const html = ejs.render(templateContent, mockPayload);
+      expect(html).toContain('Offline mode');
+      expect(html).toContain('role="alert"');
     });
   });
 });
