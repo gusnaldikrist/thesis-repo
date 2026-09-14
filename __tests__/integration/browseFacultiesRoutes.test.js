@@ -63,7 +63,7 @@ describe('Browse Faculties Route Integration Tests (Supertest)', () => {
       expect(response.text).toContain('Telusuri Koleksi Skripsi');
       expect(response.text).toContain('/search?department=dept-pr');
       expect(response.text).toContain('tabular-nums');
-      expect(response.text).toContain('href="/browse"');
+      expect(response.text).not.toContain('aria-label="Breadcrumb"');
       expect(response.text).not.toMatch(/akreditasi/i);
       expect(response.text).not.toContain('#000000');
     });

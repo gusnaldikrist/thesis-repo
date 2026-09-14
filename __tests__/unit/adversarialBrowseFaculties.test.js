@@ -146,15 +146,15 @@ describe('Adversarial Test Suite - Browse Faculties & Split Dossier', () => {
         offline: false
       });
 
-      // Assert degree badges directly and ensure consistent title case (Profesi, not PROFESI)
-      expect(html).toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*Profesi\s*<\/span>/);
-      expect(html).not.toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*PROFESI\s*<\/span>/);
-      expect(html).toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*D1\s*<\/span>/);
-      expect(html).toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*D2\s*<\/span>/);
-      expect(html).toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*D3\s*<\/span>/);
-      expect(html).toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*D4\s*<\/span>/);
-      expect(html).toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*S2\s*<\/span>/);
-      expect(html).toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*S3\s*<\/span>/);
+      // Assert department names are rendered cleanly without redundant degree badge spans
+      expect(html).toContain('Magister Manajemen');
+      expect(html).toContain('Doktor Ilmu Komunikasi');
+      expect(html).toContain('Diploma Satu Pariwisata');
+      expect(html).toContain('Diploma Dua Komputer');
+      expect(html).toContain('Diploma Tiga Akuntansi');
+      expect(html).toContain('Sarjana Terapan Teknik Informatika');
+      expect(html).toContain('Pendidikan Profesi Dokter');
+      expect(html).not.toMatch(/<span[^>]*class="[^"]*(?:bg-indigo-50|bg-slate-100)[^"]*"[^>]*>\s*S1\s*<\/span>/);
     });
 
     it('should pre-render active styling on initial faculty card and hide inactive dossiers to prevent FOUC', () => {
@@ -171,8 +171,9 @@ describe('Adversarial Test Suite - Browse Faculties & Split Dossier', () => {
         offline: false
       });
 
-      // Active faculty card in rail must have static active border
-      expect(html).toContain('border-l-4 border-l-indigo-600');
+      // Active faculty card in rail must have static active border and indicator bar
+      expect(html).toContain('border-indigo-200');
+      expect(html).toContain('bg-indigo-600');
 
       // Inactive faculty dossier must have static display: none to prevent FOUC
       expect(html).toMatch(/<article[^>]*x-show="activeFacultyId === 'fac-2'[^"]*"[^>]*style="display: none;"/);
@@ -234,7 +235,7 @@ describe('Adversarial Test Suite - Browse Faculties & Split Dossier', () => {
       expect(html).toMatch(/x-show="deptMatchesSearch\('Dept 7'\) (?:&&|&amp;&amp;) \(deptExpanded \|\| deptSearch \|\| true\)"/);
     });
 
-    it('should have breadcrumbs pointing to /browse for Browse and not self-referential', () => {
+    it('should not render breadcrumbs navigation for a clean layout', () => {
       const html = ejs.render(templateContent, {
         faculties: [],
         activeFacultyId: '',
@@ -243,8 +244,7 @@ describe('Adversarial Test Suite - Browse Faculties & Split Dossier', () => {
         offline: false
       });
 
-      expect(html).toContain('href="/browse"');
-      expect(html).not.toContain('<a href="/browse/faculties" class="hover:text-indigo-600 transition-colors">\n      Penelusuran');
+      expect(html).not.toContain('aria-label="Breadcrumb"');
     });
 
     it('should safely format x-data attribute without premature double-quote truncation breaking Alpine.js', () => {
@@ -293,12 +293,12 @@ describe('Adversarial Test Suite - Browse Faculties & Split Dossier', () => {
         offline: false
       });
 
-      expect(html).toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*S2\s*<\/span>/);
-      expect(html).toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*S3\s*<\/span>/);
-      expect(html).toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*D4\s*<\/span>/);
-      expect(html).toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*S1\s*<\/span>/);
-      // S4 is not a valid degree; it should fallback to S1 and NOT render "S4" badge
-      expect(html).not.toMatch(/<span[^>]*class="[^"]*bg-slate-100[^"]*"[^>]*>\s*S4\s*<\/span>/);
+      expect(html).toContain('S-2 Teknik Sipil');
+      expect(html).toContain('S-3 Ilmu Komputer');
+      expect(html).toContain('D-4 Manajemen Konstruksi');
+      expect(html).toContain('S-1 Hukum Bisnis');
+      expect(html).not.toMatch(/<span[^>]*class="[^"]*(?:bg-indigo-50|bg-slate-100)[^"]*"[^>]*>\s*S1\s*<\/span>/);
+      expect(html).not.toMatch(/<span[^>]*class="[^"]*(?:bg-indigo-50|bg-slate-100)[^"]*"[^>]*>\s*S4\s*<\/span>/);
     });
 
     it('should gracefully fallback initialActiveFacultyId to first faculty when rogue or non-matching ID is passed', () => {
