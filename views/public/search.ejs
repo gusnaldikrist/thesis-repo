@@ -81,56 +81,67 @@
   }
 </style>
 
+<script>
+  function searchFilters() {
+    return {
+      filtersModal: false,
+      selectedFaculties: <%- JSON.stringify(selectedFacultyIds) %>,
+      deptSearch: '',
+      deptExpanded: false,
+      toggleFaculty(facultyId) {
+        const index = this.selectedFaculties.indexOf(facultyId);
+        if (index > -1) {
+          this.selectedFaculties.splice(index, 1);
+          const departmentCheckboxes = document.querySelectorAll(`input[type='checkbox'][name='department'][data-faculty-id="${String(facultyId).replace(/"/g, '\\"')}"]`);
+          departmentCheckboxes.forEach(checkbox => {
+            checkbox.checked = false;
+          });
+        } else {
+          this.selectedFaculties.push(facultyId);
+        }
+      },
+      isFacultySelected(facultyId) {
+        return this.selectedFaculties.length === 0 || this.selectedFaculties.includes(facultyId);
+      },
+      deptMatchesSearch(name) {
+        if (!this.deptSearch) return true;
+        return name.toLowerCase().includes(this.deptSearch.toLowerCase());
+      },
+      setYearRange(from, to) {
+        const fromEl = document.getElementById('yearFrom');
+        const toEl = document.getElementById('yearTo');
+        if (fromEl) fromEl.value = from || '';
+        if (toEl) toEl.value = to || '';
+        const fromMobile = document.getElementById('yearFromMobile');
+        const toMobile = document.getElementById('yearToMobile');
+        if (fromMobile) fromMobile.value = from || '';
+        if (toMobile) toMobile.value = to || '';
+      },
+      init() {
+        const checkedDepts = document.querySelectorAll('input[name=department]:checked');
+        checkedDepts.forEach(dept => {
+          const facultyId = dept.dataset.facultyId;
+          if (facultyId && !this.selectedFaculties.includes(facultyId)) {
+            this.selectedFaculties.push(facultyId);
+            const facultyCheckboxes = document.querySelectorAll('input[name=faculty][value="' + String(facultyId).replace(/"/g, '\\"') + '"]');
+            facultyCheckboxes.forEach(cb => {
+              cb.checked = true;
+            });
+          }
+        });
+      }
+    };
+  }
+  document.addEventListener('alpine:init', () => {
+    if (window.Alpine) {
+      Alpine.data('searchFilters', searchFilters);
+    }
+  });
+</script>
+
 <div
   class="space-y-6 -mt-3 sm:-mt-4"
-  x-data="{
-    filtersModal: false,
-    selectedFaculties: <%= JSON.stringify(selectedFacultyIds) %>,
-    deptSearch: '',
-    deptExpanded: false,
-    toggleFaculty(facultyId) {
-      const index = this.selectedFaculties.indexOf(facultyId);
-      if (index > -1) {
-        this.selectedFaculties.splice(index, 1);
-        const departmentCheckboxes = document.querySelectorAll(`input[type='checkbox'][name='department'][data-faculty-id="${String(facultyId).replace(/"/g, '\\"')}"]`);
-        departmentCheckboxes.forEach(checkbox => {
-          checkbox.checked = false;
-        });
-      } else {
-        this.selectedFaculties.push(facultyId);
-      }
-    },
-    isFacultySelected(facultyId) {
-      return this.selectedFaculties.length === 0 || this.selectedFaculties.includes(facultyId);
-    },
-    deptMatchesSearch(name) {
-      if (!this.deptSearch) return true;
-      return name.toLowerCase().includes(this.deptSearch.toLowerCase());
-    },
-    setYearRange(from, to) {
-      const fromEl = document.getElementById('yearFrom');
-      const toEl = document.getElementById('yearTo');
-      if (fromEl) fromEl.value = from || '';
-      if (toEl) toEl.value = to || '';
-      const fromMobile = document.getElementById('yearFromMobile');
-      const toMobile = document.getElementById('yearToMobile');
-      if (fromMobile) fromMobile.value = from || '';
-      if (toMobile) toMobile.value = to || '';
-    },
-    init() {
-      const checkedDepts = document.querySelectorAll('input[name=department]:checked');
-      checkedDepts.forEach(dept => {
-        const facultyId = dept.dataset.facultyId;
-        if (facultyId && !this.selectedFaculties.includes(facultyId)) {
-          this.selectedFaculties.push(facultyId);
-          const facultyCheckboxes = document.querySelectorAll('input[name=faculty][value="' + String(facultyId).replace(/"/g, '\\"') + '"]');
-          facultyCheckboxes.forEach(cb => {
-            cb.checked = true;
-          });
-        }
-      });
-    }
-  }"
+  x-data="searchFilters()"
   x-effect="document.body.classList.toggle('filters-modal-open', filtersModal)"
   @keydown.escape.window="filtersModal = false"
 >

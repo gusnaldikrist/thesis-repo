@@ -233,6 +233,10 @@ describe('Adversarial Test Suite - Browse Faculties & Split Dossier', () => {
 
       // d-7 label condition evaluates to true (not hidden by false)
       expect(html).toMatch(/x-show="deptMatchesSearch\('Dept 7'\) (?:&&|&amp;&amp;) \(deptExpanded \|\| deptSearch \|\| true\)"/);
+
+      // x-data safely delegates to searchFilters without leaking raw JS into the DOM
+      expect(html).toContain('x-data="searchFilters()"');
+      expect(html).not.toContain('{ checkbox.checked = false;');
     });
 
     it('should not render breadcrumbs navigation for a clean layout', () => {
