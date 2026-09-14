@@ -92,7 +92,7 @@
       const index = this.selectedFaculties.indexOf(facultyId);
       if (index > -1) {
         this.selectedFaculties.splice(index, 1);
-        const departmentCheckboxes = document.querySelectorAll(`input[type='checkbox'][name='department'][data-faculty-id='${facultyId}']`);
+        const departmentCheckboxes = document.querySelectorAll(`input[type='checkbox'][name='department'][data-faculty-id="${String(facultyId).replace(/"/g, '\\"')}"]`);
         departmentCheckboxes.forEach(checkbox => {
           checkbox.checked = false;
         });
@@ -123,10 +123,10 @@
         const facultyId = dept.dataset.facultyId;
         if (facultyId && !this.selectedFaculties.includes(facultyId)) {
           this.selectedFaculties.push(facultyId);
-          const facultyCheckbox = document.querySelector('input[name=faculty][value=' + facultyId + ']');
-          if (facultyCheckbox) {
-            facultyCheckbox.checked = true;
-          }
+          const facultyCheckboxes = document.querySelectorAll('input[name=faculty][value="' + String(facultyId).replace(/"/g, '\\"') + '"]');
+          facultyCheckboxes.forEach(cb => {
+            cb.checked = true;
+          });
         }
       });
     }
@@ -229,7 +229,7 @@
                     <% faculty.departments.forEach((department) => { %>
                       <label
                         class="flex items-center justify-between rounded-md px-2 py-1.5 text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
-                        x-show="deptMatchesSearch('<%= department.name.replace(/'/g, "\\'") %>')<%= totalDeptCount > DEPT_COLLAPSE_THRESHOLD ? ` && (deptExpanded || deptSearch || ${deptIndex} < ${DEPT_COLLAPSE_THRESHOLD})` : '' %>"
+                        x-show="deptMatchesSearch('<%= department.name.replace(/'/g, "\\'") %>')<%= totalDeptCount > DEPT_COLLAPSE_THRESHOLD ? ` && (deptExpanded || deptSearch || ${selectedDepartmentIds.includes(department.id) || deptIndex < DEPT_COLLAPSE_THRESHOLD})` : '' %>"
                       >
                         <span class="flex items-center gap-2.5">
                           <input
@@ -756,7 +756,7 @@
                   <% faculty.departments.forEach((department) => { %>
                     <label
                       class="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
-                      x-show="deptMatchesSearch('<%= department.name.replace(/'/g, "\\'") %>')<%= totalDeptCount > DEPT_COLLAPSE_THRESHOLD ? ` && (deptExpanded || deptSearch || ${mobileDeptIndex} < ${DEPT_COLLAPSE_THRESHOLD})` : '' %>"
+                      x-show="deptMatchesSearch('<%= department.name.replace(/'/g, "\\'") %>')<%= totalDeptCount > DEPT_COLLAPSE_THRESHOLD ? ` && (deptExpanded || deptSearch || ${selectedDepartmentIds.includes(department.id) || mobileDeptIndex < DEPT_COLLAPSE_THRESHOLD})` : '' %>"
                     >
                       <span class="flex items-center gap-2.5">
                         <input

@@ -141,7 +141,7 @@ const buildFacultyCards = (faculties, departmentCountMap) => {
       thesisCount,
       thesisCountLabel: formatNumber(thesisCount),
       departmentCount: Array.isArray(faculty.departments) ? faculty.departments.length : 0,
-      href: `/browse/faculties/${faculty.id}`
+      href: `/browse/faculties?faculty=${encodeURIComponent(faculty.id)}`
     };
   });
 };
@@ -237,15 +237,6 @@ const buildThesisCard = (thesis) => {
   };
 };
 
-const buildDepartmentSummary = (department, thesisCount) => ({
-  id: department.id,
-  name: department.name,
-  nameEn: department.nameEn || null,
-  thesisCount,
-  thesisCountLabel: formatNumber(thesisCount),
-  href: `/browse/departments/${department.id}`
-});
-
 const truncateText = (value, length = 220) => {
   if (!value) return '';
   const clean = String(value).replace(/\s+/g, ' ').trim();
@@ -262,6 +253,10 @@ const parsePositiveInt = (value, fallback) => {
 const parseIdentifier = (value) => {
   if (value === undefined || value === null) {
     return null;
+  }
+
+  if (Array.isArray(value) && value.length > 0) {
+    return parseIdentifier(value[0]);
   }
 
   if (typeof value === 'number' && Number.isFinite(value)) {
@@ -564,48 +559,134 @@ export const index = async (req, res, next) => {
 
 export const browseFaculties = async (req, res, next) => {
   const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
-  const cacheKey = buildCacheKey('public', 'faculties', locale);
+  const cacheKey = buildCacheKey('public', 'browse_faculties_dossier', locale);
 
   try {
+    let faculties = null;
     const cachedPayload = await getRemoteCache(cacheKey);
-    if (cachedPayload) {
-      return res.renderWithLayout('public/browse-faculties', {
-        offline: false,
-        ...cachedPayload
-      });
-    }
-
-    const [facultiesRaw, departmentGroups] = await Promise.all([
-      prisma.faculty.findMany({
-        orderBy: { name: 'asc' },
-        include: {
-          departments: {
-            select: {
-              id: true,
-              name: true
+    if (cachedPayload && Array.isArray(cachedPayload.faculties)) {
+      faculties = cachedPayload.faculties;
+    } else {
+      const now = new Date();
+      const [facultiesRaw, departmentGroups, openAccessGroups] = await Promise.all([
+        prisma.faculty.findMany({
+          orderBy: { name: 'asc' },
+          include: {
+            departments: {
+              orderBy: { name: 'asc' },
+              select: {
+                id: true,
+                name: true,
+                nameEn: true,
+                code: true
+              }
             }
           }
-        }
-      }),
-      prisma.thesis.groupBy({
-        by: ['departmentId'],
-        where: {
-          status: 'APPROVED'
-        },
-        _count: { _all: true }
-      })
-    ]);
+        }),
+        prisma.thesis.groupBy({
+          by: ['departmentId'],
+          where: {
+            status: 'APPROVED'
+          },
+          _count: { _all: true }
+        }),
+        prisma.thesis.groupBy({
+          by: ['departmentId'],
+          where: {
+            status: 'APPROVED',
+            files: {
+              some: {
+                accessLevel: 'PUBLIC',
+                OR: [
+                  { embargoUntil: null },
+                  { embargoUntil: { lte: now } }
+                ]
+              }
+            }
+          },
+          _count: { _all: true }
+        })
+      ]);
 
-    const departmentCountMap = mapDepartmentCounts(departmentGroups);
-    const faculties = buildFacultyCards(facultiesRaw, departmentCountMap);
+      const departmentCountMap = mapDepartmentCounts(departmentGroups);
+      const openAccessCountMap = mapDepartmentCounts(openAccessGroups);
+
+      const popularKeywordsMap = new Map();
+      await Promise.all(
+        facultiesRaw.map(async (faculty) => {
+          try {
+            const keywords = await getPopularKeywords({ facultyId: faculty.id, limit: 4 });
+            popularKeywordsMap.set(faculty.id, keywords);
+          } catch (err) {
+            popularKeywordsMap.set(faculty.id, []);
+          }
+        })
+      );
+
+      faculties = facultiesRaw.map((faculty) => {
+        const departments = (faculty.departments || []).map((dept) => {
+          const thesisCount = departmentCountMap.get(dept.id) || 0;
+          const openAccessCount = openAccessCountMap.get(dept.id) || 0;
+          return {
+            id: dept.id,
+            name: dept.name,
+            nameEn: dept.nameEn || null,
+            code: dept.code || null,
+            thesisCount,
+            thesisCountLabel: formatNumber(thesisCount),
+            openAccessCount,
+            openAccessCountLabel: formatNumber(openAccessCount),
+            searchUrl: `/search?department=${encodeURIComponent(dept.id)}`
+          };
+        });
+
+        const thesisCount = departments.reduce((sum, d) => sum + d.thesisCount, 0);
+        const openAccessCount = departments.reduce((sum, d) => sum + d.openAccessCount, 0);
+        const popularKeywords = popularKeywordsMap.get(faculty.id) || [];
+
+        return {
+          id: faculty.id,
+          name: faculty.name,
+          nameEn: faculty.nameEn || null,
+          code: faculty.code || null,
+          description: faculty.description || '',
+          departmentCount: departments.length,
+          thesisCount,
+          thesisCountLabel: formatNumber(thesisCount),
+          openAccessCount,
+          openAccessCountLabel: formatNumber(openAccessCount),
+          departments,
+          popularKeywords,
+          href: `/browse/faculties?faculty=${encodeURIComponent(faculty.id)}`
+        };
+      });
+
+      await setRemoteCache(cacheKey, { faculties }, REMOTE_COLLECTION_TTL);
+    }
+
+    const requestedFaculty = parseIdentifier(req.query?.faculty);
+    let defaultActiveFacultyId = '';
+    if (requestedFaculty) {
+      const matched = faculties.find(
+        (f) =>
+          f.id === requestedFaculty ||
+          (f.id && f.id.toLowerCase() === requestedFaculty.toLowerCase()) ||
+          (f.code && f.code.toLowerCase() === requestedFaculty.toLowerCase())
+      );
+      if (matched) {
+        defaultActiveFacultyId = matched.id;
+      }
+    }
+    if (!defaultActiveFacultyId && faculties.length > 0) {
+      defaultActiveFacultyId = faculties[0].id;
+    }
 
     const payload = {
       title: 'Browse by Faculty',
       faculties,
+      activeFacultyId: defaultActiveFacultyId,
       offline: false
     };
-
-    await setRemoteCache(cacheKey, payload, REMOTE_COLLECTION_TTL);
 
     return res.renderWithLayout('public/browse-faculties', payload);
   } catch (error) {
@@ -706,283 +787,20 @@ export const browseMethods = async (req, res, next) => {
   }
 };
 
-export const facultyDetail = async (req, res, next) => {
-  const facultyId = parseIdentifier(req.params.id);
-
-  if (!facultyId) {
-    return res.status(404).render('errors/404', {
-      title: 'Faculty not found',
-      message: 'The requested faculty could not be located.',
-      statusCode: 404
-    });
+export const facultyDetail = (req, res) => {
+  const id = typeof req.params.id === 'string' ? req.params.id.trim() : '';
+  if (!id) {
+    return res.redirect(301, '/browse/faculties');
   }
-
-  try {
-    const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
-    const cacheKey = buildCacheKey('public', 'faculty', facultyId, locale);
-    const cachedPayload = await getRemoteCache(cacheKey);
-    if (cachedPayload) {
-      return res.renderWithLayout('public/faculty-detail', cachedPayload);
-    }
-
-    const faculty = await prisma.faculty.findUnique({
-      where: { id: facultyId },
-      include: {
-        departments: {
-          orderBy: { name: 'asc' },
-          select: {
-            id: true,
-            name: true,
-            nameEn: true
-          }
-        }
-      }
-    });
-
-    if (!faculty) {
-      return res.status(404).render('errors/404', {
-        title: 'Faculty not found',
-        message: 'The requested faculty could not be located.',
-        statusCode: 404
-      });
-    }
-
-    const departmentIds = faculty.departments.map((department) => department.id);
-    const thesisGroups = departmentIds.length
-      ? await prisma.thesis.groupBy({
-          by: ['departmentId'],
-          where: {
-            status: 'APPROVED',
-            departmentId: { in: departmentIds }
-          },
-          _count: { _all: true }
-        })
-      : [];
-
-    const departmentCountMap = mapDepartmentCounts(thesisGroups);
-    const departments = faculty.departments.map((department) =>
-      buildDepartmentSummary(department, departmentCountMap.get(department.id) || 0)
-    );
-    const totalThesisCount = departments.reduce((total, department) => total + department.thesisCount, 0);
-
-    const facultyData = {
-      faculty: {
-        id: faculty.id,
-        name: faculty.name,
-        nameEn: faculty.nameEn || null,
-        code: faculty.code || null,
-        description: faculty.description || '',
-        departmentCount: departments.length,
-        thesisCount: totalThesisCount,
-        thesisCountLabel: formatNumber(totalThesisCount)
-      },
-      departments
-    };
-
-    const breadcrumbs = [
-      { label: 'Home', href: '/' },
-      { label: 'Browse', href: '/browse/faculties' },
-      { label: facultyData.faculty.name, href: `/browse/faculties/${facultyId}` }
-    ];
-
-    const payload = {
-      title: `${facultyData.faculty.name} Faculty`,
-      faculty: facultyData.faculty,
-      departments: facultyData.departments,
-      breadcrumbs,
-      offline: false
-    };
-
-    await setRemoteCache(cacheKey, payload, REMOTE_DETAIL_TTL);
-
-    return res.renderWithLayout('public/faculty-detail', payload);
-  } catch (error) {
-    return next(error);
-  }
+  return res.redirect(301, `/browse/faculties?faculty=${encodeURIComponent(id)}`);
 };
 
-export const departmentDetail = async (req, res, next) => {
-  const departmentId = parseIdentifier(req.params.id);
-
-  if (!departmentId) {
-    return res.status(404).render('errors/404', {
-      title: 'Department not found',
-      message: 'The requested department could not be located.',
-      statusCode: 404
-    });
+export const departmentDetail = (req, res) => {
+  const id = typeof req.params.id === 'string' ? req.params.id.trim() : '';
+  if (!id) {
+    return res.redirect(301, '/search');
   }
-
-  const initialPage = parsePositiveInt(req.query.page, 1);
-  const selectedYear = parseYearFilter(req.query.year);
-  const sort = normalizeSort(req.query.sort);
-  const PAGE_SIZE = 12;
-  const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
-  const cacheKey = buildCacheKey('public', 'department', departmentId, locale, selectedYear ?? 'all', sort, initialPage);
-
-  const buildOrderBy = () => {
-    if (sort === 'title_asc') {
-      return [{ title: 'asc' }];
-    }
-
-    if (sort === 'views_desc') {
-      return [
-        { viewCount: 'desc' },
-        { publishedAt: 'desc' }
-      ];
-    }
-
-    if (sort === 'year_asc') {
-      return [
-        { graduationYear: 'asc' },
-        { title: 'asc' }
-      ];
-    }
-
-    return [
-      { graduationYear: 'desc' },
-      { publishedAt: 'desc' }
-    ];
-  };
-
-  try {
-    const department = await prisma.department.findUnique({
-      where: { id: departmentId },
-      include: {
-        faculty: {
-          select: {
-            id: true,
-            name: true
-          }
-        }
-      }
-    });
-
-    if (!department) {
-      return res.status(404).render('errors/404', {
-        title: 'Department not found',
-        message: 'The requested department could not be located.',
-        statusCode: 404
-      });
-    }
-
-    const whereClause = {
-      status: 'APPROVED',
-      departmentId
-    };
-
-    if (selectedYear !== null) {
-      whereClause.graduationYear = selectedYear;
-    }
-
-    const totalCount = await prisma.thesis.count({ where: whereClause });
-    const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-    const page = Math.min(initialPage, totalPages) || 1;
-    const skip = (page - 1) * PAGE_SIZE;
-
-    const [thesesRaw, yearGroups] = await Promise.all([
-      prisma.thesis.findMany({
-        where: whereClause,
-        include: {
-          submitter: {
-            select: {
-              name: true,
-              username: true
-            }
-          },
-          department: {
-            select: {
-              name: true,
-              faculty: {
-                select: {
-                  name: true
-                }
-              }
-            }
-          }
-        },
-        orderBy: buildOrderBy(),
-        skip,
-        take: PAGE_SIZE
-      }),
-      prisma.thesis.groupBy({
-        by: ['graduationYear'],
-        where: {
-          status: 'APPROVED',
-          departmentId,
-          graduationYear: { not: null }
-        },
-        _count: { _all: true },
-        orderBy: {
-          graduationYear: 'desc'
-        }
-      })
-    ]);
-
-    const theses = thesesRaw.map(buildDepartmentResult);
-    const years = yearGroups
-      .filter((group) => typeof group.graduationYear === 'number')
-      .map((group) => group.graduationYear);
-
-    const from = totalCount === 0 ? 0 : skip + 1;
-    const to = totalCount === 0 ? 0 : Math.min(skip + PAGE_SIZE, totalCount);
-
-    const breadcrumbs = [
-      { label: 'Home', href: '/' },
-      { label: 'Browse', href: '/browse/faculties' },
-      {
-        label: department.faculty?.name || 'Faculty',
-        href: department.faculty ? `/browse/faculties/${department.faculty.id}` : '/browse/faculties'
-      },
-      { label: department.name, href: `/browse/departments/${departmentId}` }
-    ];
-
-    const sortOptions = [
-      { value: 'year_desc', label: 'Year (Newest)' },
-      { value: 'year_asc', label: 'Year (Oldest)' },
-      { value: 'title_asc', label: 'Title A-Z' },
-      { value: 'views_desc', label: 'Most Viewed' }
-    ];
-
-    const paginationQuery = {};
-    if (selectedYear !== null) {
-      paginationQuery.year = selectedYear;
-    }
-    if (sort && sort !== 'year_desc') {
-      paginationQuery.sort = sort;
-    }
-
-    const payload = {
-      title: `${department.name} Theses`,
-      department: {
-        id: department.id,
-        name: department.name,
-        nameEn: department.nameEn || null,
-        code: department.code || null,
-        description: department.description || '',
-        faculty: department.faculty ? { id: department.faculty.id, name: department.faculty.name } : null
-      },
-      theses,
-      breadcrumbs,
-      sort,
-      sortOptions,
-      years,
-      selectedYear,
-      page,
-      totalPages,
-      totalCount,
-      from,
-      to,
-      baseUrl: `/browse/departments/${departmentId}`,
-      paginationQuery,
-      offline: false
-    };
-
-    await setRemoteCache(cacheKey, payload, REMOTE_YEAR_DETAIL_TTL);
-
-    return res.renderWithLayout('public/department-detail', payload);
-  } catch (error) {
-    return next(error);
-  }
+  return res.redirect(301, `/search?department=${encodeURIComponent(id)}`);
 };
 
 export const yearDetail = async (req, res, next) => {

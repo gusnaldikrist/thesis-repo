@@ -46,6 +46,10 @@ export const buildCacheKey = (...segments) => {
 };
 
 const connectRedis = async () => {
+  if (process.env.NODE_ENV === 'test') {
+    return null;
+  }
+
   if (redisClientPromise) {
     return redisClientPromise;
   }
