@@ -155,39 +155,6 @@ const buildYearTimeline = (groups) => {
     }));
 };
 
-const buildFacultyBreakdown = (departments, departmentCountMap, totalYearCount = 0) => {
-  const facultyMap = new Map();
-
-  departments.forEach((department) => {
-    const thesisCount = departmentCountMap.get(department.id) || 0;
-    const facultyId = department.faculty?.id;
-
-    if (!facultyId || thesisCount === 0) {
-      return;
-    }
-
-    if (!facultyMap.has(facultyId)) {
-      facultyMap.set(facultyId, {
-        id: facultyId,
-        name: department.faculty.name,
-        code: department.faculty.code || null,
-        thesisCount: 0
-      });
-    }
-
-    const summary = facultyMap.get(facultyId);
-    summary.thesisCount += thesisCount;
-  });
-
-  return Array.from(facultyMap.values())
-    .map((summary) => ({
-      ...summary,
-      thesisCountLabel: formatNumber(summary.thesisCount),
-      percentage: totalYearCount > 0 ? Math.round((summary.thesisCount / totalYearCount) * 100) : 0
-    }))
-    .sort((a, b) => b.thesisCount - a.thesisCount);
-};
-
 const buildThesisCard = (thesis) => {
   const authorName = thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || 'Unknown Student';
   const supervisors = [
@@ -674,7 +641,7 @@ export const browseYears = async (req, res, next) => {
             name: true,
             code: true,
             faculty: {
-              select: { id: true, name: true, code: true }
+              select: { id: true, name: true }
             }
           }
         })
@@ -716,7 +683,6 @@ export const browseYears = async (req, res, next) => {
         const count = safeNumber(group?._count?._all);
         const volumePercentage = Math.min(100, Math.max(0, Math.round((count / maxYearCount) * 100)));
         const deptCounts = yearDeptCountMap.get(y) || new Map();
-        const faculties = buildFacultyBreakdown(departments, deptCounts, count);
 
         const departmentsList = Array.from(deptCounts.entries())
           .map(([deptId, deptCount]) => {
@@ -738,11 +704,9 @@ export const browseYears = async (req, res, next) => {
           thesisCount: count,
           thesisCountLabel: formatNumber(count),
           volumePercentage,
-          faculties,
           departments: departmentsList,
           popularKeywords: popularKeywordsMap.get(y) || [],
-          searchUrl: `/search?year=${y}`,
-          href: `/browse/years?year=${y}`
+          searchUrl: `/search?year=${y}`
         };
       });
 

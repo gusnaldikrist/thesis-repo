@@ -117,17 +117,9 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
               year: 2024,
               thesisCount: 50,
               volumePercentage: 100,
-              faculties: expect.arrayContaining([
-                expect.objectContaining({
-                  id: 'fac-1',
-                  thesisCount: 50,
-                  percentage: 100
-                })
-              ]),
               departments: expect.any(Array),
               popularKeywords: expect.any(Array),
-              searchUrl: '/search?year=2024',
-              href: '/browse/years?year=2024'
+              searchUrl: '/search?year=2024'
             }),
             expect.objectContaining({
               year: 2023,
@@ -137,6 +129,10 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
           ])
         })
       );
+
+      const renderCallPayload = res.renderWithLayout.mock.calls[0][1];
+      expect(renderCallPayload.years[0]).not.toHaveProperty('faculties');
+      expect(renderCallPayload.years[0]).not.toHaveProperty('href');
     });
 
     it('should select requested activeYear if present in query param', async () => {
@@ -241,6 +237,8 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
     it('should implement WCAG AA keyboard focus-visible rings and min touch target', () => {
       expect(templateContent).toContain('focus-visible:ring-indigo-600');
       expect(templateContent).toContain('min-h-[5rem]');
+      expect(templateContent).toContain(':aria-pressed="activeYear === <%= entry.year %>"');
+      expect(templateContent).toContain('aria-pressed="<%= isInitialActive ? \'true\' : \'false\' %>"');
     });
 
     it('should provide accessible aria-label on interactive chips', () => {
@@ -249,6 +247,29 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
 
     it('should have h2 for empty state to prevent heading skips', () => {
       expect(templateContent).toMatch(/<h2[\s\S]*?browse\.years\.empty\.title/);
+    });
+
+    it('should implement Split Dossier master-detail layout (5:7 Grid)', () => {
+      expect(templateContent).toContain('lg:col-span-5');
+      expect(templateContent).toContain('lg:col-span-7');
+      expect(templateContent).toContain('sticky top-24');
+      expect(templateContent).toContain('setActiveYear');
+      expect(templateContent).toContain('window.history.replaceState');
+    });
+
+    it('should provide institutional breadcrumbs navigation with active browse link', () => {
+      expect(templateContent).toContain('aria-label="Breadcrumb"');
+      expect(templateContent).toContain('href="/browse"');
+    });
+
+    it('should use search parameter q for research topic keyword links without legacy keyword param', () => {
+      expect(templateContent).toContain('href="/search?year=<%= entry.year %>&q=');
+      expect(templateContent).not.toContain('&keyword=');
+    });
+
+    it('should eliminate bloat (100% access badge and CTA fallback concatenation)', () => {
+      expect(templateContent).not.toContain('100% Akses Repositori');
+      expect(templateContent).not.toContain("entry.searchUrl || ('/search?year=' + entry.year)");
     });
   });
 
@@ -265,7 +286,8 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
             thesisCount: 42,
             thesisCountLabel: '42',
             volumePercentage: 100,
-            searchUrl: '/search?year=2024'
+            searchUrl: '/search?year=2024',
+            popularKeywords: [{ keyword: 'Deep Learning', count: 3 }]
           },
           {
             year: 2023,
@@ -282,12 +304,47 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
       };
 
       const html = ejs.render(templateContent, mockPayload);
-      expect(html).toContain('Publication Years');
+      expect(html).toContain('Indeks Naskah Berdasarkan Tahun');
       expect(html).toContain('2024');
       expect(html).toContain('2023');
       expect(html).toContain('/search?year=2024');
       expect(html).toContain('/search?year=2023');
+      expect(html).toContain('href="/browse"');
+      expect(html).toContain(':aria-pressed="activeYear === 2024"');
+      expect(html).toContain('aria-pressed="true"');
+      expect(html).toContain('aria-pressed="false"');
+      expect((html.match(/:aria-pressed="activeYear === 2024"/g) || []).length).toBeGreaterThanOrEqual(2);
+      expect(html).toContain('/search?year=2024&q=Deep%20Learning');
+      expect(html).not.toContain('&keyword=');
+      expect(html).not.toContain('Akses Repositori');
+      expect(html).not.toContain('Repository Access');
       expect(html).toContain('tabular-nums');
+      expect(html).not.toContain('undefined');
+    });
+
+    it('should safely render in English when locale is en', () => {
+      const mockPayload = {
+        title: 'Browse by Year',
+        locale: 'en',
+        years: [
+          {
+            year: 2024,
+            thesisCount: 42,
+            thesisCountLabel: '42',
+            volumePercentage: 100,
+            searchUrl: '/search?year=2024'
+          }
+        ],
+        activeYear: 2024,
+        maxYearCount: 42,
+        offline: false,
+        t: (key, fallback) => fallback
+      };
+
+      const html = ejs.render(templateContent, mockPayload);
+      expect(html).toContain('Publication Years');
+      expect(html).toContain('2024');
+      expect(html).toContain('/search?year=2024');
       expect(html).not.toContain('undefined');
     });
 
@@ -302,7 +359,7 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
       };
 
       const html = ejs.render(templateContent, mockPayload);
-      expect(html).toContain('No publication years available');
+      expect(html).toContain('Tidak ada tahun publikasi tersedia');
       expect(html).not.toContain('undefined');
     });
 
@@ -317,7 +374,7 @@ describe('Public Browse by Year & Chronological Dossier Suite', () => {
       };
 
       const html = ejs.render(templateContent, mockPayload);
-      expect(html).toContain('Offline mode');
+      expect(html).toContain('Mode Offline');
       expect(html).toContain('role="alert"');
     });
   });
