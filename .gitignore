@@ -26,6 +26,9 @@ Thumbs.db
 /build
 stitch-previews/
 previews/
+public/preview-*.html
+public/stitch_*.png
+public/stitch-previews/
 
 # Uploaded files
 public/uploads
@@ -39,11 +42,16 @@ prisma/*.db
 .zcode/
 *.swp
 
-# Gemini/Claude settings
+# AI & Agent workspaces
 .claude/
 !.claude/agent.md
 !.claude/claude.md
 .impeccable/
+.pi/
+.playwright-mcp/
+.agents/*
+!.agents/rules/
+!.agents/workflows/
 
 # SSH keys and credentials (NEVER commit!)
 .ssh/
@@ -61,9 +69,6 @@ scripts/deploy-update.sh
 # Data files (seed data, test data)
 *.csv
 !prisma/**/*.csv
-nul
-NO
-matched
 /coverage/
 test-backups/
 encryption-test-*/
@@ -78,5 +83,8 @@ archive/
 /PERFORMANCE_*.md
 /*_REPORT.md
 /*_SUMMARY.md
+/*_REQUEST.md
+/PROJECT.md
 scripts/*-report.json
+
 
