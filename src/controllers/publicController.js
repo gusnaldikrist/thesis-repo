@@ -35,6 +35,10 @@ export const contactPage = async (req, res, next) => {
   }
 };
 
+/**
+ * Render the public About page.
+ * Retrieves dynamic institution repository profile settings (heading, content, services).
+ */
 export const aboutPage = async (req, res, next) => {
   try {
     const about = await getAboutSettings();

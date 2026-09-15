@@ -1,440 +1,190 @@
 <%
-  const aboutData = about || {};
-  const contentBlocks = (aboutData.content || '').split(/\n\n+/).map((paragraph) => paragraph.trim()).filter(Boolean);
+  const aboutData = typeof about !== 'undefined' && about ? about : {};
+  const rawContent = typeof aboutData.content === 'string' ? aboutData.content : '';
+  const contentBlocks = rawContent
+    .replace(/\r\n/g, '\n')
+    .split(/\n\s*\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
   const serviceList = Array.isArray(aboutData.services)
     ? aboutData.services.map((item) => (typeof item === 'string' ? item.trim() : '')).filter(Boolean)
-    : [];
+    : (typeof aboutData.services === 'string' && aboutData.services.trim()
+        ? (() => {
+            try {
+              const parsed = JSON.parse(aboutData.services);
+              return Array.isArray(parsed)
+                ? parsed.map((item) => (typeof item === 'string' ? item.trim() : '')).filter(Boolean)
+                : [];
+            } catch {
+              return [];
+            }
+          })()
+        : []);
   const contactLink = '/contact';
+  const brandingData = typeof branding !== 'undefined' && branding ? branding : {};
+  const isOffline = typeof offline !== 'undefined' && Boolean(offline);
+  const translate = typeof t === 'function' ? t : (key, fallback) => fallback || key;
+  const pageHeading = (typeof aboutData.heading === 'string' && aboutData.heading.trim())
+    ? aboutData.heading.trim()
+    : translate('about.title', 'Tentang Repositori');
+  const mottoText = (typeof brandingData.motto === 'string' && brandingData.motto.trim())
+    ? brandingData.motto.trim()
+    : translate('app.hero.title', 'Discover groundbreaking research across every faculty.');
+  const institutionName = (typeof brandingData.citationUniversityName === 'string' && brandingData.citationUniversityName.trim())
+    || (typeof brandingData.universityName === 'string' && brandingData.universityName.trim())
+    || 'SUAKA';
 %>
 
-<style>
-  .about-page {
-    font-family: 'Inter', system-ui, sans-serif;
-    background: #FAFAFA;
-    min-height: 100vh;
-  }
+<article class="space-y-6">
+  <!-- Header Halaman: Centered Compact Spacing -->
+  <header class="text-center space-y-2.5">
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 leading-tight">
+      <%= pageHeading %>
+    </h1>
 
-  .about-container {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 3rem 1.5rem 5rem;
-  }
+    <p class="mx-auto max-w-2xl text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
+      <%= mottoText %>
+    </p>
+  </header>
 
-  /* Header Section */
-  .about-header {
-    text-align: center;
-    margin-bottom: 3rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid #E5E7EB;
-  }
-
-  .about-title {
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: clamp(1.875rem, 5vw, 2.5rem);
-    font-weight: 700;
-    color: #111827;
-    line-height: 1.25;
-    margin: 0 0 1rem 0;
-  }
-
-  .about-subtitle {
-    font-size: 1.0625rem;
-    font-weight: 400;
-    color: #6B7280;
-    line-height: 1.7;
-    max-width: 580px;
-    margin: 0 auto;
-  }
-
-  /* Content Grid */
-  .about-grid {
-    display: grid;
-    gap: 2rem;
-  }
-
-  /* Description Section */
-  .about-description {
-    background: white;
-    border: 1px solid #E5E7EB;
-    border-radius: 0.5rem;
-    padding: 2rem;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .about-description::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 4px;
-    height: 100%;
-    background: #2563EB;
-  }
-
-  .about-description p {
-    font-size: 1rem;
-    line-height: 1.8;
-    color: #374151;
-    margin: 0;
-  }
-
-  .about-description p + p {
-    margin-top: 1.25rem;
-  }
-
-  .about-description p:first-of-type::first-letter {
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: 3rem;
-    float: left;
-    line-height: 1;
-    margin-right: 0.625rem;
-    margin-top: 0.125rem;
-    color: #2563EB;
-    font-weight: 700;
-  }
-
-  /* Services Section */
-  .about-services-card {
-    background: white;
-    border: 1px solid #E5E7EB;
-    border-radius: 0.5rem;
-    padding: 2rem;
-  }
-
-  .about-services-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid #F3F4F6;
-  }
-
-  .about-services-icon {
-    width: 2.5rem;
-    height: 2.5rem;
-    background: #EFF6FF;
-    border-radius: 0.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #2563EB;
-  }
-
-  .about-services-icon svg {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-
-  .about-services-title {
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #111827;
-    margin: 0;
-  }
-
-  .about-services-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .about-service-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.875rem;
-    padding: 0.875rem 1rem;
-    background: #F9FAFB;
-    border-radius: 0.375rem;
-    transition: all 0.2s ease;
-  }
-
-  .about-service-item:hover {
-    background: #EFF6FF;
-  }
-
-  .about-service-check {
-    flex-shrink: 0;
-    width: 1.25rem;
-    height: 1.25rem;
-    color: #2563EB;
-    margin-top: 0.0625rem;
-  }
-
-  .about-service-text {
-    font-size: 0.9375rem;
-    line-height: 1.5;
-    color: #374151;
-  }
-
-  /* Contact Section */
-  .about-contact {
-    background: #EFF6FF;
-    border: 1px solid #DBEAFE;
-    border-radius: 0.5rem;
-    padding: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-  }
-
-  .about-contact-content {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    flex: 1;
-    min-width: 280px;
-  }
-
-  .about-contact-icon {
-    flex-shrink: 0;
-    width: 2.5rem;
-    height: 2.5rem;
-    background: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #2563EB;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-  }
-
-  .about-contact-icon svg {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-
-  .about-contact-text {
-    flex: 1;
-  }
-
-  .about-contact-title {
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: #111827;
-    margin: 0 0 0.25rem 0;
-  }
-
-  .about-contact-desc {
-    font-size: 0.875rem;
-    color: #4B5563;
-    margin: 0;
-    line-height: 1.5;
-  }
-
-  .about-contact-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: white;
-    text-decoration: none;
-    padding: 0.75rem 1.5rem;
-    background: #2563EB;
-    border-radius: 0.5rem;
-    transition: all 0.2s ease;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-  }
-
-  .about-contact-link:hover {
-    background: #1D4ED8;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-  }
-
-  .about-contact-link svg {
-    width: 1rem;
-    height: 1rem;
-    transition: transform 0.2s ease;
-  }
-
-  .about-contact-link:hover svg {
-    transform: translateX(2px);
-  }
-
-  /* Offline State */
-  .about-offline {
-    background: #FFFBEB;
-    border: 1px solid #FDE68A;
-    border-radius: 0.5rem;
-    padding: 1.25rem 1.5rem;
-    display: flex;
-    align-items: flex-start;
-    gap: 0.875rem;
-  }
-
-  .about-offline-icon {
-    color: #D97706;
-    flex-shrink: 0;
-    margin-top: 0.0625rem;
-  }
-
-  .about-offline-title {
-    font-weight: 600;
-    color: #92400E;
-    margin: 0 0 0.25rem 0;
-    font-size: 0.9375rem;
-  }
-
-  .about-offline-text {
-    color: #A16207;
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.5;
-  }
-
-  /* Animation */
-  @keyframes fadeUp {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .about-animate {
-    animation: fadeUp 0.5s ease forwards;
-    opacity: 0;
-  }
-
-  .about-animate-delay-1 { animation-delay: 0.1s; }
-  .about-animate-delay-2 { animation-delay: 0.2s; }
-  .about-animate-delay-3 { animation-delay: 0.3s; }
-
-  /* Mobile */
-  @media (max-width: 640px) {
-    .about-contact {
-      flex-direction: column;
-      align-items: stretch;
-      text-align: center;
-    }
-
-    .about-contact-content {
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .about-contact-link {
-      width: 100%;
-      justify-content: center;
-    }
-  }
-</style>
-
-<main class="about-page">
-  <div class="about-container">
-    <!-- Header -->
-    <header class="about-header about-animate">
-      <h1 class="about-title">
-        <%= aboutData.heading || (typeof t === 'function' ? t('about.title', 'About the Repository') : 'About the Repository') %>
-      </h1>
-      <% const brandingData = typeof branding !== 'undefined' ? branding : {}; %>
-      <% const mottoText = brandingData.motto || (typeof t === 'function' ? t('app.hero.title', 'Discover groundbreaking research across every faculty.') : 'Discover groundbreaking research across every faculty.'); %>
-      <p class="about-subtitle">
-        <%= mottoText %>
-      </p>
-    </header>
-
-    <% if (offline) { %>
-      <!-- Offline State -->
-      <div class="about-offline about-animate about-animate-delay-1">
-        <svg class="about-offline-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-          <path d="M12 9v4"/>
-          <path d="M12 17h.01"/>
-        </svg>
-        <div>
-          <h2 class="about-offline-title"><%= typeof t === 'function' ? t('offline.title', 'Offline Mode') : 'Offline Mode' %></h2>
-          <p class="about-offline-text"><%= typeof t === 'function' ? t('offline.about', 'About content is temporarily unavailable because the database connection is offline.') : 'About content is temporarily unavailable because the database connection is offline.' %></p>
-        </div>
+  <% if (isOffline) { %>
+    <!-- Banner Mode Luring -->
+    <div class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900" role="alert">
+      <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+        <path d="M12 9v4"/>
+        <path d="M12 17h.01"/>
+      </svg>
+      <div class="space-y-1">
+        <h2 class="text-sm font-semibold text-amber-900">
+          <%= translate('offline.title', 'Mode Luring Aktif') %>
+        </h2>
+        <p class="text-xs text-amber-800 leading-relaxed">
+          <%= translate('offline.about', 'Konten profil repositori sedang tidak dapat dimuat karena basis data sedang dalam pemeliharaan berkala.') %>
+        </p>
       </div>
-    <% } else { %>
-      <div class="about-grid">
-        <!-- Description -->
-        <section class="about-description about-animate about-animate-delay-1">
-          <% if (contentBlocks.length === 0) { %>
-            <p><%= typeof t === 'function' ? t('about.noContent', 'No description available at the moment.') : 'No description available at the moment.' %></p>
-          <% } else { %>
-            <% contentBlocks.forEach((paragraph, index) => { %>
-              <p><%= paragraph %></p>
-            <% }); %>
-          <% } %>
-        </section>
-
-        <!-- Services -->
-        <section class="about-services-card about-animate about-animate-delay-2">
-          <div class="about-services-header">
-            <div class="about-services-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
-                <path d="m9 12 2 2 4-4"/>
-              </svg>
+    </div>
+  <% } else { %>
+    <!-- High-Density 2-Column Grid Layout (7:5 Split) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Kolom Kiri: Naskah Mandat & Profil Repositori (7 Kolom di Desktop) -->
+      <section class="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs space-y-5 flex flex-col justify-between h-full">
+        <div class="space-y-4">
+          <!-- Monograph Top Metadata Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full bg-indigo-600" aria-hidden="true"></span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <%= translate('about.overview', 'Profil & Mandat Repositori') %>
+              </h2>
             </div>
-            <h2 class="about-services-title">
-              <%= typeof t === 'function' ? t('about.services.title', 'Our Services') : 'Our Services' %>
-            </h2>
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">
+              <%= institutionName %>
+            </span>
           </div>
-          <ul class="about-services-list">
-            <% if (serviceList.length === 0) { %>
-              <li class="about-service-item">
-                <svg class="about-service-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                  <path d="m9 11 3 3L22 4"/>
+
+          <!-- Exact Multi-Paragraph Academic Monograph Content (100% Content-Agnostic) -->
+          <div class="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed font-normal">
+            <% if (contentBlocks.length === 0) { %>
+              <p class="text-slate-500 italic">
+                <%= translate('about.noContent', 'Informasi profil repositori belum tersedia saat ini.') %>
+              </p>
+            <% } else { %>
+              <% contentBlocks.forEach((paragraph) => { %>
+                <p class="text-justify whitespace-pre-line"><%= paragraph %></p>
+              <% }); %>
+            <% } %>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kolom Kanan: Layanan & Bantuan Sirkulasi (5 Kolom di Desktop) -->
+      <aside class="lg:col-span-5 space-y-5">
+        <!-- Panel Layanan Repositori -->
+        <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+          <!-- Header Layanan dengan Counter Dinamis -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-50 text-indigo-600">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-                <span class="about-service-text"><%= typeof t === 'function' ? t('about.services.default', 'Service information will appear here once configured.') : 'Service information will appear here once configured.' %></span>
+              </div>
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900 tracking-tight">
+                <%= translate('about.services.title', 'Layanan Repositori') %>
+              </h2>
+            </div>
+            <span class="inline-flex items-center rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-indigo-700 tabular-nums">
+              <%= serviceList.length %> <%= translate('about.services.countUnit', 'Layanan') %>
+            </span>
+          </div>
+
+          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+            <%= translate('about.services.description', 'Layanan terpadu perpustakaan dalam pengelolaan dan diseminasi naskah karya ilmiah.') %>
+          </p>
+
+          <!-- List Layanan Dinamis -->
+          <ul class="divide-y divide-slate-100 mt-3.5">
+            <% if (serviceList.length === 0) { %>
+              <li class="py-2.5 text-xs text-slate-500 italic">
+                <%= translate('about.services.default', 'Daftar layanan perpustakaan belum dikonfigurasi.') %>
               </li>
             <% } else { %>
               <% serviceList.forEach((service) => { %>
-                <li class="about-service-item">
-                  <svg class="about-service-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                    <path d="m9 11 3 3L22 4"/>
-                  </svg>
-                  <span class="about-service-text"><%= service %></span>
+                <li class="py-2.5 flex items-start gap-2.5 group">
+                  <div class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 mt-0.5 group-hover:bg-indigo-600 group-hover:text-white transition">
+                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4.5 12.75l6 6 9-13.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs sm:text-sm font-normal text-slate-700 leading-relaxed group-hover:text-slate-900">
+                      <%= service %>
+                    </p>
+                  </div>
                 </li>
               <% }); %>
             <% } %>
           </ul>
+
+          <!-- Card Footer Link -->
+          <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-end">
+            <a class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition group" href="/services">
+              <span><%= translate('about.services.viewAll', 'Semua Layanan') %></span>
+              <svg class="h-3.5 w-3.5 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
         </section>
 
-        <!-- Contact -->
-        <section class="about-contact about-animate about-animate-delay-3">
-          <div class="about-contact-content">
-            <div class="about-contact-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        <!-- Panel Bantuan Sirkulasi & Bantuan Kontak -->
+        <section class="rounded-xl border border-indigo-100 bg-indigo-50/60 p-5 shadow-xs flex flex-col gap-3.5">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-indigo-600 shadow-2xs border border-indigo-100 mt-0.5">
+              <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
-            <div class="about-contact-text">
-              <h2 class="about-contact-title">
-                <%= typeof t === 'function' ? t('about.assistance.title', 'Need Assistance?') : 'Need Assistance?' %>
-              </h2>
-              <p class="about-contact-desc">
-                <%= typeof t === 'function' ? t('about.assistance.description', 'We can help with repository access, submission guidance, or statistical reports.') : 'We can help with repository access, submission guidance, or statistical reports.' %>
+            <div class="space-y-1 min-w-0 flex-1">
+              <h3 class="text-sm font-semibold text-slate-900 tracking-tight">
+                <%= translate('about.assistance.title', 'Butuh Bantuan Akses Naskah?') %>
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                <%= translate('about.assistance.description', 'Hubungi staf perpustakaan untuk bantuan penelusuran referensi, konsultasi riset, atau permohonan akses naskah akademik.') %>
               </p>
             </div>
           </div>
-          <a href="<%= contactLink %>" class="about-contact-link">
-            <%= typeof t === 'function' ? t('about.assistance.linkText', 'Contact Us') : 'Contact Us' %>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14"/>
-              <path d="m12 5 7 7-7 7"/>
-            </svg>
-          </a>
+          <div class="pt-1">
+            <a class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 text-center" href="<%= contactLink %>">
+              <span><%= translate('about.assistance.linkText', 'Hubungi Pustakawan') %></span>
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
         </section>
-      </div>
-    <% } %>
-  </div>
-</main>
+      </aside>
+    </div>
+  <% } %>
+</article>
