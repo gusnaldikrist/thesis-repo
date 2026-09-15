@@ -275,6 +275,15 @@
       "text": "Visit the <a href=\"{{contactLink}}\" class=\"font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700\">contact page</a> to reach our staff. We can help with repository access, submission guidance, or statistical reports."
     }
   },
+  "faq": {
+    "label": "FAQ",
+    "title": "Looking for Answers?",
+    "subtitle": "Find answers to common questions about repository services, thesis access, and library circulation.",
+    "empty": {
+      "title": "No FAQs Available",
+      "description": "Frequently asked questions are currently not available. Please contact library staff if you need assistance."
+    }
+  },
   "offline": {
     "title": "Offline Mode",
     "about": "About content is temporarily unavailable because the database connection is offline.",

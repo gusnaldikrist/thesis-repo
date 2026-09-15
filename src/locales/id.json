@@ -275,6 +275,15 @@
       "text": "Kunjungi <a href=\"{{contactLink}}\" class=\"font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700\">halaman kontak</a> untuk menghubungi staf kami. Kami dapat membantu dengan akses repositori, panduan pengajuan, atau laporan statistik."
     }
   },
+  "faq": {
+    "label": "Pertanyaan Umum",
+    "title": "Ada Pertanyaan?",
+    "subtitle": "Temukan jawaban atas pertanyaan yang sering diajukan seputar layanan repositori, akses naskah, dan sirkulasi perpustakaan.",
+    "empty": {
+      "title": "Belum Ada FAQ",
+      "description": "Daftar pertanyaan dan jawaban umum belum tersedia saat ini. Silakan hubungi staf perpustakaan jika memerlukan bantuan."
+    }
+  },
   "offline": {
     "title": "Mode Offline",
     "about": "Konten tentang sementara tidak tersedia karena koneksi database offline.",
