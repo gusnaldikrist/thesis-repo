@@ -1,3 +1,118 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  /* Choices.js custom styling to match Tailwind form inputs */
+  .choices {
+    margin-bottom: 0;
+    font-size: 0.875rem;
+  }
+
+  .choices__inner {
+    background-color: white;
+    border: 1px solid rgb(203 213 225);
+    border-radius: 0.5rem;
+    padding: 0.625rem 1rem;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    color: rgb(30 41 59);
+  }
+
+  .choices__inner:focus,
+  .choices.is-focused .choices__inner,
+  .choices.is-open .choices__inner {
+    border-color: rgb(99 102 241);
+    box-shadow: 0 0 0 3px rgb(99 102 241 / 0.1);
+    outline: none;
+  }
+
+  .choices__list--dropdown {
+    border: 1px solid rgb(203 213 225);
+    border-radius: 0.5rem;
+    background-color: white;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    margin-top: 0.25rem;
+    overflow: hidden;
+  }
+
+  .choices__list--dropdown .choices__item {
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    color: rgb(51 65 85);
+  }
+
+  .choices__list--dropdown .choices__item--selectable.is-highlighted {
+    background-color: rgb(224 231 255);
+    color: rgb(30 41 59);
+  }
+
+  .choices__input {
+    background-color: transparent;
+    font-size: 0.875rem;
+    color: rgb(30 41 59);
+    padding: 0;
+    margin-bottom: 0;
+  }
+
+  .choices__input::placeholder {
+    color: rgb(148 163 184);
+  }
+
+  .choices__placeholder {
+    color: rgb(148 163 184);
+    opacity: 1;
+  }
+
+  .choices[data-type*="select-one"] .choices__inner {
+    padding-bottom: 0.625rem;
+  }
+
+  .choices__list--single {
+    padding: 0;
+  }
+
+  .choices__item {
+    color: rgb(30 41 59);
+  }
+
+  /* Error state styling */
+  .choices.is-error .choices__inner {
+    border-color: rgb(244 63 94);
+  }
+
+  .choices.is-error .choices__inner:focus,
+  .choices.is-error.is-focused .choices__inner {
+    border-color: rgb(244 63 94);
+    box-shadow: 0 0 0 3px rgb(244 63 94 / 0.1);
+  }
+
+  /* Subtle sidebar scrollbar */
+  .admin-sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.5) transparent;
+  }
+
+  .admin-sidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .admin-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .admin-sidebar::-webkit-scrollbar-thumb {
+    background-color: rgba(148, 163, 184, 0.35);
+    border-radius: 9999px;
+  }
+
+  .admin-sidebar:hover::-webkit-scrollbar-thumb {
+    background-color: rgba(148, 163, 184, 0.7);
+  }
+}
+
+@layer utilities {
+  [x-cloak] {
+    display: none !important;
+  }
+}

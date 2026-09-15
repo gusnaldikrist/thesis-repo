@@ -14,6 +14,11 @@
   const adminActive = userSectionActive;
   const embargoActive = path.startsWith('/admin/embargo');
   const isSuperAdmin = currentUser && currentUser.role === 'SUPER_ADMIN';
+
+  const linkActive = 'bg-slate-700/60 text-white border-l-2 border-indigo-400';
+  const linkInactive = 'text-slate-300 hover:bg-slate-700/40 hover:text-white';
+  const iconActive = 'text-indigo-400';
+  const iconInactive = 'text-slate-400 group-hover:text-slate-200';
 %>
 <aside
   class="admin-sidebar fixed inset-y-0 left-0 z-40 w-64 transform bg-slate-800 shadow-xl transition-transform duration-300"
@@ -23,8 +28,8 @@
   <div class="flex h-full flex-col overflow-y-auto px-4 py-6">
     <!-- Brand -->
     <div class="flex items-center gap-3 px-3 mb-2">
-      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-400">
-        <i data-lucide="book-open" class="h-5 w-5 text-slate-800"></i>
+      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-xs">
+        <i data-lucide="book-open" class="h-5 w-5"></i>
       </div>
       <div class="leading-tight">
         <p class="text-sm font-semibold text-white"><%= translate('admin.sidebar.brand', 'Thesis Admin') %></p>
@@ -35,13 +40,13 @@
     <nav class="mt-6 flex-1 space-y-6 text-sm">
       <!-- Overview Section -->
       <div class="space-y-1">
-        <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500"><%= translate('admin.sidebar.overview', 'Overview') %></p>
+        <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400"><%= translate('admin.sidebar.overview', 'Overview') %></p>
         <a
           href="/admin/dashboard"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/dashboard') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/dashboard') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/dashboard') ? 'page' : undefined %>"
         >
-          <i data-lucide="layout-dashboard" class="h-4 w-4 <%= isActive('/admin/dashboard') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="layout-dashboard" class="h-4 w-4 <%= isActive('/admin/dashboard') ? iconActive : iconInactive %>"></i>
           <span><%= translate('navigation.dashboard', 'Dashboard') %></span>
         </a>
       </div>
@@ -49,21 +54,21 @@
       <% if (isSuperAdmin) { %>
       <!-- System Tools Section -->
       <div class="space-y-1">
-        <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500"><%= translate('admin.sidebar.system_tools', 'System Tools') %></p>
+        <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400"><%= translate('admin.sidebar.system_tools', 'System Tools') %></p>
         <a
           href="/admin/backups"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/backups') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/backups') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/backups') ? 'page' : undefined %>"
         >
-          <i data-lucide="server" class="h-4 w-4 <%= isActive('/admin/backups') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="server" class="h-4 w-4 <%= isActive('/admin/backups') ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.backup_restore', 'Backup & Restore') %></span>
         </a>
         <a
           href="/admin/restores"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/restores') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/restores') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/restores') ? 'page' : undefined %>"
         >
-          <i data-lucide="history" class="h-4 w-4 <%= isActive('/admin/restores') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="history" class="h-4 w-4 <%= isActive('/admin/restores') ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.restore_history', 'Restore History') %></span>
         </a>
       </div>
@@ -71,114 +76,114 @@
 
       <!-- Master Data Section -->
       <div class="space-y-1">
-        <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500"><%= translate('admin.sidebar.master_data', 'Master Data') %></p>
+        <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400"><%= translate('admin.sidebar.master_data', 'Master Data') %></p>
         <a
           href="/admin/faculties"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/faculties') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/faculties') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/faculties') ? 'page' : undefined %>"
         >
-          <i data-lucide="building-2" class="h-4 w-4 <%= isActive('/admin/faculties') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="building-2" class="h-4 w-4 <%= isActive('/admin/faculties') ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.faculties', 'Faculties') %></span>
         </a>
         <a
           href="/admin/departments"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/departments') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/departments') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/departments') ? 'page' : undefined %>"
         >
-          <i data-lucide="folder" class="h-4 w-4 <%= isActive('/admin/departments') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="folder" class="h-4 w-4 <%= isActive('/admin/departments') ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.departments', 'Departments') %></span>
         </a>
         <a
           href="/admin/lecturers"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/lecturers') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/lecturers') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/lecturers') ? 'page' : undefined %>"
         >
-          <i data-lucide="graduation-cap" class="h-4 w-4 <%= isActive('/admin/lecturers') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="graduation-cap" class="h-4 w-4 <%= isActive('/admin/lecturers') ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.lecturers', 'Lecturers') %></span>
         </a>
         <a
           href="/admin/research-methods"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/research-methods') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/research-methods') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/research-methods') ? 'page' : undefined %>"
         >
-          <i data-lucide="flask-conical" class="h-4 w-4 <%= isActive('/admin/research-methods') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="flask-conical" class="h-4 w-4 <%= isActive('/admin/research-methods') ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.research_methods', 'Research Methods') %></span>
         </a>
       </div>
 
       <!-- Content Management Section -->
       <div class="space-y-1">
-        <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500"><%= translate('admin.sidebar.content_management', 'Content Management') %></p>
+        <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400"><%= translate('admin.sidebar.content_management', 'Content Management') %></p>
         <a
           href="/admin/services"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/services') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/services') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/services') ? 'page' : undefined %>"
         >
-          <i data-lucide="layers" class="h-4 w-4 <%= isActive('/admin/services') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="layers" class="h-4 w-4 <%= isActive('/admin/services') ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.services', 'Services') %></span>
         </a>
         <a
           href="/admin/faqs"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/faqs') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/faqs') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/faqs') ? 'page' : undefined %>"
         >
-          <i data-lucide="help-circle" class="h-4 w-4 <%= isActive('/admin/faqs') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="help-circle" class="h-4 w-4 <%= isActive('/admin/faqs') ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.faqs', 'FAQs') %></span>
         </a>
       </div>
 
       <!-- User Management Section -->
       <div class="space-y-1">
-        <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500"><%= translate('admin.sidebar.user_management', 'User Management') %></p>
+        <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400"><%= translate('admin.sidebar.user_management', 'User Management') %></p>
         <a
           href="/admin/users"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= adminActive ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= adminActive ? linkActive : linkInactive %>"
           aria-current="<%= adminActive ? 'page' : undefined %>"
         >
-          <i data-lucide="users" class="h-4 w-4 <%= adminActive ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="users" class="h-4 w-4 <%= adminActive ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.users', 'Users') %></span>
         </a>
       </div>
 
       <!-- Thesis Management Section -->
       <div class="space-y-1">
-        <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500"><%= translate('admin.sidebar.thesis_management', 'Thesis Management') %></p>
+        <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400"><%= translate('admin.sidebar.thesis_management', 'Thesis Management') %></p>
         <a
           href="/admin/theses"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/theses') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/theses') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/theses') ? 'page' : undefined %>"
         >
-          <i data-lucide="book-open" class="h-4 w-4 <%= isActive('/admin/theses') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="book-open" class="h-4 w-4 <%= isActive('/admin/theses') ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.all_theses', 'All Theses') %></span>
         </a>
         <a
           href="/admin/embargo/report"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= embargoActive ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= embargoActive ? linkActive : linkInactive %>"
           aria-current="<%= embargoActive ? 'page' : undefined %>"
         >
-          <i data-lucide="shield" class="h-4 w-4 <%= embargoActive ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="shield" class="h-4 w-4 <%= embargoActive ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.embargo_monitor', 'Embargo Monitor') %></span>
         </a>
       </div>
 
       <!-- Insights Section -->
       <div class="space-y-1">
-        <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500"><%= translate('admin.sidebar.insights', 'Insights') %></p>
+        <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400"><%= translate('admin.sidebar.insights', 'Insights') %></p>
         <a
           href="/admin/statistics"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/statistics') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/statistics') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/statistics') ? 'page' : undefined %>"
         >
-          <i data-lucide="bar-chart-3" class="h-4 w-4 <%= isActive('/admin/statistics') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="bar-chart-3" class="h-4 w-4 <%= isActive('/admin/statistics') ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.statistics', 'Statistics') %></span>
         </a>
         <% if (isSuperAdmin) { %>
         <a
           href="/admin/settings"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/settings') ? 'bg-indigo-400/15 text-indigo-300 border-l-2 border-indigo-400' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' %>"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition <%= isActive('/admin/settings') ? linkActive : linkInactive %>"
           aria-current="<%= isActive('/admin/settings') ? 'page' : undefined %>"
         >
-          <i data-lucide="settings" class="h-4 w-4 <%= isActive('/admin/settings') ? 'text-indigo-400' : 'text-slate-500 group-hover:text-indigo-400' %>"></i>
+          <i data-lucide="settings" class="h-4 w-4 <%= isActive('/admin/settings') ? iconActive : iconInactive %>"></i>
           <span><%= translate('admin.sidebar.settings', 'Settings') %></span>
         </a>
         <% } %>
@@ -189,9 +194,9 @@
     <div class="border-t border-slate-700 pt-4 mt-2">
       <a
         href="/logout"
-        class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-orange-400/10 hover:text-orange-400"
+        class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-slate-700/50 hover:text-rose-400"
       >
-        <i data-lucide="log-out" class="h-4 w-4 text-slate-500 group-hover:text-orange-400"></i>
+        <i data-lucide="log-out" class="h-4 w-4 text-slate-400 group-hover:text-rose-400"></i>
         <span><%= translate('admin.sidebar.logout', 'Logout') %></span>
       </a>
     </div>

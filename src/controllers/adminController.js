@@ -16,6 +16,7 @@ export const dashboard = async (req, res, next) => {
       thesisStatusGroups,
       userRoleGroups,
       recentSubmissionsRaw,
+      draftSubmissionsRaw,
       mostViewedThesesRaw,
       todayStats,
       weekStats,
@@ -36,6 +37,28 @@ export const dashboard = async (req, res, next) => {
       prisma.thesis.findMany({
         where: {
           status: 'APPROVED'
+        },
+        include: {
+          submitter: {
+            select: {
+              name: true,
+              username: true
+            }
+          },
+          department: {
+            select: {
+              name: true
+            }
+          }
+        },
+        orderBy: {
+          submittedAt: 'desc'
+        },
+        take: 5
+      }),
+      prisma.thesis.findMany({
+        where: {
+          status: 'DRAFT'
         },
         include: {
           submitter: {
@@ -142,8 +165,9 @@ export const dashboard = async (req, res, next) => {
       ])
     );
 
-    const totalTheses = (thesisStatusMap.DRAFT ?? 0) + (thesisStatusMap.APPROVED ?? 0);
-    const pendingReviews = 0;
+    const pendingReviews = thesisStatusMap.DRAFT ?? 0;
+    const approvedTheses = thesisStatusMap.APPROVED ?? 0;
+    const totalTheses = pendingReviews + approvedTheses;
     const totalStudents = userRoleMap.STUDENT ?? 0;
 
     const recentSubmissions = recentSubmissionsRaw.map((thesis) => ({
@@ -186,30 +210,23 @@ export const dashboard = async (req, res, next) => {
     // Build priority tasks
     const priorityTasks = [];
 
-    // Add pending reviews
-    if (pendingReviews > 0) {
-      const urgentReviews = recentSubmissionsRaw
-        .filter(t => t.status === 'PENDING')
-        .filter(t => {
-          const daysSince = Math.floor((now - new Date(t.submittedAt)) / 1000 / 60 / 60 / 24);
-          return daysSince >= 3;
+    // Add pending reviews from draft submissions
+    if (draftSubmissionsRaw.length > 0) {
+      draftSubmissionsRaw.slice(0, 3).forEach(thesis => {
+        const studentName = thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || 'Unknown Author';
+        const submittedDate = thesis.submittedAt ? new Date(thesis.submittedAt) : (thesis.createdAt ? new Date(thesis.createdAt) : now);
+        const daysSince = Math.max(0, Math.floor((now - submittedDate) / 1000 / 60 / 60 / 24));
+        priorityTasks.push({
+          type: 'review',
+          title: thesis.title,
+          subtitle: `Draft thesis awaiting review (${daysSince > 0 ? `${daysSince}d ago` : 'today'}) by ${studentName}`,
+          urgent: daysSince >= 3,
+          link: `/admin/theses/${thesis.id}/edit`,
+          actions: [
+            { label: 'Review', href: `/admin/theses/${thesis.id}/edit`, primary: true }
+          ]
         });
-
-      if (urgentReviews.length > 0) {
-        urgentReviews.slice(0, 3).forEach(thesis => {
-          const daysSince = Math.floor((now - new Date(thesis.submittedAt)) / 1000 / 60 / 60 / 24);
-          priorityTasks.push({
-            type: 'review',
-            title: thesis.title,
-            subtitle: `Submitted ${daysSince} days ago by ${thesis.studentName}`,
-            urgent: daysSince >= 7,
-            link: `/admin/review?id=${thesis.id}`,
-            actions: [
-              { label: 'Review', href: `/admin/review?id=${thesis.id}`, primary: true }
-            ]
-          });
-        });
-      }
+      });
     }
 
     // Add expiring embargos
@@ -223,8 +240,7 @@ export const dashboard = async (req, res, next) => {
           urgent: daysUntil <= 2,
           link: `/admin/embargo`,
           actions: [
-            { label: 'Extend', href: `/admin/embargo`, primary: false },
-            { label: 'Release', href: `/admin/embargo`, primary: false }
+            { label: 'Manage', href: `/admin/embargo`, primary: false }
           ]
         });
       });
@@ -237,15 +253,18 @@ export const dashboard = async (req, res, next) => {
         pageTitle: 'Dashboard',
         breadcrumbs: [{ label: 'Dashboard', href: '/admin/dashboard' }],
         adminName: req.user?.name || req.user?.username || 'Administrator',
+        isSuperAdmin: req.user?.role === 'SUPER_ADMIN',
         stats: {
           pendingReviews,
+          approvedTheses,
           totalTheses,
           totalStudents,
           totalLecturers: lecturerCount,
           totalFaculties: facultyCount,
           totalDepartments: departmentCount,
           todaySubmissions: todayStats,
-          weekSubmissions: weekStats
+          weekSubmissions: weekStats,
+          expiringEmbargoCount: embargoExpiring.length
         },
         pendingReviewCount: pendingReviews,
         chart: {

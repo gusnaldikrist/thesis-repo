@@ -1,4 +1,5 @@
 import prisma from '../config/database.js';
+import { stripHtmlToExcerpt } from '../utils/inputSanitizer.js';
 
 /**
  * Set flash message in session
@@ -9,6 +10,14 @@ const setFlash = (req, type, message) => {
   }
   const previous = req.session.flash || {};
   req.session.flash = { ...previous, [type]: message };
+};
+
+/**
+ * Safely parse displayOrder to prevent NaN database errors
+ */
+const parseDisplayOrder = (value) => {
+  const parsed = parseInt(value, 10);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : 0;
 };
 
 /**
@@ -69,18 +78,31 @@ export const store = async (req, res) => {
   try {
     const { question, answer, displayOrder, isActive } = req.body;
 
-    // Validation
-    if (!question || !answer) {
-      setFlash(req, 'error', 'Question and answer are required');
+    const trimmedQuestion = question ? String(question).trim() : '';
+    const trimmedAnswer = answer ? String(answer).trim() : '';
+
+    // Safeguard against embedded base64 images to prevent database bloat
+    if (/data:\s*image\/|data:\s*[^"'\s>]+;base64/i.test(trimmedAnswer)) {
+      setFlash(req, 'error', 'Jawaban tidak boleh memuat gambar langsung (base64). Gunakan teks atau tautan eksternal.');
       return res.redirect('/admin/faqs/create');
     }
+
+    const cleanExcerpt = stripHtmlToExcerpt(trimmedAnswer);
+
+    // Validation
+    if (!trimmedQuestion || !trimmedAnswer || trimmedAnswer === '<p><br></p>' || cleanExcerpt.length === 0) {
+      setFlash(req, 'error', 'Pertanyaan dan jawaban FAQ wajib diisi');
+      return res.redirect('/admin/faqs/create');
+    }
+
+    const finalDisplayOrder = parseDisplayOrder(displayOrder);
 
     // Create FAQ
     await prisma.fAQ.create({
       data: {
-        question: question.trim(),
-        answer: answer.trim(),
-        displayOrder: displayOrder ? parseInt(displayOrder, 10) : 0,
+        question: trimmedQuestion,
+        answer: trimmedAnswer,
+        displayOrder: finalDisplayOrder,
         isActive: isActive === 'true' || isActive === true
       }
     });
@@ -139,19 +161,32 @@ export const update = async (req, res) => {
     const { id } = req.params;
     const { question, answer, displayOrder, isActive } = req.body;
 
-    // Validation
-    if (!question || !answer) {
-      setFlash(req, 'error', 'Question and answer are required');
+    const trimmedQuestion = question ? String(question).trim() : '';
+    const trimmedAnswer = answer ? String(answer).trim() : '';
+
+    // Safeguard against embedded base64 images to prevent database bloat
+    if (/data:\s*image\/|data:\s*[^"'\s>]+;base64/i.test(trimmedAnswer)) {
+      setFlash(req, 'error', 'Jawaban tidak boleh memuat gambar langsung (base64). Gunakan teks atau tautan eksternal.');
       return res.redirect(`/admin/faqs/${id}/edit`);
     }
+
+    const cleanExcerpt = stripHtmlToExcerpt(trimmedAnswer);
+
+    // Validation
+    if (!trimmedQuestion || !trimmedAnswer || trimmedAnswer === '<p><br></p>' || cleanExcerpt.length === 0) {
+      setFlash(req, 'error', 'Pertanyaan dan jawaban FAQ wajib diisi');
+      return res.redirect(`/admin/faqs/${id}/edit`);
+    }
+
+    const finalDisplayOrder = parseDisplayOrder(displayOrder);
 
     // Update FAQ
     await prisma.fAQ.update({
       where: { id },
       data: {
-        question: question.trim(),
-        answer: answer.trim(),
-        displayOrder: displayOrder ? parseInt(displayOrder, 10) : 0,
+        question: trimmedQuestion,
+        answer: trimmedAnswer,
+        displayOrder: finalDisplayOrder,
         isActive: isActive === 'true' || isActive === true
       }
     });
