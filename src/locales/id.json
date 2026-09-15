@@ -290,10 +290,12 @@
     "contact": "Informasi kontak sementara tidak tersedia karena koneksi database offline."
   },
   "contact": {
+    "label": "Kontak",
     "title": "Hubungi Kami",
     "subtitle": "Kami siap membantu Anda. Hubungi kami melalui salah satu saluran di bawah ini, atau kunjungi kami secara langsung.",
     "getInTouch": "Mari Terhubung",
     "getInTouchSubtitle": "Tim kami siap membantu pertanyaan Anda.",
+    "mapNotAvailable": "Peta lokasi belum tersedia.",
     "fields": {
       "address": "Alamat",
       "phone": "Telepon",

@@ -25,9 +25,14 @@ export const contactPage = async (req, res, next) => {
   try {
     const contact = await getContactSettings();
 
+    const isIndonesian = typeof req.getLocale === 'function' ? req.getLocale() === 'id' : true;
+    const pageTitle = typeof req.t === 'function'
+      ? req.t('contact.title', isIndonesian ? 'Hubungi Kami' : 'Contact Us')
+      : (isIndonesian ? 'Hubungi Kami' : 'Contact Us');
+
     return res.renderWithLayout('public/contact', {
-      title: 'Contact',
-      contact,
+      title: pageTitle,
+      contact: contact || {},
       offline: false
     });
   } catch (error) {

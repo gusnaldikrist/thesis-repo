@@ -290,10 +290,12 @@
     "contact": "Contact information is temporarily unavailable because the database connection is offline."
   },
   "contact": {
+    "label": "Contact Us",
     "title": "Contact Us",
     "subtitle": "We're here to help. Reach out to us through any of the channels below, or visit us in person.",
     "getInTouch": "Get in Touch",
     "getInTouchSubtitle": "Our team is ready to assist with your inquiries.",
+    "mapNotAvailable": "Map not available.",
     "fields": {
       "address": "Address",
       "phone": "Phone",
