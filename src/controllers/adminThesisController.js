@@ -7,7 +7,6 @@ import { normalizeResearchMethod } from '../constants/researchMethods.js';
 import { deleteFile } from '../utils/fileHandler.js';
 import { sanitizeSearchQuery } from '../utils/inputSanitizer.js';
 
-const THESIS_STATUSES = ['DRAFT', 'APPROVED'];
 const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
 const nullIfEmpty = (value) => {
   const sanitized = sanitize(value);
@@ -359,17 +358,12 @@ const validateThesisForm = async (formData, { submitterId = null, requireSubmitt
 };
 
 export const index = async (req, res, next) => {
-  const rawStatus = typeof req.query?.status === 'string' ? req.query.status.toUpperCase() : '';
   const searchTerm = typeof req.query?.search === 'string' ? req.query.search.trim() : '';
   const page = parseInt(req.query.page, 10) || 1;
   const perPage = 10;
   const skip = (page - 1) * perPage;
 
   const where = {};
-
-  if (rawStatus && THESIS_STATUSES.includes(rawStatus)) {
-    where.status = rawStatus;
-  }
 
   if (searchTerm) {
     // Sanitize search query to prevent injection and limit length
@@ -387,7 +381,7 @@ export const index = async (req, res, next) => {
   }
 
   try {
-    const [theses, total, groupedStatuses] = await Promise.all([
+    const [theses, total, totalAllTheses] = await Promise.all([
       prisma.thesis.findMany({
         where,
         include: {
@@ -417,22 +411,11 @@ export const index = async (req, res, next) => {
         take: perPage
       }),
       prisma.thesis.count({ where }),
-      prisma.thesis.groupBy({
-        by: ['status'],
-        _count: {
-          status: true
-        }
-      })
+      searchTerm ? prisma.thesis.count() : null
     ]);
 
-    const statusCounts = THESIS_STATUSES.map((status) => {
-      const entry = groupedStatuses.find((group) => group.status === status);
-      return {
-        status,
-        label: formatStatusLabel(status),
-        count: entry?._count?.status ?? 0
-      };
-    });
+    const totalTheses = searchTerm ? (totalAllTheses ?? total) : total;
+    const totalPages = Math.ceil(total / perPage);
 
     const formattedTheses = theses.map((thesis) => ({
       id: thesis.id,
@@ -452,20 +435,12 @@ export const index = async (req, res, next) => {
       downloadCount: thesis.downloadCount ?? 0
     }));
 
-    const totalTheses = statusCounts.reduce((accumulator, entry) => accumulator + entry.count, 0);
-    const totalPages = Math.ceil(total / perPage);
-
     return res.renderWithLayout(
       'admin/theses/index',
       {
         title: 'Thesis Management',
         pageTitle: 'Thesis Management',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Thesis Management', href: '/admin/theses' }
-        ],
-        statusOptions: statusCounts,
-        filterStatus: THESIS_STATUSES.includes(rawStatus) ? rawStatus : '',
+        breadcrumbs: [],
         searchTerm,
         theses: formattedTheses,
         totalTheses,
@@ -495,11 +470,7 @@ export const create = async (req, res, next) => {
         mode: 'create',
         title: 'Add Thesis',
         pageTitle: 'Add Thesis',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Thesis Management', href: '/admin/theses' },
-          { label: 'Add Thesis', href: '/admin/theses/create' }
-        ],
+        breadcrumbs: [],
         faculties,
         lecturers,
         researchMethods,
@@ -534,11 +505,7 @@ export const store = async (req, res, next) => {
           mode: 'create',
           title: 'Add Thesis',
           pageTitle: 'Add Thesis',
-          breadcrumbs: [
-            { label: 'Dashboard', href: '/admin/dashboard' },
-            { label: 'Thesis Management', href: '/admin/theses' },
-            { label: 'Add Thesis', href: '/admin/theses/create' }
-          ],
+          breadcrumbs: [],
           faculties,
           lecturers,
           researchMethods,
@@ -644,11 +611,7 @@ export const files = async (req, res, next) => {
       {
         title: `Manage Files – ${formattedThesis.title}`,
         pageTitle: 'Manage Thesis Files',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Thesis Management', href: '/admin/theses' },
-          { label: 'Manage Files', href: `/admin/theses/${thesis.id}/files` }
-        ],
+        breadcrumbs: [],
         thesis: formattedThesis,
         files: formattedFiles,
         fileConfig: { maxFileSize: MAX_FILE_SIZE, maxTotalSize: MAX_TOTAL_UPLOAD_SIZE }
@@ -802,11 +765,7 @@ export const edit = async (req, res, next) => {
         mode: 'edit',
         title: 'Edit Thesis',
         pageTitle: 'Edit Thesis',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Thesis Management', href: '/admin/theses' },
-          { label: thesis.title.length > 60 ? `${thesis.title.slice(0, 57)}…` : thesis.title, href: `/admin/theses/${thesisId}/edit` }
-        ],
+        breadcrumbs: [],
         faculties,
         lecturers,
         researchMethods,
@@ -885,11 +844,7 @@ export const update = async (req, res, next) => {
           mode: 'edit',
           title: 'Edit Thesis',
           pageTitle: 'Edit Thesis',
-          breadcrumbs: [
-            { label: 'Dashboard', href: '/admin/dashboard' },
-            { label: 'Thesis Management', href: '/admin/theses' },
-            { label: thesis.title.length > 60 ? `${thesis.title.slice(0, 57)}…` : thesis.title, href: `/admin/theses/${thesisId}/edit` }
-          ],
+          breadcrumbs: [],
           faculties,
           lecturers,
           researchMethods,

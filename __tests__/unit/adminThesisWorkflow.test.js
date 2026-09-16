@@ -308,4 +308,128 @@ describe("Admin Thesis Workflow Suite (Fase 5 Ponytail & Security Guard)", () =>
       expect(res.redirect).toHaveBeenCalledWith("/admin/embargo/report");
     });
   });
+
+  describe("4. Zero Breadcrumbs Conformance across admin/theses", () => {
+    it("should have ZERO inline breadcrumb nav tags in all admin thesis views", () => {
+      [
+        "views/admin/theses/index.ejs",
+        "views/admin/theses/create.ejs",
+        "views/admin/theses/files.ejs"
+      ].forEach((viewRelPath) => {
+        const fullPath = path.resolve(process.cwd(), viewRelPath);
+        const content = fs.readFileSync(fullPath, "utf-8");
+        expect(content).not.toMatch(/<nav[^>]*aria-label=["']Breadcrumb["']/i);
+      });
+    });
+
+    it("should pass empty breadcrumbs array [] from adminThesisController index, create, files, and edit methods", async () => {
+      const req = createMockRequest();
+      req.user = { id: "admin-1", username: "admin01", role: "ADMIN" };
+      req.params = { id: "thesis-123" };
+      const next = jest.fn();
+
+      // 1. index
+      const resIndex = createMockResponse();
+      resIndex.renderWithLayout = jest.fn();
+      jest.spyOn(prisma.thesis, "count").mockResolvedValueOnce(0);
+      jest.spyOn(prisma.thesis, "findMany").mockResolvedValueOnce([]);
+      await adminThesisController.index(req, resIndex, next);
+      expect(resIndex.renderWithLayout).toHaveBeenCalledWith(
+        "admin/theses/index",
+        expect.objectContaining({ breadcrumbs: [] }),
+        "layouts/admin"
+      );
+
+      // 2. create
+      const resCreate = createMockResponse();
+      resCreate.renderWithLayout = jest.fn();
+      jest.spyOn(prisma.faculty, "findMany").mockResolvedValueOnce([]);
+      jest.spyOn(prisma.lecturer, "findMany").mockResolvedValueOnce([]);
+      jest.spyOn(prisma.researchMethod, "findMany").mockResolvedValueOnce([]);
+      await adminThesisController.create(req, resCreate, next);
+      expect(resCreate.renderWithLayout).toHaveBeenCalledWith(
+        "admin/theses/create",
+        expect.objectContaining({ breadcrumbs: [] }),
+        "layouts/admin"
+      );
+
+      // 3. files
+      const resFiles = createMockResponse();
+      resFiles.renderWithLayout = jest.fn();
+      jest.spyOn(prisma.thesis, "findUnique").mockResolvedValueOnce({
+        id: "thesis-123",
+        title: "Test Thesis",
+        status: "DRAFT",
+        department: null,
+        submitter: null,
+        files: []
+      });
+      await adminThesisController.files(req, resFiles, next);
+      expect(resFiles.renderWithLayout).toHaveBeenCalledWith(
+        "admin/theses/files",
+        expect.objectContaining({ breadcrumbs: [] }),
+        "layouts/admin"
+      );
+
+      // 4. edit
+      const resEdit = createMockResponse();
+      resEdit.renderWithLayout = jest.fn();
+      jest.spyOn(prisma.thesis, "findUnique").mockResolvedValueOnce({
+        id: "thesis-123",
+        title: "Test Thesis",
+        status: "DRAFT",
+        department: null,
+        submitter: null
+      });
+      jest.spyOn(prisma.faculty, "findMany").mockResolvedValueOnce([]);
+      jest.spyOn(prisma.lecturer, "findMany").mockResolvedValueOnce([]);
+      jest.spyOn(prisma.researchMethod, "findMany").mockResolvedValueOnce([]);
+      await adminThesisController.edit(req, resEdit, next);
+      expect(resEdit.renderWithLayout).toHaveBeenCalledWith(
+        "admin/theses/create",
+        expect.objectContaining({ breadcrumbs: [] }),
+        "layouts/admin"
+      );
+    });
+  });
+
+  describe("5. Thesis Management Clean Filter & Ponytail Conformance", () => {
+    it("should eliminate status filter dropdown and dedicated status column from index.ejs", () => {
+      const templatePath = path.resolve(process.cwd(), "views/admin/theses/index.ejs");
+      const content = fs.readFileSync(templatePath, "utf-8");
+
+      expect(content).not.toMatch(/id=["']status["']/i);
+      expect(content).not.toMatch(/name=["']status["']/i);
+      expect(content).not.toMatch(/<th[^>]*>\s*Status\s*<\/th>/i);
+      expect(content).toMatch(/id=["']search["']/i);
+      expect(content).toMatch(/name=["']search["']/i);
+    });
+
+    it("should not pass statusOptions or filterStatus from adminThesisController.index", async () => {
+      const req = createMockRequest();
+      req.query = { search: "machine learning", page: "1" };
+      const res = createMockResponse();
+      res.renderWithLayout = jest.fn();
+      const next = jest.fn();
+
+      jest.spyOn(prisma.thesis, "findMany").mockResolvedValueOnce([]);
+      jest.spyOn(prisma.thesis, "count").mockResolvedValueOnce(0).mockResolvedValueOnce(447);
+
+      await adminThesisController.index(req, res, next);
+
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        "admin/theses/index",
+        expect.objectContaining({
+          searchTerm: "machine learning",
+          breadcrumbs: [],
+          totalTheses: 447
+        }),
+        "layouts/admin"
+      );
+
+      const renderData = res.renderWithLayout.mock.calls[0][1];
+      expect(renderData.statusOptions).toBeUndefined();
+      expect(renderData.filterStatus).toBeUndefined();
+    });
+  });
 });
