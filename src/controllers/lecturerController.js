@@ -51,10 +51,7 @@ const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
 
 const generateFallbackNidn = () => `LCT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
-const LECTURER_BREADCRUMBS = [
-  { label: 'Dashboard', href: '/admin/dashboard' },
-  { label: 'Lecturers', href: '/admin/lecturers' }
-];
+const LECTURER_BREADCRUMBS = [];
 
 const renderWithLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(
@@ -62,7 +59,7 @@ const renderWithLayout = (res, view, payload = {}) => {
     {
       title: 'Lecturer Management',
       pageTitle: 'Lecturers',
-      breadcrumbs: LECTURER_BREADCRUMBS,
+      breadcrumbs: payload.breadcrumbs !== undefined ? payload.breadcrumbs : [],
       ...payload
     },
     'layouts/admin'
@@ -172,9 +169,12 @@ export const index = async (req, res, next) => {
     ]);
 
     const totalPages = Math.ceil(total / perPage);
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
 
     return renderWithLayout(res, 'admin/lecturers/index', {
-      pageTitle: 'Lecturers',
+      title: t('admin.lecturers.title', 'Lecturer Management'),
+      pageTitle: t('admin.lecturers.title', 'Lecturers'),
+      breadcrumbs: [],
       lecturers: lecturers.map(serializeLecturer),
       searchQuery,
       pagination: {
@@ -193,16 +193,17 @@ export const index = async (req, res, next) => {
 
 export const create = async (req, res, next) => {
   try {
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
     const departments = await loadDepartments();
     const formData = consumeFormState(req);
 
     return renderWithLayout(res, 'admin/lecturers/form', {
-      title: 'Create Lecturer',
-      pageTitle: 'Create Lecturer',
-      breadcrumbs: [...LECTURER_BREADCRUMBS, { label: 'Create', href: '/admin/lecturers/create' }],
+      title: t('admin.lecturers.form.createTitle', 'Create Lecturer'),
+      pageTitle: t('admin.lecturers.form.createTitle', 'Create Lecturer'),
+      breadcrumbs: [],
       formAction: '/admin/lecturers',
       formMethod: 'POST',
-      submitLabel: 'Create Lecturer',
+      submitLabel: t('admin.lecturers.form.submitCreate', 'Create Lecturer'),
       departments,
       formData,
       methodOverride: null
@@ -294,20 +295,22 @@ export const edit = async (req, res, next) => {
       return res.redirect('/admin/lecturers');
     }
 
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
     const formData = consumeFormState(req, {
       nidn: lecturer.nidn || '',
       name: lecturer.name || '',
+      displayName: lecturer.displayName || '',
       email: lecturer.email || '',
       departmentId: lecturer.department?.id || ''
     });
 
     return renderWithLayout(res, 'admin/lecturers/form', {
-      title: 'Edit Lecturer',
-      pageTitle: 'Edit Lecturer',
-      breadcrumbs: [...LECTURER_BREADCRUMBS, { label: 'Edit', href: `/admin/lecturers/${lecturer.id}/edit` }],
+      title: t('admin.lecturers.form.editTitle', 'Edit Lecturer'),
+      pageTitle: t('admin.lecturers.form.editTitle', 'Edit Lecturer'),
+      breadcrumbs: [],
       formAction: `/admin/lecturers/${lecturer.id}`,
       formMethod: 'POST',
-      submitLabel: 'Update Lecturer',
+      submitLabel: t('admin.lecturers.form.submitUpdate', 'Update Lecturer'),
       departments,
       formData,
       methodOverride: 'PUT'

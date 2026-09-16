@@ -164,6 +164,257 @@
         "hoursAgo": "{{count}} jam lalu",
         "daysAgo": "{{count}} hari lalu"
       }
+    },
+    "faculties": {
+      "title": "Manajemen Fakultas",
+      "subtitle": "Kelola master data fakultas dan pantau departemen/prodi yang terhubung.",
+      "addFaculty": "Tambah Fakultas",
+      "searchPlaceholder": "Cari fakultas berdasarkan nama atau kode...",
+      "searchLabel": "Cari fakultas",
+      "table": {
+        "name": "Nama Fakultas",
+        "nameEn": "Nama (EN)",
+        "code": "Kode",
+        "departments": "Departemen",
+        "actions": "Aksi"
+      },
+      "empty": {
+        "title": "Belum ada data fakultas",
+        "subtitle": "Tambahkan fakultas pertama untuk memulai penataan repositori."
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Hapus"
+      },
+      "deleteModal": {
+        "title": "Hapus Fakultas {{name}}?",
+        "relationWarningTitle": "Peringatan Relasi:",
+        "relationWarning": "Fakultas ini masih memiliki {{count}} departemen terdaftar. Penghapusan akan ditolak sistem sampai departemen dipindahkan/dihapus.",
+        "confirmText": "Tindakan ini tidak dapat dibatalkan. Fakultas akan dihapus permanen.",
+        "cancel": "Batal",
+        "confirm": "Konfirmasi Hapus"
+      },
+      "pagination": {
+        "showing": "Menampilkan {{start}} sampai {{end}} dari total {{total}} fakultas",
+        "prev": "Sebelumnya",
+        "next": "Berikutnya"
+      },
+      "form": {
+        "createTitle": "Tambah Fakultas",
+        "editTitle": "Edit Fakultas",
+        "createSubtitle": "Lengkapi rincian data di bawah untuk menambahkan fakultas baru.",
+        "editSubtitle": "Lengkapi rincian data di bawah untuk memperbarui data fakultas.",
+        "nameId": "Nama Fakultas (Indonesia)",
+        "required": "Wajib",
+        "nameIdPlaceholder": "Contoh: Fakultas Ilmu Komputer",
+        "nameEn": "Nama Fakultas (English)",
+        "nameEnPlaceholder": "Contoh: Faculty of Computer Science",
+        "code": "Kode Fakultas",
+        "codePlaceholder": "Opsional, contoh: FASILKOM",
+        "description": "Deskripsi Singkat",
+        "descriptionPlaceholder": "Deskripsi profil singkat fakultas (opsional)",
+        "cancel": "Batal",
+        "submitCreate": "Tambah Fakultas",
+        "submitUpdate": "Perbarui Fakultas",
+        "processing": "Memproses...",
+        "validationNameRequired": "Nama fakultas wajib diisi."
+      }
+    },
+    "departments": {
+      "title": "Manajemen Departemen",
+      "subtitle": "Kelola program studi / departemen di bawah fakultas dan pantau distribusi karya ilmiah.",
+      "addDepartment": "Tambah Departemen",
+      "searchPlaceholder": "Cari departemen berdasarkan nama atau kode...",
+      "searchLabel": "Cari departemen",
+      "table": {
+        "name": "Nama Departemen",
+        "faculty": "Fakultas",
+        "code": "Kode",
+        "theses": "Skripsi",
+        "actions": "Aksi"
+      },
+      "empty": {
+        "title": "Belum ada data departemen",
+        "subtitle": "Tambahkan departemen pertama untuk menghubungkannya dengan fakultas."
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Hapus"
+      },
+      "deleteModal": {
+        "title": "Hapus Departemen {{name}}?",
+        "relationWarningTitle": "Peringatan Relasi:",
+        "relationWarning": "Departemen ini memiliki {{count}} karya ilmiah terdaftar. Penghapusan akan ditolak sistem sampai karya ilmiah dialihkan.",
+        "confirmText": "Tindakan ini tidak dapat dibatalkan. Departemen akan dihapus permanen.",
+        "cancel": "Batal",
+        "confirm": "Konfirmasi Hapus"
+      },
+      "pagination": {
+        "showing": "Menampilkan {{start}} sampai {{end}} dari total {{total}} departemen",
+        "prev": "Sebelumnya",
+        "next": "Berikutnya"
+      },
+      "form": {
+        "createTitle": "Tambah Departemen",
+        "editTitle": "Edit Departemen",
+        "createSubtitle": "Lengkapi formulir di bawah untuk mendaftarkan departemen/prodi baru.",
+        "editSubtitle": "Lengkapi formulir di bawah untuk memperbarui data departemen/prodi.",
+        "noFacultyWarning": "Belum ada fakultas aktif. Harap buat data fakultas terlebih dahulu sebelum mendaftarkan departemen.",
+        "parentFaculty": "Fakultas Naungan",
+        "selectFaculty": "Pilih fakultas",
+        "required": "Wajib",
+        "nameId": "Nama Departemen (Indonesia)",
+        "nameIdPlaceholder": "Contoh: Teknik Informatika",
+        "nameEn": "Nama Departemen (English)",
+        "nameEnPlaceholder": "Contoh: Informatics Engineering",
+        "code": "Kode Departemen",
+        "codePlaceholder": "Opsional, contoh: TIF",
+        "cancel": "Batal",
+        "submitCreate": "Tambah Departemen",
+        "submitUpdate": "Perbarui Departemen",
+        "processing": "Memproses...",
+        "validationFacultyRequired": "Fakultas naungan wajib dipilih.",
+        "validationNameRequired": "Nama departemen wajib diisi."
+      }
+    },
+    "lecturers": {
+      "title": "Manajemen Dosen",
+      "subtitle": "Kelola data dosen pembimbing & penguji, format nama sitasi, serta departemen penugasan.",
+      "addLecturer": "+ Tambah Dosen",
+      "searchPlaceholder": "Cari berdasarkan nama, gelar, NIDN, atau email...",
+      "searchLabel": "Cari dosen",
+      "searchButton": "Cari",
+      "cancelSearch": "Batal",
+      "searchResultBanner": {
+        "label": "Kata kunci pencarian:",
+        "results": "— {{count}} hasil ditemukan"
+      },
+      "table": {
+        "nidn": "NIDN",
+        "nameAndContact": "Nama & Kontak",
+        "email": "Email",
+        "department": "Departemen",
+        "actions": "Aksi",
+        "unassigned": "Belum ditugaskan"
+      },
+      "empty": {
+        "searchTitle": "Tidak ada dosen yang cocok dengan kata kunci pencarian",
+        "title": "Belum ada data dosen",
+        "searchSubtitle": "Coba kata kunci lain atau <a href=\"/admin/lecturers\" class=\"font-medium text-indigo-600 hover:text-indigo-700\">reset pencarian</a>.",
+        "subtitle": "Tambahkan dosen untuk memulai penugasan pembimbing dan penguji."
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Hapus"
+      },
+      "deleteModal": {
+        "title": "Hapus Data Dosen?",
+        "body": "Data dosen <strong class=\"text-slate-800\">{{name}}</strong> akan dihapus permanen. Dosen yang masih ditugaskan pada pembimbing/penguji karya ilmiah tidak dapat dihapus.",
+        "cancel": "Batal",
+        "confirm": "Ya, Hapus"
+      },
+      "pagination": {
+        "showing": "Menampilkan {{start}} sampai {{end}} dari {{total}} dosen",
+        "prev": "Sebelumnya",
+        "next": "Berikutnya"
+      },
+      "form": {
+        "createTitle": "Tambah Dosen",
+        "editTitle": "Edit Dosen",
+        "defaultTitle": "Formulir Dosen",
+        "subtitle": "Pastikan penulisan nama dosen mengikuti format sitasi baku agar sitasi bibliografi karya ilmiah seragam.",
+        "sectionTitle": "Rincian Data Dosen",
+        "nidn": "NIDN",
+        "optional": "(opsional)",
+        "nidnPlaceholder": "Contoh: 0012058001",
+        "nidnHelp": "Kosongkan jika dosen belum memiliki NIDN resmi.",
+        "email": "Email Institusi",
+        "emailPlaceholder": "dosen@unilak.ac.id",
+        "emailHelp": "Alamat email resmi universitas untuk keperluan korespondensi riset.",
+        "citationName": "Nama Format Sitasi",
+        "required": "Wajib",
+        "citationNamePlaceholder": "Format: Belakang, Depan (Contoh: Syah, Gusnaldi Kristiadi)",
+        "citationNameHelp": "Format baku sitasi: <strong class=\"text-slate-800\">NamaBelakang, NamaDepan</strong> (contoh: Syah, Gusnaldi Kristiadi). Jangan sertakan gelar akademik (seperti Dr., M.Kom.).",
+        "displayName": "Nama Tampilan Publik",
+        "displayNamePlaceholder": "Format: NamaDepan NamaBelakang (Contoh: Gusnaldi Kristiadi Syah)",
+        "displayNameBadge": "Otomatis",
+        "displayNameHelp": "Format tampilan umum: <strong class=\"text-slate-800\">NamaDepan NamaBelakang</strong>. Ditampilkan pada halaman karya ilmiah publik dan pencarian.",
+        "department": "Departemen / Program Studi",
+        "unassigned": "Belum Ditugaskan",
+        "departmentHelp": "Departemen homebase dosen untuk mempermudah distribusi tugas penelaahan karya akhir.",
+        "cancel": "Batal",
+        "submitCreate": "Tambah Dosen",
+        "submitUpdate": "Perbarui Dosen",
+        "save": "Simpan Dosen",
+        "processing": "Memproses..."
+      }
+    },
+    "researchMethods": {
+      "title": "Metode Riset",
+      "subtitle": "Kelola taksonomi metode penelitian yang digunakan pada karya ilmiah, filter pencarian, dan statistik repositori.",
+      "addMethod": "Tambah Metode",
+      "empty": {
+        "title": "Belum ada metode riset",
+        "subtitle": "Gunakan tombol \"Tambah Metode\" di atas untuk mendaftarkan metode penelitian baru."
+      },
+      "table": {
+        "code": "Kode",
+        "nameId": "Nama (ID)",
+        "nameEn": "Nama (EN)",
+        "type": "Tipe",
+        "status": "Status",
+        "actions": "Aksi",
+        "default": "Default",
+        "custom": "Khusus",
+        "active": "Aktif",
+        "inactive": "Nonaktif"
+      },
+      "actions": {
+        "edit": "Edit",
+        "activate": "Aktifkan",
+        "deactivate": "Nonaktifkan"
+      },
+      "form": {
+        "createTitle": "Tambah Metode Riset",
+        "editTitle": "Perbarui Metode Riset",
+        "defaultTitle": "Formulir Metode Riset",
+        "createSubtitle": "Daftarkan metode riset baru untuk digunakan pada formulir karya ilmiah dan filter pencarian.",
+        "editSubtitle": "Perbarui nama, status keaktifan, dan urutan tampilan metode riset ini.",
+        "validationErrorAlert": "Harap perbaiki kolom yang ditandai di bawah ini:",
+        "sectionTitle": "Rincian Metode Penelitian",
+        "sectionSubtitle": "Konfigurasi kode identifikasi dan penamaan dwibahasa.",
+        "code": "Kode Metode",
+        "required": "Wajib",
+        "codePlaceholder": "Contoh: QUALITATIVE",
+        "codeHelp": "Pengidentifikasi huruf kapital unik (A–Z, 0–9, garis bawah). Tidak dapat diubah setelah disimpan.",
+        "sortOrder": "Urutan Tampilan",
+        "numericBadge": "(angka)",
+        "sortOrderHelp": "Angka lebih kecil tampil lebih awal pada pilihan dropdown formulir karya ilmiah.",
+        "nameId": "Nama Metode (Indonesia)",
+        "nameIdPlaceholder": "Contoh: Kualitatif",
+        "nameEn": "Nama Metode (English)",
+        "optional": "(opsional)",
+        "nameEnPlaceholder": "Contoh: Qualitative",
+        "isDefaultLabel": "Metode Standar (Default)",
+        "isDefaultHelp": "Metode standar sistem yang diprioritaskan pada filter dan default formulir.",
+        "isActiveLabel": "Status Aktif",
+        "isActiveHelp": "Metode nonaktif tetap tersimpan di riwayat lama namun disembunyikan dari pengunggahan baru.",
+        "cancel": "Batal",
+        "submitCreate": "Buat Metode",
+        "submitUpdate": "Simpan Perubahan"
+      },
+      "flash": {
+        "created": "Metode riset berhasil dibuat.",
+        "updated": "Metode riset berhasil diperbarui.",
+        "activated": "Metode riset berhasil diaktifkan.",
+        "deactivated": "Metode riset berhasil dinonaktifkan.",
+        "invalidCode": "Pengidentifikasi metode tidak valid.",
+        "notFound": "Metode riset yang diminta tidak ditemukan.",
+        "codeUnique": "Kode harus unik. Kode yang dimasukkan sudah digunakan.",
+        "codeRequired": "Kode metode wajib diisi.",
+        "codePattern": "Kode hanya boleh berisi huruf kapital, angka, dan garis bawah.",
+        "nameRequired": "Nama metode dalam bahasa Indonesia wajib diisi."
+      }
     }
   },
   "auth": {

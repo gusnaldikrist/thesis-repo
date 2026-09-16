@@ -23,7 +23,7 @@ const renderWithAdminLayout = (res, view, payload = {}) => {
     {
       title: 'Restore History',
       pageTitle: 'Restore Operations',
-      breadcrumbs: payload.breadcrumbs || ADMIN_BREADCRUMBS,
+      breadcrumbs: payload.breadcrumbs !== undefined ? payload.breadcrumbs : ADMIN_BREADCRUMBS,
       formatBytes,
       ...payload,
     },
@@ -432,6 +432,7 @@ export async function listRestores(req, res, next) {
 
     renderWithAdminLayout(res, 'admin/restores/index', {
       restores: allRestores,
+      breadcrumbs: [],
       stats,
       filters: {
         status: statusFilter,

@@ -1,20 +1,18 @@
-<% const isEdit = formMethod === 'PUT'; %>
+<%
+  const isEdit = formMethod === 'PUT';
+  const translate = typeof t === 'function' ? t : (k, f) => f || k;
+%>
 <section class="space-y-6">
   <div class="flex flex-col gap-2">
-    <nav class="text-sm text-slate-500">
-      <a href="/admin/faculties" class="font-medium text-indigo-600 transition hover:text-indigo-700">Fakultas</a>
-      <span class="mx-1 text-slate-400">/</span>
-      <span class="text-slate-700"><%= pageTitle %></span>
-    </nav>
     <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= pageTitle %></h1>
     <p class="text-sm text-slate-600">
-      Lengkapi rincian data di bawah untuk <%= isEdit ? 'memperbarui data fakultas' : 'menambahkan fakultas baru' %>.
+      <%= translate(isEdit ? 'admin.faculties.form.editSubtitle' : 'admin.faculties.form.createSubtitle', isEdit ? 'Lengkapi rincian data di bawah untuk memperbarui data fakultas.' : 'Lengkapi rincian data di bawah untuk menambahkan fakultas baru.') %>
     </p>
   </div>
 
   <div
     class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-    x-data="facultyForm(<%= JSON.stringify(formData || {}) %>)"
+    x-data="facultyForm(<%= JSON.stringify(formData || {}) %>, '<%= translate('admin.faculties.form.validationNameRequired', 'Nama fakultas wajib diisi.').replace(/'/g, "\\'") %>')"
     x-on:submit="handleSubmit($event)"
   >
     <form method="POST" action="<%= formAction %>" class="space-y-6">
@@ -25,8 +23,8 @@
       <div class="grid gap-6 lg:grid-cols-2">
         <div class="lg:col-span-2">
           <label for="name" class="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            Nama Fakultas (Indonesia)
-            <span class="inline-flex items-center justify-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 shadow-xs">Wajib</span>
+            <%= translate('admin.faculties.form.nameId', 'Nama Fakultas (Indonesia)') %>
+            <span class="inline-flex items-center justify-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 shadow-xs"><%= translate('admin.faculties.form.required', 'Wajib') %></span>
           </label>
           <input
             id="name"
@@ -40,12 +38,12 @@
             value="<%= formData?.name || '' %>"
             class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             :class="{ 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30': errors.name }"
-            placeholder="Contoh: Fakultas Ilmu Komputer"
+            placeholder="<%= translate('admin.faculties.form.nameIdPlaceholder', 'Contoh: Fakultas Ilmu Komputer') %>"
           />
           <p x-show="errors.name" x-text="errors.name" class="mt-1.5 text-xs font-medium text-rose-600"></p>
         </div>
         <div>
-          <label for="nameEn" class="text-sm font-semibold text-slate-900">Nama Fakultas (English)</label>
+          <label for="nameEn" class="text-sm font-semibold text-slate-900"><%= translate('admin.faculties.form.nameEn', 'Nama Fakultas (English)') %></label>
           <input
             id="nameEn"
             name="nameEn"
@@ -54,11 +52,11 @@
             x-on:input="clearError('nameEn')"
             value="<%= formData?.nameEn || '' %>"
             class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-            placeholder="Contoh: Faculty of Computer Science"
+            placeholder="<%= translate('admin.faculties.form.nameEnPlaceholder', 'Contoh: Faculty of Computer Science') %>"
           />
         </div>
         <div>
-          <label for="code" class="text-sm font-semibold text-slate-900">Kode Fakultas</label>
+          <label for="code" class="text-sm font-semibold text-slate-900"><%= translate('admin.faculties.form.code', 'Kode Fakultas') %></label>
           <input
             id="code"
             name="code"
@@ -67,18 +65,18 @@
             x-on:input="clearError('code')"
             value="<%= formData?.code || '' %>"
             class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 font-mono"
-            placeholder="Opsional, contoh: FASILKOM"
+            placeholder="<%= translate('admin.faculties.form.codePlaceholder', 'Opsional, contoh: FASILKOM') %>"
           />
         </div>
         <div class="lg:col-span-2">
-          <label for="description" class="text-sm font-semibold text-slate-900">Deskripsi Singkat</label>
+          <label for="description" class="text-sm font-semibold text-slate-900"><%= translate('admin.faculties.form.description', 'Deskripsi Singkat') %></label>
           <textarea
             id="description"
             name="description"
             rows="4"
             x-model="form.description"
             class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-            placeholder="Deskripsi profil singkat fakultas (opsional)"
+            placeholder="<%= translate('admin.faculties.form.descriptionPlaceholder', 'Deskripsi profil singkat fakultas (opsional)') %>"
           ><%= formData?.description || '' %></textarea>
         </div>
       </div>
@@ -87,7 +85,7 @@
           href="/admin/faculties"
           class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
         >
-          Batal
+          <%= translate('admin.faculties.form.cancel', 'Batal') %>
         </a>
         <button
           type="submit"
@@ -106,7 +104,7 @@
                 d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"
               ></path>
             </svg>
-            Memproses...
+            <%= translate('admin.faculties.form.processing', 'Memproses...') %>
           </span>
         </button>
       </div>
@@ -116,7 +114,7 @@
 
 <script>
   document.addEventListener('alpine:init', () => {
-    Alpine.data('facultyForm', (initial = {}) => ({
+    Alpine.data('facultyForm', (initial = {}, validationNameRequired = 'Nama fakultas wajib diisi.') => ({
       form: {
         name: initial.name || '',
         nameEn: initial.nameEn || '',
@@ -133,7 +131,7 @@
       validate() {
         const errors = {};
         if (!this.form.name || !this.form.name.trim()) {
-          errors.name = 'Nama fakultas wajib diisi.';
+          errors.name = validationNameRequired;
         }
         this.errors = errors;
         return Object.keys(errors).length === 0;

@@ -77,10 +77,7 @@ const ensureUniqueDepartmentCode = async ({ proposedCode, name, facultyId, exclu
   }
 };
 
-const DEPARTMENT_BREADCRUMBS = [
-  { label: 'Dashboard', href: '/admin/dashboard' },
-  { label: 'Departments', href: '/admin/departments' }
-];
+const DEPARTMENT_BREADCRUMBS = [];
 
 const renderWithLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(
@@ -88,7 +85,7 @@ const renderWithLayout = (res, view, payload = {}) => {
     {
       title: 'Department Management',
       pageTitle: 'Departments',
-      breadcrumbs: DEPARTMENT_BREADCRUMBS,
+      breadcrumbs: payload.breadcrumbs !== undefined ? payload.breadcrumbs : [],
       ...payload
     },
     'layouts/admin'
@@ -116,6 +113,7 @@ const serializeFacultyGroup = (faculty) => ({
 
 export const index = async (req, res, next) => {
   try {
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
     const page = parseInt(req.query.page, 10) || 1;
     const perPage = 10;
     const skip = (page - 1) * perPage;
@@ -140,7 +138,9 @@ export const index = async (req, res, next) => {
     const totalPages = Math.ceil(total / perPage);
 
     return renderWithLayout(res, 'admin/departments/index', {
-      title: 'Department Management',
+      title: t('admin.departments.title', 'Department Management'),
+      pageTitle: t('admin.departments.title', 'Departments'),
+      breadcrumbs: [],
       departments: departments.map(serializeDepartment),
       faculties,
       pagination: {
@@ -159,6 +159,7 @@ export const index = async (req, res, next) => {
 
 export const create = async (req, res, next) => {
   try {
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
     const faculties = await prisma.faculty.findMany({
       where: { isActive: true },
       orderBy: { name: 'asc' },
@@ -168,12 +169,12 @@ export const create = async (req, res, next) => {
     const formData = consumeFormState(req, { facultyId: faculties[0]?.id || '' });
 
     return renderWithLayout(res, 'admin/departments/form', {
-      title: 'Create Department',
-      pageTitle: 'Create Department',
-      breadcrumbs: [...DEPARTMENT_BREADCRUMBS, { label: 'Create', href: '/admin/departments/create' }],
+      title: t('admin.departments.form.createTitle', 'Create Department'),
+      pageTitle: t('admin.departments.form.createTitle', 'Create Department'),
+      breadcrumbs: [],
       formAction: '/admin/departments',
       formMethod: 'POST',
-      submitLabel: 'Create Department',
+      submitLabel: t('admin.departments.form.submitCreate', 'Create Department'),
       faculties,
       formData
     });
@@ -272,15 +273,16 @@ export const edit = async (req, res, next) => {
       select: { id: true, name: true }
     });
 
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
     const formData = consumeFormState(req, department);
 
     return renderWithLayout(res, 'admin/departments/form', {
-      title: 'Edit Department',
-      pageTitle: 'Edit Department',
-      breadcrumbs: [...DEPARTMENT_BREADCRUMBS, { label: 'Edit', href: `/admin/departments/${department.id}/edit` }],
+      title: t('admin.departments.form.editTitle', 'Edit Department'),
+      pageTitle: t('admin.departments.form.editTitle', 'Edit Department'),
+      breadcrumbs: [],
       formAction: `/admin/departments/${department.id}`,
       formMethod: 'PUT',
-      submitLabel: 'Update Department',
+      submitLabel: t('admin.departments.form.submitUpdate', 'Update Department'),
       faculties,
       formData,
       departmentId: department.id

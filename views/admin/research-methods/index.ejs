@@ -1,9 +1,14 @@
+<% const translate = typeof t === 'function' ? t : (key, fallback, vars) => {
+  if (!fallback) return key;
+  if (!vars) return fallback;
+  return Object.entries(vars).reduce((acc, [k, v]) => acc.replace(new RegExp(`{{${k}}}`, 'g'), v), fallback);
+}; %>
 <section class="space-y-6">
   <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= pageTitle || 'Metode Riset' %></h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= translate('admin.researchMethods.title', 'Metode Riset') %></h1>
       <p class="mt-1 text-sm text-slate-600">
-        Kelola taksonomi metode penelitian yang digunakan pada karya ilmiah, filter pencarian, dan statistik repositori.
+        <%= translate('admin.researchMethods.subtitle', 'Kelola taksonomi metode penelitian yang digunakan pada karya ilmiah, filter pencarian, dan statistik repositori.') %>
       </p>
     </div>
     <a
@@ -11,7 +16,7 @@
       class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
     >
       <i data-lucide="plus" class="h-4 w-4"></i>
-      Tambah Metode
+      <%= translate('admin.researchMethods.addMethod', 'Tambah Metode') %>
     </a>
   </div>
 
@@ -22,9 +27,9 @@
           <div class="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50">
             <i data-lucide="flask-conical" class="h-6 w-6 text-indigo-600"></i>
           </div>
-          <p class="text-sm font-medium text-slate-700">Belum ada metode riset</p>
+          <p class="text-sm font-medium text-slate-700"><%= translate('admin.researchMethods.empty.title', 'Belum ada metode riset') %></p>
           <p class="text-xs text-slate-500">
-            Gunakan tombol "Tambah Metode" di atas untuk mendaftarkan metode penelitian baru.
+            <%= translate('admin.researchMethods.empty.subtitle', 'Gunakan tombol "Tambah Metode" di atas untuk mendaftarkan metode penelitian baru.') %>
           </p>
         </div>
       </div>
@@ -33,12 +38,12 @@
         <table class="min-w-full divide-y divide-slate-200 text-sm">
           <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
             <tr>
-              <th scope="col" class="px-6 py-3 text-left">Kode</th>
-              <th scope="col" class="px-6 py-3 text-left">Nama (ID)</th>
-              <th scope="col" class="px-6 py-3 text-left">Nama (EN)</th>
-              <th scope="col" class="px-6 py-3 text-left">Tipe</th>
-              <th scope="col" class="px-6 py-3 text-left">Status</th>
-              <th scope="col" class="px-6 py-3 text-right">Aksi</th>
+              <th scope="col" class="px-6 py-3 text-left"><%= translate('admin.researchMethods.table.code', 'Kode') %></th>
+              <th scope="col" class="px-6 py-3 text-left"><%= translate('admin.researchMethods.table.nameId', 'Nama (ID)') %></th>
+              <th scope="col" class="px-6 py-3 text-left"><%= translate('admin.researchMethods.table.nameEn', 'Nama (EN)') %></th>
+              <th scope="col" class="px-6 py-3 text-left"><%= translate('admin.researchMethods.table.type', 'Tipe') %></th>
+              <th scope="col" class="px-6 py-3 text-left"><%= translate('admin.researchMethods.table.status', 'Status') %></th>
+              <th scope="col" class="px-6 py-3 text-right"><%= translate('admin.researchMethods.table.actions', 'Aksi') %></th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 bg-white text-slate-600">
@@ -56,22 +61,22 @@
                 <td class="whitespace-nowrap px-6 py-4">
                   <% if (method.isDefault) { %>
                     <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 shadow-xs">
-                      Default
+                      <%= translate('admin.researchMethods.table.default', 'Default') %>
                     </span>
                   <% } else { %>
                     <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 shadow-xs">
-                      Khusus
+                      <%= translate('admin.researchMethods.table.custom', 'Khusus') %>
                     </span>
                   <% } %>
                 </td>
                 <td class="whitespace-nowrap px-6 py-4">
                   <% if (method.isActive) { %>
                     <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 shadow-xs">
-                      Aktif
+                      <%= translate('admin.researchMethods.table.active', 'Aktif') %>
                     </span>
                   <% } else { %>
                     <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-500 shadow-xs">
-                      Nonaktif
+                      <%= translate('admin.researchMethods.table.inactive', 'Nonaktif') %>
                     </span>
                   <% } %>
                 </td>
@@ -82,7 +87,7 @@
                       class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                     >
                       <i data-lucide="pencil" class="mr-1 h-3.5 w-3.5"></i>
-                      Edit
+                      <%= translate('admin.researchMethods.actions.edit', 'Edit') %>
                     </a>
                     <form
                       method="POST"
@@ -101,7 +106,7 @@
                           data-lucide="<%= method.isActive ? 'pause-circle' : 'play-circle' %>"
                           class="mr-1 h-3.5 w-3.5"
                         ></i>
-                        <%= method.isActive ? 'Nonaktifkan' : 'Aktifkan' %>
+                        <%= method.isActive ? translate('admin.researchMethods.actions.deactivate', 'Nonaktifkan') : translate('admin.researchMethods.actions.activate', 'Aktifkan') %>
                       </button>
                     </form>
                   </div>

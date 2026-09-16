@@ -4,9 +4,13 @@
   const filtersSafe = filters || {};
 %>
 
-<section class="space-y-8">
+<%
+  const hasFilters = Boolean(filtersSafe.status || filtersSafe.restoreType || (filtersSafe.sortBy && filtersSafe.sortBy !== 'newest'));
+%>
+
+<section class="space-y-6">
   <!-- Header -->
-  <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
       <h1 class="text-2xl font-bold text-slate-800">Restore Operations</h1>
       <p class="mt-1 text-sm text-slate-600">
@@ -15,7 +19,7 @@
     </div>
     <a
       href="/admin/backups"
-      class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2 focus:ring-offset-white"
+      class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
     >
       <i data-lucide="hard-drive" class="h-4 w-4"></i>
       Back to backups
@@ -24,44 +28,44 @@
 
   <!-- Summary cards -->
   <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
-    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Total Restores</p>
-          <p class="mt-1 text-2xl font-semibold text-slate-800"><%= stats.total %></p>
+          <p class="mt-1 text-2xl font-semibold text-slate-800 tabular-nums"><%= stats.total %></p>
         </div>
         <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-500">
           <i data-lucide="refresh-ccw" class="h-5 w-5"></i>
         </div>
       </div>
     </div>
-    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-xs font-medium uppercase tracking-wide text-emerald-600">Successful</p>
-          <p class="mt-1 text-2xl font-semibold text-emerald-700"><%= stats.successful %></p>
+          <p class="mt-1 text-2xl font-semibold text-emerald-700 tabular-nums"><%= stats.successful %></p>
         </div>
         <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
           <i data-lucide="check-circle-2" class="h-5 w-5"></i>
         </div>
       </div>
     </div>
-    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-xs font-medium uppercase tracking-wide text-rose-600">Failed</p>
-          <p class="mt-1 text-2xl font-semibold text-rose-700"><%= stats.failed %></p>
+          <p class="mt-1 text-2xl font-semibold text-rose-700 tabular-nums"><%= stats.failed %></p>
         </div>
         <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
           <i data-lucide="alert-triangle" class="h-5 w-5"></i>
         </div>
       </div>
     </div>
-    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-xs font-medium uppercase tracking-wide text-amber-600">In Progress</p>
-          <p class="mt-1 text-2xl font-semibold text-amber-700"><%= stats.inProgress %></p>
+          <p class="mt-1 text-2xl font-semibold text-amber-700 tabular-nums"><%= stats.inProgress %></p>
         </div>
         <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
           <i data-lucide="loader-2" class="h-5 w-5"></i>
@@ -70,63 +74,67 @@
     </div>
   </div>
 
-  <!-- Filters -->
-  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-    <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-800">
-      <i data-lucide="filter" class="h-4 w-4 text-indigo-500"></i>
-      Filters
-    </h2>
-    <form method="GET" action="/admin/restores" class="grid grid-cols-1 gap-4 md:grid-cols-4">
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">Status</label>
+  <!-- Filters Toolbar -->
+  <div
+    class="rounded-xl border <%= hasFilters ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-white' %> px-4 py-3 shadow-xs transition-colors"
+  >
+    <form method="GET" action="/admin/restores" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <i data-lucide="filter" class="h-3.5 w-3.5 text-indigo-500"></i>
+          <span>Filters</span>
+        </div>
+
         <select
           name="status"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          aria-label="Filter by status"
+          class="rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 text-xs font-medium text-slate-700 shadow-2xs hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
         >
           <option value="">All Statuses</option>
           <option value="COMPLETED" <%= filtersSafe.status === 'COMPLETED' ? 'selected' : '' %>>Completed</option>
           <option value="FAILED" <%= filtersSafe.status === 'FAILED' ? 'selected' : '' %>>Failed</option>
           <option value="IN_PROGRESS" <%= filtersSafe.status === 'IN_PROGRESS' ? 'selected' : '' %>>In Progress</option>
         </select>
-      </div>
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">Restore Type</label>
+
         <select
           name="restoreType"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          aria-label="Filter by restore type"
+          class="rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 text-xs font-medium text-slate-700 shadow-2xs hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
         >
           <option value="">All Types</option>
-          <option value="database" <%= filtersSafe.restoreType === 'database' ? 'selected' : '' %>>
-            Database only
-          </option>
+          <option value="database" <%= filtersSafe.restoreType === 'database' ? 'selected' : '' %>>Database only</option>
           <option value="files" <%= filtersSafe.restoreType === 'files' ? 'selected' : '' %>>Files only</option>
           <option value="both" <%= filtersSafe.restoreType === 'both' ? 'selected' : '' %>>Database + Files</option>
         </select>
-      </div>
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">Sort By</label>
+
         <select
           name="sortBy"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          aria-label="Sort by"
+          class="rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 text-xs font-medium text-slate-700 shadow-2xs hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
         >
-          <option value="newest" <%= filtersSafe.sortBy === 'newest' ? 'selected' : '' %>>Newest first</option>
-          <option value="oldest" <%= filtersSafe.sortBy === 'oldest' ? 'selected' : '' %>>Oldest first</option>
+          <option value="newest" <%= filtersSafe.sortBy === 'newest' ? 'selected' : '' %>>Sort: Newest</option>
+          <option value="oldest" <%= filtersSafe.sortBy === 'oldest' ? 'selected' : '' %>>Sort: Oldest</option>
         </select>
       </div>
-      <div class="flex items-end gap-2">
+
+      <div class="flex items-center gap-2">
         <button
           type="submit"
-          class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
         >
-          <i data-lucide="search" class="h-4 w-4"></i>
-          Apply
+          Apply Filters
         </button>
-        <a
-          href="/admin/restores"
-          class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:border-indigo-300 transition-colors"
-        >
-          <i data-lucide="x" class="h-4 w-4"></i>
-        </a>
+
+        <% if (hasFilters) { %>
+          <a
+            href="/admin/restores"
+            class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+            title="Reset filters"
+          >
+            <i data-lucide="rotate-ccw" class="h-3 w-3"></i>
+            Reset
+          </a>
+        <% } %>
       </div>
     </form>
   </div>

@@ -1,29 +1,37 @@
-<% const hasLecturers = Array.isArray(lecturers) && lecturers.length > 0; %>
+<%
+  const hasLecturers = Array.isArray(lecturers) && lecturers.length > 0;
+  const translate = typeof t === 'function' ? t : (k, f, v) => {
+    if (!v) return f || k;
+    let res = f || k;
+    Object.entries(v).forEach(([key, val]) => { res = res.replace(new RegExp(`{{${key}}}`, 'g'), val); });
+    return res;
+  };
+%>
 <section class="space-y-6">
   <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Manajemen Dosen</h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= translate('admin.lecturers.title', 'Manajemen Dosen') %></h1>
       <p class="mt-1 text-sm text-slate-600">
-        Kelola data dosen pembimbing & penguji, format nama sitasi, serta departemen penugasan.
+        <%= translate('admin.lecturers.subtitle', 'Kelola data dosen pembimbing & penguji, format nama sitasi, serta departemen penugasan.') %>
       </p>
     </div>
     <a
       href="/admin/lecturers/create"
       class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
     >
-      + Tambah Dosen
+      <%= translate('admin.lecturers.addLecturer', '+ Tambah Dosen') %>
     </a>
   </div>
 
   <div class="space-y-4">
     <form method="GET" action="/admin/lecturers" class="relative">
-      <label for="lecturer-search" class="sr-only">Cari dosen</label>
+      <label for="lecturer-search" class="sr-only"><%= translate('admin.lecturers.searchLabel', 'Cari dosen') %></label>
       <input
         id="lecturer-search"
         name="search"
         type="search"
         value="<%= searchQuery || '' %>"
-        placeholder="Cari berdasarkan nama, gelar, NIDN, atau email..."
+        placeholder="<%= translate('admin.lecturers.searchPlaceholder', 'Cari berdasarkan nama, gelar, NIDN, atau email...') %>"
         class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 pr-24 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
       />
       <div class="absolute inset-y-0 right-2 flex items-center gap-2">
@@ -31,25 +39,25 @@
           <a
             href="/admin/lecturers"
             class="inline-flex items-center justify-center rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition hover:text-slate-700"
-            title="Hapus pencarian"
+            title="<%= translate('admin.lecturers.cancelSearch', 'Batal') %>"
           >
-            Batal
+            <%= translate('admin.lecturers.cancelSearch', 'Batal') %>
           </a>
         <% } %>
         <button
           type="submit"
           class="inline-flex items-center justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
         >
-          Cari
+          <%= translate('admin.lecturers.searchButton', 'Cari') %>
         </button>
       </div>
     </form>
 
     <% if (searchQuery) { %>
       <div class="rounded-lg border border-indigo-100 bg-indigo-50/70 px-4 py-3 text-sm shadow-xs">
-        <span class="font-medium text-indigo-900">Kata kunci pencarian:</span>
+        <span class="font-medium text-indigo-900"><%= translate('admin.lecturers.searchResultBanner.label', 'Kata kunci pencarian:') %></span>
         <span class="font-semibold text-indigo-700">"<%= searchQuery %>"</span>
-        <span class="tabular-nums text-indigo-800">— <%= pagination.total %> hasil ditemukan</span>
+        <span class="tabular-nums text-indigo-800"><%= translate('admin.lecturers.searchResultBanner.results', `— ${pagination.total} hasil ditemukan`, { count: pagination.total }) %></span>
       </div>
     <% } %>
 
@@ -58,11 +66,11 @@
         <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-600">
           <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
             <tr>
-              <th scope="col" class="px-6 py-3">NIDN</th>
-              <th scope="col" class="px-6 py-3">Nama & Kontak</th>
-              <th scope="col" class="hidden px-6 py-3 sm:table-cell">Email</th>
-              <th scope="col" class="hidden px-6 py-3 md:table-cell">Departemen</th>
-              <th scope="col" class="px-6 py-3 text-right">Aksi</th>
+              <th scope="col" class="px-6 py-3"><%= translate('admin.lecturers.table.nidn', 'NIDN') %></th>
+              <th scope="col" class="px-6 py-3"><%= translate('admin.lecturers.table.nameAndContact', 'Nama & Kontak') %></th>
+              <th scope="col" class="hidden px-6 py-3 sm:table-cell"><%= translate('admin.lecturers.table.email', 'Email') %></th>
+              <th scope="col" class="hidden px-6 py-3 md:table-cell"><%= translate('admin.lecturers.table.department', 'Departemen') %></th>
+              <th scope="col" class="px-6 py-3 text-right"><%= translate('admin.lecturers.table.actions', 'Aksi') %></th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 bg-white">
@@ -75,16 +83,16 @@
                     </svg>
                     <p class="text-sm font-medium text-slate-700">
                       <% if (searchQuery) { %>
-                        Tidak ada dosen yang cocok dengan kata kunci pencarian
+                        <%= translate('admin.lecturers.empty.searchTitle', 'Tidak ada dosen yang cocok dengan kata kunci pencarian') %>
                       <% } else { %>
-                        Belum ada data dosen
+                        <%= translate('admin.lecturers.empty.title', 'Belum ada data dosen') %>
                       <% } %>
                     </p>
                     <p class="text-xs text-slate-500">
                       <% if (searchQuery) { %>
-                        Coba kata kunci lain atau <a href="/admin/lecturers" class="font-medium text-indigo-600 hover:text-indigo-700">reset pencarian</a>.
+                        <%- translate('admin.lecturers.empty.searchSubtitle', 'Coba kata kunci lain atau <a href="/admin/lecturers" class="font-medium text-indigo-600 hover:text-indigo-700">reset pencarian</a>.') %>
                       <% } else { %>
-                        Tambahkan dosen untuk memulai penugasan pembimbing dan penguji.
+                        <%= translate('admin.lecturers.empty.subtitle', 'Tambahkan dosen untuk memulai penugasan pembimbing dan penguji.') %>
                       <% } %>
                     </p>
                   </div>
@@ -100,14 +108,14 @@
                     <div class="mt-1 text-xs text-slate-500 sm:hidden"><%= lecturer.email || '—' %></div>
                   </td>
                   <td class="hidden whitespace-nowrap px-6 py-4 text-slate-600 sm:table-cell"><%= lecturer.email || '—' %></td>
-                  <td class="hidden whitespace-nowrap px-6 py-4 text-slate-600 md:table-cell"><%= departmentName || 'Belum ditugaskan' %></td>
+                  <td class="hidden whitespace-nowrap px-6 py-4 text-slate-600 md:table-cell"><%= departmentName || translate('admin.lecturers.table.unassigned', 'Belum ditugaskan') %></td>
                   <td class="whitespace-nowrap px-6 py-4 text-right">
                     <div class="flex items-center justify-end gap-2 text-sm">
                       <a
                         href="/admin/lecturers/<%= lecturer.id %>/edit"
                         class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                       >
-                        Edit
+                        <%= translate('admin.lecturers.actions.edit', 'Edit') %>
                       </a>
                       <form
                         method="POST"
@@ -123,7 +131,7 @@
                           class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 shadow-xs transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
                           @click="open = true"
                         >
-                          Hapus
+                          <%= translate('admin.lecturers.actions.delete', 'Hapus') %>
                         </button>
                         <div
                           x-cloak
@@ -135,10 +143,10 @@
                             class="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 text-left shadow-lg"
                           >
                             <h4 class="text-base font-bold text-slate-900">
-                              Hapus Data Dosen?
+                              <%= translate('admin.lecturers.deleteModal.title', 'Hapus Data Dosen?') %>
                             </h4>
                             <p class="mt-2 text-xs leading-relaxed text-slate-600">
-                              Data dosen <strong class="text-slate-800"><%= lecturer.name %></strong> akan dihapus permanen. Dosen yang masih ditugaskan pada pembimbing/penguji karya ilmiah tidak dapat dihapus.
+                              <%- translate('admin.lecturers.deleteModal.body', `Data dosen <strong class="text-slate-800">${lecturer.name}</strong> akan dihapus permanen. Dosen yang masih ditugaskan pada pembimbing/penguji karya ilmiah tidak dapat dihapus.`, { name: lecturer.name }) %>
                             </p>
                             <div class="mt-5 flex items-center justify-end gap-2">
                               <button
@@ -146,7 +154,7 @@
                                 class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                                 @click="open = false"
                               >
-                                Batal
+                                <%= translate('admin.lecturers.deleteModal.cancel', 'Batal') %>
                               </button>
                               <button
                                 type="submit"
@@ -154,7 +162,7 @@
                                 :class="{ 'cursor-not-allowed opacity-70': loading }"
                                 :disabled="loading"
                               >
-                                Ya, Hapus
+                                <%= translate('admin.lecturers.deleteModal.confirm', 'Ya, Hapus') %>
                               </button>
                             </div>
                           </div>
@@ -183,9 +191,11 @@
     <% if (pagination && pagination.totalPages > 1) { %>
       <div class="flex flex-col items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:px-6 shadow-xs">
         <div class="text-sm text-slate-600">
-          Menampilkan <span class="font-semibold tabular-nums text-slate-900"><%= (pagination.currentPage - 1) * pagination.perPage + 1 %></span>
-          sampai <span class="font-semibold tabular-nums text-slate-900"><%= Math.min(pagination.currentPage * pagination.perPage, pagination.total) %></span>
-          dari <span class="font-semibold tabular-nums text-slate-900"><%= pagination.total %></span> dosen
+          <%= translate('admin.lecturers.pagination.showing', `Menampilkan ${ (pagination.currentPage - 1) * pagination.perPage + 1 } sampai ${ Math.min(pagination.currentPage * pagination.perPage, pagination.total) } dari ${ pagination.total } dosen`, {
+            start: (pagination.currentPage - 1) * pagination.perPage + 1,
+            end: Math.min(pagination.currentPage * pagination.perPage, pagination.total),
+            total: pagination.total
+          }) %>
         </div>
         <nav class="flex items-center gap-1.5" aria-label="Pagination">
           <% if (pagination.hasPrev) { %>
@@ -196,14 +206,14 @@
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
               </svg>
-              <span class="ml-1 hidden sm:inline">Sebelumnya</span>
+              <span class="ml-1 hidden sm:inline"><%= translate('admin.lecturers.pagination.prev', 'Sebelumnya') %></span>
             </a>
           <% } else { %>
             <span class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-400 cursor-not-allowed">
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
               </svg>
-              <span class="ml-1 hidden sm:inline">Sebelumnya</span>
+              <span class="ml-1 hidden sm:inline"><%= translate('admin.lecturers.pagination.prev', 'Sebelumnya') %></span>
             </span>
           <% } %>
 
@@ -244,14 +254,14 @@
               href="<%= buildPaginationUrl(pagination.currentPage + 1) %>"
               class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             >
-              <span class="mr-1 hidden sm:inline">Berikutnya</span>
+              <span class="mr-1 hidden sm:inline"><%= translate('admin.lecturers.pagination.next', 'Berikutnya') %></span>
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
             </a>
           <% } else { %>
             <span class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-400 cursor-not-allowed">
-              <span class="mr-1 hidden sm:inline">Berikutnya</span>
+              <span class="mr-1 hidden sm:inline"><%= translate('admin.lecturers.pagination.next', 'Berikutnya') %></span>
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>

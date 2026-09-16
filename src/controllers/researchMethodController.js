@@ -31,15 +31,14 @@ export const index = async (req, res, next) => {
       ]
     });
 
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
+
     return res.renderWithLayout(
       'admin/research-methods/index',
       {
-        title: 'Research Methods',
-        pageTitle: 'Research Methods',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Research Methods', href: '/admin/research-methods' }
-        ],
+        title: t('admin.researchMethods.title', 'Research Methods'),
+        pageTitle: t('admin.researchMethods.title', 'Research Methods'),
+        breadcrumbs: [],
         methods
       },
       'layouts/admin'
@@ -51,17 +50,15 @@ export const index = async (req, res, next) => {
 
 export const create = async (req, res, next) => {
   try {
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
+
     return res.renderWithLayout(
       'admin/research-methods/form',
       {
         mode: 'create',
-        title: 'Add Research Method',
-        pageTitle: 'Add Research Method',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Research Methods', href: '/admin/research-methods' },
-          { label: 'Add Method', href: '/admin/research-methods/create' }
-        ],
+        title: t('admin.researchMethods.form.createTitle', 'Add Research Method'),
+        pageTitle: t('admin.researchMethods.form.createTitle', 'Add Research Method'),
+        breadcrumbs: [],
         validationErrors: {},
         formData: {
           code: '',
@@ -110,6 +107,7 @@ const validateForm = (formData) => {
 };
 
 export const store = async (req, res, next) => {
+  const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
   const formData = buildFormData(req.body);
   const validation = validateForm(formData);
 
@@ -118,13 +116,9 @@ export const store = async (req, res, next) => {
       'admin/research-methods/form',
       {
         mode: 'create',
-        title: 'Add Research Method',
-        pageTitle: 'Add Research Method',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Research Methods', href: '/admin/research-methods' },
-          { label: 'Add Method', href: '/admin/research-methods/create' }
-        ],
+        title: t('admin.researchMethods.form.createTitle', 'Add Research Method'),
+        pageTitle: t('admin.researchMethods.form.createTitle', 'Add Research Method'),
+        breadcrumbs: [],
         validationErrors: validation.validationErrors,
         formData,
         formAction: '/admin/research-methods',
@@ -148,24 +142,20 @@ export const store = async (req, res, next) => {
 
     invalidateMethodOptionsCache();
     invalidateMethodBrowseCache();
-    setFlashMessage(req, 'success', 'Research method created successfully.');
+    setFlashMessage(req, 'success', t('admin.researchMethods.flash.created', 'Research method created successfully.'));
     return res.redirect('/admin/research-methods');
   } catch (error) {
     if (error?.code === 'P2002') {
       const validationErrors = {
-        code: 'Code must be unique. The provided code is already in use.'
+        code: t('admin.researchMethods.flash.codeUnique', 'Code must be unique. The provided code is already in use.')
       };
       return res.renderWithLayout(
         'admin/research-methods/form',
         {
           mode: 'create',
-          title: 'Add Research Method',
-          pageTitle: 'Add Research Method',
-          breadcrumbs: [
-            { label: 'Dashboard', href: '/admin/dashboard' },
-            { label: 'Research Methods', href: '/admin/research-methods' },
-            { label: 'Add Method', href: '/admin/research-methods/create' }
-          ],
+          title: t('admin.researchMethods.form.createTitle', 'Add Research Method'),
+          pageTitle: t('admin.researchMethods.form.createTitle', 'Add Research Method'),
+          breadcrumbs: [],
           validationErrors,
           formData,
           formAction: '/admin/research-methods',
@@ -180,10 +170,11 @@ export const store = async (req, res, next) => {
 };
 
 export const edit = async (req, res, next) => {
+  const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
   const code = sanitize(req.params?.code).toUpperCase();
 
   if (!code) {
-    setFlashMessage(req, 'error', 'Invalid method identifier.');
+    setFlashMessage(req, 'error', t('admin.researchMethods.flash.invalidCode', 'Invalid method identifier.'));
     return res.redirect('/admin/research-methods');
   }
 
@@ -193,7 +184,7 @@ export const edit = async (req, res, next) => {
     });
 
     if (!method) {
-      setFlashMessage(req, 'error', 'Requested research method could not be found.');
+      setFlashMessage(req, 'error', t('admin.researchMethods.flash.notFound', 'Requested research method could not be found.'));
       return res.redirect('/admin/research-methods');
     }
 
@@ -210,13 +201,9 @@ export const edit = async (req, res, next) => {
       'admin/research-methods/form',
       {
         mode: 'edit',
-        title: 'Edit Research Method',
-        pageTitle: 'Edit Research Method',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Research Methods', href: '/admin/research-methods' },
-          { label: method.name || method.code, href: `/admin/research-methods/${encodeURIComponent(code)}/edit` }
-        ],
+        title: t('admin.researchMethods.form.editTitle', 'Edit Research Method'),
+        pageTitle: t('admin.researchMethods.form.editTitle', 'Edit Research Method'),
+        breadcrumbs: [],
         validationErrors: {},
         formData,
         formAction: `/admin/research-methods/${encodeURIComponent(code)}`,
@@ -231,10 +218,11 @@ export const edit = async (req, res, next) => {
 };
 
 export const update = async (req, res, next) => {
+  const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
   const code = sanitize(req.params?.code).toUpperCase();
 
   if (!code) {
-    setFlashMessage(req, 'error', 'Invalid method identifier.');
+    setFlashMessage(req, 'error', t('admin.researchMethods.flash.invalidCode', 'Invalid method identifier.'));
     return res.redirect('/admin/research-methods');
   }
 
@@ -248,13 +236,9 @@ export const update = async (req, res, next) => {
       'admin/research-methods/form',
       {
         mode: 'edit',
-        title: 'Edit Research Method',
-        pageTitle: 'Edit Research Method',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Research Methods', href: '/admin/research-methods' },
-          { label: formData.name || formData.code, href: `/admin/research-methods/${encodeURIComponent(code)}/edit` }
-        ],
+        title: t('admin.researchMethods.form.editTitle', 'Edit Research Method'),
+        pageTitle: t('admin.researchMethods.form.editTitle', 'Edit Research Method'),
+        breadcrumbs: [],
         validationErrors: validation.validationErrors,
         formData,
         formAction: `/admin/research-methods/${encodeURIComponent(code)}`,
@@ -279,7 +263,7 @@ export const update = async (req, res, next) => {
 
     invalidateMethodOptionsCache();
     invalidateMethodBrowseCache();
-    setFlashMessage(req, 'success', 'Research method updated successfully.');
+    setFlashMessage(req, 'success', t('admin.researchMethods.flash.updated', 'Research method updated successfully.'));
     return res.redirect('/admin/research-methods');
   } catch (error) {
     return next(error);
@@ -287,10 +271,11 @@ export const update = async (req, res, next) => {
 };
 
 export const toggleStatus = async (req, res, next) => {
+  const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
   const code = sanitize(req.params?.code).toUpperCase();
 
   if (!code) {
-    setFlashMessage(req, 'error', 'Invalid method identifier.');
+    setFlashMessage(req, 'error', t('admin.researchMethods.flash.invalidCode', 'Invalid method identifier.'));
     return res.redirect('/admin/research-methods');
   }
 
@@ -300,7 +285,7 @@ export const toggleStatus = async (req, res, next) => {
     });
 
     if (!method) {
-      setFlashMessage(req, 'error', 'Requested research method could not be found.');
+      setFlashMessage(req, 'error', t('admin.researchMethods.flash.notFound', 'Requested research method could not be found.'));
       return res.redirect('/admin/research-methods');
     }
 
@@ -311,10 +296,13 @@ export const toggleStatus = async (req, res, next) => {
       }
     });
 
-    const label = updated.isActive ? 'activated' : 'deactivated';
+    const isNowActive = updated.isActive;
+    const flashMsg = isNowActive
+      ? t('admin.researchMethods.flash.activated', 'Research method activated successfully.')
+      : t('admin.researchMethods.flash.deactivated', 'Research method deactivated successfully.');
     invalidateMethodOptionsCache();
     invalidateMethodBrowseCache();
-    setFlashMessage(req, 'success', `Research method ${label} successfully.`);
+    setFlashMessage(req, 'success', flashMsg);
     return res.redirect('/admin/research-methods');
   } catch (error) {
     return next(error);

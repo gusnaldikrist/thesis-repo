@@ -92,10 +92,7 @@ const serializeFaculty = (faculty) => ({
   updatedAt: faculty.updatedAt
 });
 
-const FACULTY_BREADCRUMBS = [
-  { label: 'Dashboard', href: '/admin/dashboard' },
-  { label: 'Faculties', href: '/admin/faculties' }
-];
+const FACULTY_BREADCRUMBS = [];
 
 const renderWithLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(
@@ -103,7 +100,7 @@ const renderWithLayout = (res, view, payload = {}) => {
     {
       title: 'Faculty Management',
       pageTitle: 'Faculties',
-      breadcrumbs: FACULTY_BREADCRUMBS,
+      breadcrumbs: payload.breadcrumbs !== undefined ? payload.breadcrumbs : [],
       ...payload
     },
     'layouts/admin'
@@ -112,6 +109,7 @@ const renderWithLayout = (res, view, payload = {}) => {
 
 export const index = async (req, res, next) => {
   try {
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
     const page = parseInt(req.query.page, 10) || 1;
     const perPage = 10;
     const skip = (page - 1) * perPage;
@@ -133,7 +131,9 @@ export const index = async (req, res, next) => {
     const totalPages = Math.ceil(total / perPage);
 
     return renderWithLayout(res, 'admin/faculties/index', {
-      pageTitle: 'Faculties',
+      title: t('admin.faculties.title', 'Faculty Management'),
+      pageTitle: t('admin.faculties.title', 'Faculties'),
+      breadcrumbs: [],
       faculties: faculties.map(serializeFaculty),
       pagination: {
         currentPage: page,
@@ -150,15 +150,16 @@ export const index = async (req, res, next) => {
 };
 
 export const create = (req, res) => {
+  const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
   const formData = consumeFormState(req);
 
   return renderWithLayout(res, 'admin/faculties/form', {
-    title: 'Create Faculty',
-    pageTitle: 'Create Faculty',
-    breadcrumbs: [...FACULTY_BREADCRUMBS, { label: 'Create', href: '/admin/faculties/create' }],
+    title: t('admin.faculties.form.createTitle', 'Create Faculty'),
+    pageTitle: t('admin.faculties.form.createTitle', 'Create Faculty'),
+    breadcrumbs: [],
     formAction: '/admin/faculties',
     formMethod: 'POST',
-    submitLabel: 'Create Faculty',
+    submitLabel: t('admin.faculties.form.submitCreate', 'Create Faculty'),
     formData
   });
 };
@@ -226,15 +227,16 @@ export const edit = async (req, res, next) => {
       return res.redirect('/admin/faculties');
     }
 
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
     const formData = consumeFormState(req, faculty);
 
     return renderWithLayout(res, 'admin/faculties/form', {
-      title: 'Edit Faculty',
-      pageTitle: 'Edit Faculty',
-      breadcrumbs: [...FACULTY_BREADCRUMBS, { label: 'Edit', href: `/admin/faculties/${faculty.id}/edit` }],
+      title: t('admin.faculties.form.editTitle', 'Edit Faculty'),
+      pageTitle: t('admin.faculties.form.editTitle', 'Edit Faculty'),
+      breadcrumbs: [],
       formAction: `/admin/faculties/${faculty.id}`,
       formMethod: 'PUT',
-      submitLabel: 'Update Faculty',
+      submitLabel: t('admin.faculties.form.submitUpdate', 'Update Faculty'),
       formData,
       facultyId: faculty.id
     });

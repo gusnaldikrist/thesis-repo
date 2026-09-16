@@ -164,6 +164,257 @@
         "hoursAgo": "{{count}}h ago",
         "daysAgo": "{{count}}d ago"
       }
+    },
+    "faculties": {
+      "title": "Faculty Management",
+      "subtitle": "Manage faculty master data and monitor connected departments/programs.",
+      "addFaculty": "Add Faculty",
+      "searchPlaceholder": "Search faculties by name or code...",
+      "searchLabel": "Search faculties",
+      "table": {
+        "name": "Faculty Name",
+        "nameEn": "Name (EN)",
+        "code": "Code",
+        "departments": "Departments",
+        "actions": "Actions"
+      },
+      "empty": {
+        "title": "No faculty data yet",
+        "subtitle": "Add your first faculty to begin structuring the repository."
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "deleteModal": {
+        "title": "Delete Faculty {{name}}?",
+        "relationWarningTitle": "Relation Warning:",
+        "relationWarning": "This faculty still has {{count}} registered department(s). Deletion will be rejected by the system until departments are reassigned or removed.",
+        "confirmText": "This action cannot be undone. The faculty will be permanently deleted.",
+        "cancel": "Cancel",
+        "confirm": "Confirm Delete"
+      },
+      "pagination": {
+        "showing": "Showing {{start}} to {{end}} of {{total}} faculties",
+        "prev": "Previous",
+        "next": "Next"
+      },
+      "form": {
+        "createTitle": "Create Faculty",
+        "editTitle": "Edit Faculty",
+        "createSubtitle": "Complete the details below to add a new faculty.",
+        "editSubtitle": "Complete the details below to update faculty data.",
+        "nameId": "Faculty Name (Indonesian)",
+        "required": "Required",
+        "nameIdPlaceholder": "e.g., Fakultas Ilmu Komputer",
+        "nameEn": "Faculty Name (English)",
+        "nameEnPlaceholder": "e.g., Faculty of Computer Science",
+        "code": "Faculty Code",
+        "codePlaceholder": "Optional, e.g., FASILKOM",
+        "description": "Short Description",
+        "descriptionPlaceholder": "Brief faculty profile description (optional)",
+        "cancel": "Cancel",
+        "submitCreate": "Create Faculty",
+        "submitUpdate": "Update Faculty",
+        "processing": "Processing...",
+        "validationNameRequired": "Faculty name is required."
+      }
+    },
+    "departments": {
+      "title": "Department Management",
+      "subtitle": "Manage departments/programs under faculties and monitor research paper distribution.",
+      "addDepartment": "Add Department",
+      "searchPlaceholder": "Search departments by name or code...",
+      "searchLabel": "Search departments",
+      "table": {
+        "name": "Department Name",
+        "faculty": "Faculty",
+        "code": "Code",
+        "theses": "Theses",
+        "actions": "Actions"
+      },
+      "empty": {
+        "title": "No department data yet",
+        "subtitle": "Add your first department to connect it with a faculty."
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "deleteModal": {
+        "title": "Delete Department {{name}}?",
+        "relationWarningTitle": "Relation Warning:",
+        "relationWarning": "This department has {{count}} registered academic work(s). Deletion will be rejected by the system until theses are reassigned.",
+        "confirmText": "This action cannot be undone. The department will be permanently deleted.",
+        "cancel": "Cancel",
+        "confirm": "Confirm Delete"
+      },
+      "pagination": {
+        "showing": "Showing {{start}} to {{end}} of {{total}} departments",
+        "prev": "Previous",
+        "next": "Next"
+      },
+      "form": {
+        "createTitle": "Create Department",
+        "editTitle": "Edit Department",
+        "createSubtitle": "Complete the form below to register a new department/program.",
+        "editSubtitle": "Complete the form below to update department/program data.",
+        "noFacultyWarning": "No active faculty found. Please create a faculty first before registering a department.",
+        "parentFaculty": "Parent Faculty",
+        "selectFaculty": "Select faculty",
+        "required": "Required",
+        "nameId": "Department Name (Indonesian)",
+        "nameIdPlaceholder": "e.g., Teknik Informatika",
+        "nameEn": "Department Name (English)",
+        "nameEnPlaceholder": "e.g., Informatics Engineering",
+        "code": "Department Code",
+        "codePlaceholder": "Optional, e.g., TIF",
+        "cancel": "Cancel",
+        "submitCreate": "Create Department",
+        "submitUpdate": "Update Department",
+        "processing": "Processing...",
+        "validationFacultyRequired": "Parent faculty is required.",
+        "validationNameRequired": "Department name is required."
+      }
+    },
+    "lecturers": {
+      "title": "Lecturer Management",
+      "subtitle": "Manage advisor and examiner lecturer data, citation name format, and department assignments.",
+      "addLecturer": "+ Add Lecturer",
+      "searchPlaceholder": "Search by name, title, NIDN, or email...",
+      "searchLabel": "Search lecturers",
+      "searchButton": "Search",
+      "cancelSearch": "Clear",
+      "searchResultBanner": {
+        "label": "Search keywords:",
+        "results": "— {{count}} results found"
+      },
+      "table": {
+        "nidn": "NIDN",
+        "nameAndContact": "Name & Contact",
+        "email": "Email",
+        "department": "Department",
+        "actions": "Actions",
+        "unassigned": "Unassigned"
+      },
+      "empty": {
+        "searchTitle": "No lecturers match the search keywords",
+        "title": "No lecturer data yet",
+        "searchSubtitle": "Try another keyword or <a href=\"/admin/lecturers\" class=\"font-medium text-indigo-600 hover:text-indigo-700\">reset search</a>.",
+        "subtitle": "Add a lecturer to start assigning advisors and examiners."
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "deleteModal": {
+        "title": "Delete Lecturer Data?",
+        "body": "Lecturer data <strong class=\"text-slate-800\">{{name}}</strong> will be permanently deleted. Lecturers currently assigned to theses cannot be deleted.",
+        "cancel": "Cancel",
+        "confirm": "Yes, Delete"
+      },
+      "pagination": {
+        "showing": "Showing {{start}} to {{end}} of {{total}} lecturers",
+        "prev": "Previous",
+        "next": "Next"
+      },
+      "form": {
+        "createTitle": "Create Lecturer",
+        "editTitle": "Edit Lecturer",
+        "defaultTitle": "Lecturer Form",
+        "subtitle": "Ensure lecturer citation name follows standard format for uniform research bibliographic citations.",
+        "sectionTitle": "Lecturer Details",
+        "nidn": "NIDN",
+        "optional": "(optional)",
+        "nidnPlaceholder": "e.g., 0012058001",
+        "nidnHelp": "Leave blank if lecturer does not have an official NIDN yet.",
+        "email": "Institutional Email",
+        "emailPlaceholder": "lecturer@unilak.ac.id",
+        "emailHelp": "Official university email address for research correspondence purposes.",
+        "citationName": "Citation Format Name",
+        "required": "Required",
+        "citationNamePlaceholder": "Format: Last, First (e.g., Syah, Gusnaldi Kristiadi)",
+        "citationNameHelp": "Standard citation format: <strong class=\"text-slate-800\">LastName, FirstName</strong> (e.g., Syah, Gusnaldi Kristiadi). Do not include academic degrees.",
+        "displayName": "Public Display Name",
+        "displayNamePlaceholder": "Format: FirstName LastName (e.g., Gusnaldi Kristiadi Syah)",
+        "displayNameBadge": "Auto",
+        "displayNameHelp": "Common display format: <strong class=\"text-slate-800\">FirstName LastName</strong>. Displayed on public academic work pages and search.",
+        "department": "Department / Study Program",
+        "unassigned": "Unassigned",
+        "departmentHelp": "Lecturer homebase department to facilitate distribution of thesis review duties.",
+        "cancel": "Cancel",
+        "submitCreate": "Create Lecturer",
+        "submitUpdate": "Update Lecturer",
+        "save": "Save Lecturer",
+        "processing": "Processing..."
+      }
+    },
+    "researchMethods": {
+      "title": "Research Methods",
+      "subtitle": "Manage research methodology taxonomy used in academic papers, search filters, and repository statistics.",
+      "addMethod": "Add Method",
+      "empty": {
+        "title": "No research methods yet",
+        "subtitle": "Use the \"Add Method\" button above to register a new research method."
+      },
+      "table": {
+        "code": "Code",
+        "nameId": "Name (ID)",
+        "nameEn": "Name (EN)",
+        "type": "Type",
+        "status": "Status",
+        "actions": "Actions",
+        "default": "Default",
+        "custom": "Custom",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "actions": {
+        "edit": "Edit",
+        "activate": "Activate",
+        "deactivate": "Deactivate"
+      },
+      "form": {
+        "createTitle": "Add Research Method",
+        "editTitle": "Update Research Method",
+        "defaultTitle": "Research Method Form",
+        "createSubtitle": "Register a new research method to be used in thesis forms and search filters.",
+        "editSubtitle": "Update the name, active status, and display order of this research method.",
+        "validationErrorAlert": "Please fix the marked fields below:",
+        "sectionTitle": "Research Method Details",
+        "sectionSubtitle": "Configure identification code and bilingual naming.",
+        "code": "Method Code",
+        "required": "Required",
+        "codePlaceholder": "e.g., QUALITATIVE",
+        "codeHelp": "Unique uppercase identifier (A–Z, 0–9, underscore). Cannot be modified once saved.",
+        "sortOrder": "Display Order",
+        "numericBadge": "(number)",
+        "sortOrderHelp": "Smaller numbers appear earlier in the thesis form dropdown options.",
+        "nameId": "Method Name (Indonesian)",
+        "nameIdPlaceholder": "e.g., Kualitatif",
+        "nameEn": "Method Name (English)",
+        "optional": "(optional)",
+        "nameEnPlaceholder": "e.g., Qualitative",
+        "isDefaultLabel": "Standard Method (Default)",
+        "isDefaultHelp": "System standard method prioritized in filters and form defaults.",
+        "isActiveLabel": "Active Status",
+        "isActiveHelp": "Inactive methods remain in past records but are hidden from new submissions.",
+        "cancel": "Cancel",
+        "submitCreate": "Create Method",
+        "submitUpdate": "Save Changes"
+      },
+      "flash": {
+        "created": "Research method created successfully.",
+        "updated": "Research method updated successfully.",
+        "activated": "Research method activated successfully.",
+        "deactivated": "Research method deactivated successfully.",
+        "invalidCode": "Invalid method identifier.",
+        "notFound": "Requested research method could not be found.",
+        "codeUnique": "Code must be unique. The provided code is already in use.",
+        "codeRequired": "Code is required.",
+        "codePattern": "Code may only contain uppercase letters, digits, and underscores.",
+        "nameRequired": "Indonesian name is required."
+      }
     }
   },
   "auth": {
