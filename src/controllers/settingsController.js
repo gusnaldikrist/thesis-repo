@@ -11,18 +11,13 @@ import {
 } from '../services/systemSettingsService.js';
 import { validateImage } from '../utils/fileHandler.js';
 
-const SETTINGS_BREADCRUMBS = [
-  { label: 'Dashboard', href: '/admin/dashboard' },
-  { label: 'Settings', href: '/admin/settings' }
-];
-
 const renderWithLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(
     view,
     {
       title: 'Admin Settings',
       pageTitle: 'Settings',
-      breadcrumbs: SETTINGS_BREADCRUMBS,
+      breadcrumbs: [],
       ...payload
     },
     'layouts/admin'

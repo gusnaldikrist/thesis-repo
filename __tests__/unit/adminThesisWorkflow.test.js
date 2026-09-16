@@ -314,12 +314,30 @@ describe("Admin Thesis Workflow Suite (Fase 5 Ponytail & Security Guard)", () =>
       [
         "views/admin/theses/index.ejs",
         "views/admin/theses/create.ejs",
-        "views/admin/theses/files.ejs"
+        "views/admin/theses/files.ejs",
+        "views/admin/embargo-report.ejs"
       ].forEach((viewRelPath) => {
         const fullPath = path.resolve(process.cwd(), viewRelPath);
         const content = fs.readFileSync(fullPath, "utf-8");
         expect(content).not.toMatch(/<nav[^>]*aria-label=["']Breadcrumb["']/i);
       });
+    });
+
+    it("should pass empty breadcrumbs array [] from embargoController.report", async () => {
+      const req = createMockRequest();
+      req.query = { page: "1" };
+      const res = createMockResponse();
+      res.renderWithLayout = jest.fn();
+      const next = jest.fn();
+
+      jest.spyOn(prisma.thesisFile, "findMany").mockResolvedValueOnce([]);
+
+      await embargoController.report(req, res, next);
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        "admin/embargo-report",
+        expect.objectContaining({ breadcrumbs: [] }),
+        "layouts/admin"
+      );
     });
 
     it("should pass empty breadcrumbs array [] from adminThesisController index, create, files, and edit methods", async () => {
@@ -432,4 +450,90 @@ describe("Admin Thesis Workflow Suite (Fase 5 Ponytail & Security Guard)", () =>
       expect(renderData.filterStatus).toBeUndefined();
     });
   });
+
+  describe("6. Embargo Management Search & Ponytail Conformance", () => {
+    it("should filter embargo records by title, author, or studentId when search param is supplied", async () => {
+      const req = createMockRequest();
+      req.query = { search: "Budi", page: "1" };
+      const res = createMockResponse();
+      res.renderWithLayout = jest.fn();
+      const next = jest.fn();
+
+      jest.spyOn(prisma.thesisFile, "findMany").mockResolvedValueOnce([
+        {
+          id: "file-1",
+          fileType: "FULL_TEXT",
+          label: "Full Text",
+          accessLevel: "RESTRICTED",
+          embargoUntil: new Date("2027-01-01"),
+          thesis: {
+            id: "thesis-1",
+            title: "Sistem Informasi Manajemen Perpustakaan",
+            titleEn: "Library Management System",
+            authorName: "Budi Santoso",
+            studentId: "12345678",
+            graduationYear: 2024,
+            department: { name: "Informatika", faculty: { name: "Teknik" } }
+          }
+        },
+        {
+          id: "file-2",
+          fileType: "FULL_TEXT",
+          label: "Full Text",
+          accessLevel: "RESTRICTED",
+          embargoUntil: new Date("2027-01-01"),
+          thesis: {
+            id: "thesis-2",
+            title: "Pengenalan Pola Citra",
+            titleEn: "Pattern Recognition",
+            authorName: "Siti Aminah",
+            studentId: "87654321",
+            graduationYear: 2024,
+            department: { name: "Informatika", faculty: { name: "Teknik" } }
+          }
+        }
+      ]);
+
+      await embargoController.report(req, res, next);
+
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        "admin/embargo-report",
+        expect.objectContaining({
+          searchTerm: "Budi",
+          embargoedFiles: expect.arrayContaining([
+            expect.objectContaining({ authorName: "Budi Santoso" })
+          ]),
+          pagination: expect.objectContaining({
+            total: 1
+          })
+        }),
+        "layouts/admin"
+      );
+
+      const renderCall = res.renderWithLayout.mock.calls[0][1];
+      expect(renderCall.embargoedFiles.length).toBe(1);
+      expect(renderCall.embargoedFiles[0].authorName).toBe("Budi Santoso");
+    });
+
+    it("should conform views/admin/embargo-report.ejs to Ponytail clean standards", () => {
+      const templatePath = path.resolve(process.cwd(), "views/admin/embargo-report.ejs");
+      const content = fs.readFileSync(templatePath, "utf-8");
+
+      // Search bar present
+      expect(content).toMatch(/name=["']search["']/i);
+      expect(content).toMatch(/id=["']search["']/i);
+
+      // Title link ergonomics present
+      expect(content).toMatch(/href=["']\/admin\/theses\/<%= file\.thesisId %>\/files["']/);
+
+      // Bloat removed: No developer cron expression string or node-cron missing notice
+      expect(content).not.toMatch(/node-cron is not installed/i);
+      expect(content).not.toMatch(/Cron expression:/i);
+      expect(content).not.toMatch(/View Thesis/i);
+
+      // Release-expired bulk action form present
+      expect(content).toMatch(/action=["']\/admin\/embargo\/release-expired["']/);
+    });
+  });
 });
+

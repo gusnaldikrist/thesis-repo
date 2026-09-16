@@ -4,11 +4,6 @@ import { getEmbargoScheduleInfo, triggerEmbargoRelease } from '../jobs/embargoJo
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
 import prisma from '../config/database.js';
 
-const BREADCRUMBS = [
-  { label: 'Dashboard', href: '/admin/dashboard' },
-  { label: 'Embargo Management', href: '/admin/embargo/report' }
-];
-
 // Input validation schema for ThesisFile.id (string, e.g. cuid)
 const fileIdSchema = z
   .string()
@@ -136,7 +131,7 @@ const renderWithLayout = (res, view, payload = {}) => {
     {
       title: 'Embargo Management',
       pageTitle: 'Embargo Management',
-      breadcrumbs: BREADCRUMBS,
+      breadcrumbs: [],
       ...payload
     },
     'layouts/admin'
@@ -144,23 +139,40 @@ const renderWithLayout = (res, view, payload = {}) => {
 };
 
 export const report = async (req, res, next) => {
+  const searchTerm = typeof req.query?.search === 'string' ? req.query.search.trim() : '';
+
   try {
     const allRecords = await getEmbargoedFiles();
     const allEmbargoedFiles = allRecords.map(mapEmbargoRecord);
     const expiredCount = allEmbargoedFiles.filter((file) => file.isExpired).length;
     const scheduleInfo = getEmbargoScheduleInfo();
 
+    let filteredFiles = allEmbargoedFiles;
+    if (searchTerm) {
+      const queryLower = searchTerm.toLowerCase();
+      filteredFiles = allEmbargoedFiles.filter((file) => {
+        const titleMatch = file.thesisTitle?.toLowerCase().includes(queryLower);
+        const titleEnMatch = file.thesisTitleEn?.toLowerCase().includes(queryLower);
+        const authorMatch = file.authorName?.toLowerCase().includes(queryLower);
+        const studentIdMatch = file.studentId?.toLowerCase().includes(queryLower);
+        const labelMatch = file.fileLabel?.toLowerCase().includes(queryLower);
+        const deptMatch = file.department?.toLowerCase().includes(queryLower);
+        return titleMatch || titleEnMatch || authorMatch || studentIdMatch || labelMatch || deptMatch;
+      });
+    }
+
     // Pagination
     const page = parseInt(req.query.page, 10) || 1;
     const perPage = 10;
-    const total = allEmbargoedFiles.length;
+    const total = filteredFiles.length;
     const totalPages = Math.ceil(total / perPage);
     const skip = (page - 1) * perPage;
 
-    const embargoedFiles = allEmbargoedFiles.slice(skip, skip + perPage);
+    const embargoedFiles = filteredFiles.slice(skip, skip + perPage);
 
     return renderWithLayout(res, 'admin/embargo-report', {
       embargoedFiles,
+      searchTerm,
       summary: {
         total: allEmbargoedFiles.length,
         expired: expiredCount,

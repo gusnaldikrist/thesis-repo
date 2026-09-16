@@ -2,6 +2,8 @@ import { jest } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
 import { isSafeArchivePath } from '../../src/services/restore/fileRestore.js';
+import * as settingsController from '../../src/controllers/settingsController.js';
+import prisma from '../../src/config/database.js';
 
 describe('Admin Fase 7: System Tools & Settings (Backup, Restore, Settings & Security)', () => {
   const viewsToCheck = [
@@ -127,4 +129,36 @@ describe('Admin Fase 7: System Tools & Settings (Backup, Restore, Settings & Sec
       expect(adminRoutes).toMatch(/router\.post\('\/admin\/settings\/about',\s*requireSuperAdmin/);
     });
   });
+
+  describe('4. Zero Breadcrumbs Conformance on Settings Page', () => {
+    test('views/admin/settings/index.ejs must NOT contain inline breadcrumbs markup', () => {
+      const fullPath = path.resolve('views/admin/settings/index.ejs');
+      const content = fs.readFileSync(fullPath, 'utf8');
+      expect(content).not.toMatch(/<nav[^>]*aria-label=["']Breadcrumb["']/i);
+      expect(content).not.toMatch(/breadcrumbs/i);
+    });
+
+    test('settingsController.index should pass empty breadcrumbs array [] to renderWithLayout', async () => {
+      const req = {
+        user: { name: 'Super Admin', username: 'superadmin', role: 'SUPER_ADMIN', email: 'admin@example.com' }
+      };
+      const res = {
+        renderWithLayout: jest.fn()
+      };
+      const next = jest.fn();
+
+      jest.spyOn(prisma.systemSetting, 'findMany').mockResolvedValue([]);
+
+      await settingsController.index(req, res, next);
+
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        'admin/settings/index',
+        expect.objectContaining({
+          breadcrumbs: []
+        }),
+        'layouts/admin'
+      );
+    });
+  });
 });
+

@@ -1,4 +1,4 @@
-﻿<%
+<%
   const totals = stats?.totals || {};
   const facultyDistribution = Array.isArray(stats?.facultyDistribution) ? stats.facultyDistribution : [];
   const departmentDistribution = Array.isArray(stats?.departmentDistribution) ? stats.departmentDistribution : [];
@@ -14,36 +14,6 @@
   const hasDepartmentData = departmentDistribution.some((item) => Number(item?.thesisCount) > 0);
   const hasMethodData = methodDistribution.some((item) => Number(item?.thesisCount) > 0);
 %>
-
-<style>
-  .stat-card {
-    transition: all 0.2s ease;
-  }
-
-  .stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  }
-
-  .data-table tbody tr {
-    transition: background-color 0.15s ease;
-  }
-
-  .velocity-hot {
-    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-    color: #991b1b;
-  }
-
-  .velocity-strong {
-    background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
-    color: #9a3412;
-  }
-
-  .velocity-steady {
-    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-    color: #065f46;
-  }
-</style>
 
 <section class="space-y-8">
   <!-- Academic Header -->
@@ -63,14 +33,14 @@
       <div class="flex flex-wrap items-center gap-3">
         <a
           href="/admin/statistics?refresh=true"
-          class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+          class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-2xs transition hover:border-slate-400 hover:bg-slate-50"
         >
           <i data-lucide="refresh-ccw" class="h-4 w-4"></i>
           Refresh Data
         </a>
         <a
           href="#advanced-export"
-          class="inline-flex items-center gap-2 rounded-lg border border-indigo-500 bg-indigo-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
+          class="inline-flex items-center gap-2 rounded-lg border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
         >
           <i data-lucide="download" class="h-4 w-4"></i>
           Export Data
@@ -90,24 +60,24 @@
 
   <!-- Key Metrics Grid -->
   <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-    <div class="stat-card rounded-lg border border-slate-100 bg-slate-50 p-5 shadow-sm">
+    <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">Total Theses</p>
-          <p class="mt-2 text-3xl font-bold text-slate-900"><%= numberFormatter.format(totals.totalTheses || 0) %></p>
+          <p class="mt-2 text-3xl font-bold text-slate-900 tabular-nums"><%= numberFormatter.format(totals.totalTheses || 0) %></p>
           <p class="mt-1 text-xs text-slate-500">Approved & published</p>
         </div>
-        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-50">
           <i data-lucide="book-open" class="h-5 w-5 text-indigo-600"></i>
         </div>
       </div>
     </div>
 
-    <div class="stat-card rounded-lg border border-indigo-200 bg-white p-5 shadow-sm">
+    <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <p class="text-xs font-semibold uppercase tracking-wide text-indigo-700">Total Views</p>
-          <p class="mt-2 text-3xl font-bold text-slate-900"><%= numberFormatter.format(totals.totalViews || 0) %></p>
+          <p class="mt-2 text-3xl font-bold text-slate-900 tabular-nums"><%= numberFormatter.format(totals.totalViews || 0) %></p>
           <p class="mt-1 text-xs text-slate-500">All time</p>
         </div>
         <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50">
@@ -116,11 +86,11 @@
       </div>
     </div>
 
-    <div class="stat-card rounded-lg border border-indigo-200 bg-white p-5 shadow-sm">
+    <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <p class="text-xs font-semibold uppercase tracking-wide text-indigo-700">Total Downloads</p>
-          <p class="mt-2 text-3xl font-bold text-slate-900"><%= numberFormatter.format(totals.totalDownloads || 0) %></p>
+          <p class="mt-2 text-3xl font-bold text-slate-900 tabular-nums"><%= numberFormatter.format(totals.totalDownloads || 0) %></p>
           <p class="mt-1 text-xs text-slate-500">All time</p>
         </div>
         <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50">
@@ -129,24 +99,24 @@
       </div>
     </div>
 
-    <div class="stat-card rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Views This Month</p>
-          <p class="mt-2 text-3xl font-bold text-slate-900"><%= numberFormatter.format(totals.viewsThisMonth || 0) %></p>
+          <p class="mt-2 text-3xl font-bold text-slate-900 tabular-nums"><%= numberFormatter.format(totals.viewsThisMonth || 0) %></p>
           <div class="mt-2 flex items-center gap-2">
             <% if (totals.viewsChange > 0) { %>
-              <span class="inline-flex items-center gap-1 rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
+              <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 tabular-nums">
                 <i data-lucide="arrow-up" class="h-3 w-3"></i>
                 <%= Math.abs(totals.viewsChange).toFixed(1) %>%
               </span>
             <% } else if (totals.viewsChange < 0) { %>
-              <span class="inline-flex items-center gap-1 rounded bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
+              <span class="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 tabular-nums">
                 <i data-lucide="arrow-down" class="h-3 w-3"></i>
                 <%= Math.abs(totals.viewsChange).toFixed(1) %>%
               </span>
             <% } else { %>
-              <span class="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+              <span class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 tabular-nums">
                 <i data-lucide="minus" class="h-3 w-3"></i>
                 0%
               </span>
@@ -160,47 +130,50 @@
       </div>
     </div>
 
-    <div class="stat-card rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Downloads This Month</p>
-          <p class="mt-2 text-3xl font-bold text-slate-900"><%= numberFormatter.format(totals.downloadsThisMonth || 0) %></p>
+          <p class="mt-2 text-3xl font-bold text-slate-900 tabular-nums"><%= numberFormatter.format(totals.downloadsThisMonth || 0) %></p>
           <div class="mt-2 flex items-center gap-2">
             <% if (totals.downloadsChange > 0) { %>
-              <span class="inline-flex items-center gap-1 rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
+              <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 tabular-nums">
                 <i data-lucide="arrow-up" class="h-3 w-3"></i>
                 <%= Math.abs(totals.downloadsChange).toFixed(1) %>%
               </span>
             <% } else if (totals.downloadsChange < 0) { %>
-              <span class="inline-flex items-center gap-1 rounded bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
+              <span class="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 tabular-nums">
                 <i data-lucide="arrow-down" class="h-3 w-3"></i>
                 <%= Math.abs(totals.downloadsChange).toFixed(1) %>%
               </span>
             <% } else { %>
-              <span class="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+              <span class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 tabular-nums">
                 <i data-lucide="minus" class="h-3 w-3"></i>
                 0%
               </span>
             <% } %>
-            <span class="text-xs text-slate-500">30 days</span>
+            <span class="text-xs text-slate-500">vs last month</span>
           </div>
         </div>
-        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-pink-50">
-          <i data-lucide="download-cloud" class="h-5 w-5 text-pink-600"></i>
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50">
+          <i data-lucide="download-cloud" class="h-5 w-5 text-amber-700"></i>
         </div>
       </div>
     </div>
   </div>
 
   <%
-    const hasTimelineData = stats?.timeline?.labels?.length > 0;
+    const timelineLabels = Array.isArray(stats?.timeline?.labels) ? stats.timeline.labels : [];
+    const timelineViews = Array.isArray(stats?.timeline?.views) ? stats.timeline.views : [];
+    const timelineDownloads = Array.isArray(stats?.timeline?.downloads) ? stats.timeline.downloads : [];
+    const hasTimelineData = timelineLabels.length > 0 && timelineViews.length > 0;
     let timelineInsights = null;
     if (hasTimelineData) {
-      const totalViews30d = stats.timeline.views.reduce((sum, v) => sum + v, 0);
-      const totalDownloads30d = stats.timeline.downloads.reduce((sum, v) => sum + v, 0);
-      const maxViewsDay = Math.max(...stats.timeline.views);
-      const maxViewsIndex = stats.timeline.views.indexOf(maxViewsDay);
-      const peakDate = stats.timeline.labels[maxViewsIndex];
+      const totalViews30d = timelineViews.reduce((sum, v) => sum + (Number(v) || 0), 0);
+      const totalDownloads30d = timelineDownloads.reduce((sum, v) => sum + (Number(v) || 0), 0);
+      const maxViewsDay = Math.max(...timelineViews);
+      const maxViewsIndex = timelineViews.indexOf(maxViewsDay);
+      const peakDate = timelineLabels[maxViewsIndex] || '—';
       timelineInsights = { totalViews30d, totalDownloads30d, maxViewsDay, peakDate };
     }
   %>
@@ -223,16 +196,16 @@
         <div class="flex items-start gap-3">
           <i data-lucide="info" class="mt-0.5 h-4 w-4 flex-shrink-0 text-indigo-600"></i>
           <div class="text-sm text-slate-700">
-            <span class="font-semibold">Peak activity:</span> <%= timelineInsights.peakDate %> with <%= numberFormatter.format(timelineInsights.maxViewsDay) %> views
-            <% if (totals.viewsChange !== 0) { %>
-              Â· <span class="font-semibold">Trend:</span>
+            <span class="font-semibold">Peak activity:</span> <%= timelineInsights.peakDate %> with <span class="tabular-nums font-semibold"><%= numberFormatter.format(timelineInsights.maxViewsDay) %></span> views
+            <% if (typeof totals?.viewsChange === 'number' && totals.viewsChange !== 0) { %>
+              &middot; <span class="font-semibold">Trend:</span>
               <% if (totals.viewsChange > 0) { %>
-                <span class="text-green-700">â†— <%= Math.abs(totals.viewsChange).toFixed(1) %>%</span>
+                <span class="text-emerald-700 font-semibold tabular-nums">&nearr; <%= Math.abs(totals.viewsChange).toFixed(1) %>%</span>
               <% } else { %>
-                <span class="text-red-700">â†˜ <%= Math.abs(totals.viewsChange).toFixed(1) %>%</span>
+                <span class="text-rose-700 font-semibold tabular-nums">&searr; <%= Math.abs(totals.viewsChange).toFixed(1) %>%</span>
               <% } %>
             <% } %>
-            Â· <span class="font-semibold">Downloads:</span> <%= numberFormatter.format(timelineInsights.totalDownloads30d) %> in 30 days
+            &middot; <span class="font-semibold">Downloads:</span> <span class="tabular-nums font-semibold"><%= numberFormatter.format(timelineInsights.totalDownloads30d) %></span> in 30 days
           </div>
         </div>
       </div>
@@ -317,12 +290,12 @@
           <% topKeywords.forEach((item, index) => { %>
             <li class="flex items-center justify-between border-b border-slate-100 py-2 last:border-0">
               <span class="flex items-center gap-3">
-                <span class="flex h-6 w-6 items-center justify-center rounded bg-slate-100 text-xs font-bold text-slate-700">
+                <span class="flex h-6 w-6 items-center justify-center rounded bg-slate-100 text-xs font-bold text-slate-700 tabular-nums">
                   <%= index + 1 %>
                 </span>
                 <span class="font-medium text-slate-900"><%= item.keyword %></span>
               </span>
-              <span class="text-sm font-semibold text-slate-600"><%= item.count %></span>
+              <span class="text-sm font-semibold text-slate-600 tabular-nums"><%= numberFormatter.format(item.count) %></span>
             </li>
           <% }); %>
         </ul>
@@ -344,7 +317,7 @@
         <p class="text-xs text-slate-600">Top 5 by view count</p>
       </div>
       <div class="overflow-x-auto">
-        <table class="data-table min-w-full text-sm">
+        <table class="min-w-full text-sm">
           <thead class="border-b border-slate-200 bg-white">
             <tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <th class="px-4 py-3">Title</th>
@@ -354,26 +327,31 @@
               <th class="hidden px-4 py-3 text-right md:table-cell">DLs</th>
               <th class="hidden px-4 py-3 text-right md:table-cell">
                 <div
-                  class="flex items-center justify-end gap-1"
+                  class="relative flex items-center justify-end gap-1"
                   x-data="{ open: false }"
                   @mouseenter="open = true"
                   @mouseleave="open = false"
+                  @keydown.escape.window="open = false"
                 >
                   Velocity
                   <button
                     type="button"
-                    class="group relative inline-flex"
+                    class="inline-flex text-slate-400 transition hover:text-slate-600 focus:outline-none focus:text-slate-700"
+                    @click="open = !open"
+                    @focus="open = true"
+                    @blur="open = false"
+                    :aria-expanded="open.toString()"
                     aria-label="Penjelasan metrik velocity (views + downloads per hari)"
                   >
                     <i data-lucide="help-circle" class="h-3 w-3"></i>
-                    <span
-                      class="tooltip absolute top-full right-0 z-20 mt-2 w-56 rounded bg-slate-900 px-3 py-2 text-xs font-normal normal-case text-white shadow-lg"
-                      x-cloak
-                      x-show="open"
-                    >
-                      (Views + Downloads) dibagi jumlah hari sejak dipublikasikan. Semakin tinggi nilainya, semakin cepat tesis ini mendapat interaksi.
-                    </span>
                   </button>
+                  <div
+                    class="absolute top-full right-0 z-20 mt-1 w-56 rounded-lg bg-slate-900 p-2.5 text-left text-xs font-normal normal-case text-white shadow-lg ring-1 ring-slate-800"
+                    x-cloak
+                    x-show="open"
+                  >
+                    (Views + Downloads) dibagi jumlah hari sejak dipublikasikan. Semakin tinggi nilainya, semakin cepat tesis ini mendapat interaksi.
+                  </div>
                 </div>
               </th>
               <th class="hidden px-4 py-3 text-center md:table-cell">Age</th>
@@ -386,22 +364,24 @@
               </tr>
             <% } %>
             <% topViewed.forEach((item) => {
-              let velocityClass = 'bg-slate-100 text-slate-600';
+              const velocityNumber = Number(item.velocity || 0);
+              let velocityClass = 'bg-slate-50 text-slate-600 ring-1 ring-inset ring-slate-500/20';
               let velocityLabel = 'Slow';
-              if (item.velocity >= 20) {
-                velocityClass = 'velocity-hot';
+              if (velocityNumber >= 20) {
+                velocityClass = 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20';
                 velocityLabel = 'Hot';
-              } else if (item.velocity >= 10) {
-                velocityClass = 'velocity-strong';
+              } else if (velocityNumber >= 10) {
+                velocityClass = 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20';
                 velocityLabel = 'Strong';
-              } else if (item.velocity >= 5) {
-                velocityClass = 'velocity-steady';
+              } else if (velocityNumber >= 5) {
+                velocityClass = 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20';
                 velocityLabel = 'Steady';
               }
+              const displayTitle = item.title || 'Untitled';
             %>
               <tr class="hover:bg-slate-50">
                 <td class="px-4 py-3 font-medium text-slate-900">
-                  <%= item.title.length > 60 ? item.title.substring(0, 60) + '...' : item.title %>
+                  <%= displayTitle.length > 60 ? displayTitle.substring(0, 60) + '...' : displayTitle %>
                 </td>
                 <td class="px-4 py-3 text-slate-700"><%= item.author %></td>
                 <td class="px-4 py-3 text-slate-600">
@@ -410,22 +390,22 @@
                     <div class="text-slate-500"><%= item.faculty %></div>
                   </div>
                 </td>
-                <td class="px-4 py-3 text-right font-bold text-slate-900">
+                <td class="px-4 py-3 text-right font-bold text-slate-900 tabular-nums">
                   <%= numberFormatter.format(item.viewCount || 0) %>
                 </td>
-                <td class="hidden px-4 py-3 text-right font-medium text-slate-700 md:table-cell">
+                <td class="hidden px-4 py-3 text-right font-medium text-slate-700 md:table-cell tabular-nums">
                   <%= numberFormatter.format(item.downloadCount || 0) %>
                 </td>
                 <td class="hidden px-4 py-3 md:table-cell">
                   <div class="flex items-center justify-end gap-2">
-                    <span class="font-bold text-slate-900"><%= item.velocity.toFixed(1) %></span>
+                    <span class="font-bold text-slate-900 tabular-nums"><%= velocityNumber.toFixed(1) %></span>
                     <span class="text-xs text-slate-500">/day</span>
-                    <span class="rounded px-2 py-0.5 text-xs font-semibold <%= velocityClass %>">
+                    <span class="rounded-full px-2 py-0.5 text-xs font-semibold <%= velocityClass %>">
                       <%= velocityLabel %>
                     </span>
                   </div>
                 </td>
-                <td class="hidden px-4 py-3 text-center text-xs text-slate-600 md:table-cell">
+                <td class="hidden px-4 py-3 text-center text-xs text-slate-600 md:table-cell tabular-nums">
                   <%= item.daysSincePublished %> <%= item.daysSincePublished === 1 ? 'day' : 'days' %>
                 </td>
               </tr>
@@ -442,7 +422,7 @@
         <p class="text-xs text-slate-600">Top 5 by download count</p>
       </div>
       <div class="overflow-x-auto">
-        <table class="data-table min-w-full text-sm">
+        <table class="min-w-full text-sm">
           <thead class="border-b border-slate-200 bg-white">
             <tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <th class="px-4 py-3">Title</th>
@@ -451,26 +431,31 @@
               <th class="px-4 py-3 text-right">Downloads</th>
               <th class="hidden px-4 py-3 text-right md:table-cell">
                 <div
-                  class="flex items-center justify-end gap-1"
+                  class="relative flex items-center justify-end gap-1"
                   x-data="{ open: false }"
                   @mouseenter="open = true"
                   @mouseleave="open = false"
+                  @keydown.escape.window="open = false"
                 >
                   Velocity
                   <button
                     type="button"
-                    class="group relative inline-flex"
+                    class="inline-flex text-slate-400 transition hover:text-slate-600 focus:outline-none focus:text-slate-700"
+                    @click="open = !open"
+                    @focus="open = true"
+                    @blur="open = false"
+                    :aria-expanded="open.toString()"
                     aria-label="Penjelasan metrik velocity (downloads per hari)"
                   >
                     <i data-lucide="help-circle" class="h-3 w-3"></i>
-                    <span
-                      class="tooltip absolute top-full right-0 z-20 mt-2 w-56 rounded bg-slate-900 px-3 py-2 text-xs font-normal normal-case text-white shadow-lg"
-                      x-cloak
-                      x-show="open"
-                    >
-                      Downloads dibagi jumlah hari sejak dipublikasikan. Semakin tinggi nilainya, semakin cepat tesis ini diunduh.
-                    </span>
                   </button>
+                  <div
+                    class="absolute top-full right-0 z-20 mt-1 w-56 rounded-lg bg-slate-900 p-2.5 text-left text-xs font-normal normal-case text-white shadow-lg ring-1 ring-slate-800"
+                    x-cloak
+                    x-show="open"
+                  >
+                    Downloads dibagi jumlah hari sejak dipublikasikan. Semakin tinggi nilainya, semakin cepat tesis ini diunduh.
+                  </div>
                 </div>
               </th>
               <th class="hidden px-4 py-3 text-center md:table-cell">Age</th>
@@ -483,22 +468,24 @@
               </tr>
             <% } %>
             <% topDownloaded.forEach((item) => {
-              let velocityClass = 'bg-slate-100 text-slate-600';
+              const velocityNumber = Number(item.velocity || 0);
+              let velocityClass = 'bg-slate-50 text-slate-600 ring-1 ring-inset ring-slate-500/20';
               let velocityLabel = 'Slow';
-              if (item.velocity >= 20) {
-                velocityClass = 'velocity-hot';
+              if (velocityNumber >= 20) {
+                velocityClass = 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20';
                 velocityLabel = 'Hot';
-              } else if (item.velocity >= 10) {
-                velocityClass = 'velocity-strong';
+              } else if (velocityNumber >= 10) {
+                velocityClass = 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20';
                 velocityLabel = 'Strong';
-              } else if (item.velocity >= 5) {
-                velocityClass = 'velocity-steady';
+              } else if (velocityNumber >= 5) {
+                velocityClass = 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20';
                 velocityLabel = 'Steady';
               }
+              const displayTitle = item.title || 'Untitled';
             %>
               <tr class="hover:bg-slate-50">
                 <td class="px-4 py-3 font-medium text-slate-900">
-                  <%= item.title.length > 60 ? item.title.substring(0, 60) + '...' : item.title %>
+                  <%= displayTitle.length > 60 ? displayTitle.substring(0, 60) + '...' : displayTitle %>
                 </td>
                 <td class="px-4 py-3 text-slate-700"><%= item.author %></td>
                 <td class="px-4 py-3 text-slate-600">
@@ -507,19 +494,19 @@
                     <div class="text-slate-500"><%= item.faculty %></div>
                   </div>
                 </td>
-                <td class="px-4 py-3 text-right font-bold text-slate-900">
+                <td class="px-4 py-3 text-right font-bold text-slate-900 tabular-nums">
                   <%= numberFormatter.format(item.downloadCount || 0) %>
                 </td>
                 <td class="hidden px-4 py-3 md:table-cell">
                   <div class="flex items-center justify-end gap-2">
-                    <span class="font-bold text-slate-900"><%= item.velocity.toFixed(1) %></span>
+                    <span class="font-bold text-slate-900 tabular-nums"><%= velocityNumber.toFixed(1) %></span>
                     <span class="text-xs text-slate-500">/day</span>
-                    <span class="rounded px-2 py-0.5 text-xs font-semibold <%= velocityClass %>">
+                    <span class="rounded-full px-2 py-0.5 text-xs font-semibold <%= velocityClass %>">
                       <%= velocityLabel %>
                     </span>
                   </div>
                 </td>
-                <td class="hidden px-4 py-3 text-center text-xs text-slate-600 md:table-cell">
+                <td class="hidden px-4 py-3 text-center text-xs text-slate-600 md:table-cell tabular-nums">
                   <%= item.daysSincePublished %> <%= item.daysSincePublished === 1 ? 'day' : 'days' %>
                 </td>
               </tr>
@@ -549,7 +536,7 @@
           value="<%= filters.startYear || '' %>"
           placeholder="YYYY"
           min="1900"
-          class="w-24 rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          class="w-24 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 shadow-2xs tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         />
       </div>
       <div class="flex flex-col gap-1">
@@ -561,7 +548,7 @@
           value="<%= filters.endYear || '' %>"
           placeholder="YYYY"
           min="1900"
-          class="w-24 rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          class="w-24 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 shadow-2xs tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         />
       </div>
       <div class="flex flex-col gap-1">
@@ -570,7 +557,7 @@
           id="export-faculty"
           name="facultyId"
           data-linked-department="export-department"
-          class="min-w-[160px] rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          class="min-w-[160px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         >
           <option value="">All faculties</option>
           <% faculties.forEach((faculty) => { %>
@@ -584,7 +571,7 @@
           id="export-department"
           name="departmentId"
           data-linked-department-target
-          class="min-w-[180px] rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          class="min-w-[180px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         >
           <option value="">All programs</option>
           <% departments.forEach((department) => { %>
@@ -593,7 +580,7 @@
               data-faculty-id="<%= department.faculty?.id || '' %>"
               <%= filters.departmentId === department.id ? 'selected' : '' %>
             >
-              <%= department.name %> â€” <%= department.faculty?.name || 'Unassigned' %>
+              <%= department.name %> &mdash; <%= department.faculty?.name || 'Unassigned' %>
             </option>
           <% }) %>
         </select>
@@ -603,7 +590,7 @@
         <select
           id="export-method"
           name="method"
-          class="min-w-[160px] rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          class="min-w-[160px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         >
           <option value="">All methods</option>
           <% researchMethods.forEach((method) => { %>
@@ -616,7 +603,7 @@
         <select
           id="export-format"
           name="format"
-          class="rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         >
           <option value="csv">CSV</option>
           <option value="json">JSON</option>
@@ -624,7 +611,7 @@
       </div>
       <button
         type="submit"
-        class="inline-flex items-center gap-2 rounded border border-indigo-500 bg-indigo-500 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-indigo-600"
+        class="inline-flex items-center gap-2 rounded-lg border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
       >
         <i data-lucide="download" class="h-4 w-4"></i>
         Export Filtered Data
@@ -637,7 +624,7 @@
         <h3 class="text-sm font-bold uppercase tracking-wide text-slate-700">Recent Activity (Last 5)</h3>
       </div>
       <div class="overflow-x-auto">
-        <table class="data-table min-w-full text-sm">
+        <table class="min-w-full text-sm">
           <thead class="border-b border-slate-200 bg-white">
             <tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <th class="px-4 py-3">Timestamp</th>
@@ -655,7 +642,7 @@
             <% recentEvents.forEach((event) => { %>
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-3 font-medium text-slate-700">
-                <time datetime="<%= event.createdAt ? new Date(event.createdAt).toISOString() : '' %>">
+                <time datetime="<%= event.createdAt ? new Date(event.createdAt).toISOString() : '' %>" class="tabular-nums">
                   <%= event.createdAt
                     ? new Date(event.createdAt).toLocaleString('id-ID', {
                         day: '2-digit',
@@ -664,21 +651,21 @@
                         hour: '2-digit',
                         minute: '2-digit'
                       })
-                    : 'â€”' %>
+                    : '—' %>
                 </time>
               </td>
               <td class="px-4 py-3">
-                <span class="inline-flex rounded bg-blue-100 px-2 py-0.5 text-xs font-semibold uppercase text-blue-700">
-                  <%= event.eventType.replace('_', ' ') %>
+                <span class="inline-flex rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold uppercase text-indigo-700">
+                  <%= (event.eventType || '').replace(/_/g, ' ') %>
                 </span>
               </td>
               <td class="px-4 py-3">
                 <div class="text-xs">
-                  <div class="font-medium text-slate-900"><%= event.thesisTitle %></div>
+                  <div class="font-medium text-slate-900"><%= event.thesisTitle || 'Untitled' %></div>
                   <div class="text-slate-500">
                     <%= event.authorName %>
                     <% if (event.graduationYear) { %>
-                      Â· <%= event.graduationYear %>
+                      &middot; <span class="tabular-nums"><%= event.graduationYear %></span>
                     <% } %>
                   </div>
                 </div>
@@ -686,9 +673,9 @@
               <td class="px-4 py-3 text-slate-700">
                 <% if (event.fileType) { %>
                   <span class="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold uppercase text-slate-600"><%= event.fileType %></span>
-                  <div class="mt-0.5 text-xs text-slate-500"><%= event.filename || 'â€”' %></div>
+                  <div class="mt-0.5 text-xs text-slate-500"><%= event.filename || '—' %></div>
                 <% } else { %>
-                  <span class="text-xs text-slate-400">â€”</span>
+                  <span class="text-xs text-slate-400">—</span>
                 <% } %>
               </td>
             </tr>
@@ -714,7 +701,7 @@
       plugins: {
         legend: {
           labels: {
-            font: { family: 'system-ui, -apple-system, sans-serif', size: 12 },
+            font: { family: 'Inter, system-ui, -apple-system, sans-serif', size: 12 },
             color: '#475569',
             padding: 16
           }
@@ -924,13 +911,3 @@
     }
   })();
 </script>
-
-
-
-
-
-
-
-
-
-
