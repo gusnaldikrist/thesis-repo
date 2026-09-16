@@ -106,6 +106,17 @@ const embargoReleaseLimit = createRateLimiter({
   legacyHeaders: false
 });
 
+// Rate limiting for sensitive password actions (reset and change)
+const passwordActionLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 10, // Max 10 requests per 15 minutes
+  max: 10,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: 'Too many password requests. Please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
 // Setup routes (no auth required) - must be before requireAdmin middleware
 // Middleware to check if setup is needed and redirect accordingly
 const setupCheckMiddleware = async (req, res, next) => {
@@ -196,7 +207,7 @@ router.delete('/admin/lecturers/:id', csrfVerify, lecturerDestroy);
 router.get('/admin/users', userIndex);
 router.get('/admin/users/create', userCreate);
 router.post('/admin/users', csrfVerify, userStore);
-router.post('/admin/users/:id/reset-password', csrfVerify, userResetPassword);
+router.post('/admin/users/:id/reset-password', csrfVerify, passwordActionLimit, userResetPassword);
 router.post('/admin/users/:id/toggle-status', csrfVerify, userToggleStatus);
 router.get('/admin/statistics', statisticsIndex);
 router.get('/admin/statistics/export', statisticsExport);
@@ -224,6 +235,6 @@ router.post('/admin/research-methods/:code/toggle-status', csrfVerify, methodTog
 
 // Password change routes
 router.get('/admin/password/change', showChangePasswordForm);
-router.post('/admin/password/change', csrfVerify, changePassword);
+router.post('/admin/password/change', csrfVerify, passwordActionLimit, changePassword);
 
 export default router;

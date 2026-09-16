@@ -425,8 +425,14 @@ export const resetPassword = async (req, res, next) => {
       return res.redirect(redirectTo);
     }
 
+    // Anti-lockout: Do not reset own password via admin user table
+    if (user.id === req.user?.id) {
+      applyFlash(req, 'error', 'To change your own password, please use the Change Password menu.');
+      return res.redirect(redirectTo);
+    }
+
     // Super admins cannot reset other super admin passwords
-    if (user.role === 'SUPER_ADMIN' && user.id !== req.user?.id) {
+    if (user.role === 'SUPER_ADMIN') {
       applyFlash(req, 'error', 'You cannot reset another super admin\'s password.');
       return res.redirect(redirectTo);
     }
@@ -469,6 +475,12 @@ export const toggleStatus = async (req, res, next) => {
 
     if (!user) {
       applyFlash(req, 'error', 'User not found.');
+      return res.redirect(redirectTo);
+    }
+
+    // Anti-lockout: Cannot deactivate own account
+    if (user.id === req.user?.id) {
+      applyFlash(req, 'error', 'You cannot deactivate your own account.');
       return res.redirect(redirectTo);
     }
 
