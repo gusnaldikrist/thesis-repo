@@ -56,6 +56,15 @@ describe('Admin Fase 7: System Tools & Settings (Backup, Restore, Settings & Sec
       const settingsIndex = fs.readFileSync(path.resolve('views/admin/settings/index.ejs'), 'utf8');
       expect(settingsIndex).toMatch(/tabular-nums/);
     });
+
+    test('views/admin/backups/index.ejs implements compact filter toolbar without bloated vertical grid', () => {
+      const backupsIndex = fs.readFileSync(path.resolve('views/admin/backups/index.ejs'), 'utf8');
+      expect(backupsIndex).not.toMatch(/md:grid-cols-4/);
+      expect(backupsIndex).toMatch(/px-4\s+py-3/);
+      expect(backupsIndex).toMatch(/aria-label="Filter by type"/);
+      expect(backupsIndex).toMatch(/aria-label="Filter by status"/);
+      expect(backupsIndex).toMatch(/Reset/);
+    });
   });
 
   describe('2. Anti-Zip Slip / Path Traversal Guard (fileRestore.js)', () => {

@@ -5,26 +5,26 @@
     (filters && filters.sortBy && filters.sortBy !== 'createdAt');
 %>
 
-<section class="space-y-8">
+<section class="space-y-6">
   <!-- Header -->
-  <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
       <h1 class="text-2xl font-bold text-slate-800">Backup Management</h1>
       <p class="mt-1 text-sm text-slate-600">
         Create, validate, and manage backups for the database and uploaded files.
       </p>
     </div>
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="flex flex-wrap items-center gap-2.5">
       <a
         href="/admin/backups/create"
-        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-white"
+        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
       >
         <i data-lucide="hard-drive-download" class="h-4 w-4"></i>
         Create Backup
       </a>
       <a
         href="/admin/backups/restore-from-file"
-        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2 focus:ring-offset-white"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
       >
         <i data-lucide="upload-cloud" class="h-4 w-4"></i>
         Restore from File
@@ -32,7 +32,9 @@
       <button
         type="button"
         id="cleanupBtn"
-        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2 focus:ring-offset-white"
+        title="Otomatis menghapus arsip cadangan yang berusia lebih dari 30 hari, dengan proteksi tetap mempertahankan minimal 2 cadangan terbaru."
+        aria-label="Bersihkan cadangan lama sesuai kebijakan retensi"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
       >
         <i data-lucide="recycle" class="h-4 w-4"></i>
         Cleanup Old
@@ -40,53 +42,68 @@
     </div>
   </div>
 
-  <!-- Filters -->
+  <!-- Filters Toolbar -->
   <div
-    class="rounded-xl border <%= hasFilters ? 'border-indigo-300 bg-indigo-50/30' : 'border-slate-200 bg-white' %> p-6 shadow-sm transition-colors"
+    class="rounded-xl border <%= hasFilters ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-white' %> px-4 py-3 shadow-xs transition-colors"
   >
-    <form method="GET" action="/admin/backups" class="grid grid-cols-1 gap-4 md:grid-cols-4">
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">Type</label>
+    <form method="GET" action="/admin/backups" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <i data-lucide="filter" class="h-3.5 w-3.5 text-indigo-500"></i>
+          <span>Filters</span>
+        </div>
+
         <select
           name="type"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          aria-label="Filter by type"
+          class="rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 text-xs font-medium text-slate-700 shadow-2xs hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
         >
           <option value="">All Types</option>
           <option value="FULL" <%= filters.type === 'FULL' ? 'selected' : '' %>>Full Backup</option>
           <option value="DATABASE_ONLY" <%= filters.type === 'DATABASE_ONLY' ? 'selected' : '' %>>Database Only</option>
           <option value="FILES_ONLY" <%= filters.type === 'FILES_ONLY' ? 'selected' : '' %>>Files Only</option>
         </select>
-      </div>
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">Status</label>
+
         <select
           name="status"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          aria-label="Filter by status"
+          class="rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 text-xs font-medium text-slate-700 shadow-2xs hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
         >
           <option value="">All Statuses</option>
           <option value="COMPLETED" <%= filters.status === 'COMPLETED' ? 'selected' : '' %>>Completed</option>
           <option value="FAILED" <%= filters.status === 'FAILED' ? 'selected' : '' %>>Failed</option>
           <option value="IN_PROGRESS" <%= filters.status === 'IN_PROGRESS' ? 'selected' : '' %>>In Progress</option>
         </select>
-      </div>
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">Sort By</label>
+
         <select
           name="sortBy"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          aria-label="Sort by"
+          class="rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 text-xs font-medium text-slate-700 shadow-2xs hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
         >
-          <option value="createdAt" <%= filters.sortBy === 'createdAt' ? 'selected' : '' %>>Date</option>
-          <option value="fileSize" <%= filters.sortBy === 'fileSize' ? 'selected' : '' %>>Size</option>
-          <option value="backupType" <%= filters.sortBy === 'backupType' ? 'selected' : '' %>>Type</option>
+          <option value="createdAt" <%= filters.sortBy === 'createdAt' ? 'selected' : '' %>>Sort: Date</option>
+          <option value="fileSize" <%= filters.sortBy === 'fileSize' ? 'selected' : '' %>>Sort: Size</option>
+          <option value="backupType" <%= filters.sortBy === 'backupType' ? 'selected' : '' %>>Sort: Type</option>
         </select>
       </div>
-      <div class="flex items-end">
+
+      <div class="flex items-center gap-2">
         <button
           type="submit"
-          class="inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
         >
           Apply Filters
         </button>
+
+        <% if (hasFilters) { %>
+          <a
+            href="/admin/backups"
+            class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+            title="Reset filters"
+          >
+            <i data-lucide="rotate-ccw" class="h-3 w-3"></i>
+            Reset
+          </a>
+        <% } %>
       </div>
     </form>
   </div>

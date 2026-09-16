@@ -40,7 +40,7 @@ const renderWithAdminLayout = (res, view, payload = {}) => {
     {
       title: 'Backup & Restore',
       pageTitle: 'Backup Management',
-      breadcrumbs: payload.breadcrumbs || ADMIN_BREADCRUMBS,
+      breadcrumbs: payload.breadcrumbs !== undefined ? payload.breadcrumbs : ADMIN_BREADCRUMBS,
       ...payload,
     },
     'layouts/admin',
@@ -150,6 +150,7 @@ export async function listBackups(req, res, next) {
 
     renderWithAdminLayout(res, 'admin/backups/index', {
       backups: formattedBackups,
+      breadcrumbs: [],
       pagination: {
         page: parseInt(page),
         limit: parseInt(limit),
