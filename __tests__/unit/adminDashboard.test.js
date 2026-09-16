@@ -139,16 +139,16 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
 
       const enHtml = ejs.render(templateContent, { ...renderData, t: tEn, locale: "en" }, { filename: dashboardViewPath });
       expect(enHtml).toContain("Total Theses");
-      expect(enHtml).toContain("Approved");
       expect(enHtml).toContain("Action Required");
+      expect(enHtml).toContain("Expiring Embargo");
       expect(enHtml).toContain("Priority Tasks");
       expect(enHtml).toContain("Recent Activity");
       expect(enHtml).toContain("Upload Thesis");
 
       const idHtml = ejs.render(templateContent, { ...renderData, t: tId, locale: "id" }, { filename: dashboardViewPath });
       expect(idHtml).toContain("Total Skripsi");
-      expect(idHtml).toContain("Disetujui");
       expect(idHtml).toContain("Perlu Tindakan");
+      expect(idHtml).toContain("Embargo Berakhir");
       expect(idHtml).toContain("Tugas Prioritas");
       expect(idHtml).toContain("Aktivitas Terbaru");
       expect(idHtml).toContain("Unggah Skripsi");
@@ -214,21 +214,16 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
 
   describe("2. Controller Logic (adminController.dashboard)", () => {
     it("should accurately calculate pendingReviews from DRAFT status and approvedTheses from APPROVED", async () => {
-      jest.spyOn(prisma.faculty, "count").mockResolvedValue(5);
-      jest.spyOn(prisma.department, "count").mockResolvedValue(12);
-      jest.spyOn(prisma.lecturer, "count").mockResolvedValue(40);
       jest.spyOn(prisma.thesis, "groupBy").mockResolvedValue([
         { status: "APPROVED", _count: { status: 120 } },
         { status: "DRAFT", _count: { status: 15 } },
       ]);
-      jest.spyOn(prisma.user, "groupBy").mockResolvedValue([
-        { role: "SUPER_ADMIN", _count: { role: 1 } },
-        { role: "ADMIN", _count: { role: 3 } },
-      ]);
 
-      // Mock recent approved submissions
-      jest.spyOn(prisma.thesis, "findMany")
-        .mockResolvedValueOnce([]) // recentSubmissionsRaw (APPROVED)
+      // Mock submissions this week
+      jest.spyOn(prisma.thesis, "count").mockResolvedValueOnce(8);
+
+      // Mock draft submissions (FIFO) & recent activity
+      const findManySpy = jest.spyOn(prisma.thesis, "findMany")
         .mockResolvedValueOnce([  // draftSubmissionsRaw (DRAFT)
           {
             id: 99,
@@ -240,13 +235,12 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
             department: { name: "Teknik Informatika" },
           },
         ])
-        .mockResolvedValueOnce([]) // mostViewedThesesRaw
         .mockResolvedValueOnce([]); // recentActivity
 
-      jest.spyOn(prisma.thesis, "count")
-        .mockResolvedValueOnce(2) // todayStats
-        .mockResolvedValueOnce(8); // weekStats
+      // Mock uncapped expiring embargo count
+      jest.spyOn(prisma.thesisFile, "count").mockResolvedValueOnce(1);
 
+      // Mock expiring embargos sample
       jest.spyOn(prisma.thesisFile, "findMany").mockResolvedValueOnce([
         {
           id: 101,
@@ -264,6 +258,7 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
 
       await dashboard(req, res, next);
 
+      expect(next).not.toHaveBeenCalled();
       expect(res.renderWithLayout).toHaveBeenCalledTimes(1);
       const [viewName, viewData] = res.renderWithLayout.mock.calls[0];
 
@@ -276,34 +271,38 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
       expect(viewData.hasUrgentTasks).toBe(true);
       expect(viewData.breadcrumbs).toEqual([]);
 
-      // Verify valid review link
+      // Verify draft query uses FIFO (submittedAt: asc)
+      expect(findManySpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { status: "DRAFT" },
+          orderBy: { submittedAt: "asc" },
+        })
+      );
+
+      // Verify valid review link and label
       expect(viewData.priorityTasks.length).toBe(2);
       const reviewTask = viewData.priorityTasks.find(t => t.type === "review");
       expect(reviewTask).toBeDefined();
-      expect(reviewTask.link).toBe("/admin/theses/99/edit");
-      expect(reviewTask.actions[0].href).toBe("/admin/theses/99/edit");
+      expect(reviewTask.link).toBe("/admin/theses/99/files");
+      expect(reviewTask.actions[0].href).toBe("/admin/theses/99/files");
+      expect(reviewTask.actions[0].label).toBe("Lengkapi Berkas");
       expect(reviewTask.urgent).toBe(true);
       expect(reviewTask.subtitle).toContain("Draf skripsi menunggu peninjauan");
-      expect(reviewTask.actions[0].label).toBe("Tinjau");
 
       const embargoTask = viewData.priorityTasks.find(t => t.type === "embargo");
       expect(embargoTask).toBeDefined();
-      expect(embargoTask.link).toBe("/admin/embargo");
+      expect(embargoTask.link).toBe("/admin/embargo/report");
+      expect(embargoTask.actions[0].href).toBe("/admin/embargo/report");
       expect(embargoTask.urgent).toBe(true);
       expect(embargoTask.subtitle).toContain("Masa embargo berakhir");
       expect(embargoTask.actions[0].label).toBe("Kelola");
-
-      expect(next).not.toHaveBeenCalled();
     });
 
     it("should set isSuperAdmin to false when req.user.role is ADMIN", async () => {
-      jest.spyOn(prisma.faculty, "count").mockResolvedValue(1);
-      jest.spyOn(prisma.department, "count").mockResolvedValue(1);
-      jest.spyOn(prisma.lecturer, "count").mockResolvedValue(1);
       jest.spyOn(prisma.thesis, "groupBy").mockResolvedValue([]);
-      jest.spyOn(prisma.user, "groupBy").mockResolvedValue([]);
-      jest.spyOn(prisma.thesis, "findMany").mockResolvedValue([]);
       jest.spyOn(prisma.thesis, "count").mockResolvedValue(0);
+      jest.spyOn(prisma.thesis, "findMany").mockResolvedValue([]);
+      jest.spyOn(prisma.thesisFile, "count").mockResolvedValue(0);
       jest.spyOn(prisma.thesisFile, "findMany").mockResolvedValue([]);
 
       const req = createMockRequest();
@@ -314,6 +313,7 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
 
       await dashboard(req, res, next);
 
+      expect(next).not.toHaveBeenCalled();
       expect(res.renderWithLayout).toHaveBeenCalledTimes(1);
       const [, viewData] = res.renderWithLayout.mock.calls[0];
       expect(viewData.isSuperAdmin).toBe(false);

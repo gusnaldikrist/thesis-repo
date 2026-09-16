@@ -9,99 +9,32 @@ export const dashboard = async (req, res, next) => {
     const now = new Date();
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const in7Days = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
     const [
-      facultyCount,
-      departmentCount,
-      lecturerCount,
       thesisStatusGroups,
-      userRoleGroups,
-      recentSubmissionsRaw,
       draftSubmissionsRaw,
-      mostViewedThesesRaw,
-      todayStats,
       weekStats,
       recentActivity,
+      realExpiringEmbargoCount,
       embargoExpiring
     ] = await Promise.all([
-      prisma.faculty.count(),
-      prisma.department.count(),
-      prisma.lecturer.count(),
+      // 1. Status aggregation (DRAFT & APPROVED)
       prisma.thesis.groupBy({
         by: ['status'],
         _count: { status: true }
       }),
-      prisma.user.groupBy({
-        by: ['role'],
-        _count: { role: true }
-      }),
-      prisma.thesis.findMany({
-        where: {
-          status: 'APPROVED'
-        },
-        include: {
-          submitter: {
-            select: {
-              name: true,
-              username: true
-            }
-          },
-          department: {
-            select: {
-              name: true
-            }
-          }
-        },
-        orderBy: {
-          submittedAt: 'desc'
-        },
-        take: 5
-      }),
+      // 2. Draft submissions (FIFO queue: oldest pending drafts first)
       prisma.thesis.findMany({
         where: {
           status: 'DRAFT'
         },
-        include: {
-          submitter: {
-            select: {
-              name: true,
-              username: true
-            }
-          },
-          department: {
-            select: {
-              name: true
-            }
-          }
-        },
         orderBy: {
-          submittedAt: 'desc'
+          submittedAt: 'asc'
         },
         take: 5
       }),
-      prisma.thesis.findMany({
-        orderBy: [
-          { viewCount: 'desc' },
-          { downloadCount: 'desc' }
-        ],
-        include: {
-          department: {
-            select: {
-              name: true
-            }
-          }
-        },
-        take: 5
-      }),
-      // Today's stats
-      prisma.thesis.count({
-        where: {
-          submittedAt: {
-            gte: oneDayAgo
-          }
-        }
-      }),
-      // This week's stats
+      // 3. This week's stats (new theses added in the last 7 days)
       prisma.thesis.count({
         where: {
           submittedAt: {
@@ -109,7 +42,7 @@ export const dashboard = async (req, res, next) => {
           }
         }
       }),
-      // Recent activity (last 10 actions)
+      // 4. Recent activity stream (last 10 actions in the past 24h)
       prisma.thesis.findMany({
         where: {
           updatedAt: {
@@ -129,12 +62,22 @@ export const dashboard = async (req, res, next) => {
         },
         take: 10
       }),
-      // Embargos expiring soon (next 7 days)
+      // 5. Total expiring embargoes (Accurate uncapped count)
+      prisma.thesisFile.count({
+        where: {
+          accessLevel: 'EMBARGOED',
+          embargoUntil: {
+            lte: in7Days,
+            gte: now
+          }
+        }
+      }),
+      // 6. Expiring embargos sample for priority tasks queue
       prisma.thesisFile.findMany({
         where: {
           accessLevel: 'EMBARGOED',
           embargoUntil: {
-            lte: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
+            lte: in7Days,
             gte: now
           }
         },
@@ -159,34 +102,10 @@ export const dashboard = async (req, res, next) => {
         thesisStatusGroups.find((g) => g.status === status)?._count?.status ?? 0
       ])
     );
-    const userRoleMap = Object.fromEntries(
-      USER_ROLES.map((role) => [
-        role,
-        userRoleGroups.find((g) => g.role === role)?._count?.role ?? 0
-      ])
-    );
 
     const pendingReviews = thesisStatusMap.DRAFT ?? 0;
     const approvedTheses = thesisStatusMap.APPROVED ?? 0;
     const totalTheses = pendingReviews + approvedTheses;
-    const totalStudents = userRoleMap.STUDENT ?? 0;
-
-    const recentSubmissions = recentSubmissionsRaw.map((thesis) => ({
-      id: thesis.id,
-      title: thesis.title,
-      studentName: thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || t('admin.dashboard.priorityTasks.unknownAuthor', 'Penulis Tidak Diketahui'),
-      submittedAt: thesis.submittedAt,
-      status: thesis.status,
-      department: thesis.department?.name || '—'
-    }));
-
-    const mostViewedTheses = mostViewedThesesRaw.map((thesis) => ({
-      id: thesis.id,
-      title: thesis.title,
-      department: thesis.department?.name || '—',
-      viewCount: thesis.viewCount ?? 0,
-      downloadCount: thesis.downloadCount ?? 0
-    }));
 
     // Build activity stream
     const activityStream = recentActivity.map((thesis) => {
@@ -240,9 +159,13 @@ export const dashboard = async (req, res, next) => {
           title: thesis.title,
           subtitle: t('admin.dashboard.priorityTasks.draftSubtitle', `Draf skripsi menunggu peninjauan (${daysText}) oleh ${studentName}`, { time: daysText, author: studentName }),
           urgent: daysSince >= 3,
-          link: `/admin/theses/${thesis.id}/edit`,
+          link: `/admin/theses/${thesis.id}/files`,
           actions: [
-            { label: t('admin.dashboard.priorityTasks.reviewLabel', 'Tinjau'), href: `/admin/theses/${thesis.id}/edit`, primary: true }
+            {
+              label: t('admin.dashboard.priorityTasks.completeFilesLabel', 'Lengkapi Berkas'),
+              href: `/admin/theses/${thesis.id}/files`,
+              primary: true
+            }
           ]
         });
       });
@@ -260,9 +183,9 @@ export const dashboard = async (req, res, next) => {
           title: file.thesis?.title || t('admin.dashboard.priorityTasks.untitledThesis', 'Skripsi Tanpa Judul'),
           subtitle: t('admin.dashboard.priorityTasks.embargoSubtitle', `Masa embargo berakhir ${daysText}`, { time: daysText }),
           urgent: daysUntil <= 2,
-          link: `/admin/embargo`,
+          link: `/admin/embargo/report`,
           actions: [
-            { label: t('admin.dashboard.priorityTasks.manageLabel', 'Kelola'), href: `/admin/embargo`, primary: false }
+            { label: t('admin.dashboard.priorityTasks.manageLabel', 'Kelola'), href: `/admin/embargo/report`, primary: false }
           ]
         });
       });
@@ -280,21 +203,10 @@ export const dashboard = async (req, res, next) => {
           pendingReviews,
           approvedTheses,
           totalTheses,
-          totalStudents,
-          totalLecturers: lecturerCount,
-          totalFaculties: facultyCount,
-          totalDepartments: departmentCount,
-          todaySubmissions: todayStats,
           weekSubmissions: weekStats,
-          expiringEmbargoCount: embargoExpiring.length
+          expiringEmbargoCount: realExpiringEmbargoCount
         },
         pendingReviewCount: pendingReviews,
-        chart: {
-          labels: THESIS_STATUSES,
-          values: THESIS_STATUSES.map((status) => thesisStatusMap[status])
-        },
-        recentSubmissions,
-        mostViewedTheses,
         activityStream,
         priorityTasks,
         hasUrgentTasks: priorityTasks.some(t => t.urgent)
