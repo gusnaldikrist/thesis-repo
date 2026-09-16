@@ -69,17 +69,7 @@ const formatDateLabel = (value) => {
   }
 };
 
-const formatStatusLabel = (status) => {
-  if (!status) {
-    return 'Unknown';
-  }
-
-  return status
-    .toLowerCase()
-    .split('_')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ');
-};
+const formatStatusLabel = (status) => (status === 'APPROVED' ? 'Approved' : 'Draft');
 
 const formatThesisFileRecord = (file) => {
   if (!file) {
@@ -394,13 +384,6 @@ export const index = async (req, res, next) => {
                 }
               }
             }
-          },
-          submitter: {
-            select: {
-              name: true,
-              username: true,
-              email: true
-            }
           }
         },
         orderBy: [
@@ -424,8 +407,6 @@ export const index = async (req, res, next) => {
       statusLabel: formatStatusLabel(thesis.status),
       authorName: thesis.authorName || 'Unknown Student',
       studentId: thesis.studentId || '—',
-      submitterName: thesis.submitter?.name || thesis.submitter?.username || 'Unknown User',
-      submitterEmail: thesis.submitter?.email || null,
       departmentName: thesis.department?.name || '—',
       facultyName: thesis.department?.faculty?.name || null,
       submittedAt: thesis.submittedAt,
