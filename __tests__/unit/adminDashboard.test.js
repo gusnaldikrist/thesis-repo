@@ -93,7 +93,7 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
       );
 
       expect(regularAdminHtml).not.toContain('href="/admin/settings"');
-      expect(regularAdminHtml).toContain('href="/admin/embargo"');
+      expect(regularAdminHtml).toContain('href="/admin/embargo/report"');
       expect(regularAdminHtml).toContain("Kelola Embargo");
     });
 

@@ -1,7 +1,6 @@
 import prisma from '../config/database.js';
 
 const THESIS_STATUSES = ['DRAFT', 'APPROVED'];
-const USER_ROLES = ['SUPER_ADMIN', 'ADMIN'];
 
 export const dashboard = async (req, res, next) => {
   try {
@@ -32,7 +31,7 @@ export const dashboard = async (req, res, next) => {
         orderBy: {
           submittedAt: 'asc'
         },
-        take: 5
+        take: 3
       }),
       // 3. This week's stats (new theses added in the last 7 days)
       prisma.thesis.count({
@@ -92,19 +91,16 @@ export const dashboard = async (req, res, next) => {
         orderBy: {
           embargoUntil: 'asc'
         },
-        take: 5
+        take: 2
       })
     ]);
 
-    const thesisStatusMap = Object.fromEntries(
-      THESIS_STATUSES.map((status) => [
-        status,
-        thesisStatusGroups.find((g) => g.status === status)?._count?.status ?? 0
-      ])
-    );
-
-    const pendingReviews = thesisStatusMap.DRAFT ?? 0;
-    const approvedTheses = thesisStatusMap.APPROVED ?? 0;
+    let pendingReviews = 0;
+    let approvedTheses = 0;
+    for (const group of thesisStatusGroups) {
+      if (group.status === 'DRAFT') pendingReviews = group._count?.status ?? 0;
+      else if (group.status === 'APPROVED') approvedTheses = group._count?.status ?? 0;
+    }
     const totalTheses = pendingReviews + approvedTheses;
 
     // Build activity stream
@@ -116,7 +112,7 @@ export const dashboard = async (req, res, next) => {
       const action = isApproved
         ? t('admin.dashboard.activityStream.approvedAction', 'menyetujui')
         : t('admin.dashboard.activityStream.updatedAction', 'memperbarui');
-      const icon = isApproved ? '✅' : '🔄';
+      const icon = isApproved ? 'check' : 'activity';
 
       let timeAgoFormatted;
       if (timeAgo < 1) {
@@ -137,8 +133,7 @@ export const dashboard = async (req, res, next) => {
         action,
         icon,
         userName,
-        timeAgo: timeAgoFormatted,
-        timestamp: thesis.updatedAt
+        timeAgo: timeAgoFormatted
       };
     });
 
@@ -147,7 +142,7 @@ export const dashboard = async (req, res, next) => {
 
     // Add pending reviews from draft submissions
     if (draftSubmissionsRaw.length > 0) {
-      draftSubmissionsRaw.slice(0, 3).forEach(thesis => {
+      draftSubmissionsRaw.forEach(thesis => {
         const studentName = thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || t('admin.dashboard.priorityTasks.unknownAuthor', 'Penulis Tidak Diketahui');
         const submittedDate = thesis.submittedAt ? new Date(thesis.submittedAt) : (thesis.createdAt ? new Date(thesis.createdAt) : now);
         const daysSince = Math.max(0, Math.floor((now - submittedDate) / 1000 / 60 / 60 / 24));
@@ -173,7 +168,7 @@ export const dashboard = async (req, res, next) => {
 
     // Add expiring embargos
     if (embargoExpiring.length > 0) {
-      embargoExpiring.slice(0, 2).forEach(file => {
+      embargoExpiring.forEach(file => {
         const daysUntil = Math.ceil((new Date(file.embargoUntil) - now) / 1000 / 60 / 60 / 24);
         const daysText = daysUntil <= 0
           ? t('common.today', 'hari ini')
