@@ -14,7 +14,7 @@
     : 'After saving, you will be redirected to the file manager to upload the required documents.';
 %>
 <section class="space-y-8">
-  <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
     <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
       <div>
         <h1 class="text-2xl font-semibold text-slate-800"><%= heading %></h1>
@@ -42,7 +42,7 @@
       </div>
       <a
         href="/admin/theses"
-        class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-500 transition hover:border-indigo-300 hover:text-indigo-700"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
       >
         <i data-lucide="arrow-left" class="h-4 w-4"></i>
         Back to listing
@@ -51,7 +51,7 @@
   </div>
 
   <% if (Object.keys(validationErrors || {}).length) { %>
-    <div class="rounded-2xl border border-rose-200 bg-rose-50 px-6 py-4 text-sm text-rose-700 shadow-sm">
+    <div class="rounded-xl border border-rose-200 bg-rose-50 px-6 py-4 text-sm text-rose-700 shadow-sm">
       <div class="flex items-start gap-3">
         <i data-lucide="x-circle" class="mt-0.5 h-4 w-4"></i>
         <div>
@@ -73,7 +73,7 @@
     <% } %>
 
     <div class="grid gap-6 lg:grid-cols-2">
-      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 class="text-lg font-semibold text-slate-800">Thesis Details</h2>
         <div class="mt-4 space-y-4 text-sm">
           <div>
@@ -149,9 +149,7 @@
             <div>
               <label for="graduationYear" class="mb-1 block font-medium text-slate-700">Graduation year</label>
               <input
-                id="graduationYear"
-                name="graduationYear"
-                type="number"
+                id="graduationYear" name="graduationYear" type="number" class="tabular-nums"
                 min="1900"
                 max="2100"
                 value="<%= formData.graduationYear %>"
@@ -184,9 +182,7 @@
           <div>
             <label for="defenseDate" class="mb-1 block font-medium text-slate-700">Defense date (optional)</label>
             <input
-              id="defenseDate"
-              name="defenseDate"
-              type="date"
+              id="defenseDate" name="defenseDate" type="date" class="tabular-nums"
               value="<%= formData.defenseDate %>"
               class="w-full rounded-lg border <%= validationErrors.defenseDate ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
             />
@@ -195,7 +191,7 @@
         </div>
       </div>
 
-    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 class="text-lg font-semibold text-slate-800">Abstract & Keywords</h2>
       <p class="mt-1 text-sm text-slate-600">
         Provide Indonesian abstract and keywords (required) to power BibTeX exports and search. English versions are optional.
@@ -268,7 +264,7 @@
       </div>
     </div>
 
-    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 class="text-lg font-semibold text-slate-800">Advisor &amp; Examiner Assignments</h2>
       <p class="mt-1 text-sm text-slate-600">
         Select the supervising lecturers so they appear in the BibTeX citation. Leave optional slots blank if not applicable.
@@ -363,7 +359,7 @@
       <% } %>
     </div>
 
-    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <h2 class="text-lg font-semibold text-slate-800">Next steps</h2>
@@ -372,7 +368,7 @@
         <div class="flex flex-wrap items-center gap-3">
           <button
             type="submit"
-            class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
           >
             <i data-lucide="save" class="h-4 w-4"></i>
             <%= submitLabel %>

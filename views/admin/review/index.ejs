@@ -7,16 +7,16 @@
       </p>
     </div>
     <div class="flex items-center gap-4">
-      <div class="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-indigo-50 px-4 py-3 text-right shadow-sm">
-        <p class="text-xs uppercase tracking-wide text-sky-600">Pending Reviews</p>
-        <p class="mt-1 text-3xl font-bold text-sky-700">
+      <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-right shadow-xs">
+        <p class="text-xs uppercase tracking-wide text-slate-600">Pending Reviews</p>
+        <p class="mt-1 text-3xl font-bold text-indigo-700 tabular-nums">
           <%= typeof pendingCount === 'number' ? pendingCount : 0 %>
         </p>
       </div>
     </div>
   </div>
 
-  <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+  <div class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
     <form method="get" class="flex flex-col gap-4 lg:flex-row lg:items-end" @change="$el.submit()">
       <div class="w-full lg:w-80">
         <label for="department" class="mb-2 block text-sm font-medium text-slate-600">Filter by Department</label>
@@ -24,7 +24,7 @@
           <select
             id="department"
             name="department"
-            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             x-model="department"
           >
             <option value="">All departments</option>
@@ -44,7 +44,7 @@
       <noscript>
         <button
           type="submit"
-          class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
         >
           Apply filter
         </button>
@@ -52,7 +52,7 @@
     </form>
   </div>
 
-  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <div class="overflow-x-auto">
       <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-600">
         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
@@ -108,7 +108,7 @@
               <td class="px-6 py-4 align-top text-right">
                 <a
                   href="/admin/review/<%= thesis.id %>"
-                  class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                 >
                   <i data-lucide="search" class="h-4 w-4"></i>
                   Review
