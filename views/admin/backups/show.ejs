@@ -20,7 +20,7 @@
       <% if (backup.status === 'COMPLETED' && fileExists) { %>
         <a
           href="/admin/backups/<%= backup.id %>/download"
-          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
         >
           <i data-lucide="download" class="h-4 w-4"></i>
           Download
@@ -139,14 +139,14 @@
 
             <div>
               <dt class="text-sm font-medium text-slate-500">File Size</dt>
-              <dd class="mt-1 text-sm font-semibold text-slate-900">
+              <dd class="mt-1 text-sm font-semibold text-slate-900 tabular-nums">
                 <%= backup.fileSizeFormatted %>
               </dd>
             </div>
 
             <div>
               <dt class="text-sm font-medium text-slate-500">Created</dt>
-              <dd class="mt-1 text-sm text-slate-900">
+              <dd class="mt-1 text-sm text-slate-900 tabular-nums">
                 <%= new Date(backup.createdAt).toLocaleString('id-ID', {
                   day: '2-digit',
                   month: 'long',
@@ -160,7 +160,7 @@
             <% if (backup.completedAt) { %>
               <div>
                 <dt class="text-sm font-medium text-slate-500">Completed</dt>
-                <dd class="mt-1 text-sm text-slate-900">
+                <dd class="mt-1 text-sm text-slate-900 tabular-nums">
                   <%= new Date(backup.completedAt).toLocaleString('id-ID', {
                     day: '2-digit',
                     month: 'long',
@@ -175,7 +175,7 @@
             <% if (backup.duration !== null) { %>
               <div>
                 <dt class="text-sm font-medium text-slate-500">Duration</dt>
-                <dd class="mt-1 text-sm text-slate-900">
+                <dd class="mt-1 text-sm text-slate-900 tabular-nums">
                   <%= backup.duration %>s
                 </dd>
               </div>

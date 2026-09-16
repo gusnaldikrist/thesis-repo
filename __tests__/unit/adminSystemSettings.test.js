@@ -1,0 +1,112 @@
+import { jest } from '@jest/globals';
+import fs from 'fs';
+import path from 'path';
+import { isSafeArchivePath } from '../../src/services/restore/fileRestore.js';
+
+describe('Admin Fase 7: System Tools & Settings (Backup, Restore, Settings & Security)', () => {
+  const viewsToCheck = [
+    'views/admin/backups/index.ejs',
+    'views/admin/backups/create.ejs',
+    'views/admin/backups/show.ejs',
+    'views/admin/backups/restore.ejs',
+    'views/admin/restores/index.ejs',
+    'views/admin/restores/show.ejs',
+    'views/admin/settings/index.ejs',
+  ];
+
+  describe('1. Template Conformance & Ponytail Aesthetics', () => {
+    test('All Fase 7 views must NOT contain inline <style> tags', () => {
+      for (const relPath of viewsToCheck) {
+        const fullPath = path.resolve(relPath);
+        const content = fs.readFileSync(fullPath, 'utf8');
+        expect(content).not.toMatch(/<style[^>]*>/i);
+      }
+    });
+
+    test('All Fase 7 views must NOT contain forbidden background gradients', () => {
+      for (const relPath of viewsToCheck) {
+        const fullPath = path.resolve(relPath);
+        const content = fs.readFileSync(fullPath, 'utf8');
+        expect(content).not.toMatch(/bg-gradient-/i);
+      }
+    });
+
+    test('views/admin/settings/index.ejs conforms to canonical geometry (no rounded-3xl or rounded-2xl)', () => {
+      const fullPath = path.resolve('views/admin/settings/index.ejs');
+      const content = fs.readFileSync(fullPath, 'utf8');
+      expect(content).not.toMatch(/rounded-3xl/i);
+      expect(content).not.toMatch(/rounded-2xl/i);
+    });
+
+    test('Primary action buttons must use bg-indigo-600 rather than non-standard bg-indigo-500', () => {
+      for (const relPath of viewsToCheck) {
+        const fullPath = path.resolve(relPath);
+        const content = fs.readFileSync(fullPath, 'utf8');
+        expect(content).not.toMatch(/class="[^"]*\bbg-indigo-500\b[^"]*"/);
+      }
+    });
+
+    test('Numeric, timestamps, and size data must include tabular-nums for vertical alignment', () => {
+      const backupsShow = fs.readFileSync(path.resolve('views/admin/backups/show.ejs'), 'utf8');
+      expect(backupsShow).toMatch(/tabular-nums/);
+
+      const restoresIndex = fs.readFileSync(path.resolve('views/admin/restores/index.ejs'), 'utf8');
+      expect(restoresIndex).toMatch(/tabular-nums/);
+
+      const settingsIndex = fs.readFileSync(path.resolve('views/admin/settings/index.ejs'), 'utf8');
+      expect(settingsIndex).toMatch(/tabular-nums/);
+    });
+  });
+
+  describe('2. Anti-Zip Slip / Path Traversal Guard (fileRestore.js)', () => {
+    const targetDir = path.resolve('public/uploads');
+
+    test('Allows safe normal relative entry paths within destination', () => {
+      expect(isSafeArchivePath('documents/thesis-123.pdf', targetDir)).toBe(true);
+      expect(isSafeArchivePath('images/cover.png', targetDir)).toBe(true);
+      expect(isSafeArchivePath('nested/sub/folder/file.txt', targetDir)).toBe(true);
+      expect(isSafeArchivePath('simple.pdf', targetDir)).toBe(true);
+    });
+
+    test('Rejects directory traversal with leading or nested .. (Zip Slip attack)', () => {
+      expect(isSafeArchivePath('../evil.sh', targetDir)).toBe(false);
+      expect(isSafeArchivePath('../../etc/passwd', targetDir)).toBe(false);
+      expect(isSafeArchivePath('../../../windows/system32/cmd.exe', targetDir)).toBe(false);
+      expect(isSafeArchivePath('folder/../../malicious.js', targetDir)).toBe(false);
+      expect(isSafeArchivePath('a/b/../../../secret.env', targetDir)).toBe(false);
+    });
+
+    test('Rejects absolute paths escaping destination', () => {
+      expect(isSafeArchivePath('/etc/shadow', targetDir)).toBe(false);
+      expect(isSafeArchivePath('/root/.bashrc', targetDir)).toBe(false);
+      if (process.platform === 'win32') {
+        expect(isSafeArchivePath('C:\\Windows\\System32\\cmd.exe', targetDir)).toBe(false);
+        expect(isSafeArchivePath('D:/backup/dangerous.bat', targetDir)).toBe(false);
+      }
+    });
+
+    test('Rejects empty or invalid non-string inputs', () => {
+      expect(isSafeArchivePath('', targetDir)).toBe(false);
+      expect(isSafeArchivePath(null, targetDir)).toBe(false);
+      expect(isSafeArchivePath(undefined, targetDir)).toBe(false);
+      expect(isSafeArchivePath(123, targetDir)).toBe(false);
+      expect(isSafeArchivePath({}, targetDir)).toBe(false);
+    });
+  });
+
+  describe('3. Super Admin RBAC Protection (Routes Security)', () => {
+    test('Backup and restore routes are protected with requireSuperAdmin and isAuthenticated', () => {
+      const backupRoutes = fs.readFileSync(path.resolve('src/routes/backup.js'), 'utf8');
+      expect(backupRoutes).toMatch(/router\.use\(isAuthenticated\)/);
+      expect(backupRoutes).toMatch(/router\.use\(requireSuperAdmin\)/);
+    });
+
+    test('Settings routes are strictly restricted to requireSuperAdmin', () => {
+      const adminRoutes = fs.readFileSync(path.resolve('src/routes/admin.js'), 'utf8');
+      expect(adminRoutes).toMatch(/router\.get\('\/admin\/settings',\s*requireSuperAdmin/);
+      expect(adminRoutes).toMatch(/router\.post\('\/admin\/settings\/branding',\s*requireSuperAdmin/);
+      expect(adminRoutes).toMatch(/router\.post\('\/admin\/settings\/contact',\s*requireSuperAdmin/);
+      expect(adminRoutes).toMatch(/router\.post\('\/admin\/settings\/about',\s*requireSuperAdmin/);
+    });
+  });
+});

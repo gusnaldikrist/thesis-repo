@@ -58,7 +58,7 @@
       <% if (restore.backup) { %>
         <a
           href="/admin/backups/<%= restore.backup.id %>"
-          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
         >
           <i data-lucide="database" class="h-4 w-4"></i>
           Lihat Backup
@@ -141,7 +141,7 @@
             </div>
             <div>
               <dt class="text-sm font-medium text-slate-500">Started At</dt>
-              <dd class="mt-1 text-sm text-slate-900">
+              <dd class="mt-1 text-sm text-slate-900 tabular-nums">
                 <%= startedAt
                   ? startedAt.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' })
                   : '-' %>
@@ -149,7 +149,7 @@
             </div>
             <div>
               <dt class="text-sm font-medium text-slate-500">Completed At</dt>
-              <dd class="mt-1 text-sm text-slate-900">
+              <dd class="mt-1 text-sm text-slate-900 tabular-nums">
                 <%= completedAt
                   ? completedAt.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' })
                   : (isInProgress ? 'In progress' : '-') %>
@@ -157,7 +157,7 @@
             </div>
             <div>
               <dt class="text-sm font-medium text-slate-500">Duration</dt>
-              <dd class="mt-1 text-sm text-slate-900">
+              <dd class="mt-1 text-sm text-slate-900 tabular-nums">
                 <% if (startedAt && completedAt) { %>
                   <% const seconds = Math.round((completedAt - startedAt) / 1000); %>
                   <% if (seconds < 60) { %>
