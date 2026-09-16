@@ -97,6 +97,63 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
       expect(regularAdminHtml).toContain("Kelola Embargo");
     });
 
+    it("should render Tugas Prioritas instead of English Priority Inbox", () => {
+      const templateContent = fs.readFileSync(dashboardViewPath, "utf-8");
+      expect(templateContent).toContain("Tugas Prioritas");
+      expect(templateContent).not.toContain("Priority Inbox");
+    });
+
+    it("should render English texts when locale is 'en' and Indonesian when 'id'", () => {
+      const templateContent = fs.readFileSync(dashboardViewPath, "utf-8");
+      const enJson = JSON.parse(fs.readFileSync(path.resolve("src/locales/en.json"), "utf-8"));
+      const idJson = JSON.parse(fs.readFileSync(path.resolve("src/locales/id.json"), "utf-8"));
+
+      const tEn = (key, fallback) => {
+        const parts = key.split(".");
+        let curr = enJson;
+        for (const p of parts) curr = curr?.[p];
+        return typeof curr === "string" ? curr : fallback;
+      };
+
+      const tId = (key, fallback) => {
+        const parts = key.split(".");
+        let curr = idJson;
+        for (const p of parts) curr = curr?.[p];
+        return typeof curr === "string" ? curr : fallback;
+      };
+
+      const renderData = {
+        hasUrgentTasks: false,
+        adminName: "Super Admin",
+        isSuperAdmin: true,
+        stats: {
+          totalTheses: 42,
+          approvedTheses: 35,
+          pendingReviews: 7,
+          expiringEmbargoCount: 2,
+          weekSubmissions: 3,
+        },
+        priorityTasks: [],
+        activityStream: [],
+      };
+
+      const enHtml = ejs.render(templateContent, { ...renderData, t: tEn, locale: "en" }, { filename: dashboardViewPath });
+      expect(enHtml).toContain("Total Theses");
+      expect(enHtml).toContain("Approved");
+      expect(enHtml).toContain("Action Required");
+      expect(enHtml).toContain("Priority Tasks");
+      expect(enHtml).toContain("Recent Activity");
+      expect(enHtml).toContain("Upload Thesis");
+
+      const idHtml = ejs.render(templateContent, { ...renderData, t: tId, locale: "id" }, { filename: dashboardViewPath });
+      expect(idHtml).toContain("Total Skripsi");
+      expect(idHtml).toContain("Disetujui");
+      expect(idHtml).toContain("Perlu Tindakan");
+      expect(idHtml).toContain("Tugas Prioritas");
+      expect(idHtml).toContain("Aktivitas Terbaru");
+      expect(idHtml).toContain("Unggah Skripsi");
+    });
+
     it("should render urgent alert banner only when hasUrgentTasks is true", () => {
       const templateContent = fs.readFileSync(dashboardViewPath, "utf-8");
 
@@ -217,6 +274,7 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
       expect(viewData.stats.totalTheses).toBe(135);
       expect(viewData.stats.expiringEmbargoCount).toBe(1);
       expect(viewData.hasUrgentTasks).toBe(true);
+      expect(viewData.breadcrumbs).toEqual([]);
 
       // Verify valid review link
       expect(viewData.priorityTasks.length).toBe(2);
@@ -225,11 +283,15 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
       expect(reviewTask.link).toBe("/admin/theses/99/edit");
       expect(reviewTask.actions[0].href).toBe("/admin/theses/99/edit");
       expect(reviewTask.urgent).toBe(true);
+      expect(reviewTask.subtitle).toContain("Draf skripsi menunggu peninjauan");
+      expect(reviewTask.actions[0].label).toBe("Tinjau");
 
       const embargoTask = viewData.priorityTasks.find(t => t.type === "embargo");
       expect(embargoTask).toBeDefined();
       expect(embargoTask.link).toBe("/admin/embargo");
       expect(embargoTask.urgent).toBe(true);
+      expect(embargoTask.subtitle).toContain("Masa embargo berakhir");
+      expect(embargoTask.actions[0].label).toBe("Kelola");
 
       expect(next).not.toHaveBeenCalled();
     });

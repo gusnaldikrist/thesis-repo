@@ -108,6 +108,62 @@
       "signed_in_as": "Masuk sebagai",
       "profile_settings": "Profil & Pengaturan",
       "notifications": "Notifikasi review menunggu"
+    },
+    "dashboard": {
+      "urgentBannerTitle": "Perlu Tindakan Segera",
+      "urgentBannerText": "Terdapat {{count}} tugas mendesak yang memerlukan perhatian Anda.",
+      "urgentBannerAction": "Lihat Tugas",
+      "welcome": "Selamat datang kembali, {{name}}",
+      "subtitle": "Ringkasan aktivitas dan metrik repositori karya akademik hari ini.",
+      "metrics": {
+        "totalTheses": "Total Skripsi",
+        "weekSubmissions": "+{{count}} minggu ini",
+        "registeredTheses": "Koleksi akademik terdaftar",
+        "approved": "Disetujui",
+        "publicAccessible": "Dapat diakses publik",
+        "actionRequired": "Perlu Tindakan",
+        "draftNeedVerification": "Draf butuh verifikasi",
+        "allDraftsDone": "Semua draf selesai",
+        "expiringEmbargo": "Embargo Berakhir",
+        "within7Days": "Dalam 7 hari ke depan",
+        "noPendingRelease": "Tidak ada rilis tertunda"
+      },
+      "quickActions": {
+        "uploadThesis": "Unggah Skripsi",
+        "uploadSubtitle": "Registrasi karya akademik baru",
+        "statistics": "Laporan Statistik",
+        "statisticsSubtitle": "Analisis kunjungan & unduhan",
+        "settings": "Pengaturan Sistem",
+        "settingsSubtitle": "Konfigurasi repositori & branding",
+        "embargo": "Kelola Embargo",
+        "embargoSubtitle": "Audit & rilis akses berkas"
+      },
+      "priorityTasks": {
+        "title": "Tugas Prioritas",
+        "subtitle": "Tugas yang memerlukan penanganan staf",
+        "taskCount": "{{count}} tugas",
+        "allClearTitle": "Semua Terkendali!",
+        "allClearSubtitle": "Tidak ada antrean tugas mendesak saat ini.",
+        "urgent": "Mendesak",
+        "reviewLabel": "Tinjau",
+        "manageLabel": "Kelola",
+        "draftSubtitle": "Draf skripsi menunggu peninjauan ({{time}}) oleh {{author}}",
+        "embargoSubtitle": "Masa embargo berakhir {{time}}",
+        "untitledThesis": "Skripsi Tanpa Judul",
+        "unknownAuthor": "Penulis Tidak Diketahui"
+      },
+      "activityStream": {
+        "title": "Aktivitas Terbaru",
+        "timeframe": "Pembaruan 24 Jam",
+        "empty": "Belum ada aktivitas dalam 24 jam terakhir.",
+        "approvedAction": "menyetujui",
+        "updatedAction": "memperbarui",
+        "unknownUser": "Tidak Diketahui",
+        "justNow": "baru saja",
+        "minutesAgo": "{{count}} menit lalu",
+        "hoursAgo": "{{count}} jam lalu",
+        "daysAgo": "{{count}} hari lalu"
+      }
     }
   },
   "auth": {

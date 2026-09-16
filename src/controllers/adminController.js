@@ -5,6 +5,7 @@ const USER_ROLES = ['SUPER_ADMIN', 'ADMIN'];
 
 export const dashboard = async (req, res, next) => {
   try {
+    const t = typeof req.t === 'function' ? req.t : (key, fallback, vars) => fallback || key;
     const now = new Date();
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
@@ -173,7 +174,7 @@ export const dashboard = async (req, res, next) => {
     const recentSubmissions = recentSubmissionsRaw.map((thesis) => ({
       id: thesis.id,
       title: thesis.title,
-      studentName: thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || 'Unknown Student',
+      studentName: thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || t('admin.dashboard.priorityTasks.unknownAuthor', 'Penulis Tidak Diketahui'),
       submittedAt: thesis.submittedAt,
       status: thesis.status,
       department: thesis.department?.name || '—'
@@ -190,11 +191,26 @@ export const dashboard = async (req, res, next) => {
     // Build activity stream
     const activityStream = recentActivity.map((thesis) => {
       const timeAgo = Math.floor((now - new Date(thesis.updatedAt)) / 1000 / 60); // minutes
-      const userName = thesis.submitter?.name || thesis.submitter?.username || 'Unknown';
+      const userName = thesis.submitter?.name || thesis.submitter?.username || t('admin.dashboard.activityStream.unknownUser', 'Tidak Diketahui');
 
       const isApproved = thesis.status === 'APPROVED';
-      const action = isApproved ? 'approved' : 'updated';
+      const action = isApproved
+        ? t('admin.dashboard.activityStream.approvedAction', 'menyetujui')
+        : t('admin.dashboard.activityStream.updatedAction', 'memperbarui');
       const icon = isApproved ? '✅' : '🔄';
+
+      let timeAgoFormatted;
+      if (timeAgo < 1) {
+        timeAgoFormatted = t('admin.dashboard.activityStream.justNow', 'baru saja');
+      } else if (timeAgo < 60) {
+        timeAgoFormatted = t('admin.dashboard.activityStream.minutesAgo', `${timeAgo} menit lalu`, { count: timeAgo });
+      } else if (timeAgo < 1440) {
+        const hours = Math.floor(timeAgo / 60);
+        timeAgoFormatted = t('admin.dashboard.activityStream.hoursAgo', `${hours} jam lalu`, { count: hours });
+      } else {
+        const days = Math.floor(timeAgo / 1440);
+        timeAgoFormatted = t('admin.dashboard.activityStream.daysAgo', `${days} hari lalu`, { count: days });
+      }
 
       return {
         id: thesis.id,
@@ -202,7 +218,7 @@ export const dashboard = async (req, res, next) => {
         action,
         icon,
         userName,
-        timeAgo: timeAgo < 60 ? `${timeAgo}m ago` : timeAgo < 1440 ? `${Math.floor(timeAgo / 60)}h ago` : `${Math.floor(timeAgo / 1440)}d ago`,
+        timeAgo: timeAgoFormatted,
         timestamp: thesis.updatedAt
       };
     });
@@ -213,17 +229,20 @@ export const dashboard = async (req, res, next) => {
     // Add pending reviews from draft submissions
     if (draftSubmissionsRaw.length > 0) {
       draftSubmissionsRaw.slice(0, 3).forEach(thesis => {
-        const studentName = thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || 'Unknown Author';
+        const studentName = thesis.authorName || thesis.submitter?.name || thesis.submitter?.username || t('admin.dashboard.priorityTasks.unknownAuthor', 'Penulis Tidak Diketahui');
         const submittedDate = thesis.submittedAt ? new Date(thesis.submittedAt) : (thesis.createdAt ? new Date(thesis.createdAt) : now);
         const daysSince = Math.max(0, Math.floor((now - submittedDate) / 1000 / 60 / 60 / 24));
+        const daysText = daysSince === 0
+          ? t('common.today', 'hari ini')
+          : t('admin.dashboard.activityStream.daysAgo', `${daysSince} hari lalu`, { count: daysSince });
         priorityTasks.push({
           type: 'review',
           title: thesis.title,
-          subtitle: `Draft thesis awaiting review (${daysSince > 0 ? `${daysSince}d ago` : 'today'}) by ${studentName}`,
+          subtitle: t('admin.dashboard.priorityTasks.draftSubtitle', `Draf skripsi menunggu peninjauan (${daysText}) oleh ${studentName}`, { time: daysText, author: studentName }),
           urgent: daysSince >= 3,
           link: `/admin/theses/${thesis.id}/edit`,
           actions: [
-            { label: 'Review', href: `/admin/theses/${thesis.id}/edit`, primary: true }
+            { label: t('admin.dashboard.priorityTasks.reviewLabel', 'Tinjau'), href: `/admin/theses/${thesis.id}/edit`, primary: true }
           ]
         });
       });
@@ -233,14 +252,17 @@ export const dashboard = async (req, res, next) => {
     if (embargoExpiring.length > 0) {
       embargoExpiring.slice(0, 2).forEach(file => {
         const daysUntil = Math.ceil((new Date(file.embargoUntil) - now) / 1000 / 60 / 60 / 24);
+        const daysText = daysUntil <= 0
+          ? t('common.today', 'hari ini')
+          : t('admin.dashboard.metrics.within7Days', `dalam ${daysUntil} hari`, { count: daysUntil });
         priorityTasks.push({
           type: 'embargo',
-          title: file.thesis?.title || 'Untitled Thesis',
-          subtitle: `Embargo expires in ${daysUntil} day${daysUntil !== 1 ? 's' : ''}`,
+          title: file.thesis?.title || t('admin.dashboard.priorityTasks.untitledThesis', 'Skripsi Tanpa Judul'),
+          subtitle: t('admin.dashboard.priorityTasks.embargoSubtitle', `Masa embargo berakhir ${daysText}`, { time: daysText }),
           urgent: daysUntil <= 2,
           link: `/admin/embargo`,
           actions: [
-            { label: 'Manage', href: `/admin/embargo`, primary: false }
+            { label: t('admin.dashboard.priorityTasks.manageLabel', 'Kelola'), href: `/admin/embargo`, primary: false }
           ]
         });
       });
@@ -251,7 +273,7 @@ export const dashboard = async (req, res, next) => {
       {
         title: 'Admin Dashboard',
         pageTitle: 'Dashboard',
-        breadcrumbs: [{ label: 'Dashboard', href: '/admin/dashboard' }],
+        breadcrumbs: [],
         adminName: req.user?.name || req.user?.username || 'Administrator',
         isSuperAdmin: req.user?.role === 'SUPER_ADMIN',
         stats: {

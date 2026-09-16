@@ -108,6 +108,62 @@
       "signed_in_as": "Signed in as",
       "profile_settings": "Profile & Settings",
       "notifications": "Pending review notifications"
+    },
+    "dashboard": {
+      "urgentBannerTitle": "Action Required Immediately",
+      "urgentBannerText": "There are {{count}} urgent tasks requiring your attention.",
+      "urgentBannerAction": "View Tasks",
+      "welcome": "Welcome back, {{name}}",
+      "subtitle": "Overview of today's academic repository activity and metrics.",
+      "metrics": {
+        "totalTheses": "Total Theses",
+        "weekSubmissions": "+{{count}} this week",
+        "registeredTheses": "Registered academic collection",
+        "approved": "Approved",
+        "publicAccessible": "Publicly accessible",
+        "actionRequired": "Action Required",
+        "draftNeedVerification": "Drafts awaiting review",
+        "allDraftsDone": "All drafts completed",
+        "expiringEmbargo": "Expiring Embargo",
+        "within7Days": "Within the next 7 days",
+        "noPendingRelease": "No pending releases"
+      },
+      "quickActions": {
+        "uploadThesis": "Upload Thesis",
+        "uploadSubtitle": "Register new academic work",
+        "statistics": "Statistical Reports",
+        "statisticsSubtitle": "Traffic & download analytics",
+        "settings": "System Settings",
+        "settingsSubtitle": "Repository & branding configuration",
+        "embargo": "Manage Embargo",
+        "embargoSubtitle": "Audit & file access release"
+      },
+      "priorityTasks": {
+        "title": "Priority Tasks",
+        "subtitle": "Tasks requiring staff handling",
+        "taskCount": "{{count}} tasks",
+        "allClearTitle": "All Caught Up!",
+        "allClearSubtitle": "No urgent tasks in the queue.",
+        "urgent": "Urgent",
+        "reviewLabel": "Review",
+        "manageLabel": "Manage",
+        "draftSubtitle": "Draft thesis awaiting review ({{time}}) by {{author}}",
+        "embargoSubtitle": "Embargo expires {{time}}",
+        "untitledThesis": "Untitled Thesis",
+        "unknownAuthor": "Unknown Author"
+      },
+      "activityStream": {
+        "title": "Recent Activity",
+        "timeframe": "24h Updates",
+        "empty": "No activity recorded in the last 24 hours.",
+        "approvedAction": "approved",
+        "updatedAction": "updated",
+        "unknownUser": "Unknown",
+        "justNow": "just now",
+        "minutesAgo": "{{count}}m ago",
+        "hoursAgo": "{{count}}h ago",
+        "daysAgo": "{{count}}d ago"
+      }
     }
   },
   "auth": {
