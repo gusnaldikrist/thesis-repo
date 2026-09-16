@@ -2,6 +2,7 @@ import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 import fs from "fs";
 import path from "path";
 import bcrypt from "bcrypt";
+import ejs from "ejs";
 import {
   createMockRequest,
   createMockResponse,
@@ -9,6 +10,34 @@ import {
 import prisma from "../../src/config/database.js";
 import * as userController from "../../src/controllers/userController.js";
 import * as passwordController from "../../src/controllers/passwordController.js";
+
+const enLocales = JSON.parse(
+  fs.readFileSync(path.resolve(process.cwd(), "src/locales/en.json"), "utf-8")
+);
+const idLocales = JSON.parse(
+  fs.readFileSync(path.resolve(process.cwd(), "src/locales/id.json"), "utf-8")
+);
+
+function makeT(locales) {
+  return function (key, fallback, vars = {}) {
+    const parts = key.split(".");
+    let curr = locales;
+    for (const p of parts) {
+      if (!curr || typeof curr !== "object") {
+        curr = undefined;
+        break;
+      }
+      curr = curr[p];
+    }
+    let res = typeof curr === "string" ? curr : (fallback || key);
+    if (vars && typeof vars === "object") {
+      Object.entries(vars).forEach(([k, v]) => {
+        res = res.replace(new RegExp(`{{${k}}}`, "g"), v);
+      });
+    }
+    return res;
+  };
+}
 
 describe("Admin User Security & Password Management Suite (Fase 6)", () => {
   const userViews = [
@@ -509,6 +538,236 @@ describe("Admin User Security & Password Management Suite (Fase 6)", () => {
       );
       expect(req.session.flash.success).toMatch(/password changed successfully/i);
       expect(res.redirect).toHaveBeenCalledWith("/admin/dashboard");
+    });
+  });
+
+  describe("7. Zero Breadcrumbs & Single Icon Conformance", () => {
+    it("should have ZERO inline <nav> breadcrumbs in views/admin/users/create.ejs and index.ejs", () => {
+      const createPath = path.resolve(process.cwd(), "views/admin/users/create.ejs");
+      const indexPath = path.resolve(process.cwd(), "views/admin/users/index.ejs");
+      const createContent = fs.readFileSync(createPath, "utf-8");
+      const indexContent = fs.readFileSync(indexPath, "utf-8");
+
+      expect(createContent).not.toMatch(/<nav\b[^>]*>/i);
+      expect(indexContent).not.toMatch(/<nav\b[^>]*>/i);
+    });
+
+    it("should pass empty breadcrumbs array [] from controller index and create methods", async () => {
+      const req = createMockRequest();
+      req.user = { id: "sa-1", username: "superadmin", role: "SUPER_ADMIN" };
+      const res = createMockResponse();
+      res.renderWithLayout = jest.fn();
+      const next = jest.fn();
+
+      jest.spyOn(prisma.user, "findMany").mockResolvedValueOnce([]);
+      await userController.index(req, res, next);
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        "admin/users/index",
+        expect.objectContaining({ breadcrumbs: [] }),
+        "layouts/admin"
+      );
+
+      const resCreate = createMockResponse();
+      resCreate.renderWithLayout = jest.fn();
+      await userController.create(req, resCreate);
+      expect(resCreate.renderWithLayout).toHaveBeenCalledWith(
+        "admin/users/create",
+        expect.objectContaining({ breadcrumbs: [] }),
+        "layouts/admin"
+      );
+    });
+
+    it("should have single plus icon on create admin button in index.ejs without literal '+ ' text prefix", () => {
+      const indexPath = path.resolve(process.cwd(), "views/admin/users/index.ejs");
+      const content = fs.readFileSync(indexPath, "utf-8");
+
+      // Verify SVG icon exists inside create button
+      expect(content).toContain('href="/admin/users/create?role=ADMIN"');
+      expect(content).toMatch(/<svg[^>]*>[\s\S]*?<path[^>]*d="M12 4v16m8-8H4"/);
+      // Verify no duplicate literal text '+' in the button label
+      expect(content).not.toMatch(/>\s*\+\s*Create Admin Account/i);
+      expect(content).not.toMatch(/>\s*\+\s*Tambah/i);
+    });
+  });
+
+  describe("8. Bilingual (i18n) Support for User Management Views", () => {
+    it("should render English UI content on views/admin/users/index.ejs when t() uses en", () => {
+      const indexPath = path.resolve(process.cwd(), "views/admin/users/index.ejs");
+      const template = fs.readFileSync(indexPath, "utf-8");
+      const tEn = makeT(enLocales);
+
+      const html = ejs.render(
+        template,
+        {
+          t: tEn,
+          currentUserRole: "SUPER_ADMIN",
+          currentUser: { id: "sa-1", role: "SUPER_ADMIN" },
+          users: [
+            {
+              id: "adm-1",
+              username: "admin01",
+              name: "Admin Staff",
+              email: "staff@example.com",
+              role: "ADMIN",
+              roleLabel: "Administrator",
+              isActive: true,
+              statusLabel: "Active",
+              lastLogin: "2026-09-16T00:00:00.000Z",
+              lastLoginLabel: "16 Sep 2026, 00:00"
+            }
+          ],
+          filterTabs: [
+            { key: "ALL", label: "All Users", count: 1 },
+            { key: "SUPER_ADMIN", label: "Super Admins", count: 0 },
+            { key: "ADMIN", label: "Admins", count: 1 }
+          ],
+          activeFilter: "ALL",
+          currentPath: "/admin/users",
+          credentials: null,
+          csrfToken: "test-csrf-token"
+        },
+        { filename: indexPath }
+      );
+
+      expect(html).toContain("User Management");
+      expect(html).toContain("Review super admin and administrator accounts");
+      expect(html).toContain("Create Admin Account");
+      expect(html).toContain("Search users");
+      expect(html).toContain("Search by username, name, or email...");
+      expect(html).toContain("Username");
+      expect(html).toContain("Name");
+      expect(html).toContain("Role");
+      expect(html).toContain("Status");
+      expect(html).toContain("Last Login");
+      expect(html).toContain("Actions");
+      expect(html).toContain("Reset Password");
+      expect(html).toContain("Deactivate");
+      expect(html).toContain("Admin Credentials");
+      expect(html).toContain("Copy to clipboard");
+    });
+
+    it("should render Indonesian UI content on views/admin/users/index.ejs when t() uses id", () => {
+      const indexPath = path.resolve(process.cwd(), "views/admin/users/index.ejs");
+      const template = fs.readFileSync(indexPath, "utf-8");
+      const tId = makeT(idLocales);
+
+      const html = ejs.render(
+        template,
+        {
+          t: tId,
+          currentUserRole: "SUPER_ADMIN",
+          currentUser: { id: "sa-1", role: "SUPER_ADMIN" },
+          users: [
+            {
+              id: "adm-1",
+              username: "admin01",
+              name: "Staf Admin",
+              email: "staff@example.com",
+              role: "ADMIN",
+              roleLabel: "Administrator",
+              isActive: true,
+              statusLabel: "Aktif",
+              lastLogin: null,
+              lastLoginLabel: null
+            }
+          ],
+          filterTabs: [
+            { key: "ALL", label: "Semua Pengguna", count: 1 },
+            { key: "SUPER_ADMIN", label: "Super Admin", count: 0 },
+            { key: "ADMIN", label: "Admin", count: 1 }
+          ],
+          activeFilter: "ALL",
+          currentPath: "/admin/users",
+          credentials: null,
+          csrfToken: "test-csrf-token"
+        },
+        { filename: indexPath }
+      );
+
+      expect(html).toContain("Manajemen Pengguna");
+      expect(html).toContain("Tambah Akun Admin");
+      expect(html).toContain("Cari pengguna");
+      expect(html).toContain("Cari berdasarkan username, nama, atau email...");
+      expect(html).toContain("Username");
+      expect(html).toContain("Nama Lengkap");
+      expect(html).toContain("Peran");
+      expect(html).toContain("Status");
+      expect(html).toContain("Login Terakhir");
+      expect(html).toContain("Aksi");
+      expect(html).toContain("Belum Pernah");
+      expect(html).toContain("Reset Password");
+      expect(html).toContain("Nonaktifkan");
+    });
+
+    it("should render English UI content on views/admin/users/create.ejs when t() uses en", () => {
+      const createPath = path.resolve(process.cwd(), "views/admin/users/create.ejs");
+      const template = fs.readFileSync(createPath, "utf-8");
+      const tEn = makeT(enLocales);
+
+      const html = ejs.render(
+        template,
+        {
+          t: tEn,
+          pageTitle: "Create Admin Account",
+          submitLabel: "Create Admin Account",
+          formAction: "/admin/users",
+          availableRoles: [{ value: "ADMIN", label: "Administrator" }],
+          activeRole: "ADMIN",
+          formData: {},
+          validationErrors: {},
+          csrfToken: "test-csrf-token"
+        },
+        { filename: createPath }
+      );
+
+      expect(html).toContain("Create Admin Account");
+      expect(html).toContain("Account Type");
+      expect(html).toContain("Username");
+      expect(html).toContain("Required");
+      expect(html).toContain("Full Name");
+      expect(html).toContain("Email");
+      expect(html).toContain("Password Options");
+      expect(html).toContain("Auto-generate a secure password");
+      expect(html).toContain("Enter password manually");
+      expect(html).toContain("Manual Password");
+      expect(html).toContain("Password strength");
+      expect(html).toContain("Cancel");
+    });
+
+    it("should render Indonesian UI content on views/admin/users/create.ejs when t() uses id", () => {
+      const createPath = path.resolve(process.cwd(), "views/admin/users/create.ejs");
+      const template = fs.readFileSync(createPath, "utf-8");
+      const tId = makeT(idLocales);
+
+      const html = ejs.render(
+        template,
+        {
+          t: tId,
+          pageTitle: "Tambah Akun Admin",
+          submitLabel: "Buat Akun Admin",
+          formAction: "/admin/users",
+          availableRoles: [{ value: "ADMIN", label: "Administrator" }],
+          activeRole: "ADMIN",
+          formData: {},
+          validationErrors: {},
+          csrfToken: "test-csrf-token"
+        },
+        { filename: createPath }
+      );
+
+      expect(html).toContain("Tambah Akun Admin");
+      expect(html).toContain("Tipe Akun");
+      expect(html).toContain("Username");
+      expect(html).toContain("Wajib");
+      expect(html).toContain("Nama Lengkap");
+      expect(html).toContain("Email");
+      expect(html).toContain("Opsi Password");
+      expect(html).toContain("Buat password aman secara otomatis");
+      expect(html).toContain("Masukkan password secara manual");
+      expect(html).toContain("Password Manual");
+      expect(html).toContain("Kekuatan password");
+      expect(html).toContain("Batal");
+      expect(html).toContain("Buat Akun Admin");
     });
   });
 });

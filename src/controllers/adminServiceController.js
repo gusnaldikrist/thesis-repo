@@ -48,22 +48,22 @@ export const index = async (req, res, next) => {
       ]
     });
 
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
+
     return res.renderWithLayout(
       'admin/services/index',
       {
-        title: 'Manage Services',
-        pageTitle: 'Manage Services',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Services', href: '/admin/services' }
-        ],
+        title: t('admin.services.title', 'Manage Services'),
+        pageTitle: t('admin.services.title', 'Manage Services'),
+        breadcrumbs: [],
         services
       },
       'layouts/admin'
     );
   } catch (error) {
     console.error('Failed to load services:', error);
-    setFlash(req, 'error', 'Failed to load services');
+    const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
+    setFlash(req, 'error', t('admin.services.flash.loadFailed', 'Failed to load services'));
     return res.redirect('/admin');
   }
 };
@@ -72,16 +72,13 @@ export const index = async (req, res, next) => {
  * Show create form
  */
 export const create = (req, res) => {
+  const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
   return res.renderWithLayout(
     'admin/services/create',
     {
-      title: 'Add New Service',
-      pageTitle: 'Add New Service',
-      breadcrumbs: [
-        { label: 'Dashboard', href: '/admin/dashboard' },
-        { label: 'Services', href: '/admin/services' },
-        { label: 'Add New', href: '/admin/services/create' }
-      ]
+      title: t('admin.services.form.createTitle', 'Add New Service'),
+      pageTitle: t('admin.services.form.createTitle', 'Add New Service'),
+      breadcrumbs: []
     },
     'layouts/admin'
   );
@@ -91,6 +88,7 @@ export const create = (req, res) => {
  * Store new service
  */
 export const store = async (req, res) => {
+  const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
   try {
     const { title, content, externalLink, displayOrder, isActive } = req.body;
 
@@ -99,13 +97,13 @@ export const store = async (req, res) => {
     const trimmedContent = content ? String(content).trim() : '';
     const cleanExcerpt = stripHtmlToExcerpt(trimmedContent);
     if (!trimmedTitle || !trimmedContent || trimmedContent === '<p><br></p>' || cleanExcerpt.length === 0) {
-      setFlash(req, 'error', 'Title and content are required');
+      setFlash(req, 'error', t('admin.services.flash.titleContentRequired', 'Title and content are required'));
       return res.redirect('/admin/services/create');
     }
 
     // Safeguard against embedded base64 images to prevent database bloat
     if (/data:\s*image\/|data:\s*[^"'\s>]+;base64/i.test(trimmedContent)) {
-      setFlash(req, 'error', 'Konten tidak boleh memuat gambar langsung (base64). Gunakan tautan eksternal.');
+      setFlash(req, 'error', t('admin.services.flash.noBase64', 'Konten tidak boleh memuat gambar langsung (base64). Gunakan tautan eksternal.'));
       return res.redirect('/admin/services/create');
     }
 
@@ -114,7 +112,7 @@ export const store = async (req, res) => {
     if (externalLink !== undefined && externalLink !== null && String(externalLink).trim() !== '') {
       const urlResult = normalizeExternalUrl(externalLink);
       if (!urlResult.valid) {
-        setFlash(req, 'error', urlResult.error || 'Invalid external link');
+        setFlash(req, 'error', urlResult.error || t('admin.services.flash.invalidLink', 'Invalid external link'));
         return res.redirect('/admin/services/create');
       }
       sanitizedExternalLink = urlResult.url;
@@ -140,11 +138,11 @@ export const store = async (req, res) => {
       }
     });
 
-    setFlash(req, 'success', 'Service created successfully');
+    setFlash(req, 'success', t('admin.services.flash.created', 'Service created successfully'));
     return res.redirect('/admin/services');
   } catch (error) {
     console.error('Failed to create service:', error);
-    setFlash(req, 'error', 'Failed to create service');
+    setFlash(req, 'error', t('admin.services.flash.createFailed', 'Failed to create service'));
     return res.redirect('/admin/services/create');
   }
 };
@@ -153,6 +151,7 @@ export const store = async (req, res) => {
  * Show edit form
  */
 export const edit = async (req, res) => {
+  const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
   try {
     const { id } = req.params;
 
@@ -161,27 +160,23 @@ export const edit = async (req, res) => {
     });
 
     if (!service) {
-      setFlash(req, 'error', 'Service not found');
+      setFlash(req, 'error', t('admin.services.flash.notFound', 'Service not found'));
       return res.redirect('/admin/services');
     }
 
     return res.renderWithLayout(
       'admin/services/edit',
       {
-        title: 'Edit Service',
-        pageTitle: 'Edit Service',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Services', href: '/admin/services' },
-          { label: 'Edit', href: `/admin/services/${id}/edit` }
-        ],
+        title: t('admin.services.form.editTitle', 'Edit Service'),
+        pageTitle: t('admin.services.form.editTitle', 'Edit Service'),
+        breadcrumbs: [],
         service
       },
       'layouts/admin'
     );
   } catch (error) {
     console.error('Failed to load service:', error);
-    setFlash(req, 'error', 'Failed to load service');
+    setFlash(req, 'error', t('admin.services.flash.loadFailed', 'Failed to load service'));
     return res.redirect('/admin/services');
   }
 };
@@ -190,6 +185,7 @@ export const edit = async (req, res) => {
  * Update service
  */
 export const update = async (req, res) => {
+  const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
   try {
     const { id } = req.params;
     const { title, content, externalLink, displayOrder, isActive } = req.body;
@@ -199,13 +195,13 @@ export const update = async (req, res) => {
     const trimmedContent = content ? String(content).trim() : '';
     const cleanExcerpt = stripHtmlToExcerpt(trimmedContent);
     if (!trimmedTitle || !trimmedContent || trimmedContent === '<p><br></p>' || cleanExcerpt.length === 0) {
-      setFlash(req, 'error', 'Title and content are required');
+      setFlash(req, 'error', t('admin.services.flash.titleContentRequired', 'Title and content are required'));
       return res.redirect(`/admin/services/${id}/edit`);
     }
 
     // Safeguard against embedded base64 images to prevent database bloat
     if (/data:\s*image\/|data:\s*[^"'\s>]+;base64/i.test(trimmedContent)) {
-      setFlash(req, 'error', 'Konten tidak boleh memuat gambar langsung (base64). Gunakan tautan eksternal.');
+      setFlash(req, 'error', t('admin.services.flash.noBase64', 'Konten tidak boleh memuat gambar langsung (base64). Gunakan tautan eksternal.'));
       return res.redirect(`/admin/services/${id}/edit`);
     }
 
@@ -214,7 +210,7 @@ export const update = async (req, res) => {
     if (externalLink !== undefined && externalLink !== null && String(externalLink).trim() !== '') {
       const urlResult = normalizeExternalUrl(externalLink);
       if (!urlResult.valid) {
-        setFlash(req, 'error', urlResult.error || 'Invalid external link');
+        setFlash(req, 'error', urlResult.error || t('admin.services.flash.invalidLink', 'Invalid external link'));
         return res.redirect(`/admin/services/${id}/edit`);
       }
       sanitizedExternalLink = urlResult.url;
@@ -241,11 +237,11 @@ export const update = async (req, res) => {
       }
     });
 
-    setFlash(req, 'success', 'Service updated successfully');
+    setFlash(req, 'success', t('admin.services.flash.updated', 'Service updated successfully'));
     return res.redirect('/admin/services');
   } catch (error) {
     console.error('Failed to update service:', error);
-    setFlash(req, 'error', 'Failed to update service');
+    setFlash(req, 'error', t('admin.services.flash.updateFailed', 'Failed to update service'));
     return res.redirect(`/admin/services/${req.params.id}/edit`);
   }
 };
@@ -254,6 +250,7 @@ export const update = async (req, res) => {
  * Delete service
  */
 export const destroy = async (req, res) => {
+  const t = typeof req.t === 'function' ? req.t : (k, f) => f || k;
   try {
     const { id } = req.params;
 
@@ -261,11 +258,11 @@ export const destroy = async (req, res) => {
       where: { id }
     });
 
-    setFlash(req, 'success', 'Service deleted successfully');
+    setFlash(req, 'success', t('admin.services.flash.deleted', 'Service deleted successfully'));
     return res.redirect('/admin/services');
   } catch (error) {
     console.error('Failed to delete service:', error);
-    setFlash(req, 'error', 'Failed to delete service');
+    setFlash(req, 'error', t('admin.services.flash.deleteFailed', 'Failed to delete service'));
     return res.redirect('/admin/services');
   }
 };

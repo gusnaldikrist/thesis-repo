@@ -415,6 +415,263 @@
         "codePattern": "Code may only contain uppercase letters, digits, and underscores.",
         "nameRequired": "Indonesian name is required."
       }
+    },
+    "services": {
+      "title": "Library Services Management",
+      "subtitle": "Manage the library services catalog. Active services automatically appear in the navbar and footer navigation.",
+      "addService": "Add New Service",
+      "table": {
+        "displayOrder": "Order",
+        "title": "Service Title",
+        "slug": "URL Slug",
+        "status": "Status",
+        "actions": "Actions",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "empty": {
+        "title": "No library services yet",
+        "subtitle": "Click the button above to register the first library service."
+      },
+      "actions": {
+        "view": "View",
+        "previewTitle": "View Public Preview",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "deleteModal": {
+        "title": "Delete Library Service?",
+        "body": "The service <strong class=\"text-slate-800\">\"{{title}}\"</strong> will be permanently deleted from the system and removed from public navigation menus.",
+        "cancel": "Cancel",
+        "confirm": "Yes, Delete"
+      },
+      "form": {
+        "createTitle": "Add Library Service",
+        "editTitle": "Update Library Service",
+        "createSubtitle": "Create a new library service page. Active services will automatically appear in the public navigation bar and footer.",
+        "editSubtitle": "Update library service details. Changes will be immediately reflected for active services.",
+        "titleLabel": "Service Title",
+        "required": "Required",
+        "optional": "(optional)",
+        "numericBadge": "(number)",
+        "titlePlaceholder": "e.g., Turnitin Plagiarism & Clearance Check",
+        "titleHelp": "The public URL slug will be automatically generated from this service title.",
+        "currentSlug": "Current URL slug:",
+        "contentLabel": "Content & Service Procedure",
+        "editorPlaceholder": "Describe service procedures, required documents, or guidelines...",
+        "contentHelp": "Explain procedures, required documents, or service guides. Pasting direct images (base64) is prohibited to preserve repository stability.",
+        "externalLinkLabel": "External Service Link",
+        "externalLinkPlaceholder": "https://library.unilak.ac.id/turnitin-form",
+        "externalLinkHelp": "If provided, an \"Open Service\" action button will be displayed on the public service detail page.",
+        "displayOrderLabel": "Display Order",
+        "displayOrderHelp": "Smaller numbers appear earlier in the navbar menu and service list (0 = first).",
+        "statusLabel": "Publication Status",
+        "statusActive": "Active (Publicly Visible)",
+        "statusInactive": "Inactive (Hidden)",
+        "cancel": "Cancel",
+        "submitCreate": "Create Service",
+        "submitUpdate": "Save Changes",
+        "alertBase64": "Pasting direct images (base64) is not permitted. Please use an external link.",
+        "alertContentRequired": "Service content cannot be empty"
+      },
+      "flash": {
+        "created": "Service created successfully",
+        "updated": "Service updated successfully",
+        "deleted": "Service deleted successfully",
+        "loadFailed": "Failed to load services",
+        "createFailed": "Failed to create service",
+        "updateFailed": "Failed to update service",
+        "deleteFailed": "Failed to delete service",
+        "notFound": "Service not found",
+        "titleContentRequired": "Title and content are required",
+        "noBase64": "Content may not contain direct images (base64). Please use an external link.",
+        "invalidLink": "Invalid external link"
+      }
+    },
+    "faqs": {
+      "title": "FAQ Management",
+      "subtitle": "Manage frequently asked questions. Active FAQs will appear on the public repository FAQ page.",
+      "addFaq": "Add New FAQ",
+      "table": {
+        "displayOrder": "Order",
+        "question": "Question",
+        "status": "Status",
+        "actions": "Actions",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "empty": {
+        "title": "No FAQ data yet",
+        "subtitle": "Click the button above to create the first question-and-answer item."
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "deleteModal": {
+        "title": "Delete FAQ Item?",
+        "body": "The question <strong class=\"text-slate-800\">\"{{question}}\"</strong> will be permanently deleted from the system and will no longer appear on public pages.",
+        "cancel": "Cancel",
+        "confirm": "Yes, Delete"
+      },
+      "form": {
+        "createTitle": "Add New FAQ Item",
+        "editTitle": "Update FAQ Item",
+        "createSubtitle": "Create a new question-and-answer item to help visitors understand repository procedures, self-archiving, and library services.",
+        "editSubtitle": "Update question and answer contents. Changes will be immediately applied to public pages.",
+        "questionLabel": "Question",
+        "required": "Required",
+        "numericBadge": "(number)",
+        "questionPlaceholder": "e.g., What are the procedures for submitting thesis softfiles to the repository?",
+        "questionHelp": "Write a concise and clear question frequently asked by the academic community.",
+        "answerLabel": "Detailed Answer",
+        "editorPlaceholder": "Write a complete and clear answer for this question...",
+        "answerHelp": "Provide a straightforward, informative, and helpful answer. Pasting direct images (base64) is not permitted to preserve repository stability.",
+        "displayOrderLabel": "Display Order",
+        "displayOrderHelp": "Smaller numbers appear earlier in the FAQ page accordion (0 = topmost).",
+        "statusLabel": "Publication Status",
+        "statusActive": "Active (Publicly Visible)",
+        "statusInactive": "Inactive (Hidden)",
+        "cancel": "Cancel",
+        "submitCreate": "Create FAQ",
+        "submitUpdate": "Save Changes",
+        "alertBase64": "Pasting direct images (base64) is not permitted. Please use text or external links.",
+        "alertAnswerRequired": "FAQ answer is required"
+      },
+      "flash": {
+        "created": "FAQ created successfully",
+        "updated": "FAQ updated successfully",
+        "deleted": "FAQ deleted successfully",
+        "loadFailed": "Failed to load FAQs",
+        "loadOneFailed": "Failed to load FAQ",
+        "createFailed": "Failed to create FAQ",
+        "updateFailed": "Failed to update FAQ",
+        "deleteFailed": "Failed to delete FAQ",
+        "notFound": "FAQ not found",
+        "questionAnswerRequired": "Question and answer are required",
+        "noBase64": "Answer may not contain direct images (base64). Use text or external links."
+      }
+    },
+    "users": {
+      "title": "User Management",
+      "subtitle": "Review super admin and administrator accounts, reset passwords, and manage account activity.",
+      "addUser": "Create Admin Account",
+      "credentialsCard": {
+        "title": "{{role}} credentials generated",
+        "accountType": "Account type:",
+        "username": "Username:",
+        "password": "Password:",
+        "notice": "Save these details now—they will not be shown again."
+      },
+      "filters": {
+        "all": "All Users",
+        "superAdmin": "Super Admins",
+        "admin": "Admins"
+      },
+      "searchLabel": "Search users",
+      "searchPlaceholder": "Search by username, name, or email...",
+      "table": {
+        "username": "Username",
+        "name": "Name",
+        "role": "Role",
+        "status": "Status",
+        "lastLogin": "Last Login",
+        "actions": "Actions"
+      },
+      "never": "Never",
+      "roles": {
+        "superAdmin": "Super Admin",
+        "admin": "Administrator"
+      },
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "empty": {
+        "title": "No users found",
+        "subtitle": "No users found for the selected filter."
+      },
+      "actions": {
+        "currentAccount": "Current Account",
+        "resetPassword": "Reset Password",
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "restricted": "Restricted to super admins",
+        "confirmReset": "Generate a new password for {{username}}? It will be shown once after the page reloads.",
+        "confirmDeactivate": "Deactivate this account?",
+        "confirmActivate": "Activate this account?"
+      },
+      "credentialModal": {
+        "title": "Admin Credentials",
+        "subtitle": "Save these credentials securely. They will not be displayed again.",
+        "accountType": "Account Type",
+        "username": "Username",
+        "password": "Password",
+        "warning": "Warning: Save these credentials now. They cannot be recovered later.",
+        "copy": "Copy to clipboard",
+        "close": "Close",
+        "copied": "Copied to clipboard!",
+        "copyFailed": "Copy failed. Select and copy the credentials manually."
+      },
+      "form": {
+        "createTitle": "Create Admin Account",
+        "createSubtitleMulti": "Choose the account type and provide the details below. You can auto-generate a secure password or provide one manually.",
+        "createSubtitleSingle": "Fill out the details below to create a new {{role}} account. You can auto-generate a secure password or provide one manually.",
+        "accountType": "Account Type",
+        "accountSuffix": "account",
+        "username": "Username",
+        "required": "Required",
+        "usernamePlaceholder": "e.g. admin01",
+        "usernameHelp": "Use lowercase letters, numbers, dots, or hyphens. Spaces are not allowed.",
+        "name": "Full Name",
+        "namePlaceholder": "Optional full name",
+        "email": "Email",
+        "emailPlaceholder": "Optional email address",
+        "passwordOptions": "Password Options",
+        "passwordAuto": "Auto-generate a secure password",
+        "passwordAutoHelp": "A 12-character password with letters and numbers will be generated and shown once after creation.",
+        "passwordManual": "Enter password manually",
+        "passwordManualHelp": "Password must be at least 8 characters and include a mix of letters and numbers.",
+        "manualPassword": "Manual Password",
+        "manualPasswordPlaceholder": "Enter a strong password",
+        "show": "Show",
+        "hide": "Hide",
+        "strength": "Password strength",
+        "strengthLevels": {
+          "strong": "Strong",
+          "moderate": "Moderate",
+          "weak": "Weak",
+          "empty": "No password"
+        },
+        "cancel": "Cancel",
+        "submit": "Create Admin Account",
+        "processing": "Processing..."
+      },
+      "flash": {
+        "onlySuperAdmin": "Only super administrators can create user accounts.",
+        "createdSuccess": "{{role}} account created successfully. Share the credentials securely with the user.",
+        "resetSuccess": "{{role}} password reset successfully. Provide the new password to the user.",
+        "userNotFound": "User not found.",
+        "onlySuperAdminReset": "Only super admins can reset passwords.",
+        "cannotResetSelf": "To change your own password, please use the Change Password menu.",
+        "cannotResetSuperAdmin": "You cannot reset another super admin's password.",
+        "cannotDeactivateSelf": "You cannot deactivate your own account.",
+        "cannotDeactivateSuperAdmin": "Super admin accounts cannot be deactivated from this page.",
+        "onlySuperAdminStatus": "Only super admins can change administrator status.",
+        "activatedSuccess": "{{role}} account activated successfully.",
+        "deactivatedSuccess": "{{role}} account deactivated successfully.",
+        "validationError": "Please correct the highlighted errors before continuing.",
+        "usernameInUse": "This username is already taken. Please choose another.",
+        "usernameInUseTryDifferent": "The username is already in use. Please try a different value.",
+        "usernameRequired": "Username is required.",
+        "usernameMin": "Username must be at least 3 characters.",
+        "usernameMax": "Username must be 32 characters or fewer.",
+        "usernameSpaces": "Username cannot contain spaces.",
+        "usernamePattern": "Username may only contain letters, numbers, periods, hyphens, and underscores.",
+        "emailInvalid": "Please provide a valid email address.",
+        "passwordManualRequired": "Password is required when using manual mode.",
+        "roleNotAllowed": "You do not have permission to create that type of account."
+      }
     }
   },
   "auth": {

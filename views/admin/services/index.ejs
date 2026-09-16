@@ -1,10 +1,18 @@
-<% const hasServices = Array.isArray(services) && services.length > 0; %>
+<%
+  const hasServices = Array.isArray(services) && services.length > 0;
+  const translate = typeof t === 'function' ? t : (k, f, v) => {
+    if (!v) return f || k;
+    let res = f || k;
+    Object.entries(v).forEach(([key, val]) => { res = res.replace(new RegExp(`{{${key}}}`, 'g'), val); });
+    return res;
+  };
+%>
 <section class="space-y-6">
   <!-- Header -->
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Manajemen Layanan Perpustakaan</h1>
-      <p class="mt-1 text-sm text-slate-600">Kelola katalog layanan perpustakaan. Layanan aktif secara otomatis muncul pada navigasi navbar dan footer.</p>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= translate('admin.services.title', 'Manajemen Layanan Perpustakaan') %></h1>
+      <p class="mt-1 text-sm text-slate-600"><%= translate('admin.services.subtitle', 'Kelola katalog layanan perpustakaan. Layanan aktif secara otomatis muncul pada navigasi navbar dan footer.') %></p>
     </div>
     <a
       href="/admin/services/create"
@@ -13,7 +21,7 @@
       <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
       </svg>
-      + Tambah Layanan Baru
+      <%= translate('admin.services.addService', 'Tambah Layanan Baru') %>
     </a>
   </div>
 
@@ -22,11 +30,11 @@
       <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-600">
         <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
           <tr>
-            <th scope="col" class="px-4 py-3 sm:px-6">Urutan</th>
-            <th scope="col" class="px-4 py-3 sm:px-6">Judul Layanan</th>
-            <th scope="col" class="hidden px-4 py-3 md:table-cell sm:px-6">Slug URL</th>
-            <th scope="col" class="px-4 py-3 sm:px-6">Status</th>
-            <th scope="col" class="px-4 py-3 text-right sm:px-6">Aksi</th>
+            <th scope="col" class="px-4 py-3 sm:px-6"><%= translate('admin.services.table.displayOrder', 'Urutan') %></th>
+            <th scope="col" class="px-4 py-3 sm:px-6"><%= translate('admin.services.table.title', 'Judul Layanan') %></th>
+            <th scope="col" class="hidden px-4 py-3 md:table-cell sm:px-6"><%= translate('admin.services.table.slug', 'Slug URL') %></th>
+            <th scope="col" class="px-4 py-3 sm:px-6"><%= translate('admin.services.table.status', 'Status') %></th>
+            <th scope="col" class="px-4 py-3 text-right sm:px-6"><%= translate('admin.services.table.actions', 'Aksi') %></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 bg-white">
@@ -39,8 +47,8 @@
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
                     </svg>
                   </div>
-                  <p class="mt-2 font-semibold text-slate-800">Belum ada layanan perpustakaan</p>
-                  <p class="mt-1 text-xs text-slate-500">Klik tombol di atas untuk mendaftarkan layanan perpustakaan pertama.</p>
+                  <p class="mt-2 font-semibold text-slate-800"><%= translate('admin.services.empty.title', 'Belum ada layanan perpustakaan') %></p>
+                  <p class="mt-1 text-xs text-slate-500"><%= translate('admin.services.empty.subtitle', 'Klik tombol di atas untuk mendaftarkan layanan perpustakaan pertama.') %></p>
                 </div>
               </td>
             </tr>
@@ -69,11 +77,11 @@
                 <td class="whitespace-nowrap px-4 py-4 sm:px-6">
                   <% if (service.isActive) { %>
                     <span class="inline-flex items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 shadow-xs">
-                      Aktif
+                      <%= translate('admin.services.table.active', 'Aktif') %>
                     </span>
                   <% } else { %>
                     <span class="inline-flex items-center justify-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 shadow-xs">
-                      Nonaktif
+                      <%= translate('admin.services.table.inactive', 'Nonaktif') %>
                     </span>
                   <% } %>
                 </td>
@@ -83,15 +91,15 @@
                       href="/services/<%= service.slug %>"
                       target="_blank"
                       class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-                      title="Lihat Pratinjau Publik"
+                      title="<%= translate('admin.services.actions.previewTitle', 'Lihat Pratinjau Publik') %>"
                     >
-                      Lihat
+                      <%= translate('admin.services.actions.view', 'Lihat') %>
                     </a>
                     <a
                       href="/admin/services/<%= service.id %>/edit"
                       class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                     >
-                      Edit
+                      <%= translate('admin.services.actions.edit', 'Edit') %>
                     </a>
                     <form
                       method="POST"
@@ -107,7 +115,7 @@
                         class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 shadow-xs transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
                         @click="open = true"
                       >
-                        Hapus
+                        <%= translate('admin.services.actions.delete', 'Hapus') %>
                       </button>
                       <div
                         x-cloak
@@ -119,10 +127,10 @@
                           class="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 text-left shadow-lg"
                         >
                           <h4 class="text-base font-bold text-slate-900">
-                            Hapus Layanan Perpustakaan?
+                            <%= translate('admin.services.deleteModal.title', 'Hapus Layanan Perpustakaan?') %>
                           </h4>
                           <p class="mt-2 text-xs leading-relaxed text-slate-600">
-                            Layanan <strong class="text-slate-800">"<%= service.title %>"</strong> akan dihapus permanen dari sistem dan dihilangkan dari menu navigasi publik.
+                            <%- translate('admin.services.deleteModal.body', `Layanan <strong class="text-slate-800">"${service.title}"</strong> akan dihapus permanen dari sistem dan dihilangkan dari menu navigasi publik.`, { title: service.title }) %>
                           </p>
                           <div class="mt-5 flex items-center justify-end gap-2">
                             <button
@@ -130,7 +138,7 @@
                               class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                               @click="open = false"
                             >
-                              Batal
+                              <%= translate('admin.services.deleteModal.cancel', 'Batal') %>
                             </button>
                             <button
                               type="submit"
@@ -138,7 +146,7 @@
                               :class="{ 'cursor-not-allowed opacity-70': loading }"
                               :disabled="loading"
                             >
-                              Ya, Hapus
+                              <%= translate('admin.services.deleteModal.confirm', 'Ya, Hapus') %>
                             </button>
                           </div>
                         </div>
