@@ -19,10 +19,7 @@ export const showChangePasswordForm = async (req, res) => {
     {
       title: 'Change Password',
       pageTitle: 'Change Password',
-      breadcrumbs: [
-        { label: 'Dashboard', href: '/admin/dashboard' },
-        { label: 'Change Password', href: '/admin/password/change' }
-      ],
+      breadcrumbs: [],
       validationErrors
     },
     'layouts/admin'

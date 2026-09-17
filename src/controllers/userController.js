@@ -62,14 +62,6 @@ const applyFlash = (req, type, message) => {
   req.session.flash = { ...previous, [type]: message };
 };
 
-const applyImmediateFlash = (res, type, message) => {
-  if (!res || !type || !message) {
-    return;
-  }
-  res.locals = res.locals || {};
-  const previous = res.locals.flash || {};
-  res.locals.flash = { ...previous, [type]: message };
-};
 
 const consumeGeneratedCredentials = (req) => {
   const credentials = req?.session?.generatedCredentials || null;
@@ -181,7 +173,6 @@ const getT = (req) =>
         return text;
       };
 
-const USER_BREADCRUMBS = [];
 
 const renderWithLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(

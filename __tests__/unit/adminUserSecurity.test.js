@@ -82,6 +82,17 @@ describe("Admin User Security & Password Management Suite (Fase 6)", () => {
       const content = fs.readFileSync(fullPath, "utf-8");
       expect(content).toContain("tabular-nums");
     });
+
+    it("should standardize all static UI icons to Lucide with ZERO raw static SVG tags", () => {
+      userViews.forEach((viewRelPath) => {
+        const fullPath = path.resolve(process.cwd(), viewRelPath);
+        const content = fs.readFileSync(fullPath, "utf-8");
+        const svgMatches = content.match(/<svg\b[^>]*>/gi) || [];
+        svgMatches.forEach((svgTag) => {
+          expect(svgTag).toContain("animate-spin");
+        });
+      });
+    });
   });
 
   describe("2. User Controller - RBAC & Segregation (userController.index)", () => {
@@ -542,14 +553,17 @@ describe("Admin User Security & Password Management Suite (Fase 6)", () => {
   });
 
   describe("7. Zero Breadcrumbs & Single Icon Conformance", () => {
-    it("should have ZERO inline <nav> breadcrumbs in views/admin/users/create.ejs and index.ejs", () => {
+    it("should have ZERO inline <nav> breadcrumbs in views/admin/users/create.ejs, index.ejs, and password/change.ejs", () => {
       const createPath = path.resolve(process.cwd(), "views/admin/users/create.ejs");
       const indexPath = path.resolve(process.cwd(), "views/admin/users/index.ejs");
+      const passwordPath = path.resolve(process.cwd(), "views/admin/password/change.ejs");
       const createContent = fs.readFileSync(createPath, "utf-8");
       const indexContent = fs.readFileSync(indexPath, "utf-8");
+      const passwordContent = fs.readFileSync(passwordPath, "utf-8");
 
       expect(createContent).not.toMatch(/<nav\b[^>]*>/i);
       expect(indexContent).not.toMatch(/<nav\b[^>]*>/i);
+      expect(passwordContent).not.toMatch(/<nav\b[^>]*>/i);
     });
 
     it("should pass empty breadcrumbs array [] from controller index and create methods", async () => {
@@ -581,9 +595,9 @@ describe("Admin User Security & Password Management Suite (Fase 6)", () => {
       const indexPath = path.resolve(process.cwd(), "views/admin/users/index.ejs");
       const content = fs.readFileSync(indexPath, "utf-8");
 
-      // Verify SVG icon exists inside create button
+      // Verify icon exists inside create button (Lucide or SVG)
       expect(content).toContain('href="/admin/users/create?role=ADMIN"');
-      expect(content).toMatch(/<svg[^>]*>[\s\S]*?<path[^>]*d="M12 4v16m8-8H4"/);
+      expect(content).toMatch(/(<i data-lucide="plus"|<svg[^>]*>[\s\S]*?<path[^>]*d="M12 4v16m8-8H4")/);
       // Verify no duplicate literal text '+' in the button label
       expect(content).not.toMatch(/>\s*\+\s*Create Admin Account/i);
       expect(content).not.toMatch(/>\s*\+\s*Tambah/i);
