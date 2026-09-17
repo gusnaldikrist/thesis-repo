@@ -9,6 +9,8 @@ describe("Admin Shell & Global Layout Suite (Fase 1 Ponytail Guard)", () => {
   const topbarPath = path.resolve(process.cwd(), "views/partials/admin-topbar.ejs");
   const flashPath = path.resolve(process.cwd(), "views/partials/flash.ejs");
   const breadcrumbsPath = path.resolve(process.cwd(), "views/partials/breadcrumbs.ejs");
+  const paginationPath = path.resolve(process.cwd(), "views/partials/pagination.ejs");
+  const shellFiles = [adminLayoutPath, sidebarPath, topbarPath, flashPath, breadcrumbsPath, paginationPath];
 
   describe("1. Ponytail Template Guard & Anti-Debt", () => {
     it("should have ZERO inline <style> tags in views/layouts/admin.ejs (Ponytail Rung 1 & 4)", () => {
@@ -31,6 +33,29 @@ describe("Admin Shell & Global Layout Suite (Fase 1 Ponytail Guard)", () => {
       expect(layoutContent).toContain('href="/vendor/choices.min.css"');
       expect(layoutContent).toContain('src="/vendor/alpine.min.js"');
       expect(layoutContent).toContain('src="/vendor/lucide.min.js"');
+    });
+
+    it("should NOT have duplicate CSRF token script in views/layouts/admin.ejs", () => {
+      const layoutContent = fs.readFileSync(adminLayoutPath, "utf-8");
+      const csrfMatches = layoutContent.match(/window\.csrfToken\s*=/g) || [];
+      expect(csrfMatches.length).toBe(1);
+    });
+
+    it("should NOT contain non-standard bg-indigo-500 across admin shell templates", () => {
+      shellFiles.forEach((filePath) => {
+        const content = fs.readFileSync(filePath, "utf-8");
+        expect(content).not.toMatch(/\bbg-indigo-500\b/);
+      });
+    });
+
+    it("should have ZERO raw static SVG tags across shell and partials (only dynamic spinner animate-spin allowed)", () => {
+      shellFiles.forEach((filePath) => {
+        const content = fs.readFileSync(filePath, "utf-8");
+        const svgMatches = content.match(/<svg\b[^>]*>/gi) || [];
+        svgMatches.forEach((svgTag) => {
+          expect(svgTag).toContain("animate-spin");
+        });
+      });
     });
   });
 
@@ -166,6 +191,22 @@ describe("Admin Shell & Global Layout Suite (Fase 1 Ponytail Guard)", () => {
       expect(html).toContain('href="/admin/dashboard"');
       expect(html).toContain('href="/admin/faculties"');
       expect(html).toContain("Tambah Fakultas");
+    });
+
+    it("should render pagination partial with tabular-nums and Lucide icons", () => {
+      const paginationContent = fs.readFileSync(paginationPath, "utf-8");
+      const html = ejs.render(paginationContent, {
+        page: 2,
+        totalPages: 5,
+        baseUrl: "/admin/theses",
+        query: {},
+        t: (k, fb) => fb || k,
+      });
+
+      expect(html).toContain("tabular-nums");
+      expect(html).toContain('data-lucide="chevron-left"');
+      expect(html).toContain('data-lucide="chevron-right"');
+      expect(html).toContain("bg-indigo-600");
     });
   });
 });

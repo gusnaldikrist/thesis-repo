@@ -31,18 +31,6 @@
     <script defer src="/vendor/alpine.min.js"></script>
     <script defer src="/vendor/lucide.min.js"></script>
     <script src="/vendor/choices.min.js"></script>
-    <% if (csrfToken) { %>
-      <script>
-        window.csrfToken = '<%= csrfToken %>';
-        window.getCsrfToken = function () {
-          if (window.csrfToken) {
-            return window.csrfToken;
-          }
-          const meta = document.querySelector('meta[name="csrf-token"]');
-          return meta ? meta.getAttribute('content') || '' : '';
-        };
-      </script>
-    <% } %>
     <script>
       document.documentElement.classList.add('js-enabled');
     </script>
@@ -78,7 +66,7 @@
         <footer class="mt-auto border-t border-slate-200 bg-white">
           <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
             <div class="flex flex-col items-center justify-between gap-3 text-sm text-slate-500 sm:flex-row">
-              <% const footerYear = 2025; %>
+              <% const footerYear = new Date().getFullYear(); %>
               <p>&copy; <%= footerYear %> SUAKA. All rights reserved.</p>
               <nav class="flex items-center gap-4">
                 <a href="/" class="transition hover:text-slate-700" target="_blank" rel="noopener noreferrer">
@@ -97,7 +85,7 @@
       class="pointer-events-none fixed inset-0 z-[100] hidden items-center justify-center bg-white/90 backdrop-blur"
     >
       <div class="flex flex-col items-center gap-3 text-slate-800">
-        <svg class="h-8 w-8 animate-spin text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <svg class="h-8 w-8 animate-spin text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>
