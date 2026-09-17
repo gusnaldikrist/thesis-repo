@@ -77,6 +77,17 @@ describe("Admin Content Management Suite (Fase 4 Ponytail & Security Guard)", ()
         expect(content).toContain("tabular-nums");
       });
     });
+
+    it("should standardize all static UI icons to Lucide with ZERO raw static SVG tags", () => {
+      contentViews.forEach((viewRelPath) => {
+        const fullPath = path.resolve(process.cwd(), viewRelPath);
+        const content = fs.readFileSync(fullPath, "utf-8");
+        const svgMatches = content.match(/<svg\b[^>]*>/gi) || [];
+        svgMatches.forEach((svgTag) => {
+          expect(svgTag).toContain("animate-spin");
+        });
+      });
+    });
   });
 
   describe("2. Admin Services Controller Logic & Security Guards", () => {
