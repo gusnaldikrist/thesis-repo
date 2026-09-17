@@ -185,19 +185,13 @@ export const exportReport = async (req, res, next) => {
         status: true,
         authorName: true,
         studentId: true,
-      graduationYear: true,
-      defenseDate: true,
-      researchMethodCode: true,
-      viewCount: true,
-      downloadCount: true,
-      createdAt: true,
-      submittedAt: true,
-      publishedAt: true,
-      updatedAt: true,
-      abstractId: true,
-      abstractEn: true,
-      keywords: true,
-      department: {
+        graduationYear: true,
+        researchMethodCode: true,
+        viewCount: true,
+        downloadCount: true,
+        abstractId: true,
+        keywords: true,
+        department: {
           select: {
             id: true,
             name: true,
@@ -212,18 +206,7 @@ export const exportReport = async (req, res, next) => {
           }
         },
         advisor1: { select: { name: true } },
-        advisor2: { select: { name: true } },
-        examiner1: { select: { name: true } },
-        examiner2: { select: { name: true } },
-        examiner3: { select: { name: true } },
-        submitter: {
-          select: {
-            id: true,
-            name: true,
-            username: true,
-            email: true
-          }
-        }
+        advisor2: { select: { name: true } }
       }
     });
 
