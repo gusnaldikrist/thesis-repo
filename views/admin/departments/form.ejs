@@ -69,7 +69,7 @@
             value="<%= formData?.name || '' %>"
             class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             :class="{ 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30': errors.name }"
-            placeholder="<%= translate('admin.departments.form.nameIdPlaceholder', 'Contoh: Teknik Informatika') %>"
+            placeholder="<%= translate('admin.departments.form.nameIdPlaceholder', 'Contoh: Ilmu Perpustakaan dan Informasi') %>"
             required
           />
           <p x-show="errors.name" x-text="errors.name" class="mt-1.5 text-xs font-medium text-rose-600"></p>
@@ -84,7 +84,7 @@
             x-on:input="clearError('nameEn')"
             value="<%= formData?.nameEn || '' %>"
             class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-            placeholder="<%= translate('admin.departments.form.nameEnPlaceholder', 'Contoh: Informatics Engineering') %>"
+            placeholder="<%= translate('admin.departments.form.nameEnPlaceholder', 'Contoh: Library and Information Science') %>"
           />
         </div>
         <div>
@@ -97,7 +97,7 @@
             x-on:input="clearError('code')"
             value="<%= formData?.code || '' %>"
             class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 font-mono"
-            placeholder="<%= translate('admin.departments.form.codePlaceholder', 'Opsional, contoh: TIF') %>"
+            placeholder="<%= translate('admin.departments.form.codePlaceholder', 'Opsional, contoh: ILPUS') %>"
           />
         </div>
       </div>

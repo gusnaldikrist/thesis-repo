@@ -376,7 +376,7 @@ describe("Admin Master Data Suite (Fase 3 Ponytail & DESIGN.md Guard)", () => {
       expect(createHtml).toContain("Faculty Code");
       expect(createHtml).toContain("Short Description");
       expect(createHtml).toContain("Cancel");
-      expect(createHtml).toContain("e.g., Faculty of Computer Science");
+      expect(createHtml).toContain("e.g., Faculty of Humanities");
 
       // Edit mode
       const editHtml = ejs.render(
@@ -548,7 +548,7 @@ describe("Admin Master Data Suite (Fase 3 Ponytail & DESIGN.md Guard)", () => {
       expect(createHtml).toContain("Department Name (English)");
       expect(createHtml).toContain("Department Code");
       expect(createHtml).toContain("Cancel");
-      expect(createHtml).toContain("e.g., Informatics Engineering");
+      expect(createHtml).toContain("e.g., Library and Information Science");
 
       // Edit mode
       const editHtml = ejs.render(

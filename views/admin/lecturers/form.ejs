@@ -61,7 +61,7 @@
               name="email"
               type="email"
               x-model.trim="email"
-              placeholder="<%= translate('admin.lecturers.form.emailPlaceholder', 'dosen@unilak.ac.id') %>"
+              placeholder="<%= translate('admin.lecturers.form.emailPlaceholder', 'gusnaldik@undip.ac.id') %>"
               class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
               :class="{ 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30': email && !isEmailValid }"
             />
@@ -93,7 +93,7 @@
             </div>
           </div>
           <p class="text-xs" :class="isNameValid ? 'text-slate-500' : 'text-rose-600 font-medium'">
-            <%- translate('admin.lecturers.form.citationNameHelp', 'Format baku sitasi: <strong class="text-slate-800">NamaBelakang, NamaDepan</strong> (contoh: Syah, Gusnaldi Kristiadi). Jangan sertakan gelar akademik (seperti Dr., M.Kom.).') %>
+            <%- translate('admin.lecturers.form.citationNameHelp', 'Format baku sitasi: <strong class="text-slate-800">NamaBelakang, NamaDepan</strong> (misalnya nama lengkap "Gusnaldi Kristiadi Syah" diisi: <strong class="text-slate-800">Syah, Gusnaldi Kristiadi</strong>). Jangan sertakan gelar akademik (seperti Dr., M.Kom.).') %>
           </p>
         </div>
 

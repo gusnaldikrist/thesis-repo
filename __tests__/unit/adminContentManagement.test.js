@@ -376,7 +376,7 @@ describe("Admin Content Management Suite (Fase 4 Ponytail & Security Guard)", ()
       expect(html).toContain("Create a new library service page");
       expect(html).toContain("Service Title");
       expect(html).toContain("Required");
-      expect(html).toContain("e.g., Turnitin Plagiarism &amp; Clearance Check");
+      expect(html).toContain("e.g., Turnitin Plagiarism Check");
       expect(html).toContain("The public URL slug will be automatically generated from this service title.");
       expect(html).toContain("Content &amp; Service Procedure");
       expect(html).toContain("External Service Link");
