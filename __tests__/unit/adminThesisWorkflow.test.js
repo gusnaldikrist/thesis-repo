@@ -533,6 +533,12 @@ describe("Admin Thesis Workflow Suite (Fase 5 Ponytail & Security Guard)", () =>
 
       // Release-expired bulk action form present
       expect(content).toMatch(/action=["']\/admin\/embargo\/release-expired["']/);
+
+      // Raw inline SVGs removed and standardized to Lucide icons
+      expect(content).not.toMatch(/<svg\b[^>]*>/i);
+      expect(content).toContain('data-lucide="chevron-left"');
+      expect(content).toContain('data-lucide="chevron-right"');
+      expect(content).toContain('data-lucide="x"');
     });
   });
 });

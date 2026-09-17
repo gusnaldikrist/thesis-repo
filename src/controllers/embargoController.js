@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { getEmbargoedFiles, releaseEmbargoForFile } from '../services/embargoService.js';
 import { getEmbargoScheduleInfo, triggerEmbargoRelease } from '../jobs/embargoJob.js';
 import { getThesisFileDefinition } from '../constants/thesisFiles.js';
-import prisma from '../config/database.js';
+import logger from '../utils/logger.js';
 
 // Input validation schema for ThesisFile.id (string, e.g. cuid)
 const fileIdSchema = z
@@ -13,27 +13,12 @@ const fileIdSchema = z
 
 // Audit logging helper
 const logEmbargoAction = async (action, userId, metadata = {}) => {
-  try {
-    if (!prisma?.auditLog?.create) {
-      console.log('[AUDIT]', action, { userId, ...metadata });
-      return;
-    }
-
-    await prisma.auditLog.create({
-      data: {
-        action,
-        userId: userId || null,
-        resourceType: 'EMBARGO',
-        metadata: {
-          timestamp: new Date().toISOString(),
-          ...metadata
-        }
-      }
-    });
-  } catch (error) {
-    // Log to console if audit table doesn't exist
-    console.error('[AUDIT ERROR]', action, error.message);
-  }
+  logger.info(`[EMBARGO] ${action}`, {
+    userId: userId || null,
+    resourceType: 'EMBARGO',
+    timestamp: new Date().toISOString(),
+    ...metadata
+  });
 };
 
 const setFlash = (req, type, message) => {
