@@ -78,6 +78,17 @@ describe("Admin Master Data Suite (Fase 3 Ponytail & DESIGN.md Guard)", () => {
         expect(content).toContain("tabular-nums");
       });
     });
+
+    it("should standardize all static UI icons to Lucide icons with ZERO raw static SVG tags", () => {
+      masterDataViews.forEach((viewRelPath) => {
+        const fullPath = path.resolve(process.cwd(), viewRelPath);
+        const content = fs.readFileSync(fullPath, "utf-8");
+        const svgMatches = content.match(/<svg\b[^>]*>/gi) || [];
+        svgMatches.forEach((svgTag) => {
+          expect(svgTag).toContain("animate-spin");
+        });
+      });
+    });
   });
 
   describe("2. Controller Foreign Key Deletion Guards & Logic", () => {

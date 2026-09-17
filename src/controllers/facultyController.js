@@ -32,15 +32,6 @@ const applyFlash = (req, type, message) => {
   req.session.flash = { ...previous, [type]: message };
 };
 
-const applyImmediateFlash = (res, type, message) => {
-  if (!res || !type || !message) {
-    return;
-  }
-
-  res.locals = res.locals || {};
-  const previous = res.locals.flash || {};
-  res.locals.flash = { ...previous, [type]: message };
-};
 
 const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
 
@@ -92,7 +83,6 @@ const serializeFaculty = (faculty) => ({
   updatedAt: faculty.updatedAt
 });
 
-const FACULTY_BREADCRUMBS = [];
 
 const renderWithLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(

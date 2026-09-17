@@ -33,15 +33,6 @@ const applyFlash = (req, type, message) => {
   req.session.flash = { ...previous, [type]: message };
 };
 
-const applyImmediateFlash = (res, type, message) => {
-  if (!res || !type || !message) {
-    return;
-  }
-
-  res.locals = res.locals || {};
-  const previous = res.locals.flash || {};
-  res.locals.flash = { ...previous, [type]: message };
-};
 
 const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
 
@@ -77,7 +68,6 @@ const ensureUniqueDepartmentCode = async ({ proposedCode, name, facultyId, exclu
   }
 };
 
-const DEPARTMENT_BREADCRUMBS = [];
 
 const renderWithLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(
@@ -102,14 +92,6 @@ const serializeDepartment = (department) => ({
   thesesCount: department._count?.theses ?? 0
 });
 
-const serializeFacultyGroup = (faculty) => ({
-  id: faculty.id,
-  name: faculty.name,
-  nameEn: faculty.nameEn || '',
-  departments: Array.isArray(faculty.departments)
-    ? faculty.departments.map(serializeDepartment)
-    : []
-});
 
 export const index = async (req, res, next) => {
   try {
