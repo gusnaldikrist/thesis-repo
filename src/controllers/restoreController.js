@@ -11,19 +11,13 @@ import { formatBytes } from '../config/backup.js';
 import logger from '../utils/logger.js';
 import path from 'path';
 
-const ADMIN_BREADCRUMBS = [
-  { label: 'Dashboard', href: '/admin/dashboard' },
-  { label: 'Backup & Restore', href: '/admin/backups' },
-  { label: 'Restore History', href: '/admin/restores' },
-];
-
 const renderWithAdminLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(
     view,
     {
       title: 'Restore History',
       pageTitle: 'Restore Operations',
-      breadcrumbs: payload.breadcrumbs !== undefined ? payload.breadcrumbs : ADMIN_BREADCRUMBS,
+      breadcrumbs: payload.breadcrumbs !== undefined ? payload.breadcrumbs : [],
       formatBytes,
       ...payload,
     },
@@ -68,12 +62,7 @@ export async function showRestoreConfirmation(req, res, next) {
     renderWithAdminLayout(res, 'admin/backups/restore', {
       title: 'Restore from Backup',
       pageTitle: 'Restore from Backup',
-      breadcrumbs: [
-        { label: 'Dashboard', href: '/admin/dashboard' },
-        { label: 'Backup & Restore', href: '/admin/backups' },
-        { label: 'Backup Details', href: `/admin/backups/${id}` },
-        { label: 'Restore', href: '#', active: true },
-      ],
+      breadcrumbs: [],
       backup: formattedBackup,
     });
   } catch (error) {

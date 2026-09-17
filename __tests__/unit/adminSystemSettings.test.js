@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { isSafeArchivePath } from '../../src/services/restore/fileRestore.js';
 import * as settingsController from '../../src/controllers/settingsController.js';
+import { listBackups } from '../../src/controllers/backupController.js';
 import prisma from '../../src/config/database.js';
 
 describe('Admin Fase 7: System Tools & Settings (Backup, Restore, Settings & Security)', () => {
@@ -11,6 +12,7 @@ describe('Admin Fase 7: System Tools & Settings (Backup, Restore, Settings & Sec
     'views/admin/backups/create.ejs',
     'views/admin/backups/show.ejs',
     'views/admin/backups/restore.ejs',
+    'views/admin/backups/restore-from-file.ejs',
     'views/admin/restores/index.ejs',
     'views/admin/restores/show.ejs',
     'views/admin/settings/index.ejs',
@@ -75,6 +77,17 @@ describe('Admin Fase 7: System Tools & Settings (Backup, Restore, Settings & Sec
       expect(restoresIndex).toMatch(/aria-label="Filter by status"/);
       expect(restoresIndex).toMatch(/aria-label="Filter by restore type"/);
       expect(restoresIndex).toMatch(/Reset/);
+    });
+
+    test('All Fase 7 views must have ZERO raw static SVG tags (only dynamic spinner animate-spin allowed)', () => {
+      for (const relPath of viewsToCheck) {
+        const fullPath = path.resolve(relPath);
+        const content = fs.readFileSync(fullPath, 'utf8');
+        const svgMatches = content.match(/<svg\b[^>]*>/gi) || [];
+        svgMatches.forEach((svgTag) => {
+          expect(svgTag).toContain('animate-spin');
+        });
+      }
     });
   });
 
@@ -153,6 +166,27 @@ describe('Admin Fase 7: System Tools & Settings (Backup, Restore, Settings & Sec
 
       expect(res.renderWithLayout).toHaveBeenCalledWith(
         'admin/settings/index',
+        expect.objectContaining({
+          breadcrumbs: []
+        }),
+        'layouts/admin'
+      );
+    });
+
+    test('backupController.listBackups should pass empty breadcrumbs array [] to renderWithLayout', async () => {
+      const req = { query: {} };
+      const res = {
+        renderWithLayout: jest.fn()
+      };
+      const next = jest.fn();
+
+      jest.spyOn(prisma.backupHistory, 'findMany').mockResolvedValue([]);
+      jest.spyOn(prisma.backupHistory, 'count').mockResolvedValue(0);
+
+      await listBackups(req, res, next);
+
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        'admin/backups/index',
         expect.objectContaining({
           breadcrumbs: []
         }),

@@ -29,18 +29,13 @@ import { createReadStream } from 'fs';
 import path from 'path';
 import multer from 'multer';
 
-const ADMIN_BREADCRUMBS = [
-  { label: 'Dashboard', href: '/admin/dashboard' },
-  { label: 'Backup & Restore', href: '/admin/backups' },
-];
-
 const renderWithAdminLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(
     view,
     {
       title: 'Backup & Restore',
       pageTitle: 'Backup Management',
-      breadcrumbs: payload.breadcrumbs !== undefined ? payload.breadcrumbs : ADMIN_BREADCRUMBS,
+      breadcrumbs: payload.breadcrumbs !== undefined ? payload.breadcrumbs : [],
       ...payload,
     },
     'layouts/admin',
