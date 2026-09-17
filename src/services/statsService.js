@@ -29,6 +29,34 @@ const invalidateCache = () => {
   Promise.resolve(deleteRemoteCache(GLOBAL_STATS_CACHE_KEY)).catch(() => {});
 };
 
+const BOT_UA_PATTERN = /bot|crawl|spider|slurp|baiduspider|yandex|sogou|exabot|facebookexternalhit|facebot|ia_archiver|alexa|msnbot|dotbot|ahrefsbot|semrushbot|mj12bot|bytespider|petalbot|gptbot|chatgpt|claudebot|claude-web|meta-externalagent|google-extended|applebot/i;
+
+export const isBot = (userAgent) => {
+  if (!userAgent || typeof userAgent !== 'string') return false;
+  return BOT_UA_PATTERN.test(userAgent);
+};
+
+export const isPrefetch = (req) => {
+  if (!req || typeof req.get !== 'function') return false;
+  const purpose = req.get('Sec-Purpose') || req.get('Purpose') || '';
+  return /prefetch|preview/i.test(purpose);
+};
+
+const getRequestUserAgent = (req) =>
+  typeof req?.get === 'function' ? req.get('user-agent') || null : req?.headers?.['user-agent'] || null;
+
+const COOLDOWN_TTL = 3600;
+
+export const isDuplicate = async (ipHash, entityKey, eventType) => {
+  if (!ipHash) return false;
+  const key = buildCacheKey('cooldown', eventType, entityKey, ipHash);
+  const existing = await getRemoteCache(key);
+  if (existing) return true;
+  await setRemoteCache(key, 1, COOLDOWN_TTL);
+  return false;
+};
+
+
 export const anonymizeIP = (ipAddress) => {
   if (!ipAddress) {
     return null;
@@ -108,9 +136,17 @@ export const logView = async (thesisId, req) => {
     return null;
   }
 
-  const metadata = getRequestMetadata(req);
+  if (isBot(getRequestUserAgent(req)) || isPrefetch(req)) {
+    return null;
+  }
 
   if (typeof prisma?.thesis?.update !== 'function') {
+    return null;
+  }
+
+  const metadata = getRequestMetadata(req);
+
+  if (await isDuplicate(metadata.ipHash, thesisId, 'VIEW')) {
     return null;
   }
 
@@ -141,6 +177,7 @@ export const logView = async (thesisId, req) => {
   }
 };
 
+
 /**
  * Record a view for a specific thesis file without incrementing download counts.
  * @param {number} thesisId - Parent thesis identifier.
@@ -153,7 +190,15 @@ export const logFileView = async (thesisId, fileId, req) => {
     return null;
   }
 
+  if (isBot(getRequestUserAgent(req)) || isPrefetch(req)) {
+    return null;
+  }
+
   const metadata = getRequestMetadata(req);
+
+  if (await isDuplicate(metadata.ipHash, `${thesisId}-${fileId}`, 'FILE_VIEW')) {
+    return null;
+  }
 
   try {
     return prisma.statisticsLog.create({
@@ -183,13 +228,21 @@ export const logDownload = async (thesisId, fileId, req) => {
     return null;
   }
 
-  const metadata = getRequestMetadata(req);
+  if (isBot(getRequestUserAgent(req)) || isPrefetch(req)) {
+    return null;
+  }
 
   if (
     typeof prisma?.thesis?.update !== 'function' ||
     typeof prisma?.thesisFile?.update !== 'function' ||
     typeof prisma?.statisticsLog?.create !== 'function'
   ) {
+    return null;
+  }
+
+  const metadata = getRequestMetadata(req);
+
+  if (await isDuplicate(metadata.ipHash, `${thesisId}-${fileId}`, 'DOWNLOAD')) {
     return null;
   }
 
@@ -242,7 +295,15 @@ export const logMetadataExport = async (thesisId, req) => {
     return null;
   }
 
+  if (isBot(getRequestUserAgent(req)) || isPrefetch(req)) {
+    return null;
+  }
+
   const metadata = getRequestMetadata(req);
+
+  if (await isDuplicate(metadata.ipHash, thesisId, 'METADATA_EXPORT')) {
+    return null;
+  }
 
   try {
     return prisma.statisticsLog.create({
@@ -900,6 +961,9 @@ export const createEmptyGlobalStats = () => clone(DEFAULT_GLOBAL_STATS);
 
 export default {
   anonymizeIP,
+  isBot,
+  isPrefetch,
+  isDuplicate,
   logView,
   logFileView,
   logDownload,
