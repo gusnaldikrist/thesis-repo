@@ -33,14 +33,15 @@ Proyek `thesis-repo` (Sistem Unggah-Akses Karya Akademik / SUAKA) berkembang men
 
 ## 2. Aturan Utama Agent
 
-1. **Logging Wajib ke Vault** setelah tiap task/sesi — lihat `.agents/rules/vault-logging.md` (catat ke `C:\vault\01-Projects\thesis-repo\session-log.md` dan `changelog.md`).
+1. **Logging Wajib ke Vault** setelah tiap task yang menghasilkan perubahan kode/dokumen — lihat `.agents/rules/vault-logging.md` (catat ke `C:\vault\01-Projects\thesis-repo\session-log.md` dan `changelog.md`). Task read-only (investigasi, review, brainstorming) tidak wajib logging.
 2. **Frontmatter YAML** wajib di setiap note vault (title, date, tags, status, project: `thesis-repo`).
 3. **Wikilink `[[...]]`** untuk tautan antar-note; dilarang path absolut `file:///C:/...` di dalam note vault.
 4. **Git**: Conventional Commits, branch `feat/x`/`fix/x`, atomic commits, jangan force push ke `main` — lihat `.agents/rules/git-convention.md`.
 5. **Persetujuan Eksplisit**: Tanpa persetujuan eksplisit pengguna, **JANGAN lakukan commit/push** (ADR-005 SUAKA).
-6. **Verifikasi Wajib**: Sebelum menyatakan tugas selesai, wajib jalankan:
+6. **Verifikasi Wajib**: Sebelum menyatakan tugas **implementasi/perubahan kode** selesai, wajib jalankan:
    - `npm run build:css` (rebuild Tailwind CSS v4)
-   - `npm test` (seluruh 55 test suites wajib 100% PASS)
+   - `npm test` (seluruh test suites wajib 100% PASS)
+   - Task read-only (investigasi, review, brainstorming) **tidak perlu** verifikasi ini.
 
 ---
 
@@ -74,7 +75,7 @@ Behavioral guidelines to reduce common LLM coding mistakes.
 ### 3.4 Goal-Driven Execution
 **Define success criteria. Loop until verified.**
 - State a brief plan before multi-step tasks.
-- Always run automated verification (`npm test` & `npm run build:css`).
+- Verifikasi otomatis mengikuti aturan poin 2.6 (hanya untuk task implementasi).
 
 ---
 

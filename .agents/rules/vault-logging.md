@@ -41,6 +41,6 @@ HANYA jika ada keputusan teknis/arsitektur/desain baru (format ADR):
 Ringkasan proyek menjadi hub utama (BUKAN `spec.md`). Seluruh dokumen pendukung menunjuk balik ke `index.md`.
 
 ## Aturan:
-- Jangan pernah lewatkan logging ini setelah menyelesaikan tugas ngoding.
+- Wajib setelah task yang menghasilkan perubahan file kode/konfigurasi/dokumen. Task read-only (investigasi, review, brainstorming) tidak wajib.
 - Tulis ringkas, padat, dan jelas (HANYA ringkasan poin penting, JANGAN copy-paste full transcript percakapan mentah).
 - Gunakan wikilink `[[...]]`, frontmatter YAML wajib pada note baru, hub = `index.md`.

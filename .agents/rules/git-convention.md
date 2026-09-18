@@ -6,4 +6,4 @@
 - **Safety Rule (Kritikal)**:
   - Tanpa persetujuan eksplisit pengguna, **JANGAN lakukan commit/push** (ADR-005).
   - Jangan lakukan force push ke branch utama (`main`/`master`).
-  - Selalu pastikan `npm test` dan `npm run build:css` lolos sebelum commit.
+  - Selalu pastikan verifikasi otomatis lolos sebelum commit (lihat `AGENTS.md` poin 2.6).
