@@ -1,62 +1,65 @@
 <%
+  const translate = typeof t === 'function' ? t : (k, f) => f || k;
   const formMode = mode === 'edit' ? 'edit' : 'create';
   const isEdit = formMode === 'edit';
-  const heading = isEdit ? 'Edit Thesis' : 'Add New Thesis';
+  const heading = isEdit
+    ? translate('admin.theses.form.editTitle', 'Edit Thesis')
+    : translate('admin.theses.form.createTitle', 'Add New Thesis');
   const introText = isEdit
-    ? 'Update thesis metadata. Saved changes are reflected immediately across the repository.'
-    : 'Create a thesis record on behalf of a student and populate the essential metadata. After saving, you can upload the required PDFs from the file management view.';
+    ? translate('admin.theses.form.editSubtitle', 'Update thesis metadata. Saved changes are reflected immediately across the repository.')
+    : translate('admin.theses.form.createSubtitle', 'Create a thesis record on behalf of a student and populate the essential metadata. After saving, you can upload the required PDFs from the file management view.');
   const formActionUrl = formAction || '/admin/theses';
   const formHttpMethod = formMethod || 'POST';
   const methodOverrideValue = typeof formMethodOverride !== 'undefined' ? formMethodOverride : (isEdit ? 'PUT' : null);
-  const submitLabel = isEdit ? 'Save changes' : 'Save & manage files';
+  const submitLabel = isEdit
+    ? translate('admin.theses.form.saveChanges', 'Save changes')
+    : translate('admin.theses.form.saveAndManageFiles', 'Save & manage files');
   const helperText = isEdit
-    ? 'After saving you will remain on this page. Use the actions above to open the file manager if additional uploads are required.'
-    : 'After saving, you will be redirected to the file manager to upload the required documents.';
+    ? translate('admin.theses.form.editHelper', 'After saving you will remain on this page. Use the actions above to open the file manager if additional uploads are required.')
+    : translate('admin.theses.form.createHelper', 'After saving, you will be redirected to the file manager to upload the required documents.');
 %>
-<section class="space-y-8">
-  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-2xl font-semibold text-slate-800"><%= heading %></h1>
-        <p class="mt-1 text-sm text-slate-600"><%= introText %></p>
-        <% if (isEdit && thesisMeta) { %>
-          <dl class="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-3">
-            <div>
-              <dt class="font-semibold text-slate-700">Current status</dt>
-              <dd class="mt-0.5 uppercase tracking-wide"><%= thesisMeta.status %></dd>
-            </div>
-            <% if (thesisMeta.department) { %>
-              <div>
-                <dt class="font-semibold text-slate-700">Department</dt>
-                <dd class="mt-0.5"><%= thesisMeta.department %></dd>
-              </div>
-            <% } %>
-            <% if (thesisMeta.faculty) { %>
-              <div>
-                <dt class="font-semibold text-slate-700">Faculty</dt>
-                <dd class="mt-0.5"><%= thesisMeta.faculty %></dd>
-              </div>
-            <% } %>
-          </dl>
-        <% } %>
-      </div>
+<section class="space-y-6">
+  <!-- Header Section: Clean typography with Back button -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= heading %></h1>
+      <p class="mt-1 text-sm text-slate-600"><%= introText %></p>
+      <% if (isEdit && thesisMeta) { %>
+        <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+          <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">
+            <%= translate('admin.theses.form.status', 'Status:') %> <strong class="ml-1 uppercase tracking-wide text-slate-900"><%= thesisMeta.status %></strong>
+          </span>
+          <% if (thesisMeta.department) { %>
+            <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">
+              <%= translate('admin.theses.form.department', 'Department:') %> <strong class="ml-1 text-slate-900"><%= thesisMeta.department %></strong>
+            </span>
+          <% } %>
+          <% if (thesisMeta.faculty) { %>
+            <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">
+              <%= translate('admin.theses.form.faculty', 'Faculty:') %> <strong class="ml-1 text-slate-900"><%= thesisMeta.faculty %></strong>
+            </span>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+    <div class="flex items-center gap-2">
       <a
         href="/admin/theses"
-        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50"
       >
         <i data-lucide="arrow-left" class="h-4 w-4"></i>
-        Back to listing
+        <%= translate('admin.theses.form.backToListing', 'Back to listing') %>
       </a>
     </div>
   </div>
 
   <% if (Object.keys(validationErrors || {}).length) { %>
-    <div class="rounded-xl border border-rose-200 bg-rose-50 px-6 py-4 text-sm text-rose-700 shadow-sm">
-      <div class="flex items-start gap-3">
-        <i data-lucide="x-circle" class="mt-0.5 h-4 w-4"></i>
+    <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 shadow-xs">
+      <div class="flex items-start gap-2.5">
+        <i data-lucide="alert-circle" class="mt-0.5 h-4 w-4 shrink-0 text-rose-600"></i>
         <div>
-          <p class="font-semibold">Please correct the highlighted fields below.</p>
-          <ul class="mt-2 list-disc space-y-1 pl-5 text-xs">
+          <p class="font-semibold text-rose-800"><%= translate('admin.theses.form.validationAlert', 'Please correct the highlighted fields below.') %></p>
+          <ul class="mt-1 list-disc space-y-0.5 pl-4 text-xs">
             <% Object.entries(validationErrors).forEach(([key, message]) => { %>
               <li><%= message %></li>
             <% }) %>
@@ -66,74 +69,99 @@
     </div>
   <% } %>
 
-  <form method="<%= formHttpMethod %>" action="<%= formActionUrl %>" class="space-y-8">
+  <form method="<%= formHttpMethod %>" action="<%= formActionUrl %>" class="space-y-6">
     <%- include('../../partials/csrf') %>
     <% if (methodOverrideValue) { %>
       <input type="hidden" name="_method" value="<%= methodOverrideValue %>" />
     <% } %>
 
+    <!-- 2-Column Grid: Metadata & Abstract -->
     <div class="grid gap-6 lg:grid-cols-2">
-      <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-semibold text-slate-800">Thesis Details</h2>
+      <!-- Panel 1: Thesis Details -->
+      <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-xs">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-base font-semibold text-slate-900"><%= translate('admin.theses.form.sectionDetails', 'Thesis Details') %></h2>
+          <p class="mt-0.5 text-xs text-slate-500"><%= translate('admin.theses.form.sectionDetailsSubtitle', 'Primary manuscript metadata and student information.') %></p>
+        </div>
         <div class="mt-4 space-y-4 text-sm">
           <div>
-            <label for="title" class="mb-1 block font-medium text-slate-700">Title (ID)</label>
+            <label for="title" class="block text-xs font-semibold text-slate-700">
+              <%= translate('admin.theses.form.titleId', 'Title (ID)') %> <span class="text-rose-500">*</span>
+            </label>
             <input
               id="title"
               name="title"
+              type="text"
               value="<%= formData.title %>"
               required
-              class="w-full rounded-lg border <%= validationErrors.title ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
-              placeholder="Judul skripsi dalam Bahasa Indonesia"
+              class="mt-1.5 w-full rounded-lg border <%= validationErrors.title ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:outline-none focus:ring-2"
+              placeholder="<%= translate('admin.theses.form.titleIdPlaceholder', 'Judul skripsi dalam Bahasa Indonesia') %>"
             />
-            <p class="mt-1 text-xs text-rose-500"><%= validationErrors.title || '' %></p>
+            <% if (validationErrors.title) { %>
+              <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.title %></p>
+            <% } %>
           </div>
           <div>
-            <label for="titleEn" class="mb-1 block font-medium text-slate-700">Title (EN)</label>
+            <label for="titleEn" class="block text-xs font-semibold text-slate-700">
+              <%= translate('admin.theses.form.titleEn', 'Title (EN)') %> <span class="font-normal text-slate-400"><%= translate('admin.theses.form.optional', '(Optional)') %></span>
+            </label>
             <input
               id="titleEn"
               name="titleEn"
+              type="text"
               value="<%= formData.titleEn %>"
-              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:border-indigo-500 focus:ring-indigo-200 focus:outline-none"
-              placeholder="Optional translated title"
+              class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+              placeholder="<%= translate('admin.theses.form.titleEnPlaceholder', 'Optional translated title') %>"
             />
           </div>
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label for="authorName" class="mb-1 block font-medium text-slate-700">Author name</label>
+              <label for="authorName" class="block text-xs font-semibold text-slate-700">
+                <%= translate('admin.theses.form.authorName', 'Author name') %> <span class="text-rose-500">*</span>
+              </label>
               <input
                 id="authorName"
                 name="authorName"
+                type="text"
                 value="<%= formData.authorName %>"
                 required
-                class="w-full rounded-lg border <%= validationErrors.authorName ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
-                placeholder="Nama mahasiswa"
+                class="mt-1.5 w-full rounded-lg border <%= validationErrors.authorName ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:outline-none focus:ring-2"
+                placeholder="<%= translate('admin.theses.form.authorNamePlaceholder', 'Nama mahasiswa') %>"
               />
-              <p class="mt-1 text-xs text-rose-500"><%= validationErrors.authorName || '' %></p>
+              <% if (validationErrors.authorName) { %>
+                <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.authorName %></p>
+              <% } %>
             </div>
             <div>
-              <label for="studentId" class="mb-1 block font-medium text-slate-700">Student ID / NIM</label>
+              <label for="studentId" class="block text-xs font-semibold text-slate-700">
+                <%= translate('admin.theses.form.studentId', 'Student ID / NIM') %> <span class="text-rose-500">*</span>
+              </label>
               <input
                 id="studentId"
                 name="studentId"
+                type="text"
                 value="<%= formData.studentId %>"
                 required
-                class="w-full rounded-lg border <%= validationErrors.studentId ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
-                placeholder="190234567"
+                class="mt-1.5 w-full rounded-lg border <%= validationErrors.studentId ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm font-mono text-slate-900 placeholder-slate-400 shadow-xs transition focus:outline-none focus:ring-2 tabular-nums"
+                placeholder="<%= translate('admin.theses.form.studentIdPlaceholder', '190234567') %>"
               />
-              <p class="mt-1 text-xs text-rose-500"><%= validationErrors.studentId || '' %></p>
+              <% if (validationErrors.studentId) { %>
+                <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.studentId %></p>
+              <% } %>
             </div>
           </div>
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label for="departmentId" class="mb-1 block font-medium text-slate-700">Department</label>
+              <label for="departmentId" class="block text-xs font-semibold text-slate-700">
+                <%= translate('admin.theses.form.departmentSelect', 'Department') %> <span class="text-rose-500">*</span>
+              </label>
               <select
                 id="departmentId"
                 name="departmentId"
-                class="w-full rounded-lg border <%= validationErrors.departmentId ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
                 required
+                class="mt-1.5 w-full rounded-lg border <%= validationErrors.departmentId ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition focus:outline-none focus:ring-2"
               >
-                <option value="">Select department</option>
+                <option value=""><%= translate('admin.theses.form.departmentSelectPlaceholder', 'Select department') %></option>
                 <% faculties.forEach((faculty) => { %>
                   <optgroup label="<%= faculty.name %>">
                     <% faculty.departments.forEach((department) => { %>
@@ -144,213 +172,270 @@
                   </optgroup>
                 <% }) %>
               </select>
-              <p class="mt-1 text-xs text-rose-500"><%= validationErrors.departmentId || '' %></p>
+              <% if (validationErrors.departmentId) { %>
+                <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.departmentId %></p>
+              <% } %>
             </div>
             <div>
-              <label for="graduationYear" class="mb-1 block font-medium text-slate-700">Graduation year</label>
+              <label for="graduationYear" class="block text-xs font-semibold text-slate-700">
+                <%= translate('admin.theses.form.graduationYear', 'Graduation year') %> <span class="text-rose-500">*</span>
+              </label>
               <input
-                id="graduationYear" name="graduationYear" type="number" class="tabular-nums"
+                id="graduationYear"
+                name="graduationYear"
+                type="number"
                 min="1900"
                 max="2100"
                 value="<%= formData.graduationYear %>"
-                class="w-full rounded-lg border <%= validationErrors.graduationYear ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
-                placeholder="e.g. 2025"
                 required
+                placeholder="<%= translate('admin.theses.form.graduationYearPlaceholder', 'e.g. 2025') %>"
+                class="mt-1.5 w-full rounded-lg border <%= validationErrors.graduationYear ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:outline-none focus:ring-2 tabular-nums"
               />
-              <p class="mt-1 text-xs text-rose-500"><%= validationErrors.graduationYear || '' %></p>
+              <% if (validationErrors.graduationYear) { %>
+                <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.graduationYear %></p>
+              <% } %>
             </div>
           </div>
+          <!-- Symmetric 2-col Grid: Research Method & Defense Date -->
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label for="researchMethod" class="mb-1 block font-medium text-slate-700">Research method</label>
+              <label for="researchMethod" class="block text-xs font-semibold text-slate-700">
+                <%= translate('admin.theses.form.researchMethod', 'Research method') %> <span class="text-rose-500">*</span>
+              </label>
               <select
                 id="researchMethod"
                 name="researchMethod"
-                class="w-full rounded-lg border <%= validationErrors.researchMethod ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
                 required
+                class="mt-1.5 w-full rounded-lg border <%= validationErrors.researchMethod ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition focus:outline-none focus:ring-2"
               >
-                <option value="">Select method</option>
+                <option value=""><%= translate('admin.theses.form.researchMethodPlaceholder', 'Select method') %></option>
                 <% researchMethods.forEach((method) => { %>
                   <option value="<%= method.value %>" <%= formData.researchMethod === method.value ? 'selected' : '' %>>
                     <%= method.label %>
                   </option>
                 <% }) %>
               </select>
-              <p class="mt-1 text-xs text-rose-500"><%= validationErrors.researchMethod || '' %></p>
+              <% if (validationErrors.researchMethod) { %>
+                <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.researchMethod %></p>
+              <% } %>
             </div>
-          </div>
-          <div>
-            <label for="defenseDate" class="mb-1 block font-medium text-slate-700">Defense date (optional)</label>
-            <input
-              id="defenseDate" name="defenseDate" type="date" class="tabular-nums"
-              value="<%= formData.defenseDate %>"
-              class="w-full rounded-lg border <%= validationErrors.defenseDate ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
-            />
-            <p class="mt-1 text-xs text-rose-500"><%= validationErrors.defenseDate || '' %></p>
+            <div>
+              <label for="defenseDate" class="block text-xs font-semibold text-slate-700">
+                <%= translate('admin.theses.form.defenseDate', 'Defense date') %> <span class="font-normal text-slate-400"><%= translate('admin.theses.form.optional', '(Optional)') %></span>
+              </label>
+              <input
+                id="defenseDate"
+                name="defenseDate"
+                type="date"
+                value="<%= formData.defenseDate %>"
+                class="mt-1.5 w-full rounded-lg border <%= validationErrors.defenseDate ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition focus:outline-none focus:ring-2 tabular-nums"
+              />
+              <% if (validationErrors.defenseDate) { %>
+                <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.defenseDate %></p>
+              <% } %>
+            </div>
           </div>
         </div>
       </div>
 
-    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-slate-800">Abstract & Keywords</h2>
-      <p class="mt-1 text-sm text-slate-600">
-        Provide Indonesian abstract and keywords (required) to power BibTeX exports and search. English versions are optional.
-      </p>
-      <div class="mt-4 space-y-4 text-sm">
-        <div>
-          <label for="abstractId" class="mb-1 block font-medium text-slate-700">
-            Abstract (ID)
-          </label>
-          <textarea
-            id="abstractId"
-            name="abstractId"
-            rows="4"
-            maxlength="2000"
-            required
-            class="w-full rounded-lg border <%= validationErrors.abstractId ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none"
-            placeholder="Abstrak Bahasa Indonesia (Wajib)"
-          ><%= formData.abstractId %></textarea>
-          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.abstractId || '' %></p>
+      <!-- Panel 2: Abstract & Keywords -->
+      <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-xs">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-base font-semibold text-slate-900"><%= translate('admin.theses.form.sectionAbstract', 'Abstract & Keywords') %></h2>
+          <p class="mt-0.5 text-xs text-slate-500"><%= translate('admin.theses.form.sectionAbstractSubtitle', 'Required for repository search indexing and bibliographic citations (BibTeX).') %></p>
         </div>
-        <div>
-          <label for="abstractEn" class="mb-1 block font-medium text-slate-700">
-            Abstract (EN)
-            <span class="ml-1 text-xs font-normal text-slate-500">(Optional)</span>
-          </label>
-          <textarea
-            id="abstractEn"
-            name="abstractEn"
-            rows="4"
-            maxlength="2000"
-            class="w-full rounded-lg border <%= validationErrors.abstractEn ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none"
-            placeholder="English abstract (Optional)"
-          ><%= formData.abstractEn %></textarea>
-          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.abstractEn || '' %></p>
-        </div>
-        <div>
-          <label for="keywords" class="mb-1 block font-medium text-slate-700">Keywords (ID)</label>
-          <input
-            id="keywords"
-            name="keywords"
-            type="text"
-            value="<%= formData.keywords %>"
-            maxlength="500"
-            required
-            class="w-full rounded-lg border <%= validationErrors.keywords ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
-            placeholder="Ketik keyword dan tekan Enter..."
-          />
-          <p class="mt-1 text-xs text-slate-500">
-            Ketik keyword lalu tekan <strong>Enter</strong> untuk menambahkan tag. Klik tombol × untuk menghapus tag.
-          </p>
-          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywords || '' %></p>
-        </div>
-        <div>
-          <label for="keywordsEn" class="mb-1 block font-medium text-slate-700">Keywords (EN)</label>
-          <input
-            id="keywordsEn"
-            name="keywordsEn"
-            type="text"
-            value="<%= formData.keywordsEn %>"
-            maxlength="500"
-            class="w-full rounded-lg border <%= validationErrors.keywordsEn ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
-            placeholder="Type keyword and press Enter..."
-          />
-          <p class="mt-1 text-xs text-slate-500">
-            Type keyword then press <strong>Enter</strong> to add tag. Click × button to remove tag.
-          </p>
-          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.keywordsEn || '' %></p>
-        </div>
+        <div class="mt-4 space-y-4 text-sm">
+          <div>
+            <label for="abstractId" class="block text-xs font-semibold text-slate-700">
+              <%= translate('admin.theses.form.abstractId', 'Abstract (ID)') %> <span class="text-rose-500">*</span>
+            </label>
+            <textarea
+              id="abstractId"
+              name="abstractId"
+              rows="4"
+              maxlength="2000"
+              required
+              class="mt-1.5 w-full rounded-lg border <%= validationErrors.abstractId ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:outline-none focus:ring-2"
+              placeholder="<%= translate('admin.theses.form.abstractIdPlaceholder', 'Abstrak Bahasa Indonesia (Wajib)') %>"
+            ><%= formData.abstractId %></textarea>
+            <% if (validationErrors.abstractId) { %>
+              <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.abstractId %></p>
+            <% } %>
+          </div>
+          <div>
+            <label for="abstractEn" class="block text-xs font-semibold text-slate-700">
+              <%= translate('admin.theses.form.abstractEn', 'Abstract (EN)') %> <span class="font-normal text-slate-400"><%= translate('admin.theses.form.optional', '(Optional)') %></span>
+            </label>
+            <textarea
+              id="abstractEn"
+              name="abstractEn"
+              rows="4"
+              maxlength="2000"
+              class="mt-1.5 w-full rounded-lg border <%= validationErrors.abstractEn ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:outline-none focus:ring-2"
+              placeholder="<%= translate('admin.theses.form.abstractEnPlaceholder', 'English abstract (Optional)') %>"
+            ><%= formData.abstractEn %></textarea>
+            <% if (validationErrors.abstractEn) { %>
+              <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.abstractEn %></p>
+            <% } %>
+          </div>
+          <div>
+            <label for="keywords" class="block text-xs font-semibold text-slate-700">
+              <%= translate('admin.theses.form.keywordsId', 'Keywords (ID)') %> <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="keywords"
+              name="keywords"
+              type="text"
+              value="<%= formData.keywords %>"
+              maxlength="500"
+              required
+              class="mt-1.5 w-full rounded-lg border <%= validationErrors.keywords ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:outline-none focus:ring-2"
+              placeholder="<%= translate('admin.theses.form.keywordsIdPlaceholder', 'Ketik keyword dan tekan Enter...') %>"
+            />
+            <p class="mt-1 text-xs text-slate-400">
+              <%= translate('admin.theses.form.keywordsIdHelp', 'Ketik keyword lalu tekan Enter untuk menambahkan tag.') %>
+            </p>
+            <% if (validationErrors.keywords) { %>
+              <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.keywords %></p>
+            <% } %>
+          </div>
+          <div>
+            <label for="keywordsEn" class="block text-xs font-semibold text-slate-700">
+              <%= translate('admin.theses.form.keywordsEn', 'Keywords (EN)') %> <span class="font-normal text-slate-400"><%= translate('admin.theses.form.optional', '(Optional)') %></span>
+            </label>
+            <input
+              id="keywordsEn"
+              name="keywordsEn"
+              type="text"
+              value="<%= formData.keywordsEn %>"
+              maxlength="500"
+              class="mt-1.5 w-full rounded-lg border <%= validationErrors.keywordsEn ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:outline-none focus:ring-2"
+              placeholder="<%= translate('admin.theses.form.keywordsEnPlaceholder', 'Type keyword and press Enter...') %>"
+            />
+            <p class="mt-1 text-xs text-slate-400">
+              <%= translate('admin.theses.form.keywordsEnHelp', 'Type keyword then press Enter to add tag.') %>
+            </p>
+            <% if (validationErrors.keywordsEn) { %>
+              <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.keywordsEn %></p>
+            <% } %>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-slate-800">Advisor &amp; Examiner Assignments</h2>
-      <p class="mt-1 text-sm text-slate-600">
-        Select the supervising lecturers so they appear in the BibTeX citation. Leave optional slots blank if not applicable.
-      </p>
+    <!-- Panel 3: Advisor & Examiner Assignments -->
+    <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-xs">
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-base font-semibold text-slate-900"><%= translate('admin.theses.form.sectionLecturers', 'Advisor & Examiner Assignments') %></h2>
+        <p class="mt-0.5 text-xs text-slate-500"><%= translate('admin.theses.form.sectionLecturersSubtitle', 'Assign advisors and examiners for accurate bibliographic citations.') %></p>
+      </div>
       <div class="mt-4 space-y-4 text-sm">
-        <div>
-          <label for="advisor1Id" class="mb-1 block font-medium text-slate-700">Main advisor (required)</label>
-          <select
-            id="advisor1Id"
-            name="advisor1Id"
-            required
-            class="w-full rounded-lg border <%= validationErrors.advisor1Id ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
-          >
-            <option value="">Select lecturer</option>
-            <% lecturers.forEach((lecturer) => { %>
-              <option value="<%= lecturer.id %>" <%= formData.advisor1Id === lecturer.id ? 'selected' : '' %>>
-                <%= lecturer.label %>
-              </option>
-            <% }) %>
-          </select>
-          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.advisor1Id || '' %></p>
+        <!-- 2-col Advisors -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="advisor1Id" class="block text-xs font-semibold text-slate-700">
+              <%= translate('admin.theses.form.advisor1', 'Main advisor') %> <span class="text-rose-500">*</span>
+            </label>
+            <select
+              id="advisor1Id"
+              name="advisor1Id"
+              required
+              class="mt-1.5 w-full rounded-lg border <%= validationErrors.advisor1Id ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition focus:outline-none focus:ring-2"
+            >
+              <option value=""><%= translate('admin.theses.form.advisor1Placeholder', 'Select lecturer') %></option>
+              <% lecturers.forEach((lecturer) => { %>
+                <option value="<%= lecturer.id %>" <%= formData.advisor1Id === lecturer.id ? 'selected' : '' %>>
+                  <%= lecturer.label %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (validationErrors.advisor1Id) { %>
+              <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.advisor1Id %></p>
+            <% } %>
+          </div>
+          <div>
+            <label for="advisor2Id" class="block text-xs font-semibold text-slate-700">
+              <%= translate('admin.theses.form.advisor2', 'Co-advisor') %> <span class="font-normal text-slate-400"><%= translate('admin.theses.form.optional', '(Optional)') %></span>
+            </label>
+            <select
+              id="advisor2Id"
+              name="advisor2Id"
+              class="mt-1.5 w-full rounded-lg border <%= validationErrors.advisor2Id ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition focus:outline-none focus:ring-2"
+            >
+              <option value=""><%= translate('admin.theses.form.advisor2Placeholder', 'No co-advisor') %></option>
+              <% lecturers.forEach((lecturer) => { %>
+                <option value="<%= lecturer.id %>" <%= formData.advisor2Id === lecturer.id ? 'selected' : '' %>>
+                  <%= lecturer.label %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (validationErrors.advisor2Id) { %>
+              <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.advisor2Id %></p>
+            <% } %>
+          </div>
         </div>
-        <div>
-          <label for="advisor2Id" class="mb-1 block font-medium text-slate-700">Co-advisor (optional)</label>
-          <select
-            id="advisor2Id"
-            name="advisor2Id"
-            class="w-full rounded-lg border <%= validationErrors.advisor2Id ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
-          >
-            <option value="">No co-advisor</option>
-            <% lecturers.forEach((lecturer) => { %>
-              <option value="<%= lecturer.id %>" <%= formData.advisor2Id === lecturer.id ? 'selected' : '' %>>
-                <%= lecturer.label %>
-              </option>
-            <% }) %>
-          </select>
-          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.advisor2Id || '' %></p>
-        </div>
+
+        <!-- 3-col Examiners -->
         <div class="grid gap-4 sm:grid-cols-3">
           <div>
-            <label for="examiner1Id" class="mb-1 block font-medium text-slate-700">Examiner 1 (optional)</label>
+            <label for="examiner1Id" class="block text-xs font-semibold text-slate-700">
+              <%= translate('admin.theses.form.examiner1', 'Examiner 1') %> <span class="font-normal text-slate-400"><%= translate('admin.theses.form.optional', '(Optional)') %></span>
+            </label>
             <select
               id="examiner1Id"
               name="examiner1Id"
-              class="w-full rounded-lg border <%= validationErrors.examiner1Id ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+              class="mt-1.5 w-full rounded-lg border <%= validationErrors.examiner1Id ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition focus:outline-none focus:ring-2"
             >
-              <option value="">No examiner</option>
+              <option value=""><%= translate('admin.theses.form.examiner1Placeholder', 'No examiner') %></option>
               <% lecturers.forEach((lecturer) => { %>
                 <option value="<%= lecturer.id %>" <%= formData.examiner1Id === lecturer.id ? 'selected' : '' %>>
                   <%= lecturer.label %>
                 </option>
               <% }) %>
             </select>
-            <p class="mt-1 text-xs text-rose-500"><%= validationErrors.examiner1Id || '' %></p>
+            <% if (validationErrors.examiner1Id) { %>
+              <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.examiner1Id %></p>
+            <% } %>
           </div>
           <div>
-            <label for="examiner2Id" class="mb-1 block font-medium text-slate-700">Examiner 2 (optional)</label>
+            <label for="examiner2Id" class="block text-xs font-semibold text-slate-700">
+              <%= translate('admin.theses.form.examiner2', 'Examiner 2') %> <span class="font-normal text-slate-400"><%= translate('admin.theses.form.optional', '(Optional)') %></span>
+            </label>
             <select
               id="examiner2Id"
               name="examiner2Id"
-              class="w-full rounded-lg border <%= validationErrors.examiner2Id ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+              class="mt-1.5 w-full rounded-lg border <%= validationErrors.examiner2Id ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition focus:outline-none focus:ring-2"
             >
-              <option value="">No examiner</option>
+              <option value=""><%= translate('admin.theses.form.examiner2Placeholder', 'No examiner') %></option>
               <% lecturers.forEach((lecturer) => { %>
                 <option value="<%= lecturer.id %>" <%= formData.examiner2Id === lecturer.id ? 'selected' : '' %>>
                   <%= lecturer.label %>
                 </option>
               <% }) %>
             </select>
-            <p class="mt-1 text-xs text-rose-500"><%= validationErrors.examiner2Id || '' %></p>
+            <% if (validationErrors.examiner2Id) { %>
+              <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.examiner2Id %></p>
+            <% } %>
           </div>
           <div>
-            <label for="examiner3Id" class="mb-1 block font-medium text-slate-700">Examiner 3 (optional)</label>
+            <label for="examiner3Id" class="block text-xs font-semibold text-slate-700">
+              <%= translate('admin.theses.form.examiner3', 'Examiner 3') %> <span class="font-normal text-slate-400"><%= translate('admin.theses.form.optional', '(Optional)') %></span>
+            </label>
             <select
               id="examiner3Id"
               name="examiner3Id"
-              class="w-full rounded-lg border <%= validationErrors.examiner3Id ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-slate-800 shadow-sm focus:outline-none focus:ring"
+              class="mt-1.5 w-full rounded-lg border <%= validationErrors.examiner3Id ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition focus:outline-none focus:ring-2"
             >
-              <option value="">No examiner</option>
+              <option value=""><%= translate('admin.theses.form.examiner3Placeholder', 'No examiner') %></option>
               <% lecturers.forEach((lecturer) => { %>
                 <option value="<%= lecturer.id %>" <%= formData.examiner3Id === lecturer.id ? 'selected' : '' %>>
                   <%= lecturer.label %>
                 </option>
               <% }) %>
             </select>
-            <p class="mt-1 text-xs text-rose-500"><%= validationErrors.examiner3Id || '' %></p>
+            <% if (validationErrors.examiner3Id) { %>
+              <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.examiner3Id %></p>
+            <% } %>
           </div>
         </div>
       </div>
@@ -359,27 +444,23 @@
       <% } %>
     </div>
 
-    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 class="text-lg font-semibold text-slate-800">Next steps</h2>
-          <p class="mt-1 text-sm text-slate-600"><%= helperText %></p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-          >
-            <i data-lucide="save" class="h-4 w-4"></i>
-            <%= submitLabel %>
-          </button>
-          <a
-            href="/admin/theses"
-            class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-200"
-          >
-            Cancel
-          </a>
-        </div>
+    <!-- Integrated Action Bar (Compact & Clean) -->
+    <div class="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-xs text-slate-500"><%= helperText %></p>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a
+          href="/admin/theses"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400/20"
+        >
+          <%= translate('admin.theses.form.cancel', 'Cancel') %>
+        </a>
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+        >
+          <i data-lucide="save" class="h-4 w-4"></i>
+          <%= submitLabel %>
+        </button>
       </div>
     </div>
   </form>
@@ -400,14 +481,14 @@
       lecturerSelects.forEach((selectId) => {
         const element = document.getElementById(selectId);
         if (element) {
-          const hasError = element.classList.contains('border-rose-400');
+          const hasError = element.classList.contains('border-rose-300');
 
-          const choicesInstance = new Choices(element, {
+          new Choices(element, {
             searchEnabled: true,
-            searchPlaceholderValue: 'Search lecturer...',
-            itemSelectText: 'Click to select',
-            noResultsText: 'No lecturers found',
-            noChoicesText: 'No lecturers available',
+            searchPlaceholderValue: '<%= translate("admin.theses.form.lecturerSearchPlaceholder", "Search lecturer...").replace(/\'/g, "\\\'") %>',
+            itemSelectText: '<%= translate("admin.theses.form.lecturerItemSelectText", "Click to select").replace(/\'/g, "\\\'") %>',
+            noResultsText: '<%= translate("admin.theses.form.lecturerNoResultsText", "No lecturers found").replace(/\'/g, "\\\'") %>',
+            noChoicesText: '<%= translate("admin.theses.form.lecturerNoChoicesText", "No lecturers available").replace(/\'/g, "\\\'") %>',
             shouldSort: false,
             removeItemButton: false,
             fuseOptions: {
@@ -418,41 +499,6 @@
             }
           });
 
-          // Custom word-boundary search filter
-          element.addEventListener('search', function(event) {
-            const searchTerm = event.detail.value;
-            if (!searchTerm || searchTerm.trim() === '') return;
-
-            const search = searchTerm.toLowerCase().trim();
-
-            // Get all choices from the store
-            const allChoices = choicesInstance._store.choices;
-
-            // Filter choices based on word boundaries
-            allChoices.forEach(function(choice) {
-              // Skip the empty/placeholder option
-              if (!choice.value || choice.value === '') {
-                choice.active = true;
-                return;
-              }
-
-              const text = choice.label.toLowerCase();
-              const words = text.split(/[\s,()]+/);
-
-              // Check if any word starts with the search term
-              const hasMatch = words.some(function(word) {
-                return word.startsWith(search);
-              });
-
-              // Mark as active or inactive based on match
-              choice.active = hasMatch;
-            });
-
-            // Force re-render of the dropdown
-            choicesInstance._renderChoices();
-          }, true);
-
-          // Add error class if validation error exists
           if (hasError) {
             const choicesContainer = element.closest('.choices');
             if (choicesContainer) {
@@ -467,16 +513,14 @@
         const element = document.getElementById(inputId);
         if (!element) return;
 
-        // Get initial value and split into array
         const initialValue = element.value || '';
         const initialItems = initialValue
           .split(',')
           .map(kw => kw.trim())
           .filter(kw => kw.length > 0);
 
-        const hasError = element.classList.contains('border-rose-400');
+        const hasError = element.classList.contains('border-rose-300');
 
-        // Initialize Choices.js in tags mode WITHOUT autocomplete
         const choicesInstance = new Choices(element, {
           delimiter: ',',
           editItems: true,
@@ -487,17 +531,17 @@
           maxItemCount: -1,
           searchEnabled: false,
           searchChoices: false,
-          placeholderValue: lang === 'en' ? 'Type keyword and press Enter...' : 'Ketik keyword dan tekan Enter...',
+          placeholderValue: lang === 'en'
+            ? '<%= translate("admin.theses.form.keywordsEnPlaceholder", "Type keyword (EN) and press Enter...").replace(/\'/g, "\\\'") %>'
+            : '<%= translate("admin.theses.form.keywordsIdPlaceholder", "Ketik keyword dan tekan Enter...").replace(/\'/g, "\\\'") %>',
           itemSelectText: '',
           shouldSort: false
         });
 
-        // Set initial items if exist
         if (initialItems.length > 0) {
           choicesInstance.setValue(initialItems);
         }
 
-        // Add error class if validation error exists
         if (hasError) {
           const choicesContainer = element.closest('.choices');
           if (choicesContainer) {
@@ -505,7 +549,6 @@
           }
         }
 
-        // Before form submit, ensure the hidden input has comma-separated values
         const form = element.closest('form');
         if (form) {
           form.addEventListener('submit', () => {
@@ -517,7 +560,6 @@
         }
       };
 
-      // Initialize both keywords inputs
       initializeKeywordsInput('keywords', 'id');
       initializeKeywordsInput('keywordsEn', 'en');
     }

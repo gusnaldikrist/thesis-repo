@@ -1,176 +1,178 @@
+<% const translate = typeof t === 'function' ? t : (k, f) => f || k; %>
 <section
-  class="space-y-8"
+  class="space-y-4"
   x-data="adminFileManager()"
-  x-init='initialize(<%= JSON.stringify({ thesisId: thesis.id, files, fileConfig }) %>)'
+  x-init="initialize()"
 >
-  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-2xl font-semibold text-slate-800">Manage Thesis Files</h1>
-        <p class="mt-1 text-sm text-slate-600">
-          Upload or replace the PDF documents associated with this thesis. Required documents must be present before
-          the thesis can be considered complete.
-        </p>
+  <!-- Compact Page Title & Primary Actions Strip -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-xl font-bold tracking-tight text-slate-900"><%= translate('admin.theses.files.pageTitle', 'Kelola Berkas Skripsi') %></h1>
+        <span class="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+          <%= thesis.statusLabel %>
+        </span>
       </div>
-      <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-        <a
-          href="/admin/theses"
-          class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 font-semibold transition hover:border-indigo-300 hover:text-indigo-700"
-        >
-          <i data-lucide="arrow-left" class="h-4 w-4"></i>
-          Back to listing
-        </a>
-        <a
-          href="/admin/theses/create"
-          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-        >
-          <i data-lucide="plus" class="h-4 w-4"></i>
-          Tambah Skripsi Lain
-        </a>
-      </div>
+      <p class="mt-0.5 text-xs text-slate-600 line-clamp-1">
+        <%= translate('admin.theses.files.pageSubtitle', 'Unggah atau ganti dokumen PDF yang terkait dengan skripsi ini. Dokumen wajib harus diunggah sebelum skripsi dapat dipublikasikan.') %>
+      </p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <a
+        href="/admin/theses"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50"
+      >
+        <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+        <%= translate('admin.theses.files.backToListing', 'Kembali ke daftar') %>
+      </a>
+      <a
+        href="/admin/theses/create"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+      >
+        <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+        <%= translate('admin.theses.files.addNewThesis', 'Tambah Skripsi Lain') %>
+      </a>
     </div>
   </div>
 
-  <div class="grid gap-6 lg:grid-cols-3">
-    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
-      <h2 class="text-lg font-semibold text-slate-800">Thesis summary</h2>
-      <dl class="mt-4 grid gap-4 text-sm text-slate-600 sm:grid-cols-2">
-        <div class="flex flex-col rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
-          <dt class="text-xs uppercase tracking-wide text-slate-600">Title</dt>
-          <dd class="mt-1 font-semibold text-slate-800"><%= thesis.title %></dd>
+  <!-- Streamlined Thesis Summary Bar -->
+  <div class="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs" style="padding-left: 2rem; padding-right: 2rem;">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-5 lg:border-r lg:border-slate-100 lg:pr-6">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400"><%= translate('admin.theses.files.summaryTitle', 'Judul Skripsi') %></span>
+        <p class="mt-0.5 text-sm font-semibold text-slate-900 leading-snug">
+          <%= thesis.title %>
+        </p>
+      </div>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-7 lg:pl-2">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400"><%= translate('admin.theses.files.summaryAuthor', 'Penulis') %></span>
+          <p class="mt-0.5 text-xs font-semibold text-slate-900"><%= thesis.authorName %></p>
+          <p class="text-[11px] text-slate-500 tabular-nums"><%= translate('admin.theses.files.summaryNIM', 'NIM:') %> <%= thesis.studentId %></p>
         </div>
-        <div class="flex flex-col rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
-          <dt class="text-xs uppercase tracking-wide text-slate-600">Status</dt>
-          <dd class="mt-1 inline-flex items-center gap-2 text-sm font-semibold">
-            <span class="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700"><%= thesis.statusLabel %></span>
-          </dd>
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400"><%= translate('admin.theses.files.summaryDeptFaculty', 'Program Studi & Fakultas') %></span>
+          <p class="mt-0.5 text-xs font-semibold text-slate-900 leading-tight"><%= thesis.department %></p>
+          <p class="text-[11px] text-slate-500 leading-tight"><%= thesis.faculty %></p>
         </div>
-        <div class="flex flex-col rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
-          <dt class="text-xs uppercase tracking-wide text-slate-600">Author</dt>
-          <dd class="mt-1 font-semibold text-slate-800"><%= thesis.authorName %></dd>
-          <dd class="text-xs text-slate-500">NIM: <span class="tabular-nums"><%= thesis.studentId %></span></dd>
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400"><%= translate('admin.theses.files.summarySubmitter', 'Akun Pengunggah') %></span>
+          <p class="mt-0.5 text-xs font-semibold text-slate-900"><%= thesis.submitter || thesis.submitterName || 'Administrator' %></p>
+          <p class="text-[11px] text-slate-500"><%= thesis.submitterEmail || 'admin@perpustakaan.ac.id' %></p>
         </div>
-        <div class="flex flex-col rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
-          <dt class="text-xs uppercase tracking-wide text-slate-600">Department &amp; faculty</dt>
-          <dd class="mt-1 font-semibold text-slate-800"><%= thesis.department %></dd>
-          <dd class="text-xs text-slate-500"><%= thesis.faculty %></dd>
-        </div>
-        <div class="flex flex-col rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
-          <dt class="text-xs uppercase tracking-wide text-slate-600">Submitter account</dt>
-          <dd class="mt-1 font-semibold text-slate-800"><%= thesis.submitter %></dd>
-          <% if (thesis.submitterEmail) { %>
-            <dd class="text-xs text-slate-500"><%= thesis.submitterEmail %></dd>
-          <% } %>
-        </div>
-      </dl>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-slate-800">Upload guidelines</h2>
-      <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
-        <li>PDF only. Maximum file size varies per document and is shown below.</li>
-        <li>Uploading a new file replaces the previous version automatically.</li>
-        <li>Use the delete action to remove an uploaded file if necessary.</li>
-        <li>Atur akses file (Public atau Restricted) sebelum publikasi.</li>
-      </ul>
+      </div>
     </div>
   </div>
 
   <template x-if="feedback">
     <div
-      class="rounded-xl border px-4 py-3 text-sm"
+      class="rounded-lg border px-4 py-3 text-sm"
       :class="feedback.type === 'error' ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-indigo-200 bg-indigo-50 text-indigo-700'"
     >
       <p x-text="feedback.message"></p>
     </div>
   </template>
 
-  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h2 class="text-lg font-semibold text-slate-800">Dokumen thesis</h2>
-        <p class="text-sm text-slate-600">
-          Admin dapat mengunggah file PDF karya akademik atau menambahkan tautan dokumen eksternal (misalnya Google Drive).
-        </p>
-        <p class="mt-2 text-xs text-slate-500">
-          Total ukuran tersimpan: <span x-text="formatFilesize(totalFileSize)"></span> /
-          <span x-text="formatFilesize(fileConfig.maxTotalSize)"></span>
-        </p>
+  <!-- Documents Table Card (Main Workspace) -->
+  <div class="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+    <!-- Workspace Header -->
+    <div class="flex flex-col gap-3 border-b border-slate-200 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8" style="padding-left: 2rem; padding-right: 2rem;">
+      <div class="space-y-0.5">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base font-semibold text-slate-900"><%= translate('admin.theses.files.sectionDocuments', 'Dokumen skripsi') %></h2>
+          <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums">
+            <span x-text="files.length"></span> <%= translate('admin.theses.files.table.fileCount', 'Berkas') %>
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+          <span><%= translate('admin.theses.files.sectionDocumentsSubtitle', 'Admin dapat mengunggah file PDF karya akademik atau menambahkan tautan dokumen eksternal.') %></span>
+          <span class="hidden sm:inline text-slate-300">•</span>
+          <span class="font-medium text-slate-700">
+            <%= translate('admin.theses.files.totalStored', 'Total ukuran tersimpan:') %> <span class="tabular-nums" x-text="formatFilesize(totalFileSize)"></span> /
+            <span class="tabular-nums" x-text="formatFilesize(fileConfig.maxTotalSize)"></span>
+          </span>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
-          @click="openFileForm('create')"
-        >
-          <i data-lucide="plus" class="h-4 w-4"></i>
-          Tambah Dokumen
-        </button>
+      <div class="flex items-center gap-2 shrink-0">
         <form
           method="POST"
           action="/admin/theses/<%= thesis.id %>/publish"
           class="inline-flex"
-          onsubmit="return window.confirm('<%= thesis.status === 'APPROVED' ? 'Perbarui publikasi skripsi ini? Perubahan file akan langsung terlihat di publik.' : 'Publikasikan skripsi ini sekarang? Setelah dipublikasikan, skripsi akan tersedia untuk umum.' %>')"
+          onsubmit="return window.confirm('<%= thesis.status === 'APPROVED' ? translate('admin.theses.files.republishConfirm', 'Perbarui publikasi skripsi ini? Perubahan file akan langsung terlihat di publik.') : translate('admin.theses.files.publishConfirm', 'Publikasikan skripsi ini sekarang? Setelah dipublikasikan, skripsi akan tersedia untuk umum.') %>')"
         >
           <%- include('../../partials/csrf') %>
           <% if (thesis.status !== 'APPROVED') { %>
             <button
               type="submit"
-              class="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-100"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-100"
             >
-              <i data-lucide="rocket" class="h-4 w-4"></i>
-              Publish Thesis
+              <i data-lucide="rocket" class="h-3.5 w-3.5"></i>
+              <%= translate('admin.theses.files.publishThesis', 'Publikasikan Skripsi') %>
             </button>
           <% } else { %>
             <button
               type="submit"
-              class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-100"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
             >
-              <i data-lucide="refresh-cw" class="h-4 w-4"></i>
-              Update Publication
+              <i data-lucide="refresh-cw" class="h-3.5 w-3.5 text-slate-500"></i>
+              <%= translate('admin.theses.files.updatePublication', 'Perbarui Publikasi') %>
             </button>
           <% } %>
         </form>
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none"
+          @click="openFileForm('create')"
+        >
+          <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+          <%= translate('admin.theses.files.addDocument', 'Tambah Dokumen') %>
+        </button>
       </div>
     </div>
-    <p class="mt-3 text-xs font-semibold text-rose-600" x-show="errors.global" x-text="errors.global"></p>
+    <p class="px-6 pt-3 text-xs font-semibold text-rose-600 sm:px-8" style="padding-left: 2rem;" x-show="errors.global" x-text="errors.global"></p>
 
+    <!-- Empty state -->
     <template x-if="!files.length">
-      <p class="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">
-        Belum ada dokumen. Gunakan tombol <span class="font-semibold">Tambah Dokumen</span> untuk mengunggah PDF atau membuat tautan.
-      </p>
+      <div class="px-6 py-12 text-center text-sm text-slate-500 sm:px-8" style="padding-left: 2rem; padding-right: 2rem;">
+        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 mb-3">
+          <i data-lucide="file-text" class="h-5 w-5"></i>
+        </div>
+        <p class="font-medium text-slate-700"><%= translate('admin.theses.files.emptyNotice', 'Belum ada dokumen. Gunakan tombol Tambah Dokumen untuk mengunggah PDF atau membuat tautan eksternal.') %></p>
+      </div>
     </template>
 
-      <div class="mt-6 overflow-x-auto" x-show="files.length">
-        <table class="min-w-full divide-y divide-slate-200 text-sm text-slate-600">
-          <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
-            <tr>
-            <th scope="col" class="px-4 py-3 text-left font-semibold">Dokumen</th>
-            <th scope="col" class="px-4 py-3 text-left font-semibold">Akses</th>
-            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold sm:table-cell">Ukuran</th>
-            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold sm:table-cell">Terakhir diperbarui</th>
-              <th scope="col" class="px-4 py-3 text-right font-semibold">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
+    <!-- Table -->
+    <div class="overflow-x-auto" x-show="files.length">
+      <table class="min-w-full divide-y divide-slate-100 text-left text-xs text-slate-600 thesis-docs-table">
+        <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+          <tr>
+            <th class="py-3.5 px-6 font-semibold sm:px-8" style="padding-left: 2rem;" scope="col"><%= translate('admin.theses.files.table.document', 'Dokumen') %></th>
+            <th class="px-6 py-3.5 font-semibold" scope="col"><%= translate('admin.theses.files.table.access', 'Akses') %></th>
+            <th class="hidden px-6 py-3.5 font-semibold sm:table-cell" scope="col"><%= translate('admin.theses.files.table.size', 'Ukuran') %></th>
+            <th class="hidden px-6 py-3.5 font-semibold md:table-cell" scope="col"><%= translate('admin.theses.files.table.lastUpdated', 'Terakhir diperbarui') %></th>
+            <th class="py-3.5 px-6 text-right font-semibold sm:px-8" style="padding-right: 2rem;" scope="col"><%= translate('admin.theses.files.table.actions', 'Aksi') %></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
           <template x-for="file in files" :key="file.id">
-            <tr class="hover:bg-slate-50/70">
-              <td class="px-4 py-4 align-top">
-                <div class="flex items-start gap-3">
-                  <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-xs font-semibold text-indigo-700 tabular-nums">
+            <tr class="hover:bg-slate-50/70 transition-colors">
+              <td class="py-4 px-6 align-middle sm:px-8" style="padding-left: 2rem;">
+                <div class="flex items-center gap-3">
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-indigo-50 text-xs font-bold text-indigo-700 tabular-nums">
                     <span x-text="file.sequenceOrder || 0"></span>
                   </span>
-                  <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                      <i data-lucide="file-text" class="h-4 w-4 text-indigo-500"></i>
-                      <p class="text-sm font-semibold text-slate-800" x-text="file.label"></p>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <i data-lucide="file-text" class="h-3.5 w-3.5 text-indigo-600 shrink-0"></i>
+                      <span class="font-semibold text-slate-900 text-sm" x-text="file.label"></span>
+                      <span class="text-[11px] text-slate-400">· <span x-text="file.isExternal ? '<%= translate('admin.theses.files.table.externalLink', 'Tautan eksternal') %>' : '<%= translate('admin.theses.files.table.internalPdf', 'PDF internal') %>'"></span></span>
                     </div>
-                    <p class="text-xs text-slate-500" x-text="file.isExternal ? 'Tautan eksternal' : 'PDF internal'"></p>
                     <template x-if="file.isExternal">
                       <a
                         :href="file.externalUrl"
                         target="_blank"
                         rel="noopener"
-                        class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                        class="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 hover:text-indigo-800"
                       >
                         <i data-lucide="external-link" class="h-3 w-3"></i>
                         <span x-text="file.externalUrl"></span>
@@ -181,63 +183,57 @@
                         :href="file.url"
                         target="_blank"
                         rel="noopener"
-                        class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                        class="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 hover:text-indigo-800"
                       >
                         <i data-lucide="download" class="h-3 w-3"></i>
-                        <span>Unduh (<span x-text="formatFilesize(file.fileSize)"></span>)</span>
+                        <span><%= translate('admin.theses.files.table.download', 'Unduh') %> (<span class="tabular-nums" x-text="formatFilesize(file.fileSize)"></span>)</span>
                       </a>
-                    </template>
-                    <p
-                      class="text-[11px] text-slate-500 sm:hidden"
-                      x-show="!file.isExternal && file.fileSize"
-                    >
-                      Ukuran: <span x-text="formatFilesize(file.fileSize)"></span>
-                    </p>
-                    <p class="text-[11px] text-slate-500 sm:hidden">
-                      Terakhir diperbarui:
-                      <span x-text="formatTimestamp(file.updatedAt)"></span>
-                    </p>
-                    <template x-if="file.accessLevel === 'RESTRICTED' && file.embargoReason">
-                      <p class="text-xs text-amber-600" x-text="file.embargoReason"></p>
-                    </template>
-                    <template x-if="file.accessLevel === 'RESTRICTED' && file.embargoUntilDate">
-                      <p class="text-[11px] text-amber-500">Rilis otomatis: <span x-text="formatDateOnly(file.embargoUntilDate)"></span></p>
                     </template>
                   </div>
                 </div>
               </td>
-              <td class="px-4 py-4 text-xs">
-                <span
-                  class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold"
-                  :class="file.accessLevel === 'PUBLIC' ? 'border-indigo-200 bg-indigo-50 text-indigo-700' : 'border-amber-200 bg-amber-50 text-amber-700'"
-                >
-                  <i :data-lucide="file.accessLevel === 'PUBLIC' ? 'unlock' : 'lock'" class="h-3.5 w-3.5"></i>
-                  <span x-text="formatAccessLabel(file)"></span>
-                </span>
+              <td class="px-6 py-4 align-middle">
+                <div class="inline-flex flex-col items-start gap-0.5">
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
+                    :class="file.accessLevel === 'PUBLIC' ? 'border-indigo-200 bg-indigo-50 text-indigo-700' : 'border-amber-200 bg-amber-50 text-amber-700'"
+                  >
+                    <i :data-lucide="file.accessLevel === 'PUBLIC' ? 'unlock' : 'lock'" class="h-3 w-3"></i>
+                    <span x-text="formatAccessLabel(file)"></span>
+                  </span>
+                  <template x-if="file.accessLevel === 'RESTRICTED' && file.embargoUntilDate">
+                    <span class="text-[10px] text-amber-700 pl-1 font-medium">
+                      <%= translate('admin.theses.files.table.autoRelease', 'Rilis otomatis:') %> <span class="tabular-nums" x-text="formatDateOnly(file.embargoUntilDate)"></span>
+                    </span>
+                  </template>
+                  <template x-if="file.accessLevel === 'RESTRICTED' && file.embargoReason">
+                    <span class="text-[10px] text-slate-500 pl-1" x-text="file.embargoReason"></span>
+                  </template>
+                </div>
               </td>
-              <td class="hidden px-4 py-4 text-xs text-slate-500 whitespace-nowrap sm:table-cell tabular-nums">
+              <td class="hidden px-6 py-4 align-middle font-medium text-slate-600 tabular-nums sm:table-cell">
                 <span x-text="file.isExternal ? '—' : formatFilesize(file.fileSize)"></span>
               </td>
-              <td class="hidden px-4 py-4 text-xs text-slate-500 whitespace-nowrap sm:table-cell tabular-nums">
+              <td class="hidden px-6 py-4 align-middle text-slate-500 tabular-nums md:table-cell">
                 <span x-text="formatTimestamp(file.updatedAt)"></span>
               </td>
-              <td class="px-4 py-4">
-                <div class="flex flex-wrap justify-end gap-2">
+              <td class="py-4 px-6 align-middle text-right sm:px-8" style="padding-right: 2rem;">
+                <div class="flex items-center justify-end gap-1.5">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
+                    class="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-700 transition"
                     @click="openFileForm('edit', file)"
                   >
-                    <i data-lucide="edit-3" class="h-3.5 w-3.5"></i>
-                    Ubah
+                    <i data-lucide="edit-3" class="h-3 w-3"></i>
+                    <%= translate('admin.theses.files.table.edit', 'Ubah') %>
                   </button>
                   <button
                     type="button"
-                    class="inline-flex items-center gap-2 rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                    class="inline-flex items-center gap-1 rounded-md border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50 transition"
                     @click="confirmDeleteFile(file)"
                   >
-                    <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-                    Hapus
+                    <i data-lucide="trash-2" class="h-3 w-3"></i>
+                    <%= translate('admin.theses.files.table.delete', 'Hapus') %>
                   </button>
                 </div>
               </td>
@@ -248,138 +244,191 @@
     </div>
   </div>
 
-  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm" x-show="fileForm.open">
+  <!-- Inline Add/Edit Document Form Card -->
+  <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-xs" x-show="fileForm.open">
     <form x-ref="fileFormElement" class="space-y-4" @submit.prevent="submitFileForm">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-semibold text-slate-800" x-text="fileForm.mode === 'create' ? 'Tambah Dokumen' : 'Ubah Dokumen'"></h3>
-        <button type="button" class="text-xs font-semibold text-slate-600 hover:text-indigo-700" @click="closeFileForm">Batal</button>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-semibold text-slate-800" x-text="fileForm.mode === 'create' ? '<%= translate('admin.theses.files.form.addTitle', 'Tambah Dokumen') %>' : '<%= translate('admin.theses.files.form.editTitle', 'Ubah Dokumen') %>'"></h3>
+        <button type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800" @click="closeFileForm"><%= translate('admin.theses.files.form.cancel', 'Batal') %></button>
       </div>
       <div>
-        <label class="text-sm font-medium text-slate-600">Nama Dokumen</label>
+        <label class="text-xs font-semibold text-slate-700"><%= translate('admin.theses.files.form.documentName', 'Nama Dokumen') %></label>
         <input
           type="text"
-          class="mt-2 w-full rounded-xl border px-4 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 placeholder:text-slate-500"
+          name="label"
+          class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2 text-sm text-slate-800 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 placeholder:text-slate-400"
+          placeholder="<%= translate('admin.theses.files.form.documentNamePlaceholder', 'Contoh: Naskah Lengkap, Bab 1, atau Lampiran') %>"
           x-model="fileForm.label"
           required
         />
+        <p class="mt-1 text-xs text-slate-500"><%= translate('admin.theses.files.form.documentNameHelp', 'Gunakan nama yang jelas untuk memudahkan identifikasi dokumen.') %></p>
       </div>
       <div>
-        <label class="text-sm font-medium text-slate-600">Keterangan Dokumen</label>
-        <p class="mt-1 text-xs text-slate-500">Gunakan nama yang jelas, misalnya "Cover" atau "Skripsi Lengkap".</p>
-      </div>
-      <div>
-        <label class="text-sm font-medium text-slate-600">Sumber</label>
-        <div class="mt-2 flex gap-4 text-sm text-slate-600">
+        <label class="text-xs font-semibold text-slate-700"><%= translate('admin.theses.files.form.source', 'Sumber Dokumen') %></label>
+        <div class="mt-2 flex gap-4 text-xs text-slate-700">
           <label class="inline-flex items-center gap-2">
-            <input type="radio" value="FILE" x-model="fileForm.sourceType" />
-            <span>Upload PDF</span>
+            <input type="radio" name="sourceType" value="FILE" x-model="fileForm.sourceType" class="text-indigo-600 focus:ring-indigo-500/30" />
+            <span><%= translate('admin.theses.files.form.uploadPdf', 'Unggah PDF') %></span>
           </label>
           <label class="inline-flex items-center gap-2">
-            <input type="radio" value="LINK" x-model="fileForm.sourceType" />
-            <span>Tautan eksternal</span>
+            <input type="radio" name="sourceType" value="LINK" x-model="fileForm.sourceType" class="text-indigo-600 focus:ring-indigo-500/30" />
+            <span><%= translate('admin.theses.files.form.externalLink', 'Tautan eksternal') %></span>
           </label>
         </div>
       </div>
       <div>
-        <label class="text-sm font-medium text-slate-600">Akses Dokumen</label>
-        <div class="mt-2 flex flex-wrap gap-4 text-sm text-slate-600">
+        <label class="text-xs font-semibold text-slate-700"><%= translate('admin.theses.files.form.access', 'Akses Dokumen') %></label>
+        <div class="mt-2 flex flex-wrap gap-4 text-xs text-slate-700">
           <label class="inline-flex items-center gap-2">
-            <input type="radio" value="PUBLIC" x-model="fileForm.accessLevel" />
-            <span>Public</span>
+            <input type="radio" name="accessLevel" value="PUBLIC" x-model="fileForm.accessLevel" class="text-indigo-600 focus:ring-indigo-500/30" />
+            <span><%= translate('admin.theses.files.form.public', 'Publik') %></span>
           </label>
           <label class="inline-flex items-center gap-2">
-            <input type="radio" value="RESTRICTED" x-model="fileForm.accessLevel" />
-            <span>Restricted (Staff Only)</span>
+            <input type="radio" name="accessLevel" value="RESTRICTED" x-model="fileForm.accessLevel" class="text-indigo-600 focus:ring-indigo-500/30" />
+            <span><%= translate('admin.theses.files.form.restricted', 'Terbatas (Hanya Staf)') %></span>
           </label>
         </div>
       </div>
       <template x-if="fileForm.accessLevel === 'RESTRICTED'">
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label class="text-sm font-medium text-slate-600">Tanggal rilis (opsional)</label>
+            <label class="text-xs font-semibold text-slate-700"><%= translate('admin.theses.files.form.releaseDate', 'Tanggal rilis otomatis (opsional)') %></label>
             <input
               type="date"
-              class="mt-2 w-full rounded-xl border px-4 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              name="embargoUntil"
+              class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2 text-sm text-slate-800 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
               x-model="fileForm.embargoUntil"
             />
-            <p class="mt-1 text-xs text-slate-500">Kosongkan jika file tetap restricted tanpa tanggal.</p>
+            <p class="mt-1 text-xs text-slate-500"><%= translate('admin.theses.files.form.releaseDateHelp', 'Kosongkan jika file tetap terbatas tanpa batas waktu.') %></p>
           </div>
           <div>
-            <label class="text-sm font-medium text-slate-600">Catatan (opsional)</label>
+            <label class="text-xs font-semibold text-slate-700"><%= translate('admin.theses.files.form.embargoReason', 'Catatan embargo (opsional)') %></label>
             <textarea
-              class="mt-2 w-full rounded-xl border px-4 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              name="embargoReason"
+              class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2 text-sm text-slate-800 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
               rows="2"
               x-model="fileForm.embargoReason"
-              placeholder="Contoh: Rahasia internal sampai hasil penelitian dipublikasikan"
+              placeholder="<%= translate('admin.theses.files.form.embargoReasonPlaceholder', 'Contoh: Rahasia paten sampai publikasi jurnal') %>"
             ></textarea>
           </div>
         </div>
       </template>
       <template x-if="fileForm.sourceType === 'FILE'">
         <div>
-          <label class="text-sm font-medium text-slate-600">File PDF</label>
+          <label class="text-xs font-semibold text-slate-700"><%= translate('admin.theses.files.form.pdfFile', 'Berkas PDF') %></label>
           <input
             type="file"
+            name="file"
             accept="application/pdf"
-            class="mt-2 w-full rounded-xl border px-4 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2 text-sm shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             @change="handleFileSelection($event)"
             :required="fileForm.mode === 'create'"
           />
           <p class="mt-1 text-xs text-slate-500">
-            Maksimal <span x-text="formatFilesize(fileConfig.maxFileSize)"></span>. Untuk dokumen non-PDF, gunakan tautan.
-          </p>
-          <p class="mt-1 text-xs text-slate-500" x-show="fileForm.fileName">
-            Dipilih: <span x-text="fileForm.fileName"></span>
+            <%- translate('admin.theses.files.form.pdfHelp', 'Maksimal {{size}}. Format dokumen harus PDF.').replace('{{size}}', '<span class="tabular-nums" x-text="formatFilesize(fileConfig.maxFileSize)"></span>') %>
           </p>
           <div class="mt-3 space-y-2" x-show="uploadState.active">
-            <div class="h-2 w-full rounded-full bg-slate-200">
+            <div class="h-1.5 w-full rounded-full bg-slate-200">
               <div
-                class="h-2 rounded-full bg-indigo-500 transition-all duration-200"
+                class="h-1.5 rounded-full bg-indigo-600 transition-all duration-200"
                 :style="`width: ${uploadState.progress}%`"
               ></div>
             </div>
-            <p class="text-xs font-medium text-indigo-600" x-text="`Mengunggah… ${uploadState.progress}%`"></p>
+            <p class="text-xs font-medium text-indigo-600 tabular-nums" x-text="`Mengunggah… ${uploadState.progress}%`"></p>
           </div>
         </div>
       </template>
       <template x-if="fileForm.sourceType === 'LINK'">
         <div>
-          <label class="text-sm font-medium text-slate-600">URL</label>
+          <label class="text-xs font-semibold text-slate-700"><%= translate('admin.theses.files.form.linkUrl', 'URL Tautan') %></label>
           <input
             type="url"
-            placeholder="https://drive.google.com/..."
-            class="mt-2 w-full rounded-xl border px-4 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 placeholder:text-slate-500"
+            name="externalUrl"
+            placeholder="<%= translate('admin.theses.files.form.linkUrlPlaceholder', 'https://...') %>"
+            class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2 text-sm text-slate-800 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 placeholder:text-slate-400"
             x-model="fileForm.externalUrl"
             required
           />
         </div>
       </template>
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-slate-100 pt-3">
         <p class="text-xs text-slate-500">
-          Total tersimpan: <span x-text="formatFilesize(totalFileSize)"></span> /
-          <span x-text="formatFilesize(fileConfig.maxTotalSize)"></span>
+          <%= translate('admin.theses.files.totalStored', 'Total ukuran tersimpan:') %> <span class="tabular-nums font-medium text-slate-700" x-text="formatFilesize(totalFileSize)"></span> /
+          <span class="tabular-nums font-medium text-slate-700" x-text="formatFilesize(fileConfig.maxTotalSize)"></span>
         </p>
         <div class="flex flex-wrap gap-2 sm:justify-end">
-          <button type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-700" @click="closeFileForm">
-            Batal
+          <button type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-700" @click="closeFileForm">
+            <%= translate('admin.theses.files.form.cancel', 'Batal') %>
           </button>
-          <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600">
-            <i data-lucide="save" class="h-4 w-4"></i>
-            <span x-text="fileForm.mode === 'create' ? 'Simpan' : 'Perbarui'"></span>
+          <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700">
+            <i data-lucide="save" class="h-3.5 w-3.5"></i>
+            <span x-text="fileForm.mode === 'create' ? '<%= translate('admin.theses.files.form.save', 'Simpan') %>' : '<%= translate('admin.theses.files.form.update', 'Perbarui') %>'"></span>
           </button>
         </div>
       </div>
     </form>
   </div>
 
-  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-    <h2 class="text-lg font-semibold text-slate-800">Catatan</h2>
-    <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
-      <li>File yang diunggah harus berformat PDF. Untuk format lain, gunakan tautan eksternal.</li>
-      <li>Sistem tidak membatasi jumlah dokumen. Gunakan label yang jelas untuk memudahkan peninjauan.</li>
-      <li>Mahasiswa dapat melihat dokumen ini di portal mereka setelah disimpan.</li>
-    </ul>
+  <!-- Unified Compact Guide Card: Panduan & Ketentuan Dokumen -->
+  <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 shadow-xs">
+    <div class="flex items-center gap-2 pb-3 mb-3 border-b border-slate-200/80">
+      <div class="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-50 text-indigo-600">
+        <i data-lucide="info" class="h-3.5 w-3.5"></i>
+      </div>
+      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-800">
+        <%= translate('admin.theses.files.guidelinesSectionTitle', 'Panduan & Ketentuan Dokumen') %>
+      </h3>
+    </div>
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-xs text-slate-600">
+      <div class="flex items-start gap-2.5 rounded-lg bg-white p-3 border border-slate-200/80 shadow-xs">
+        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500"></span>
+        <span class="leading-relaxed text-slate-700"><%= translate('admin.theses.files.guidelinePdfOnly', 'Hanya format PDF. Ukuran maksimal berkas ditampilkan pada formulir (maks 50 MB per file). Untuk format lain, gunakan tautan eksternal.') %></span>
+      </div>
+      <div class="flex items-start gap-2.5 rounded-lg bg-white p-3 border border-slate-200/80 shadow-xs">
+        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500"></span>
+        <span class="leading-relaxed text-slate-700"><%= translate('admin.theses.files.guidelineReplace', 'Mengunggah berkas baru akan otomatis menggantikan versi sebelumnya.') %></span>
+      </div>
+      <div class="flex items-start gap-2.5 rounded-lg bg-white p-3 border border-slate-200/80 shadow-xs">
+        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500"></span>
+        <span class="leading-relaxed text-slate-700"><%= translate('admin.theses.files.guidelineDelete', 'Gunakan tombol hapus jika ingin membatalkan atau membersihkan berkas.') %></span>
+      </div>
+      <div class="flex items-start gap-2.5 rounded-lg bg-white p-3 border border-slate-200/80 shadow-xs">
+        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500"></span>
+        <span class="leading-relaxed text-slate-700"><%= translate('admin.theses.files.guidelineAccess', 'Atur akses file (Publik atau Terbatas) sebelum publikasi.') %></span>
+      </div>
+      <div class="flex items-start gap-2.5 rounded-lg bg-white p-3 border border-slate-200/80 shadow-xs">
+        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500"></span>
+        <span class="leading-relaxed text-slate-700"><%= translate('admin.theses.files.guidelineNoLimit', 'Sistem tidak membatasi jumlah dokumen. Gunakan label yang jelas untuk memudahkan peninjauan.') %></span>
+      </div>
+      <div class="flex items-start gap-2.5 rounded-lg bg-white p-3 border border-slate-200/80 shadow-xs">
+        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500"></span>
+        <span class="leading-relaxed text-slate-700"><%= translate('admin.theses.files.guidelinePortalSync', 'Berkas yang disimpan otomatis terindeks pada repositori karya akademik.') %></span>
+      </div>
+    </div>
   </div>
+
+
+  <script type="application/json" id="thesis-files-data">
+    <%- JSON.stringify({
+      thesisId: thesis.id,
+      files,
+      fileConfig,
+      i18n: {
+        public: translate('admin.theses.files.table.public', 'Publik'),
+        restrictedStaffOnly: translate('admin.theses.files.table.restrictedStaffOnly', 'Terbatas (Hanya Staf)'),
+        restrictedUntil: translate('admin.theses.files.table.restrictedUntil', 'Terbatas hingga {{date}}'),
+        deleteConfirm: translate('admin.theses.files.table.deleteConfirm', 'Hapus dokumen "{{label}}"?'),
+        nameRequired: translate('admin.theses.files.feedback.nameRequired', 'Nama dokumen wajib diisi.'),
+        linkRequired: translate('admin.theses.files.feedback.linkRequired', 'URL tautan wajib diisi.'),
+        fileRequired: translate('admin.theses.files.feedback.fileRequired', 'Pilih berkas PDF untuk diunggah.'),
+        saveSuccess: translate('admin.theses.files.feedback.saveSuccess', 'Dokumen berhasil disimpan.'),
+        updateSuccess: translate('admin.theses.files.feedback.updateSuccess', 'Dokumen berhasil diperbarui.'),
+        deleteSuccess: translate('admin.theses.files.feedback.deleteSuccess', 'Dokumen berhasil dihapus.'),
+        saveError: translate('admin.theses.files.feedback.saveError', 'Gagal menyimpan dokumen.'),
+        deleteError: translate('admin.theses.files.feedback.deleteError', 'Gagal menghapus dokumen.')
+      }
+    }) %>
+  </script>
 
   <script>
     document.addEventListener('alpine:init', () => {
@@ -387,6 +436,7 @@
         thesisId: '',
         files: [],
         fileConfig: { maxFileSize: 50 * 1024 * 1024, maxTotalSize: 200 * 1024 * 1024 },
+        i18n: {},
         fileForm: {
           open: false,
           mode: 'create',
@@ -397,34 +447,29 @@
           accessLevel: 'PUBLIC',
           embargoUntil: '',
           embargoReason: '',
-          file: null,
-          fileName: '',
-          isEditing: false
+          file: null
         },
         feedback: null,
         errors: {},
         uploadState: { active: false, progress: 0 },
-        watchersInitialized: false,
-        initialize(initial = {}) {
+        initialize() {
+          const dataEl = document.getElementById('thesis-files-data');
+          const initial = dataEl ? JSON.parse(dataEl.textContent || '{}') : {};
           this.thesisId = initial?.thesisId || '';
-          this.fileConfig = {
-            ...this.fileConfig,
-            ...(initial?.fileConfig && typeof initial.fileConfig === 'object' ? initial.fileConfig : {})
-          };
-          this.files = Array.isArray(initial?.files) ? initial.files.map((file) => this.normalizeFile(file)) : [];
+          this.i18n = initial?.i18n || {};
+          if (initial?.fileConfig) {
+            this.fileConfig = { ...this.fileConfig, ...initial.fileConfig };
+          }
+          this.files = Array.isArray(initial?.files) ? initial.files.map((f) => this.normalizeFile(f)) : [];
           this.sortFiles();
           this.refreshIcons();
-          if (!this.watchersInitialized && typeof this.$watch === 'function') {
-            this.$watch(
-              'fileForm.accessLevel',
-              (value) => {
-                if (value !== 'RESTRICTED') {
-                  this.fileForm.embargoUntil = '';
-                  this.fileForm.embargoReason = '';
-                }
+          if (typeof this.$watch === 'function') {
+            this.$watch('fileForm.accessLevel', (value) => {
+              if (value !== 'RESTRICTED') {
+                this.fileForm.embargoUntil = '';
+                this.fileForm.embargoReason = '';
               }
-            );
-            this.watchersInitialized = true;
+            });
           }
         },
         get totalFileSize() {
@@ -437,15 +482,12 @@
             isExternal: Boolean(file.isExternal),
             externalUrl: file.externalUrl || null,
             accessLevel: (file.accessLevel || 'PUBLIC').toUpperCase(),
-            embargoUntilRaw: file.embargoUntil || null,
             embargoUntilDate: file.embargoUntil ? new Date(file.embargoUntil).toISOString().slice(0, 10) : '',
             embargoReason: file.embargoReason || '',
             fileSize: file.fileSize || 0,
             sequenceOrder: file.sequenceOrder || 0,
             url: file.url || null,
-            updatedAt: file.updatedAt || file.uploadedAt || file.createdAt || null,
-            filename: file.filename || file.originalFilename || null,
-            checksum: file.checksum || null
+            updatedAt: file.updatedAt || file.uploadedAt || file.createdAt || null
           };
         },
         sortFiles() {
@@ -458,12 +500,13 @@
         },
         formatAccessLabel(file) {
           if (!file || file.accessLevel === 'PUBLIC') {
-            return 'Public';
+            return this.i18n.public || 'Publik';
           }
           if (file.embargoUntilDate) {
-            return `Restricted until ${this.formatDateOnly(file.embargoUntilDate)}`;
+            const template = this.i18n.restrictedUntil || 'Terbatas hingga {{date}}';
+            return template.replace('{{date}}', this.formatDateOnly(file.embargoUntilDate));
           }
-          return 'Restricted (Staff Only)';
+          return this.i18n.restrictedStaffOnly || 'Terbatas (Hanya Staf)';
         },
         formatDateOnly(value) {
           try {
@@ -478,18 +521,12 @@
         },
         formatFilesize(bytes) {
           const value = Number(bytes) || 0;
-          if (value < 1024) {
-            return `${value} B`;
-          }
-          if (value < 1024 * 1024) {
-            return `${(value / 1024).toFixed(1)} KB`;
-          }
+          if (value < 1024) return `${value} B`;
+          if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
           return `${(value / (1024 * 1024)).toFixed(1)} MB`;
         },
         formatTimestamp(value) {
-          if (!value) {
-            return '—';
-          }
+          if (!value) return '—';
           try {
             return new Date(value).toLocaleString('id-ID', {
               day: '2-digit',
@@ -515,9 +552,7 @@
             accessLevel: isEdit ? file.accessLevel : 'PUBLIC',
             embargoUntil: isEdit ? file.embargoUntilDate || '' : '',
             embargoReason: isEdit ? file.embargoReason || '' : '',
-            file: null,
-            fileName: '',
-            isEditing: isEdit
+            file: null
           };
           this.feedback = null;
           this.errors = { ...this.errors, global: undefined };
@@ -537,59 +572,36 @@
             accessLevel: 'PUBLIC',
             embargoUntil: '',
             embargoReason: '',
-            file: null,
-            fileName: '',
-            isEditing: false
+            file: null
           };
           this.resetUploadState();
         },
         handleFileSelection(event) {
-          const file = event?.target?.files?.[0] || null;
-          this.fileForm.file = file;
-          this.fileForm.fileName = file ? file.name : '';
+          this.fileForm.file = event?.target?.files?.[0] || null;
         },
         async submitFileForm() {
           if (!this.fileForm.label.trim()) {
-            this.feedback = { type: 'error', message: 'Nama dokumen wajib diisi.' };
+            this.feedback = { type: 'error', message: this.i18n.nameRequired || 'Nama dokumen wajib diisi.' };
             return;
           }
           if (this.fileForm.sourceType === 'LINK' && !this.fileForm.externalUrl.trim()) {
-            this.feedback = { type: 'error', message: 'URL tautan wajib diisi.' };
+            this.feedback = { type: 'error', message: this.i18n.linkRequired || 'URL tautan wajib diisi.' };
             return;
           }
           if (this.fileForm.sourceType === 'FILE' && this.fileForm.mode === 'create' && !this.fileForm.file) {
-            this.feedback = { type: 'error', message: 'Pilih file PDF untuk diunggah.' };
+            this.feedback = { type: 'error', message: this.i18n.fileRequired || 'Pilih berkas PDF untuk diunggah.' };
             return;
           }
 
           try {
             const formData = new FormData(this.$refs.fileFormElement);
-            formData.set('label', this.fileForm.label.trim());
-            formData.set('sourceType', this.fileForm.sourceType);
-            formData.set('thesisId', this.thesisId);
-            formData.set('accessLevel', this.fileForm.accessLevel);
-            if (this.fileForm.accessLevel === 'RESTRICTED') {
-              if (this.fileForm.embargoUntil) {
-                formData.set('embargoUntil', this.fileForm.embargoUntil);
-              }
-              if (this.fileForm.embargoReason) {
-                formData.set('embargoReason', this.fileForm.embargoReason.trim());
-              }
-            } else {
+            formData.append('thesisId', this.thesisId);
+            if (this.fileForm.mode === 'edit' && this.fileForm.id) {
+              formData.append('fileId', this.fileForm.id);
+            }
+            if (this.fileForm.accessLevel !== 'RESTRICTED') {
               formData.delete('embargoUntil');
               formData.delete('embargoReason');
-            }
-            if (this.fileForm.mode === 'edit' && this.fileForm.id) {
-              formData.set('fileId', this.fileForm.id);
-            }
-            if (this.fileForm.sourceType === 'LINK') {
-              formData.set('externalUrl', this.fileForm.externalUrl.trim());
-            }
-            if (this.fileForm.sourceType === 'FILE') {
-              formData.delete('file');
-              if (this.fileForm.file) {
-                formData.append('file', this.fileForm.file);
-              }
             }
 
             let payload = null;
@@ -605,7 +617,7 @@
               });
               payload = await response.json().catch(() => ({}));
               if (!response.ok || !payload?.success) {
-                const message = payload?.message || 'Gagal menyimpan dokumen.';
+                const message = payload?.message || this.i18n.saveError || 'Gagal menyimpan dokumen.';
                 this.feedback = { type: 'error', message };
                 return;
               }
@@ -617,39 +629,35 @@
             }
             this.feedback = {
               type: 'success',
-              message: this.fileForm.mode === 'edit' ? 'Dokumen berhasil diperbarui.' : 'Dokumen berhasil ditambahkan.'
+              message: this.fileForm.mode === 'edit'
+                ? (this.i18n.updateSuccess || 'Dokumen berhasil diperbarui.')
+                : (this.i18n.saveSuccess || 'Dokumen berhasil disimpan.')
             };
             this.closeFileForm();
             this.refreshIcons();
           } catch (error) {
             console.error('Failed to save document', error);
-            const message = (error && error.message) || 'Gagal menyimpan dokumen.';
+            const message = (error && error.message) || this.i18n.saveError || 'Gagal menyimpan dokumen.';
             this.feedback = { type: 'error', message };
           } finally {
             this.resetUploadState();
           }
         },
         upsertFile(file) {
-          if (!file) {
-            return;
-          }
+          if (!file) return;
           const sanitized = this.normalizeFile(file);
           const index = this.files.findIndex((entry) => entry.id === sanitized.id);
           if (index >= 0) {
             this.files.splice(index, 1, sanitized);
-        } else {
+          } else {
             this.files.push(sanitized);
           }
           this.sortFiles();
         },
         async confirmDeleteFile(file) {
-          if (!file) {
-            return;
-          }
-          const confirmed = window.confirm(`Hapus "${file.label}"?`);
-          if (!confirmed) {
-            return;
-          }
+          if (!file) return;
+          const promptText = (this.i18n.deleteConfirm || 'Hapus dokumen "{{label}}"?').replace('{{label}}', file.label);
+          if (!window.confirm(promptText)) return;
           await this.deleteFile(file);
         },
         async deleteFile(file) {
@@ -663,17 +671,17 @@
             );
             const payload = await response.json().catch(() => ({}));
             if (!response.ok || !payload?.success) {
-              const message = payload?.message || 'Gagal menghapus dokumen.';
+              const message = payload?.message || this.i18n.deleteError || 'Gagal menghapus dokumen.';
               this.feedback = { type: 'error', message };
               return;
             }
 
             this.files = this.files.filter((entry) => entry.id !== file.id);
-            this.feedback = { type: 'success', message: 'Dokumen berhasil dihapus.' };
+            this.feedback = { type: 'success', message: this.i18n.deleteSuccess || 'Dokumen berhasil dihapus.' };
             this.refreshIcons();
           } catch (error) {
             console.error('Failed to delete document', error);
-            this.feedback = { type: 'error', message: 'Gagal menghapus dokumen.' };
+            this.feedback = { type: 'error', message: this.i18n.deleteError || 'Gagal menghapus dokumen.' };
           }
         },
         buildHeaders(base = {}) {
@@ -708,24 +716,21 @@
             });
 
             xhr.onreadystatechange = () => {
-              if (xhr.readyState !== XMLHttpRequest.DONE) {
-                return;
-              }
+              if (xhr.readyState !== XMLHttpRequest.DONE) return;
               try {
                 const payload = JSON.parse(xhr.responseText || '{}');
                 if (xhr.status >= 200 && xhr.status < 300 && payload?.success) {
                   resolve(payload);
                 } else {
-                  const message = payload?.message || 'Gagal menyimpan dokumen.';
-                  reject(new Error(message));
+                  reject(new Error(payload?.message || this.i18n.saveError || 'Gagal menyimpan dokumen.'));
                 }
               } catch (error) {
-                reject(new Error('Gagal menyimpan dokumen.'));
+                reject(new Error(this.i18n.saveError || 'Gagal menyimpan dokumen.'));
               }
             };
 
             xhr.onerror = () => {
-              reject(new Error('Gagal mengunggah dokumen.'));
+              reject(new Error(this.i18n.saveError || 'Gagal mengunggah dokumen.'));
             };
 
             xhr.send(formData);

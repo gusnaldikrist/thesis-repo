@@ -571,8 +571,7 @@ export const files = async (req, res, next) => {
 
     const formattedFiles = (thesis.files || [])
       .map((file) => formatThesisFileRecord(file))
-      .filter(Boolean)
-      .sort((a, b) => (a.sequenceOrder || 0) - (b.sequenceOrder || 0));
+      .filter(Boolean);
 
     const formattedThesis = {
       id: thesis.id,
@@ -583,8 +582,8 @@ export const files = async (req, res, next) => {
       studentId: thesis.studentId,
       department: thesis.department?.name || '—',
       faculty: thesis.department?.faculty?.name || '—',
-      submitter: thesis.submitter?.name || thesis.submitter?.username || 'Unknown Student',
-      submitterEmail: thesis.submitter?.email || null
+      submitter: thesis.submitter?.name || thesis.submitter?.username || '—',
+      submitterEmail: thesis.submitter?.email || '—'
     };
 
     return res.renderWithLayout(
