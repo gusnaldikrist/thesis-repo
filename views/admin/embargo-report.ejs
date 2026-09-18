@@ -1,17 +1,30 @@
+<%
+  const translate = typeof t === 'function' ? t : (key, fallback, vars = {}) => {
+    let text = fallback || key;
+    if (vars && typeof vars === 'object') {
+      Object.entries(vars).forEach(([k, v]) => {
+        text = text.replace(new RegExp(`\\{\\{\\s*${k}\\s*\\}}`, 'g'), String(v ?? ''));
+      });
+    }
+    return text;
+  };
+%>
 <section class="space-y-6" x-data="{
   releasing: false,
   releaseFileId: null,
   confirmModal: false,
   confirmFileId: null,
   confirmFileName: '',
-  confirmThesisTitle: ''
+  confirmThesisTitle: '',
+  releasingText: `<%= (translate('admin.embargo.modal.releasing', 'Releasing...')).replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`,
+  confirmText: `<%= (translate('admin.embargo.modal.confirm', 'Confirm Release')).replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`
 }">
   <!-- Page Header & Action/Counter Row (Compact & Aligned with Thesis Management) -->
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Embargo Management</h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= translate('admin.embargo.title', 'Embargo Management') %></h1>
       <p class="mt-1 text-sm text-slate-600">
-        Monitor embargoed thesis files and trigger manual release when appropriate.
+        <%= translate('admin.embargo.subtitle', 'Monitor embargoed thesis files and trigger manual release when appropriate.') %>
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-3">
@@ -23,13 +36,13 @@
             class="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
           >
             <i data-lucide="unlock" class="h-4 w-4"></i>
-            <span>Rilis <%= summary.expired %> Berkas Kadaluarsa</span>
+            <span><%= translate('admin.embargo.releaseExpiredButton', `Rilis ${summary.expired} Berkas Kedaluwarsa`, { count: summary.expired }) %></span>
           </button>
         </form>
       <% } %>
       <div class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-right shadow-xs">
         <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">
-          <% if (searchTerm) { %>Filtered Results<% } else { %>Total Embargo<% } %>
+          <% if (searchTerm) { %><%= translate('admin.embargo.summary.filtered', 'Filtered Results') %><% } else { %><%= translate('admin.embargo.summary.total', 'Total Embargo') %><% } %>
         </p>
         <p class="mt-0.5 text-xl font-bold text-slate-800 tabular-nums">
           <%= summary?.total ?? 0 %>
@@ -47,7 +60,7 @@
           name="search"
           type="search"
           value="<%= searchTerm || '' %>"
-          placeholder="Search by thesis title, author, NIM, file label, or department..."
+          placeholder="<%= translate('admin.embargo.search.placeholder', 'Search by thesis title, author, NIM, file label, or department...') %>"
           class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 pl-10 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/20"
         />
         <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
@@ -58,16 +71,16 @@
           class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
         >
           <i data-lucide="search" class="h-4 w-4"></i>
-          <span>Search</span>
+          <span><%= translate('admin.embargo.search.button', 'Search') %></span>
         </button>
         <% if (searchTerm) { %>
           <a
             href="/admin/embargo/report"
             class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-600 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-            title="Clear search"
+            title="<%= translate('admin.embargo.search.clearTitle', 'Clear search') %>"
           >
             <i data-lucide="x" class="h-4 w-4"></i>
-            <span>Clear</span>
+            <span><%= translate('admin.embargo.search.clear', 'Clear') %></span>
           </a>
         <% } %>
       </div>
@@ -77,16 +90,16 @@
     <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
       <div class="flex items-center gap-2">
         <i data-lucide="clock" class="h-3.5 w-3.5 text-slate-400"></i>
-        <span>Rilis Otomatis Terjadwal: <strong class="font-medium text-slate-700">Setiap hari pukul 00:01 WIB</strong></span>
+        <span><%= translate('admin.embargo.schedule.label', 'Rilis Otomatis Terjadwal:') %> <strong class="font-medium text-slate-700"><%= translate('admin.embargo.schedule.daily', 'Setiap hari pukul 00:01 WIB') %></strong></span>
         <% if (summary?.nextRunAt) { %>
-          <span class="text-slate-400">• Berikutnya: <%= summary.nextRunAt %></span>
+          <span class="text-slate-400">• <%= translate('admin.embargo.schedule.nextRun', `Berikutnya: ${summary.nextRunAt}`, { time: summary.nextRunAt }) %></span>
         <% } %>
       </div>
       <div>
         <% if ((summary?.expired ?? 0) > 0) { %>
-          <span class="font-medium text-amber-700 tabular-nums"><%= summary.expired %> berkas telah melewati masa berlaku dan siap dirilis.</span>
+          <span class="font-medium text-amber-700 tabular-nums"><%= translate('admin.embargo.schedule.expiredNotice', `${summary.expired} berkas telah melewati masa berlaku dan siap dirilis.`, { count: summary.expired }) %></span>
         <% } else { %>
-          <span class="text-slate-400">Semua berkas berada dalam masa embargo aktif.</span>
+          <span class="text-slate-400"><%= translate('admin.embargo.schedule.allActive', 'Semua berkas berada dalam masa embargo aktif.') %></span>
         <% } %>
       </div>
     </div>
@@ -100,19 +113,19 @@
           <i data-lucide="shield-check" class="h-8 w-8"></i>
         </div>
         <% if (searchTerm) { %>
-          <h3 class="mt-4 text-lg font-semibold text-slate-800">No matching embargoed files</h3>
-          <p class="mt-2 text-sm text-slate-600">No results found for "<%= searchTerm %>". Try searching with different keywords.</p>
+          <h3 class="mt-4 text-lg font-semibold text-slate-800"><%= translate('admin.embargo.empty.searchTitle', 'No matching embargoed files') %></h3>
+          <p class="mt-2 text-sm text-slate-600"><%= translate('admin.embargo.empty.searchSubtitle', `No results found for "${searchTerm}". Try searching with different keywords.`, { search: searchTerm }) %></p>
           <div class="mt-4">
             <a
               href="/admin/embargo/report"
               class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50"
             >
-              Clear Search
+              <%= translate('admin.embargo.empty.clearSearch', 'Clear Search') %>
             </a>
           </div>
         <% } else { %>
-          <h3 class="mt-4 text-lg font-semibold text-slate-800">All caught up!</h3>
-          <p class="mt-2 text-sm text-slate-600">There are currently no embargoed files in the repository.</p>
+          <h3 class="mt-4 text-lg font-semibold text-slate-800"><%= translate('admin.embargo.empty.title', 'All caught up!') %></h3>
+          <p class="mt-2 text-sm text-slate-600"><%= translate('admin.embargo.empty.subtitle', 'There are currently no embargoed files in the repository.') %></p>
         <% } %>
       </div>
     <% } else { %>
@@ -121,12 +134,12 @@
         <table class="min-w-full divide-y divide-slate-200">
           <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th scope="col" class="px-6 py-3 text-left">Thesis</th>
-              <th scope="col" class="px-6 py-3 text-left">File</th>
-              <th scope="col" class="px-6 py-3 text-left">Embargo Until</th>
-              <th scope="col" class="px-6 py-3 text-left">Days Remaining</th>
-              <th scope="col" class="px-6 py-3 text-left">Reason</th>
-              <th scope="col" class="px-6 py-3 text-right">Actions</th>
+              <th scope="col" class="px-6 py-3 text-left"><%= translate('admin.embargo.table.thesis', 'Thesis') %></th>
+              <th scope="col" class="px-6 py-3 text-left"><%= translate('admin.embargo.table.file', 'File') %></th>
+              <th scope="col" class="px-6 py-3 text-left"><%= translate('admin.embargo.table.embargoUntil', 'Embargo Until') %></th>
+              <th scope="col" class="px-6 py-3 text-left"><%= translate('admin.embargo.table.daysRemaining', 'Days Remaining') %></th>
+              <th scope="col" class="px-6 py-3 text-left"><%= translate('admin.embargo.table.reason', 'Reason') %></th>
+              <th scope="col" class="px-6 py-3 text-right"><%= translate('admin.embargo.table.actions', 'Actions') %></th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 bg-white text-sm">
@@ -147,7 +160,7 @@
                     <div class="text-xs text-slate-500"><%= file.thesisTitleEn %></div>
                   <% } %>
                   <div class="mt-1.5 text-xs text-slate-500">
-                    <span><%= file.authorName || 'Unknown author' %></span>
+                    <span><%= file.authorName || translate('admin.embargo.table.unknownAuthor', 'Unknown author') %></span>
                     <% if (file.studentId) { %>
                       <span class="mx-1">•</span>
                       <span>NIM <span class="tabular-nums"><%= file.studentId %></span></span>
@@ -174,22 +187,22 @@
                   <% if (file.embargoUntilLabel) { %>
                     <p class="font-medium tabular-nums <%= file.isExpired ? 'text-rose-600 font-semibold' : 'text-slate-800' %>"><%= file.embargoUntilLabel %></p>
                   <% } else { %>
-                    <p class="text-slate-500">Not set</p>
+                    <p class="text-slate-500"><%= translate('admin.embargo.table.notSet', 'Not set') %></p>
                   <% } %>
                   <% if (file.isExpired) { %>
                     <p class="mt-1 inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">
                       <i data-lucide="alert-triangle" class="h-3 w-3"></i>
-                      Expired
+                      <%= translate('admin.embargo.badge.expired', 'Expired') %>
                     </p>
                   <% } %>
                 </td>
                 <td class="px-6 py-4 align-top">
                   <% if (file.daysRemaining === 0 && !file.isExpired) { %>
-                    <span class="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">Releases today</span>
+                    <span class="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700"><%= translate('admin.embargo.badge.releasesToday', 'Releases today') %></span>
                   <% } else if (file.daysRemaining !== null && !file.isExpired) { %>
-                    <span class="text-sm font-semibold text-slate-600"><span class="tabular-nums"><%= file.daysRemaining %></span> day<%= file.daysRemaining === 1 ? '' : 's' %></span>
+                    <span class="text-sm font-semibold text-slate-600"><span class="tabular-nums"><%= file.daysRemaining %></span> <%= translate('admin.embargo.badge.daysCount', file.daysRemaining === 1 ? 'day' : 'days', { count: file.daysRemaining }) %></span>
                   <% } else if (file.isExpired) { %>
-                    <span class="text-sm font-semibold text-rose-600">Ready to release</span>
+                    <span class="text-sm font-semibold text-rose-600"><%= translate('admin.embargo.badge.readyToRelease', 'Ready to release') %></span>
                   <% } else { %>
                     <span class="text-sm text-slate-500">—</span>
                   <% } %>
@@ -198,7 +211,7 @@
                   <% if (file.embargoReason) { %>
                     <p class="text-sm text-slate-600"><%= file.embargoReason %></p>
                   <% } else { %>
-                    <span class="text-sm text-slate-400">Not provided</span>
+                    <span class="text-sm text-slate-400"><%= translate('admin.embargo.table.notProvided', 'Not provided') %></span>
                   <% } %>
                 </td>
                 <td class="px-6 py-4 text-right align-top">
@@ -208,7 +221,7 @@
                     class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:ring-offset-2"
                   >
                     <i data-lucide="unlock" class="h-3.5 w-3.5"></i>
-                    <span>Release Now</span>
+                    <span><%= translate('admin.embargo.actions.releaseNow', 'Release Now') %></span>
                   </button>
                 </td>
               </tr>
@@ -241,7 +254,7 @@
             <!-- Author Info -->
             <div class="mb-2.5 space-y-1 text-xs text-slate-600">
               <div>
-                <span class="font-medium">Author:</span> <%= file.authorName || 'Unknown' %>
+                <span class="font-medium"><%= translate('admin.embargo.table.authorLabel', 'Author:') %></span> <%= file.authorName || translate('admin.embargo.table.unknownAuthor', 'Unknown author') %>
                 <% if (file.studentId) { %>
                   <span class="mx-1">•</span>
                   <span>NIM <span class="tabular-nums"><%= file.studentId %></span></span>
@@ -264,12 +277,12 @@
               <% if (file.isExpired) { %>
                 <span class="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">
                   <i data-lucide="alert-triangle" class="h-3 w-3"></i>
-                  Expired
+                  <%= translate('admin.embargo.badge.expired', 'Expired') %>
                 </span>
               <% } else if (file.daysRemaining === 0) { %>
-                <span class="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">Releases today</span>
+                <span class="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700"><%= translate('admin.embargo.badge.releasesToday', 'Releases today') %></span>
               <% } else if (file.daysRemaining !== null) { %>
-                <span class="text-xs text-slate-600"><span class="tabular-nums font-semibold"><%= file.daysRemaining %></span> days left</span>
+                <span class="text-xs text-slate-600"><span class="tabular-nums font-semibold"><%= file.daysRemaining %></span> <%= translate('admin.embargo.badge.daysLeft', `${file.daysRemaining} days left`, { count: file.daysRemaining }) %></span>
               <% } %>
             </div>
 
@@ -280,7 +293,7 @@
               class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             >
               <i data-lucide="unlock" class="h-4 w-4"></i>
-              <span>Release Now</span>
+              <span><%= translate('admin.embargo.actions.releaseNow', 'Release Now') %></span>
             </button>
           </div>
         <% }) %>
@@ -293,9 +306,11 @@
     <% const searchParam = searchTerm ? '&search=' + encodeURIComponent(searchTerm) : ''; %>
     <div class="flex flex-col items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:px-6">
       <div class="text-sm text-slate-600">
-        Showing <span class="font-semibold tabular-nums"><%= (pagination.currentPage - 1) * pagination.perPage + 1 %></span>
-        to <span class="font-semibold tabular-nums"><%= Math.min(pagination.currentPage * pagination.perPage, pagination.total) %></span>
-        of <span class="font-semibold tabular-nums"><%= pagination.total %></span> embargoed files
+        <%- translate('admin.embargo.pagination.showing', `Showing <span class="font-semibold tabular-nums">${(pagination.currentPage - 1) * pagination.perPage + 1}</span> to <span class="font-semibold tabular-nums">${Math.min(pagination.currentPage * pagination.perPage, pagination.total)}</span> of <span class="font-semibold tabular-nums">${pagination.total}</span> embargoed files`, {
+          start: `<span class="font-semibold tabular-nums">${(pagination.currentPage - 1) * pagination.perPage + 1}</span>`,
+          end: `<span class="font-semibold tabular-nums">${Math.min(pagination.currentPage * pagination.perPage, pagination.total)}</span>`,
+          total: `<span class="font-semibold tabular-nums">${pagination.total}</span>`
+        }) %>
       </div>
       <nav class="flex items-center gap-2" aria-label="Pagination">
         <% if (pagination.hasPrev) { %>
@@ -304,12 +319,12 @@
             class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
           >
             <i data-lucide="chevron-left" class="h-4 w-4"></i>
-            <span class="ml-1 hidden sm:inline">Previous</span>
+            <span class="ml-1 hidden sm:inline"><%= translate('admin.embargo.pagination.prev', 'Previous') %></span>
           </a>
         <% } else { %>
           <span class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-medium text-slate-400 cursor-not-allowed">
             <i data-lucide="chevron-left" class="h-4 w-4"></i>
-            <span class="ml-1 hidden sm:inline">Previous</span>
+            <span class="ml-1 hidden sm:inline"><%= translate('admin.embargo.pagination.prev', 'Previous') %></span>
           </span>
         <% } %>
 
@@ -350,12 +365,12 @@
             href="?page=<%= pagination.currentPage + 1 %><%= searchParam %>"
             class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
           >
-            <span class="mr-1 hidden sm:inline">Next</span>
+            <span class="mr-1 hidden sm:inline"><%= translate('admin.embargo.pagination.next', 'Next') %></span>
             <i data-lucide="chevron-right" class="h-4 w-4"></i>
           </a>
         <% } else { %>
           <span class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-medium text-slate-400 cursor-not-allowed">
-            <span class="mr-1 hidden sm:inline">Next</span>
+            <span class="mr-1 hidden sm:inline"><%= translate('admin.embargo.pagination.next', 'Next') %></span>
             <i data-lucide="chevron-right" class="h-4 w-4"></i>
           </span>
         <% } %>
@@ -388,8 +403,8 @@
             <i data-lucide="alert-triangle" class="h-6 w-6 text-amber-600"></i>
           </div>
           <div>
-            <h3 class="text-lg font-semibold text-slate-800">Release Embargo?</h3>
-            <p class="text-sm text-slate-500">This action cannot be undone</p>
+            <h3 class="text-lg font-semibold text-slate-800"><%= translate('admin.embargo.modal.title', 'Release Embargo?') %></h3>
+            <p class="text-sm text-slate-500"><%= translate('admin.embargo.modal.subtitle', 'This action cannot be undone') %></p>
           </div>
         </div>
         <button
@@ -404,16 +419,16 @@
       <!-- Modal Body -->
       <div class="mb-6 space-y-3 rounded-lg bg-slate-50 p-4">
         <div>
-          <p class="text-xs font-medium text-slate-500">Thesis Title</p
+          <p class="text-xs font-medium text-slate-500"><%= translate('admin.embargo.modal.thesisTitle', 'Thesis Title') %></p>
           <p class="mt-1 text-sm font-semibold text-slate-800" x-text="confirmThesisTitle"></p>
         </div>
         <div>
-          <p class="text-xs font-medium text-slate-500">File Type</p>
+          <p class="text-xs font-medium text-slate-500"><%= translate('admin.embargo.modal.fileType', 'File Type') %></p>
           <p class="mt-1 text-sm text-slate-800" x-text="confirmFileName"></p>
         </div>
         <div class="rounded border-l-4 border-amber-500 bg-amber-50 p-3">
           <p class="text-xs text-amber-800">
-            <span class="font-semibold">Warning:</span> Once released, this file will be immediately accessible to the public. Make sure you've reviewed the content and verified that the embargo period has legitimately expired.
+            <span class="font-semibold"><%= translate('admin.embargo.modal.warningLabel', 'Warning:') %></span> <%= translate('admin.embargo.modal.warningText', "Once released, this file will be immediately accessible to the public. Make sure you've reviewed the content and verified that the embargo period has legitimately expired.") %>
           </p>
         </div>
       </div>
@@ -425,7 +440,7 @@
           @click="confirmModal = false"
           class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
         >
-          Cancel
+          <%= translate('admin.embargo.modal.cancel', 'Cancel') %>
         </button>
         <form
           method="post"
@@ -439,7 +454,7 @@
             :disabled="releasing"
           >
             <i data-lucide="unlock" class="h-4 w-4"></i>
-            <span x-text="releasing ? 'Releasing...' : 'Confirm Release'"></span>
+            <span x-text="releasing ? releasingText : confirmText"><%= translate('admin.embargo.modal.confirm', 'Confirm Release') %></span>
           </button>
         </form>
       </div>

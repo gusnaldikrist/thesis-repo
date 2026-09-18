@@ -1,6 +1,7 @@
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 import fs from "fs";
 import path from "path";
+import ejs from "ejs";
 import {
   createMockRequest,
   createMockResponse,
@@ -539,6 +540,154 @@ describe("Admin Thesis Workflow Suite (Fase 5 Ponytail & Security Guard)", () =>
       expect(content).toContain('data-lucide="chevron-left"');
       expect(content).toContain('data-lucide="chevron-right"');
       expect(content).toContain('data-lucide="x"');
+    });
+  });
+
+  describe("6. Embargo Report Bilingual (i18n) Support", () => {
+    it("should have complete and symmetrical admin.embargo dictionaries in id.json and en.json", () => {
+      const idJson = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "src/locales/id.json"), "utf-8"));
+      const enJson = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "src/locales/en.json"), "utf-8"));
+
+      expect(idJson.admin?.embargo).toBeDefined();
+      expect(enJson.admin?.embargo).toBeDefined();
+
+      const requiredKeys = [
+        "title",
+        "subtitle",
+        "releaseExpiredButton",
+        "summary",
+        "search",
+        "schedule",
+        "empty",
+        "table",
+        "badge",
+        "actions",
+        "pagination",
+        "modal",
+        "flash"
+      ];
+
+      requiredKeys.forEach((key) => {
+        expect(idJson.admin.embargo[key]).toBeDefined();
+        expect(enJson.admin.embargo[key]).toBeDefined();
+      });
+
+      expect(idJson.admin.embargo.title).toBe("Manajemen Embargo");
+      expect(enJson.admin.embargo.title).toBe("Embargo Management");
+    });
+
+    it("should render views/admin/embargo-report.ejs in Indonesian when locale is id", () => {
+      const idJson = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "src/locales/id.json"), "utf-8"));
+      const templatePath = path.resolve(process.cwd(), "views/admin/embargo-report.ejs");
+      const content = fs.readFileSync(templatePath, "utf-8");
+
+      const t = (key, fallback, vars = {}) => {
+        const parts = key.split(".");
+        let val = idJson;
+        for (const part of parts) {
+          val = val ? val[part] : undefined;
+        }
+        let res = val || fallback || key;
+        if (vars && typeof vars === "object") {
+          Object.entries(vars).forEach(([k, v]) => {
+            res = res.replace(new RegExp(`\\{\\{\\s*${k}\\s*\\}}`, "g"), String(v ?? ""));
+          });
+        }
+        return res;
+      };
+
+      const html = ejs.render(
+        content,
+        {
+          csrfToken: "mock-token",
+          searchTerm: "skripsi",
+          summary: { total: 3, expired: 1, nextRunAt: "19 Sep 2026 00:01" },
+          embargoedFiles: [
+            {
+              id: "f1",
+              thesisId: "t1",
+              thesisTitle: "Sistem Informasi",
+              authorName: "Ahmad",
+              studentId: "123456",
+              graduationYear: 2025,
+              department: "ILPUS",
+              faculty: "FIB",
+              fileLabel: "Bab 1",
+              embargoUntilLabel: "20 Okt 2026",
+              daysRemaining: 10,
+              isExpired: false,
+              embargoReason: "Paten",
+            },
+          ],
+          pagination: { currentPage: 1, perPage: 10, total: 1, totalPages: 1, hasPrev: false, hasNext: false },
+          t,
+        },
+        { filename: templatePath }
+      );
+
+      expect(html).toContain("Manajemen Embargo");
+      expect(html).toContain("Rilis 1 Berkas Kedaluwarsa");
+      expect(html).toContain("Rilis Otomatis Terjadwal:");
+      expect(html).toContain("Rilis Sekarang");
+      expect(html).toContain("Konfirmasi Rilis");
+      expect(html).toContain("Cari berdasarkan judul skripsi");
+    });
+
+    it("should render views/admin/embargo-report.ejs in English when locale is en", () => {
+      const enJson = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "src/locales/en.json"), "utf-8"));
+      const templatePath = path.resolve(process.cwd(), "views/admin/embargo-report.ejs");
+      const content = fs.readFileSync(templatePath, "utf-8");
+
+      const t = (key, fallback, vars = {}) => {
+        const parts = key.split(".");
+        let val = enJson;
+        for (const part of parts) {
+          val = val ? val[part] : undefined;
+        }
+        let res = val || fallback || key;
+        if (vars && typeof vars === "object") {
+          Object.entries(vars).forEach(([k, v]) => {
+            res = res.replace(new RegExp(`\\{\\{\\s*${k}\\s*\\}}`, "g"), String(v ?? ""));
+          });
+        }
+        return res;
+      };
+
+      const html = ejs.render(
+        content,
+        {
+          csrfToken: "mock-token",
+          searchTerm: "thesis",
+          summary: { total: 3, expired: 1, nextRunAt: "19 Sep 2026 00:01" },
+          embargoedFiles: [
+            {
+              id: "f1",
+              thesisId: "t1",
+              thesisTitle: "Information System",
+              authorName: "John",
+              studentId: "123456",
+              graduationYear: 2025,
+              department: "Library Science",
+              faculty: "Humanities",
+              fileLabel: "Chapter 1",
+              embargoUntilLabel: "20 Oct 2026",
+              daysRemaining: 10,
+              isExpired: false,
+              embargoReason: "Patent pending",
+            },
+          ],
+          pagination: { currentPage: 1, perPage: 10, total: 1, totalPages: 1, hasPrev: false, hasNext: false },
+          t,
+        },
+        { filename: templatePath }
+      );
+
+      expect(html).toContain("Embargo Management");
+      expect(html).toContain("Release 1 Expired Files");
+      expect(html).toContain("Scheduled Auto-Release:");
+      expect(html).toContain("Release Now");
+      expect(html).toContain("Confirm Release");
+      expect(html).toContain("Search by thesis title");
     });
   });
 });

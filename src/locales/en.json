@@ -821,6 +821,84 @@
           "fileRequired": "Please select a PDF file to upload."
         }
       }
+    },
+    "embargo": {
+      "title": "Embargo Management",
+      "subtitle": "Monitor embargoed thesis files and trigger manual release when appropriate.",
+      "releaseExpiredButton": "Release {{count}} Expired Files",
+      "summary": {
+        "filtered": "Filtered Results",
+        "total": "Total Embargo"
+      },
+      "search": {
+        "placeholder": "Search by thesis title, author, NIM, file label, or department...",
+        "button": "Search",
+        "clear": "Clear",
+        "clearTitle": "Clear search"
+      },
+      "schedule": {
+        "label": "Scheduled Auto-Release:",
+        "daily": "Every day at 00:01 WIB",
+        "nextRun": "Next: {{time}}",
+        "expiredNotice": "{{count}} files have passed their embargo period and are ready for release.",
+        "allActive": "All files are currently under active embargo."
+      },
+      "empty": {
+        "searchTitle": "No matching embargoed files",
+        "searchSubtitle": "No results found for \"{{search}}\". Try searching with different keywords.",
+        "clearSearch": "Clear Search",
+        "title": "All caught up!",
+        "subtitle": "There are currently no embargoed files in the repository."
+      },
+      "table": {
+        "thesis": "Thesis",
+        "file": "File",
+        "embargoUntil": "Embargo Until",
+        "daysRemaining": "Days Remaining",
+        "reason": "Reason",
+        "actions": "Actions",
+        "unknownAuthor": "Unknown author",
+        "authorLabel": "Author:",
+        "notSet": "Not set",
+        "notSpecified": "Not specified",
+        "notProvided": "Not provided",
+        "untitledThesis": "Untitled Thesis"
+      },
+      "badge": {
+        "expired": "Expired",
+        "releasesToday": "Releases today",
+        "daysCount": "{{count}} days",
+        "daysLeft": "{{count}} days left",
+        "readyToRelease": "Ready to release"
+      },
+      "actions": {
+        "releaseNow": "Release Now"
+      },
+      "pagination": {
+        "showing": "Showing {{start}} to {{end}} of {{total}} embargoed files",
+        "prev": "Previous",
+        "next": "Next"
+      },
+      "modal": {
+        "title": "Release Embargo?",
+        "subtitle": "This action cannot be undone",
+        "thesisTitle": "Thesis Title",
+        "fileType": "File Type",
+        "warningLabel": "Warning:",
+        "warningText": "Once released, this file will be immediately accessible to the public. Make sure you've reviewed the content and verified that the embargo period has legitimately expired.",
+        "cancel": "Cancel",
+        "releasing": "Releasing...",
+        "confirm": "Confirm Release"
+      },
+      "flash": {
+        "bulkReleased": "Released {{count}} embargoed file{{plural}}.",
+        "noEligible": "No embargoed files were eligible for release.",
+        "singleReleased": "Embargo released for the selected file.",
+        "invalidId": "Invalid file identifier.",
+        "cannotComplete": "The operation could not be completed.",
+        "error": "An error occurred during the operation.",
+        "loadError": "Unable to load embargo information at this time."
+      }
     }
   },
   "auth": {

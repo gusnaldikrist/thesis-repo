@@ -821,6 +821,84 @@
           "fileRequired": "Pilih berkas PDF untuk diunggah."
         }
       }
+    },
+    "embargo": {
+      "title": "Manajemen Embargo",
+      "subtitle": "Pantau berkas skripsi yang diembargo dan lakukan rilis akses jika diperlukan.",
+      "releaseExpiredButton": "Rilis {{count}} Berkas Kedaluwarsa",
+      "summary": {
+        "filtered": "Hasil Filter",
+        "total": "Total Embargo"
+      },
+      "search": {
+        "placeholder": "Cari berdasarkan judul skripsi, penulis, NIM, label berkas, atau departemen...",
+        "button": "Cari",
+        "clear": "Reset",
+        "clearTitle": "Reset pencarian"
+      },
+      "schedule": {
+        "label": "Rilis Otomatis Terjadwal:",
+        "daily": "Setiap hari pukul 00:01 WIB",
+        "nextRun": "Berikutnya: {{time}}",
+        "expiredNotice": "{{count}} berkas telah melewati masa berlaku dan siap dirilis.",
+        "allActive": "Semua berkas berada dalam masa embargo aktif."
+      },
+      "empty": {
+        "searchTitle": "Tidak ada berkas embargo yang cocok",
+        "searchSubtitle": "Tidak ada hasil ditemukan untuk \"{{search}}\". Coba cari dengan kata kunci lain.",
+        "clearSearch": "Reset Pencarian",
+        "title": "Semua Terkendali!",
+        "subtitle": "Saat ini tidak ada berkas yang diembargo di repositori."
+      },
+      "table": {
+        "thesis": "Skripsi",
+        "file": "Berkas",
+        "embargoUntil": "Embargo Sampai",
+        "daysRemaining": "Sisa Waktu",
+        "reason": "Alasan",
+        "actions": "Aksi",
+        "unknownAuthor": "Penulis tidak diketahui",
+        "authorLabel": "Penulis:",
+        "notSet": "Belum diatur",
+        "notSpecified": "Tidak ditentukan",
+        "notProvided": "Tidak dicantumkan",
+        "untitledThesis": "Skripsi Tanpa Judul"
+      },
+      "badge": {
+        "expired": "Kedaluwarsa",
+        "releasesToday": "Rilis hari ini",
+        "daysCount": "{{count}} hari",
+        "daysLeft": "sisa {{count}} hari",
+        "readyToRelease": "Siap dirilis"
+      },
+      "actions": {
+        "releaseNow": "Rilis Sekarang"
+      },
+      "pagination": {
+        "showing": "Menampilkan {{start}} sampai {{end}} dari {{total}} berkas embargo",
+        "prev": "Sebelumnya",
+        "next": "Berikutnya"
+      },
+      "modal": {
+        "title": "Rilis Embargo?",
+        "subtitle": "Tindakan ini tidak dapat dibatalkan",
+        "thesisTitle": "Judul Skripsi",
+        "fileType": "Tipe Berkas",
+        "warningLabel": "Peringatan:",
+        "warningText": "Setelah dirilis, berkas ini akan langsung dapat diakses oleh publik. Pastikan Anda telah meninjau dokumen dan memverifikasi bahwa masa berlaku embargo telah selesai.",
+        "cancel": "Batal",
+        "releasing": "Merilis...",
+        "confirm": "Konfirmasi Rilis"
+      },
+      "flash": {
+        "bulkReleased": "Berhasil merilis {{count}} berkas embargo.",
+        "noEligible": "Tidak ada berkas embargo yang memenuhi syarat untuk dirilis.",
+        "singleReleased": "Embargo berhasil dirilis untuk berkas yang dipilih.",
+        "invalidId": "Identifikasi berkas tidak valid.",
+        "cannotComplete": "Operasi tidak dapat diselesaikan.",
+        "error": "Terjadi kesalahan saat memproses rilis embargo.",
+        "loadError": "Gagal memuat informasi embargo saat ini."
+      }
     }
   },
   "auth": {
