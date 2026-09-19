@@ -19,11 +19,7 @@
     "test:unit": "cross-env NODE_OPTIONS=--experimental-vm-modules jest __tests__/unit",
     "test:integration": "cross-env NODE_OPTIONS=--experimental-vm-modules jest __tests__/integration",
     "test:backup": "cross-env NODE_OPTIONS=--experimental-vm-modules jest __tests__/unit/backup",
-    "test:restore": "cross-env NODE_OPTIONS=--experimental-vm-modules jest __tests__/unit/restore",
-    "test:performance": "node performance-test.js",
-    "test:database": "node database-performance-test.js",
-    "analyze:performance": "node analyze-performance.js",
-    "test:all": "npm run test:coverage && npm run analyze:performance && npm run test:database && npm run test:performance"
+    "test:restore": "cross-env NODE_OPTIONS=--experimental-vm-modules jest __tests__/unit/restore"
   },
   "keywords": [
     "thesis",

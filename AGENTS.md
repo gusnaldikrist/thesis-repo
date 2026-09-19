@@ -39,7 +39,7 @@ Proyek `thesis-repo` (Sistem Unggah-Akses Karya Akademik / SUAKA) berkembang men
 4. **Git**: Conventional Commits, branch `feat/x`/`fix/x`, atomic commits, jangan force push ke `main` — lihat `.agents/rules/git-convention.md`.
 5. **Persetujuan Eksplisit**: Tanpa persetujuan eksplisit pengguna, **JANGAN lakukan commit/push** (ADR-005 SUAKA).
 6. **Verifikasi Wajib**: Sebelum menyatakan tugas **implementasi/perubahan kode** selesai, wajib jalankan:
-   - `npm run build:css` (rebuild Tailwind CSS v4)
+   - `npm run build:css` (rebuild Tailwind CSS)
    - `npm test` (seluruh test suites wajib 100% PASS)
    - Task read-only (investigasi, review, brainstorming) **tidak perlu** verifikasi ini.
 

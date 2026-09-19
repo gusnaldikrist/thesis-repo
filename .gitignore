@@ -44,8 +44,6 @@ prisma/*.db
 
 # AI & Agent workspaces
 .claude/
-!.claude/agent.md
-!.claude/claude.md
 .impeccable/
 .pi/
 .playwright-mcp/
