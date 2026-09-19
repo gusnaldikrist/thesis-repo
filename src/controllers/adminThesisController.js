@@ -365,7 +365,17 @@ export const index = async (req, res, next) => {
         { studentId: { contains: query, mode: 'insensitive' } },
         { submitter: { is: { name: { contains: query, mode: 'insensitive' } } } },
         { submitter: { is: { username: { contains: query, mode: 'insensitive' } } } },
-        { submitter: { is: { email: { contains: query, mode: 'insensitive' } } } }
+        { submitter: { is: { email: { contains: query, mode: 'insensitive' } } } },
+        { advisor1: { is: { displayName: { contains: query, mode: 'insensitive' } } } },
+        { advisor1: { is: { name: { contains: query, mode: 'insensitive' } } } },
+        { advisor2: { is: { displayName: { contains: query, mode: 'insensitive' } } } },
+        { advisor2: { is: { name: { contains: query, mode: 'insensitive' } } } },
+        { examiner1: { is: { displayName: { contains: query, mode: 'insensitive' } } } },
+        { examiner1: { is: { name: { contains: query, mode: 'insensitive' } } } },
+        { examiner2: { is: { displayName: { contains: query, mode: 'insensitive' } } } },
+        { examiner2: { is: { name: { contains: query, mode: 'insensitive' } } } },
+        { examiner3: { is: { displayName: { contains: query, mode: 'insensitive' } } } },
+        { examiner3: { is: { name: { contains: query, mode: 'insensitive' } } } }
       ];
     }
   }
