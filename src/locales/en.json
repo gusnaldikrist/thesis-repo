@@ -101,7 +101,10 @@
       "research_methods": "Research Methods",
       "content_management": "Content Management",
       "services": "Services",
-      "faqs": "FAQs"
+      "faqs": "FAQs",
+      "repository": "Repository",
+      "content_and_insights": "Content & Insights",
+      "system_administration": "System Administration"
     },
     "topbar": {
       "toggle": "Toggle navigation menu",
@@ -903,6 +906,74 @@
         "cannotComplete": "The operation could not be completed.",
         "error": "An error occurred during the operation.",
         "loadError": "Unable to load embargo information at this time."
+      }
+    },
+    "backup": {
+      "title": "Backup & Restore",
+      "management": "Backup Management",
+      "subtitle": "Create, validate, and manage backups for the database and uploaded files.",
+      "createBackup": "Create Backup",
+      "restoreFromFile": "Restore from File",
+      "cleanupOld": "Cleanup Old",
+      "cleanupTitle": "Automatically delete backup archives older than 30 days, while keeping at least the 2 newest backups.",
+      "cleanupAria": "Clean up old backups according to retention policy",
+      "system": "System",
+      "filters": {
+        "label": "Filters",
+        "filterByType": "Filter by type",
+        "filterByStatus": "Filter by status",
+        "sortBy": "Sort by",
+        "allTypes": "All Types",
+        "fullBackup": "Full Backup",
+        "databaseOnly": "Database Only",
+        "filesOnly": "Files Only",
+        "allStatuses": "All Statuses",
+        "sortDate": "Sort: Date",
+        "sortSize": "Sort: Size",
+        "sortType": "Sort: Type",
+        "apply": "Apply Filters",
+        "reset": "Reset"
+      },
+      "table": {
+        "type": "Type",
+        "status": "Status",
+        "size": "Size",
+        "created": "Created",
+        "triggeredBy": "Triggered By",
+        "actions": "Actions"
+      },
+      "type": {
+        "full": "Full",
+        "database": "Database",
+        "files": "Files"
+      },
+      "status": {
+        "completed": "Completed",
+        "failed": "Failed",
+        "inProgress": "In Progress"
+      },
+      "actions": {
+        "detail": "Detail",
+        "download": "Download",
+        "restore": "Restore",
+        "delete": "Delete"
+      },
+      "pagination": {
+        "showing": "Showing {{count}} of {{total}} backups",
+        "previous": "Previous",
+        "next": "Next"
+      },
+      "empty": {
+        "title": "No backups yet",
+        "subtitle": "Create your first backup to safely store a snapshot of the database and files."
+      },
+      "js": {
+        "cleanupConfirm": "Cleanup old backups according to retention policy?",
+        "cleanupFailed": "Cleanup failed. Please try again.",
+        "cleanupSuccess": "Cleanup completed.",
+        "deleteConfirm": "Delete this backup permanently? This action cannot be undone.",
+        "deleteFailed": "Failed to delete backup. Please try again.",
+        "deleteSuccess": "Backup deleted."
       }
     }
   },

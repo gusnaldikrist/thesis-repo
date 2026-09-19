@@ -101,7 +101,10 @@
       "research_methods": "Metode Penelitian",
       "content_management": "Manajemen Konten",
       "services": "Layanan",
-      "faqs": "FAQ"
+      "faqs": "FAQ",
+      "repository": "Repositori",
+      "content_and_insights": "Informasi & Analitik",
+      "system_administration": "Tata Kelola Sistem"
     },
     "topbar": {
       "toggle": "Tampilkan menu navigasi",
@@ -903,6 +906,74 @@
         "cannotComplete": "Operasi tidak dapat diselesaikan.",
         "error": "Terjadi kesalahan saat memproses rilis embargo.",
         "loadError": "Gagal memuat informasi embargo saat ini."
+      }
+    },
+    "backup": {
+      "title": "Backup & Restore",
+      "management": "Manajemen Cadangan",
+      "subtitle": "Buat, validasi, dan kelola cadangan untuk database dan berkas unggahan.",
+      "createBackup": "Buat Cadangan",
+      "restoreFromFile": "Pulihkan dari Berkas",
+      "cleanupOld": "Bersihkan Cadangan Lama",
+      "cleanupTitle": "Otomatis menghapus arsip cadangan yang berusia lebih dari 30 hari, dengan proteksi tetap mempertahankan minimal 2 cadangan terbaru.",
+      "cleanupAria": "Bersihkan cadangan lama sesuai kebijakan retensi",
+      "system": "Sistem",
+      "filters": {
+        "label": "Filter",
+        "filterByType": "Filter berdasarkan jenis",
+        "filterByStatus": "Filter berdasarkan status",
+        "sortBy": "Urutkan berdasarkan",
+        "allTypes": "Semua Jenis",
+        "fullBackup": "Cadangan Penuh",
+        "databaseOnly": "Hanya Database",
+        "filesOnly": "Hanya Berkas",
+        "allStatuses": "Semua Status",
+        "sortDate": "Urutkan: Tanggal",
+        "sortSize": "Urutkan: Ukuran",
+        "sortType": "Urutkan: Jenis",
+        "apply": "Terapkan Filter",
+        "reset": "Atur Ulang"
+      },
+      "table": {
+        "type": "Jenis",
+        "status": "Status",
+        "size": "Ukuran",
+        "created": "Dibuat",
+        "triggeredBy": "Dipicu Oleh",
+        "actions": "Aksi"
+      },
+      "type": {
+        "full": "Penuh",
+        "database": "Database",
+        "files": "Berkas"
+      },
+      "status": {
+        "completed": "Selesai",
+        "failed": "Gagal",
+        "inProgress": "Sedang Berjalan"
+      },
+      "actions": {
+        "detail": "Detail",
+        "download": "Unduh",
+        "restore": "Pulihkan",
+        "delete": "Hapus"
+      },
+      "pagination": {
+        "showing": "Menampilkan {{count}} dari {{total}} cadangan",
+        "previous": "Sebelumnya",
+        "next": "Selanjutnya"
+      },
+      "empty": {
+        "title": "Belum ada cadangan",
+        "subtitle": "Buat cadangan pertama Anda untuk menyimpan salinan database dan berkas dengan aman."
+      },
+      "js": {
+        "cleanupConfirm": "Bersihkan cadangan lama sesuai kebijakan retensi?",
+        "cleanupFailed": "Pembersihan gagal. Silakan coba lagi.",
+        "cleanupSuccess": "Pembersihan selesai.",
+        "deleteConfirm": "Hapus cadangan ini secara permanen? Tindakan ini tidak dapat dibatalkan.",
+        "deleteFailed": "Gagal menghapus cadangan. Silakan coba lagi.",
+        "deleteSuccess": "Cadangan berhasil dihapus."
       }
     }
   },

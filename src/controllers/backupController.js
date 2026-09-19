@@ -30,11 +30,12 @@ import path from 'path';
 import multer from 'multer';
 
 const renderWithAdminLayout = (res, view, payload = {}) => {
+  const translate = typeof res.locals?.t === 'function' ? res.locals.t : (k, fb) => fb || k;
   return res.renderWithLayout(
     view,
     {
-      title: 'Backup & Restore',
-      pageTitle: 'Backup Management',
+      title: payload.title || translate('admin.backup.title', 'Backup & Restore'),
+      pageTitle: payload.pageTitle || translate('admin.backup.management', 'Backup Management'),
       breadcrumbs: payload.breadcrumbs !== undefined ? payload.breadcrumbs : [],
       ...payload,
     },

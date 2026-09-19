@@ -65,9 +65,9 @@ describe('Admin Fase 7: System Tools & Settings (Backup, Restore, Settings & Sec
       const backupsIndex = fs.readFileSync(path.resolve('views/admin/backups/index.ejs'), 'utf8');
       expect(backupsIndex).not.toMatch(/md:grid-cols-4/);
       expect(backupsIndex).toMatch(/px-4\s+py-3/);
-      expect(backupsIndex).toMatch(/aria-label="Filter by type"/);
-      expect(backupsIndex).toMatch(/aria-label="Filter by status"/);
-      expect(backupsIndex).toMatch(/Reset/);
+      expect(backupsIndex).toMatch(/aria-label=".*(?:filterByType|Filter by type).*"/i);
+      expect(backupsIndex).toMatch(/aria-label=".*(?:filterByStatus|Filter by status).*"/i);
+      expect(backupsIndex).toMatch(/(?:reset|Reset)/);
     });
 
     test('views/admin/restores/index.ejs implements compact filter toolbar without bloated vertical grid', () => {
