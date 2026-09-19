@@ -129,6 +129,11 @@
         "within7Days": "Within the next 7 days",
         "noPendingRelease": "No pending releases"
       },
+      "storage": {
+        "title": "Server Storage",
+        "free": "free",
+        "unavailable": "Status unavailable"
+      },
       "quickActions": {
         "uploadThesis": "Upload Thesis",
         "uploadSubtitle": "Register new academic work",

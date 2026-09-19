@@ -129,6 +129,11 @@
         "within7Days": "Dalam 7 hari ke depan",
         "noPendingRelease": "Tidak ada rilis tertunda"
       },
+      "storage": {
+        "title": "Penyimpanan Server",
+        "free": "sisa",
+        "unavailable": "Status tidak tersedia"
+      },
       "quickActions": {
         "uploadThesis": "Unggah Skripsi",
         "uploadSubtitle": "Registrasi karya akademik baru",

@@ -1,6 +1,76 @@
+import fs from 'fs/promises';
+import path from 'path';
 import prisma from '../config/database.js';
+import { withCache } from '../services/cacheService.js';
+import { formatBytes } from '../config/backup.js';
 
 const THESIS_STATUSES = ['DRAFT', 'APPROVED'];
+
+export const getStorageMetrics = async () => {
+  return withCache('admin:dashboard:storage', 900, async () => {
+    try {
+      const uploadsDir = path.resolve('public/uploads');
+      let stats;
+      try {
+        stats = await fs.statfs(uploadsDir);
+      } catch {
+        // Fallback to project root directory if public/uploads does not exist yet
+        stats = await fs.statfs(path.resolve('.'));
+      }
+
+      const rawTotal = Number(stats?.blocks ?? 0) * Number(stats?.bsize ?? 0);
+      const rawFree = Number(stats?.bavail ?? stats?.bfree ?? 0) * Number(stats?.bsize ?? 0);
+      const totalDisk = (Number.isFinite(rawTotal) && rawTotal >= 0) ? rawTotal : 0;
+      const freeDisk = (Number.isFinite(rawFree) && rawFree >= 0) ? rawFree : 0;
+      const usedDisk = Math.max(0, totalDisk - freeDisk);
+      const percentDisk = totalDisk > 0 ? Math.min(100, Math.max(0, Math.round((usedDisk / totalDisk) * 100))) : 0;
+
+      let thesesBytes = 0;
+      let backupBytes = 0;
+      let databaseBytes = 0;
+
+      try {
+        const [thesesAgg, backupAgg, dbSizeResult] = await Promise.all([
+          prisma.thesisFile.aggregate({
+            where: { isExternal: false },
+            _sum: { fileSize: true }
+          }),
+          prisma.backupHistory.aggregate({
+            where: { status: 'COMPLETED' },
+            _sum: { fileSize: true }
+          }),
+          prisma.$queryRawUnsafe('SELECT pg_database_size(current_database()) AS size;')
+        ]);
+
+        thesesBytes = Number(thesesAgg?._sum?.fileSize ?? 0);
+        backupBytes = Number(backupAgg?._sum?.fileSize ?? 0);
+        if (Array.isArray(dbSizeResult) && dbSizeResult.length > 0 && dbSizeResult[0]?.size != null) {
+          databaseBytes = Number(dbSizeResult[0].size);
+        }
+      } catch (dbErr) {
+        // Transparent fallback if database queries fail
+      }
+
+      return {
+        totalDisk,
+        freeDisk,
+        usedDisk,
+        percentDisk,
+        totalDiskFormatted: formatBytes(totalDisk),
+        freeDiskFormatted: formatBytes(freeDisk),
+        usedDiskFormatted: formatBytes(usedDisk),
+        thesesBytes,
+        thesesFormatted: formatBytes(thesesBytes),
+        backupBytes,
+        backupFormatted: formatBytes(backupBytes),
+        databaseBytes,
+        databaseFormatted: formatBytes(databaseBytes)
+      };
+    } catch (error) {
+      return null;
+    }
+  }, { skipNull: true });
+};
 
 export const dashboard = async (req, res, next) => {
   try {
@@ -16,7 +86,8 @@ export const dashboard = async (req, res, next) => {
       weekStats,
       recentActivity,
       realExpiringEmbargoCount,
-      embargoExpiring
+      embargoExpiring,
+      storageMetrics
     ] = await Promise.all([
       // 1. Status aggregation (DRAFT & APPROVED)
       prisma.thesis.groupBy({
@@ -92,7 +163,9 @@ export const dashboard = async (req, res, next) => {
           embargoUntil: 'asc'
         },
         take: 2
-      })
+      }),
+      // 7. VPS host & repository storage metrics
+      getStorageMetrics().catch(() => null)
     ]);
 
     let pendingReviews = 0;
@@ -204,7 +277,8 @@ export const dashboard = async (req, res, next) => {
         pendingReviewCount: pendingReviews,
         activityStream,
         priorityTasks,
-        hasUrgentTasks: priorityTasks.some(t => t.urgent)
+        hasUrgentTasks: priorityTasks.some(t => t.urgent),
+        storageMetrics
       },
       'layouts/admin'
     );
@@ -214,5 +288,6 @@ export const dashboard = async (req, res, next) => {
 };
 
 export default {
-  dashboard
+  dashboard,
+  getStorageMetrics
 };

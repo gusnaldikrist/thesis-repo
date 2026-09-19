@@ -7,7 +7,7 @@ import {
   createMockResponse,
 } from "../helpers/testHelpers.js";
 import prisma from "../../src/config/database.js";
-import { dashboard } from "../../src/controllers/adminController.js";
+import { dashboard, getStorageMetrics } from "../../src/controllers/adminController.js";
 
 describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
   const dashboardViewPath = path.resolve(process.cwd(), "views/admin/dashboard.ejs");
@@ -135,12 +135,20 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
         },
         priorityTasks: [],
         activityStream: [],
+        storageMetrics: {
+          percentDisk: 65,
+          freeDiskFormatted: "84.53 GB",
+          usedDiskFormatted: "153.84 GB",
+          totalDiskFormatted: "238.37 GB",
+        },
       };
 
       const enHtml = ejs.render(templateContent, { ...renderData, t: tEn, locale: "en" }, { filename: dashboardViewPath });
       expect(enHtml).toContain("Total Theses");
       expect(enHtml).toContain("Action Required");
       expect(enHtml).toContain("Expiring Embargo");
+      expect(enHtml).toContain("Server Storage");
+      expect(enHtml).toContain("free");
       expect(enHtml).toContain("Priority Tasks");
       expect(enHtml).toContain("Recent Activity");
       expect(enHtml).toContain("Upload Thesis");
@@ -149,6 +157,8 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
       expect(idHtml).toContain("Total Skripsi");
       expect(idHtml).toContain("Perlu Tindakan");
       expect(idHtml).toContain("Embargo Berakhir");
+      expect(idHtml).toContain("Penyimpanan Server");
+      expect(idHtml).toContain("sisa");
       expect(idHtml).toContain("Tugas Prioritas");
       expect(idHtml).toContain("Aktivitas Terbaru");
       expect(idHtml).toContain("Unggah Skripsi");
@@ -270,6 +280,7 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
       expect(viewData.stats.expiringEmbargoCount).toBe(1);
       expect(viewData.hasUrgentTasks).toBe(true);
       expect(viewData.breadcrumbs).toEqual([]);
+      expect(viewData).toHaveProperty("storageMetrics");
 
       // Verify draft query uses FIFO (submittedAt: asc)
       expect(findManySpy).toHaveBeenCalledWith(
@@ -321,6 +332,81 @@ describe("Admin Dashboard Suite (Fase 2 Ponytail & DESIGN.md Guard)", () => {
       expect(viewData.stats.approvedTheses).toBe(0);
       expect(viewData.stats.totalTheses).toBe(0);
       expect(viewData.hasUrgentTasks).toBe(false);
+    });
+  });
+
+  describe("3. Storage Metrics & Server Storage Card", () => {
+    it("should render normal, warning, and critical status indicators correctly on storage card", () => {
+      const templateContent = fs.readFileSync(dashboardViewPath, "utf-8");
+
+      const baseData = {
+        hasUrgentTasks: false,
+        adminName: "Admin",
+        isSuperAdmin: true,
+        stats: { totalTheses: 10, approvedTheses: 10, pendingReviews: 0, expiringEmbargoCount: 0, weekSubmissions: 0 },
+        priorityTasks: [],
+        activityStream: [],
+      };
+
+      // Normal (< 75%)
+      const normalHtml = ejs.render(
+        templateContent,
+        {
+          ...baseData,
+          storageMetrics: { percentDisk: 40, freeDiskFormatted: "120 GB", usedDiskFormatted: "80 GB", totalDiskFormatted: "200 GB" },
+        },
+        { filename: dashboardViewPath }
+      );
+      expect(normalHtml).toContain("bg-slate-100 text-slate-600");
+      expect(normalHtml).toContain("40%");
+      expect(normalHtml).toContain("120 GB sisa (80 GB/200 GB)");
+
+      // Warning (75-89%)
+      const warningHtml = ejs.render(
+        templateContent,
+        {
+          ...baseData,
+          storageMetrics: { percentDisk: 80, freeDiskFormatted: "40 GB", usedDiskFormatted: "160 GB", totalDiskFormatted: "200 GB" },
+        },
+        { filename: dashboardViewPath }
+      );
+      expect(warningHtml).toContain("bg-amber-50 text-amber-600");
+      expect(warningHtml).toContain("80%");
+
+      // Critical (>= 90%)
+      const criticalHtml = ejs.render(
+        templateContent,
+        {
+          ...baseData,
+          storageMetrics: { percentDisk: 95, freeDiskFormatted: "10 GB", usedDiskFormatted: "190 GB", totalDiskFormatted: "200 GB" },
+        },
+        { filename: dashboardViewPath }
+      );
+      expect(criticalHtml).toContain("bg-rose-50 text-rose-600");
+      expect(criticalHtml).toContain("95%");
+
+      // Null / fallback
+      const nullHtml = ejs.render(
+        templateContent,
+        {
+          ...baseData,
+          storageMetrics: null,
+        },
+        { filename: dashboardViewPath }
+      );
+      expect(nullHtml).toContain("Status tidak tersedia");
+      expect(nullHtml).toContain("-");
+    });
+
+    it("should calculate storage metrics safely in getStorageMetrics", async () => {
+      const metrics = await getStorageMetrics();
+      expect(metrics).not.toBeNull();
+      expect(typeof metrics.percentDisk).toBe("number");
+      expect(metrics.percentDisk).toBeGreaterThanOrEqual(0);
+      expect(metrics.percentDisk).toBeLessThanOrEqual(100);
+      expect(metrics.totalDiskFormatted).toBeDefined();
+      expect(metrics.freeDiskFormatted).toBeDefined();
+      expect(metrics.usedDiskFormatted).toBeDefined();
     });
   });
 });
