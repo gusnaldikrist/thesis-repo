@@ -170,7 +170,6 @@ describe("Admin Statistics Suite (Ponytail & DESIGN.md Conformance)", () => {
       expect(html).toContain("Hot");
       expect(html).toContain("Strong");
       expect(html).toContain("machine learning");
-      expect(html).toContain("THESIS VIEW");
     });
 
     it("should defensively render without errors when stats payload has missing or malformed fields", () => {
@@ -205,14 +204,6 @@ describe("Admin Statistics Suite (Ponytail & DESIGN.md Conformance)", () => {
             velocity: null,
             daysSincePublished: 1
           }
-        ],
-        recentEvents: [
-          {
-            createdAt: null,
-            eventType: "FILE_VIEW",
-            thesisTitle: null,
-            authorName: "Tester"
-          }
         ]
       };
 
@@ -231,8 +222,73 @@ describe("Admin Statistics Suite (Ponytail & DESIGN.md Conformance)", () => {
       );
 
       expect(html).toContain("Statistics & Insights");
-      expect(html).toContain("FILE VIEW");
       expect(html).toContain("Untitled");
+    });
+
+    it("should implement unified SUAKA_CHART palette and sparkline definitions in script", () => {
+      const templateContent = fs.readFileSync(statisticsViewPath, "utf-8");
+      expect(templateContent).toContain("const SUAKA_CHART = {");
+      expect(templateContent).toContain("indigo: {");
+      expect(templateContent).toContain("amber: {");
+      expect(templateContent).toContain("teal: {");
+      expect(templateContent).toContain("sky: {");
+      expect(templateContent).toContain("methodPalette: [");
+      expect(templateContent).toContain("initSparkline(");
+      expect(templateContent).toContain("stats-growth-chart");
+    });
+
+    it("should render tabbed leaderboard and anchor navigation for analyst layout", () => {
+      const templateContent = fs.readFileSync(statisticsViewPath, "utf-8");
+      expect(templateContent).toContain("x-data=\"{ activeTab: 'viewed' }\"");
+      expect(templateContent).toContain("href=\"#section-trend\"");
+      expect(templateContent).toContain("href=\"#section-growth\"");
+      expect(templateContent).toContain("href=\"#section-faculties\"");
+      expect(templateContent).toContain("href=\"#section-programs\"");
+      expect(templateContent).toContain("href=\"#section-methods\"");
+      expect(templateContent).toContain("href=\"#section-rankings\"");
+      expect(templateContent).toContain("href=\"#section-export\"");
+    });
+
+    it("should render smart delta badge with low volume label when baseline < 20", () => {
+      const templateContent = fs.readFileSync(statisticsViewPath, "utf-8");
+      const lowVolumeStats = {
+        totals: {
+          totalTheses: 10,
+          totalViews: 15,
+          totalDownloads: 5,
+          viewsThisMonth: 15,
+          viewsLastMonth: 5,
+          viewsChange: 100.0,
+          downloadsThisMonth: 5,
+          downloadsLastMonth: 2,
+          downloadsChange: -50.0
+        },
+        timeline: { labels: [], views: [], downloads: [] },
+        facultyDistribution: [],
+        departmentDistribution: [],
+        methodDistribution: [],
+        yearDistribution: [],
+        topKeywords: [],
+        recentEvents: [],
+        topViewed: [],
+        topDownloaded: []
+      };
+
+      const html = ejs.render(
+        templateContent,
+        {
+          stats: lowVolumeStats,
+          warningMessage: null,
+          faculties: [],
+          departments: [],
+          researchMethods: [],
+          filters: {},
+          locals: {}
+        },
+        { filename: statisticsViewPath }
+      );
+
+      expect(html).toContain("low volume");
     });
   });
 

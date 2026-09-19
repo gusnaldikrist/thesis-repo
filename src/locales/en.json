@@ -175,6 +175,100 @@
         "daysAgo": "{{count}}d ago"
       }
     },
+    "statistics": {
+      "badge": "Repository Analytics",
+      "title": "Statistics & Insights",
+      "subtitle": "Comprehensive metrics on thesis engagement, faculty contributions, and research methodology distribution across the institutional repository.",
+      "refresh": "Refresh Data",
+      "export": "Export Data",
+      "nav": {
+        "trend": "Activity Trend",
+        "growth": "Corpus Growth",
+        "faculties": "Faculties",
+        "programs": "Programs",
+        "methods": "Research Methods",
+        "rankings": "Work Rankings",
+        "export": "Export Report"
+      },
+      "kpi": {
+        "totalTheses": "Total Theses",
+        "thesesSub": "Approved & published",
+        "totalViews": "Total Views",
+        "totalDownloads": "Total Downloads",
+        "allTime": "All time",
+        "monthViews": "Views This Month",
+        "monthDownloads": "Downloads This Month",
+        "vsLastMonth": "vs last month",
+        "lowVolume": "low volume"
+      },
+      "timeline": {
+        "title": "30-Day Activity Timeline",
+        "subtitle": "Daily views and downloads over the past month",
+        "peak": "Peak activity",
+        "views": "views",
+        "trend": "Trend",
+        "downloads30d": "Downloads",
+        "in30days": "in 30 days",
+        "empty": "Timeline data will appear once activity is recorded"
+      },
+      "composition": {
+        "facultyTitle": "Theses by Faculty",
+        "facultySub": "Academic distribution across faculties",
+        "facultyUnit": "Faculties",
+        "facultyEmpty": "No faculty data",
+        "programTitle": "Theses by Program",
+        "programSub": "Distribution across study programs",
+        "programUnit": "Programs",
+        "programEmpty": "No program data",
+        "methodTitle": "Research Methods",
+        "methodSub": "Methodology breakdown and relative share",
+        "methodEmpty": "No method data"
+      },
+      "growth": {
+        "title": "Corpus Growth",
+        "subtitle": "Theses distribution per graduation year",
+        "yearUnit": "Years",
+        "empty": "No graduation year data recorded"
+      },
+      "rankings": {
+        "title": "Top Performing Theses",
+        "subtitle": "Leading research works by audience engagement and velocity",
+        "topViewed": "Top Viewed",
+        "topDownloaded": "Top Downloaded",
+        "colTitle": "Title",
+        "colAuthor": "Author",
+        "colProgram": "Program",
+        "colViews": "Views",
+        "colDownloads": "Downloads",
+        "colVelocity": "Velocity",
+        "colAge": "Age",
+        "day": "day",
+        "days": "days",
+        "empty": "No statistics available",
+        "velocityTooltipViews": "(Views + Downloads) divided by days since publication. Higher values indicate faster engagement accumulation.",
+        "velocityTooltipDownloads": "Downloads divided by days since publication. Higher values indicate faster download velocity."
+      },
+      "keywords": {
+        "title": "Top Keywords",
+        "subtitle": "Frequently explored research topics",
+        "unit": "keywords",
+        "empty": "No keywords assigned"
+      },
+      "exportSection": {
+        "title": "Export Thesis Data",
+        "subtitle": "Filter and export comprehensive metadata (CSV includes full details and summary tables).",
+        "startYear": "Start Year",
+        "endYear": "End Year",
+        "faculty": "Faculty",
+        "allFaculties": "All faculties",
+        "program": "Program",
+        "allPrograms": "All programs",
+        "method": "Method",
+        "allMethods": "All methods",
+        "format": "Format",
+        "btnExport": "Export Filtered Data"
+      }
+    },
     "faculties": {
       "title": "Faculty Management",
       "subtitle": "Manage faculty master data and monitor connected departments/programs.",

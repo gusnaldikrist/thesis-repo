@@ -175,6 +175,100 @@
         "daysAgo": "{{count}} hari lalu"
       }
     },
+    "statistics": {
+      "badge": "Analitik Repositori",
+      "title": "Statistik & Wawasan",
+      "subtitle": "Metrik komprehensif terkait keterlibatan karya akademik, kontribusi fakultas, dan distribusi metodologi penelitian di repositori institusi.",
+      "refresh": "Segarkan Data",
+      "export": "Ekspor Data",
+      "nav": {
+        "trend": "Tren Aktivitas",
+        "growth": "Pertumbuhan Korpus",
+        "faculties": "Fakultas",
+        "programs": "Program Studi",
+        "methods": "Metode Riset",
+        "rankings": "Peringkat Karya",
+        "export": "Ekspor Laporan"
+      },
+      "kpi": {
+        "totalTheses": "Total Skripsi",
+        "thesesSub": "Disetujui & terpublikasi",
+        "totalViews": "Total Dilihat",
+        "totalDownloads": "Total Diunduh",
+        "allTime": "Sepanjang masa",
+        "monthViews": "Dilihat Bulan Ini",
+        "monthDownloads": "Diunduh Bulan Ini",
+        "vsLastMonth": "vs bulan lalu",
+        "lowVolume": "volume rendah"
+      },
+      "timeline": {
+        "title": "Tren Aktivitas 30 Hari",
+        "subtitle": "Kunjungan dan unduhan harian selama 30 hari terakhir",
+        "peak": "Aktivitas puncak",
+        "views": "kunjungan",
+        "trend": "Tren",
+        "downloads30d": "Unduhan",
+        "in30days": "dalam 30 hari",
+        "empty": "Data linimasa akan muncul setelah tercatat aktivitas interaksi"
+      },
+      "composition": {
+        "facultyTitle": "Skripsi per Fakultas",
+        "facultySub": "Distribusi akademik antar fakultas",
+        "facultyUnit": "Fakultas",
+        "facultyEmpty": "Belum ada data fakultas",
+        "programTitle": "Skripsi per Program Studi",
+        "programSub": "Distribusi per departemen / prodi",
+        "programUnit": "Program Studi",
+        "programEmpty": "Belum ada data program studi",
+        "methodTitle": "Metodologi Penelitian",
+        "methodSub": "Pembagian metode dan proporsi kontribusi",
+        "methodEmpty": "Belum ada data metode"
+      },
+      "growth": {
+        "title": "Pertumbuhan Korpus",
+        "subtitle": "Distribusi jumlah skripsi per tahun kelulusan",
+        "yearUnit": "Tahun",
+        "empty": "Belum ada data tahun kelulusan tercatat"
+      },
+      "rankings": {
+        "title": "Karya Akademik Terpopuler",
+        "subtitle": "Karya ilmiah unggulan berdasarkan atensi dan kecepatan interaksi",
+        "topViewed": "Paling Sering Dilihat",
+        "topDownloaded": "Paling Sering Diunduh",
+        "colTitle": "Judul Skripsi",
+        "colAuthor": "Penulis",
+        "colProgram": "Program Studi",
+        "colViews": "Kunjungan",
+        "colDownloads": "Unduhan",
+        "colVelocity": "Velocity",
+        "colAge": "Usia",
+        "day": "hari",
+        "days": "hari",
+        "empty": "Belum ada statistik karya tersedia",
+        "velocityTooltipViews": "(Kunjungan + Unduhan) dibagi jumlah hari sejak dipublikasikan. Semakin tinggi nilainya, semakin cepat karya ini mendapat interaksi.",
+        "velocityTooltipDownloads": "Unduhan dibagi jumlah hari sejak dipublikasikan. Semakin tinggi nilainya, semakin cepat karya ini diunduh."
+      },
+      "keywords": {
+        "title": "Kata Kunci Populer",
+        "subtitle": "Topik riset yang paling sering dieksplorasi",
+        "unit": "kata kunci",
+        "empty": "Belum ada kata kunci terdaftar"
+      },
+      "exportSection": {
+        "title": "Ekspor Data Skripsi",
+        "subtitle": "Filter dan ekspor metadata skripsi lengkap (CSV menyertakan rincian menyeluruh dan tabel ringkasan).",
+        "startYear": "Tahun Awal",
+        "endYear": "Tahun Akhir",
+        "faculty": "Fakultas",
+        "allFaculties": "Semua fakultas",
+        "program": "Program Studi",
+        "allPrograms": "Semua program",
+        "method": "Metode",
+        "allMethods": "Semua metode",
+        "format": "Format",
+        "btnExport": "Ekspor Data Terfilter"
+      }
+    },
     "faculties": {
       "title": "Manajemen Fakultas",
       "subtitle": "Kelola master data fakultas dan pantau departemen/prodi yang terhubung.",
