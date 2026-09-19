@@ -86,6 +86,32 @@ describe("Admin Shell & Global Layout Suite (Fase 1 Ponytail Guard)", () => {
       expect(html).toContain('<meta name="csrf-token" content="mock-csrf-token-12345" />');
       expect(html).toContain("window.csrfToken = 'mock-csrf-token-12345';");
     });
+
+    it("should render 2025 in the footer copyright", () => {
+      const layoutContent = fs.readFileSync(adminLayoutPath, "utf-8");
+      const html = ejs.render(
+        layoutContent,
+        {
+          title: "Test Dashboard",
+          pageTitle: "Test Dashboard",
+          csrfToken: "mock-csrf-token-12345",
+          locale: "id",
+          branding: { logoUrl: null, logoMime: null },
+          currentPath: "/admin/dashboard",
+          currentUrl: "/admin/dashboard",
+          currentUser: { role: "ADMIN", name: "Admin Test", username: "admin01" },
+          pendingReviewCount: 0,
+          stats: { pendingReviews: 0 },
+          flash: {},
+          breadcrumbs: [],
+          body: "<div>Body content</div>",
+          t: (k, fb) => fb || k,
+        },
+        { filename: adminLayoutPath }
+      );
+
+      expect(html).toContain("&copy; 2025 SUAKA. All rights reserved.");
+    });
   });
 
   describe("3. Sidebar RBAC Segregation (views/partials/admin-sidebar.ejs)", () => {
@@ -122,6 +148,45 @@ describe("Admin Shell & Global Layout Suite (Fase 1 Ponytail Guard)", () => {
       // Common admin links should still exist
       expect(html).toContain('href="/admin/theses"');
       expect(html).toContain('href="/admin/faculties"');
+    });
+
+    it("should render navigation items in task-oriented Intent order (theses before faculties)", () => {
+      const html = ejs.render(sidebarContent, {
+        currentPath: "/admin/dashboard",
+        currentUrl: "/admin/dashboard",
+        currentUser: { role: "ADMIN", name: "Regular Librarian" },
+        pendingReviewCount: 0,
+        t: (k, fb) => fb || k,
+      });
+
+      const dashboardIdx = html.indexOf('href="/admin/dashboard"');
+      const thesesIdx = html.indexOf('href="/admin/theses"');
+      const embargoIdx = html.indexOf('href="/admin/embargo/report"');
+      const statsIdx = html.indexOf('href="/admin/statistics"');
+      const facultiesIdx = html.indexOf('href="/admin/faculties"');
+      const usersIdx = html.indexOf('href="/admin/users"');
+
+      expect(dashboardIdx).toBeGreaterThan(-1);
+      expect(thesesIdx).toBeGreaterThan(dashboardIdx);
+      expect(embargoIdx).toBeGreaterThan(thesesIdx);
+      expect(statsIdx).toBeGreaterThan(embargoIdx);
+      expect(facultiesIdx).toBeGreaterThan(statsIdx);
+      expect(usersIdx).toBeGreaterThan(facultiesIdx);
+    });
+
+    it("should render 4 unified semantic section headers", () => {
+      const html = ejs.render(sidebarContent, {
+        currentPath: "/admin/dashboard",
+        currentUrl: "/admin/dashboard",
+        currentUser: { role: "SUPER_ADMIN", name: "Super Administrator" },
+        pendingReviewCount: 0,
+        t: (k, fb) => fb || k,
+      });
+
+      expect(html).toContain("Repository");
+      expect(html).toContain("Content & Insights");
+      expect(html).toContain("Master Data");
+      expect(html).toContain("System Administration");
     });
   });
 
