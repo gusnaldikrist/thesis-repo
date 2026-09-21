@@ -176,7 +176,7 @@ export async function executeRestore(req, res, next) {
 
     // Handle completion
     restorePromise
-      .then((result) => {
+      .then(async (result) => {
         const completedAt = new Date();
 
         // Update in-memory state
@@ -185,6 +185,20 @@ export async function executeRestore(req, res, next) {
           restore.status = 'COMPLETED';
           restore.completedAt = completedAt;
           restore.result = result;
+        }
+
+        // Validate user existence in restored database to prevent FK constraint error
+        let validUserId = null;
+        if (req.user?.id) {
+          try {
+            const userExists = await prisma.user.findUnique({
+              where: { id: req.user.id },
+              select: { id: true },
+            });
+            if (userExists) validUserId = req.user.id;
+          } catch {
+            validUserId = null;
+          }
         }
 
         // Persist completion to database (create or update)
@@ -200,7 +214,7 @@ export async function executeRestore(req, res, next) {
                 restoreFiles,
               }),
               createRestorePoint: createRestorePoint === 'true' || createRestorePoint === true,
-              triggeredById: req.user?.id ?? null,
+              triggeredById: validUserId,
               startedAt,
               completedAt,
               errorMessage: null,
@@ -237,7 +251,7 @@ export async function executeRestore(req, res, next) {
           activeRestores.delete(restoreId);
         }, 5 * 60 * 1000);
       })
-      .catch((error) => {
+      .catch(async (error) => {
         const completedAt = new Date();
 
         const restore = activeRestores.get(restoreId);
@@ -245,6 +259,20 @@ export async function executeRestore(req, res, next) {
           restore.status = 'FAILED';
           restore.completedAt = completedAt;
           restore.error = error.message;
+        }
+
+        // Validate user existence in current/rolled-back database to prevent FK constraint error
+        let validUserId = null;
+        if (req.user?.id) {
+          try {
+            const userExists = await prisma.user.findUnique({
+              where: { id: req.user.id },
+              select: { id: true },
+            });
+            if (userExists) validUserId = req.user.id;
+          } catch {
+            validUserId = null;
+          }
         }
 
         prisma.restoreHistory
@@ -259,7 +287,7 @@ export async function executeRestore(req, res, next) {
                 restoreFiles,
               }),
               createRestorePoint: createRestorePoint === 'true' || createRestorePoint === true,
-              triggeredById: req.user?.id ?? null,
+              triggeredById: validUserId,
               startedAt,
               completedAt,
               errorMessage: error.message,

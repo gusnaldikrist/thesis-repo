@@ -57,7 +57,7 @@ const backupFileStorage = multer.diskStorage({
 
 const allowedBackupExtensions = /\.(tar\.gz|tgz|dump|sql|enc)$/i;
 
-const backupFileFilter = (req, file, cb) => {
+export const backupFileFilter = (req, file, cb) => {
   if (!file) {
     return cb(null, false);
   }
@@ -68,6 +68,7 @@ const backupFileFilter = (req, file, cb) => {
   if (!allowedBackupExtensions.test(name) && !mimetype.includes('gzip') && !mimetype.includes('tar')) {
     const error = new Error('Only backup archive files (.tar.gz, .tgz, .dump, .sql, .enc) are allowed.');
     error.code = 'UNSUPPORTED_TYPE';
+    error.status = 400;
     return cb(error);
   }
 
@@ -305,8 +306,23 @@ export async function createBackup(req, res, next) {
  * then redirect to the existing restore confirmation flow.
  */
 export async function handleUploadRestoreFromFile(req, res, next) {
+  const isAjax = Boolean(
+    req.xhr ||
+    req.headers?.['x-requested-with']?.toLowerCase() === 'xmlhttprequest' ||
+    req.headers?.accept?.toLowerCase().includes('application/json')
+  );
+
+  let backup = null;
+
   try {
     if (!req.file) {
+      if (isAjax) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please select a backup file to upload.',
+        });
+      }
+      res.status(400);
       return renderWithAdminLayout(res, 'admin/backups/restore-from-file', {
         title: 'Restore from Backup File',
         pageTitle: 'Restore from Backup File',
@@ -318,30 +334,78 @@ export async function handleUploadRestoreFromFile(req, res, next) {
     const fileName = path.basename(filePath);
     const stats = await fs.stat(filePath);
 
+    if (stats.size === 0) {
+      try {
+        await fs.unlink(filePath);
+      } catch {
+        // ignore if already removed
+      }
+      const emptyMsg = 'The uploaded backup file is empty.';
+      if (isAjax) {
+        return res.status(400).json({
+          success: false,
+          message: emptyMsg,
+        });
+      }
+      res.status(400);
+      return renderWithAdminLayout(res, 'admin/backups/restore-from-file', {
+        title: 'Restore from Backup File',
+        pageTitle: 'Restore from Backup File',
+        error: emptyMsg,
+      });
+    }
+
     // Infer a basic backup type from filename; fall back to FULL
     let backupType = BACKUP_TYPES.FULL;
     const lowerName = fileName.toLowerCase();
-    if (lowerName.includes('database') || lowerName.endsWith('.dump') || lowerName.endsWith('.sql')) {
+    const originalLower = (req.file.originalname || '').toLowerCase();
+    const nameToCheck = `${lowerName} ${originalLower}`;
+
+    if (
+      nameToCheck.includes('database-only') ||
+      nameToCheck.includes('.dump') ||
+      nameToCheck.includes('.sql') ||
+      (nameToCheck.includes('database') && !nameToCheck.includes('full'))
+    ) {
       backupType = BACKUP_TYPES.DATABASE_ONLY;
+    } else if (
+      nameToCheck.includes('files-only') ||
+      nameToCheck.includes('files_only') ||
+      (nameToCheck.includes('backup-files') && !nameToCheck.includes('full')) ||
+      (nameToCheck.includes('files') && !nameToCheck.includes('full') && !nameToCheck.includes('database'))
+    ) {
+      backupType = BACKUP_TYPES.FILES_ONLY;
     }
 
-    const isEncrypted = lowerName.endsWith('.enc');
+    const isEncrypted = lowerName.endsWith('.enc') || originalLower.endsWith('.enc');
 
-    const backup = await prisma.backupHistory.create({
-      data: {
-        backupType,
-        status: BACKUP_STATUS.COMPLETED,
-        fileName,
-        filePath,
-        fileSize: BigInt(stats.size),
-        isEncrypted,
-        triggeredById: req.user?.id ?? null,
-        triggerType: 'MANUAL',
-        notes: 'Imported backup file via admin upload',
-        startedAt: new Date(),
-        completedAt: new Date(),
-      },
-    });
+    try {
+      backup = await prisma.backupHistory.create({
+        data: {
+          backupType,
+          status: BACKUP_STATUS.COMPLETED,
+          fileName,
+          filePath,
+          fileSize: BigInt(stats.size),
+          isEncrypted,
+          triggeredById: req.user?.id ?? null,
+          triggerType: 'MANUAL',
+          notes: 'Imported backup file via admin upload',
+          startedAt: new Date(),
+          completedAt: new Date(),
+        },
+      });
+    } catch (dbError) {
+      if (req.file?.path) {
+        try {
+          await fs.unlink(req.file.path);
+          logger.warn('Cleaned up orphan uploaded backup file after DB failure', { path: req.file.path });
+        } catch (unlinkErr) {
+          logger.error('Failed to clean up orphan uploaded backup file', { path: req.file.path, error: unlinkErr.message });
+        }
+      }
+      throw dbError;
+    }
 
     logger.info('Imported backup file for restore', {
       backupId: backup.id,
@@ -349,7 +413,17 @@ export async function handleUploadRestoreFromFile(req, res, next) {
       userId: req.user?.id,
     });
 
-    return res.redirect(`/admin/backups/${backup.id}/restore`);
+    const redirectUrl = `/admin/backups/${backup.id}/restore`;
+
+    if (isAjax) {
+      return res.json({
+        success: true,
+        backupId: backup.id,
+        redirectUrl,
+      });
+    }
+
+    return res.redirect(redirectUrl);
   } catch (error) {
     logger.error('Failed to handle restore-from-file upload', {
       error: error.message,
@@ -357,6 +431,23 @@ export async function handleUploadRestoreFromFile(req, res, next) {
       userId: req.user?.id,
     });
 
+    if (req.file?.path && !backup) {
+      try {
+        await fs.unlink(req.file.path);
+      } catch (unlinkErr) {
+        // ignore if already removed
+      }
+    }
+
+    const status = error.status || error.statusCode || 500;
+    if (isAjax) {
+      return res.status(status).json({
+        success: false,
+        message: error.message || 'Failed to process uploaded backup file.',
+      });
+    }
+
+    res.status(status);
     return renderWithAdminLayout(res, 'admin/backups/restore-from-file', {
       title: 'Restore from Backup File',
       pageTitle: 'Restore from Backup File',

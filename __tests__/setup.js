@@ -4,6 +4,7 @@ import { jest } from '@jest/globals';
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test_db';
 process.env.SESSION_SECRET = 'test-secret-key-for-testing-only';
+process.env.CSRF_SECRET = process.env.CSRF_SECRET || 'test-csrf-secret-key-for-testing-only';
 process.env.BACKUP_DIR = './test-backups';
 process.env.BACKUP_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 process.env.BACKUP_ENABLED = 'true';

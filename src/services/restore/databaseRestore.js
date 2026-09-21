@@ -188,10 +188,13 @@ function executePgRestore(dumpFilePath, options) {
       '-U', dbConfig.username,
       '-d', dbConfig.database,
       '-v', // Verbose
+      '--no-owner',
+      '--no-privileges',
     ];
 
     if (clean) {
       args.push('--clean'); // Drop objects before recreating
+      args.push('--if-exists'); // Safely drop only if objects exist
     }
 
     if (dataOnly) {
@@ -208,9 +211,6 @@ function executePgRestore(dumpFilePath, options) {
 
     // Disable triggers during restore for faster operation
     args.push('--disable-triggers');
-
-    // Exit on error
-    args.push('--exit-on-error');
 
     args.push(dumpFilePath);
 
@@ -264,10 +264,14 @@ function executePgRestore(dumpFilePath, options) {
         '-U', dbConfig.username,
         '-d', dbConfig.database,
         '-v',
+        '--no-owner',
+        '--no-privileges',
         '--disable-triggers',
-        '--exit-on-error',
       ];
-      if (clean) flags.push('--clean');
+      if (clean) {
+        flags.push('--clean');
+        flags.push('--if-exists');
+      }
       if (dataOnly) flags.push('--data-only');
       if (schemaOnly) flags.push('--schema-only');
       if (createDatabase) flags.push('--create');
@@ -355,9 +359,13 @@ function executePgRestore(dumpFilePath, options) {
       if (code === 0) {
         resolve();
       } else {
-        // Check if it's a warning or actual error
-        if (stderr.includes('WARNING') && !stderr.includes('ERROR')) {
-          logger.warn('pg_restore completed with warnings', { stderr });
+        // Check if it's a warning or non-fatal ignored error
+        // Note: in PostgreSQL 11+, pg_restore exits with code 1 if non-fatal errors were ignored
+        if (
+          stderr.includes('errors ignored on restore') ||
+          (stderr.includes('WARNING') && !stderr.includes('FATAL') && !stderr.includes('could not execute query'))
+        ) {
+          logger.warn('pg_restore completed with warnings or ignored errors', { stderr });
           resolve();
         } else {
           const errorMessage = stderr || stdout || `pg_restore exited with code ${code}`;

@@ -80,6 +80,7 @@ export function verifyToken(req, res, next) {
   const token =
     req.body?._csrf ||
     req.headers['x-csrf-token'] ||
+    req.headers['csrf-token'] ||
     req.headers['x-xsrf-token'];
 
   if (!token) {

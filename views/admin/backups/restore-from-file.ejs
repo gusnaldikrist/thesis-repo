@@ -22,7 +22,7 @@
   <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
     <div class="flex gap-3">
       <div class="mt-0.5">
-        <i data-lucide="info" class="h-4 w-4 text-indigo-500"></i>
+        <i data-lucide="info" class="h-4 w-4 text-indigo-600"></i>
       </div>
       <div class="space-y-1">
         <p>
@@ -39,7 +39,11 @@
   </div>
 
   <% if (typeof error === 'string' && error) { %>
-    <div class="rounded-lg border-l-4 border-rose-500 bg-rose-50 p-4 text-sm text-rose-800">
+    <div
+      id="serverErrorBanner"
+      class="rounded-lg border-l-4 border-rose-500 bg-rose-50 p-4 text-sm text-rose-800"
+      role="alert"
+    >
       <div class="flex">
         <div class="flex-shrink-0">
           <i data-lucide="alert-triangle" class="h-5 w-5 text-rose-500"></i>
@@ -51,21 +55,41 @@
     </div>
   <% } %>
 
+  <!-- Dynamic Error Alert Banner (AJAX) -->
+  <div
+    id="clientErrorBanner"
+    class="hidden rounded-lg border-l-4 border-rose-500 bg-rose-50 p-4 text-sm text-rose-800"
+    role="alert"
+  >
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <i data-lucide="alert-triangle" class="h-5 w-5 text-rose-500"></i>
+      </div>
+      <div class="ml-3">
+        <p id="clientErrorMessage"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- Upload form -->
   <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
     <form
+      id="restoreUploadForm"
       method="POST"
       action="/admin/backups/restore-from-file"
       enctype="multipart/form-data"
       class="space-y-6"
     >
+      <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" />
+
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-2">
+        <label for="backupFileInput" class="block text-sm font-medium text-slate-700 mb-2">
           Backup File
           <span class="text-rose-500">*</span>
         </label>
         <input
           type="file"
+          id="backupFileInput"
           name="backupFile"
           accept=".tar.gz,.tgz,.dump,.sql,.enc"
           class="block w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -77,16 +101,219 @@
         </p>
       </div>
 
+      <!-- Upload Progress Feedback Area -->
+      <div id="uploadProgressSection" class="hidden space-y-3 rounded-lg border border-indigo-100 bg-indigo-50/50 p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-700">
+          <span id="uploadStatusText" class="flex items-center gap-2">
+            <i data-lucide="loader-2" class="h-4 w-4 animate-spin text-indigo-600"></i>
+            <span>Mengunggah berkas backup...</span>
+          </span>
+          <span id="uploadPercentText" class="tabular-nums font-mono font-semibold text-indigo-600">0%</span>
+        </div>
+        <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+          <div
+            id="uploadProgressBar"
+            class="h-full w-0 rounded-full bg-indigo-600 transition-all duration-150 ease-out"
+          ></div>
+        </div>
+      </div>
+
       <div>
         <button
           type="submit"
-          class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+          id="submitUploadBtn"
+          class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <i data-lucide="upload-cloud" class="h-4 w-4"></i>
-          Upload &amp; Continue to Restore
+          <span id="submitBtnText">Upload &amp; Continue to Restore</span>
         </button>
       </div>
     </form>
   </div>
-</section>
 
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const form = document.getElementById('restoreUploadForm');
+      const fileInput = document.getElementById('backupFileInput');
+      const submitBtn = document.getElementById('submitUploadBtn');
+      const submitBtnText = document.getElementById('submitBtnText');
+      const progressSection = document.getElementById('uploadProgressSection');
+      const progressBar = document.getElementById('uploadProgressBar');
+      const percentText = document.getElementById('uploadPercentText');
+      const statusText = document.getElementById('uploadStatusText');
+      const errorBanner = document.getElementById('clientErrorBanner');
+      const errorMessage = document.getElementById('clientErrorMessage');
+
+      const defaultBtnText = submitBtnText ? submitBtnText.textContent.trim() : 'Upload & Continue to Restore';
+
+      function showError(msg) {
+        if (errorMessage && errorBanner) {
+          errorMessage.textContent = msg || 'Gagal memproses unggahan berkas backup.';
+          errorBanner.classList.remove('hidden');
+          errorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      function hideError() {
+        if (errorBanner) {
+          errorBanner.classList.add('hidden');
+        }
+        const serverError = document.getElementById('serverErrorBanner');
+        if (serverError) {
+          serverError.classList.add('hidden');
+        }
+      }
+
+      if (!form) return;
+
+      if (fileInput) {
+        fileInput.addEventListener('change', hideError);
+        fileInput.addEventListener('input', hideError);
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        hideError();
+
+        const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+        if (!file) {
+          showError('Silakan pilih berkas backup untuk diunggah.');
+          return;
+        }
+
+        const validExtensions = ['.tar.gz', '.tgz', '.dump', '.sql', '.enc'];
+        const lowerName = (file.name || '').toLowerCase();
+        const hasValidExt = validExtensions.some(function (ext) {
+          return lowerName.endsWith(ext);
+        });
+        if (!hasValidExt) {
+          showError('Format berkas tidak didukung. Format yang diizinkan: .tar.gz, .tgz, .dump, .sql, .enc');
+          return;
+        }
+
+        if (file.size === 0) {
+          showError('Berkas backup yang dipilih kosong (0 byte). Silakan pilih berkas yang valid.');
+          return;
+        }
+
+        const csrfToken =
+          (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') ||
+          window.csrfToken ||
+          document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+          form.querySelector('input[name="_csrf"]')?.value ||
+          '';
+
+        const formData = new FormData(form);
+        if (csrfToken) {
+          formData.set('_csrf', csrfToken);
+        }
+
+        submitBtn.disabled = true;
+        fileInput.disabled = true;
+        if (submitBtnText) submitBtnText.textContent = 'Mengunggah...';
+        progressSection.classList.remove('hidden');
+        progressBar.style.width = '0%';
+        percentText.textContent = '0%';
+        statusText.innerHTML = '<i data-lucide="loader-2" class="h-4 w-4 animate-spin text-indigo-600"></i> <span>Mengunggah berkas backup...</span>';
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', form.action, true);
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        if (csrfToken) {
+          xhr.setRequestHeader('X-CSRF-Token', csrfToken);
+        }
+
+        xhr.upload.addEventListener('progress', function (event) {
+          if (event.lengthComputable) {
+            const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
+            progressBar.style.width = percent + '%';
+            percentText.textContent = percent + '%';
+            if (percent >= 100) {
+              statusText.innerHTML = '<i data-lucide="loader-2" class="h-4 w-4 animate-spin text-indigo-600"></i> <span>Memproses arsip di server...</span>';
+              if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+              }
+            }
+          }
+        });
+
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== XMLHttpRequest.DONE) return;
+
+          let responseData = null;
+          try {
+            responseData = JSON.parse(xhr.responseText || '{}');
+          } catch (err) {
+            // Non-JSON response
+          }
+
+          if (xhr.status >= 200 && xhr.status < 300 && responseData && responseData.success) {
+            progressBar.style.width = '100%';
+            percentText.textContent = '100%';
+            statusText.innerHTML = '<i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-600"></i> <span class="text-emerald-700 font-medium">Unggah berhasil! Mengalihkan...</span>';
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+              window.lucide.createIcons();
+            }
+
+            let redirectUrl = responseData.redirectUrl || (responseData.backupId ? ('/admin/backups/' + responseData.backupId + '/restore') : '/admin/backups');
+            if (!redirectUrl.startsWith('/')) {
+              redirectUrl = '/admin/backups';
+            }
+            setTimeout(function () {
+              window.location.href = redirectUrl;
+            }, 500);
+          } else {
+            submitBtn.disabled = false;
+            fileInput.disabled = false;
+            if (submitBtnText) submitBtnText.textContent = defaultBtnText;
+            progressSection.classList.add('hidden');
+
+            let fallbackMsg = 'Gagal memproses unggahan berkas backup. Pastikan format dan ukuran sesuai.';
+            let errMsg;
+            if (xhr.status === 413) {
+              fallbackMsg = 'Ukuran berkas melebihi batas maksimum yang diizinkan server.';
+              errMsg = responseData?.message || responseData?.error || fallbackMsg;
+            } else if (xhr.status === 403) {
+              fallbackMsg = 'Sesi atau token keamanan kadaluarsa. Silakan muat ulang halaman.';
+              const rawMsg = responseData?.message || responseData?.error || '';
+              errMsg = /csrf/i.test(rawMsg) ? fallbackMsg : (rawMsg || fallbackMsg);
+            } else {
+              errMsg = (responseData && (responseData.message || responseData.error)) || fallbackMsg;
+            }
+            showError(errMsg);
+          }
+        };
+
+        xhr.onerror = function () {
+          submitBtn.disabled = false;
+          fileInput.disabled = false;
+          if (submitBtnText) submitBtnText.textContent = defaultBtnText;
+          progressSection.classList.add('hidden');
+          showError('Koneksi jaringan terputus saat mengunggah berkas.');
+        };
+
+        xhr.onabort = function () {
+          submitBtn.disabled = false;
+          fileInput.disabled = false;
+          if (submitBtnText) submitBtnText.textContent = defaultBtnText;
+          progressSection.classList.add('hidden');
+          showError('Unggahan dibatalkan.');
+        };
+
+        xhr.ontimeout = function () {
+          submitBtn.disabled = false;
+          fileInput.disabled = false;
+          if (submitBtnText) submitBtnText.textContent = defaultBtnText;
+          progressSection.classList.add('hidden');
+          showError('Waktu unggah habis (timeout). Silakan coba lagi.');
+        };
+
+        xhr.send(formData);
+      });
+    });
+  </script>
+</section>
