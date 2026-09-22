@@ -71,6 +71,9 @@ const connectRedis = async () => {
       return client;
     } catch (error) {
       redisAvailable = false;
+      try {
+        await client?.disconnect();
+      } catch (_) {}
       logger.info?.('Redis unavailable, falling back to in-memory cache', {
         error: error?.message,
       });

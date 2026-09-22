@@ -66,7 +66,9 @@ passport.deserializeUser(async (id, done) => {
     const { password: _password, ...safeUser } = user;
     return done(null, safeUser);
   } catch (error) {
-    return done(error);
+    // During full restore, the users table may be temporarily dropped or inaccessible.
+    // Return false instead of error to avoid crashing requests with HTTP 500.
+    return done(null, false);
   }
 });
 

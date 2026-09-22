@@ -90,6 +90,9 @@ const buildRedisStore = async (sessionInstance, sessionLifetimeMs) => {
     await client.connect();
   } catch (error) {
     logger.error(`Failed to connect to Redis at ${redisUrl}: ${error.message}`);
+    try {
+      await client.disconnect();
+    } catch (_) {}
     if (isProduction) {
       throw new Error('Unable to establish Redis session store connection.');
     }

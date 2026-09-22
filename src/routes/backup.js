@@ -7,6 +7,14 @@ import * as restoreController from '../controllers/restoreController.js';
 
 const router = express.Router();
 
+/**
+ * GET /admin/restores/:id/status
+ * Get restore operation status
+ * Placed BEFORE authentication middleware so in-memory statusToken polling survives
+ * mid-restore user table drops without getting 302 redirected to /login.
+ */
+router.get('/restores/:id/status', restoreController.restoreStatusAccess, restoreController.getRestoreStatus);
+
 // Apply authentication and authorization middleware to all routes
 router.use(isAuthenticated);
 router.use(requireSuperAdmin);
@@ -128,12 +136,6 @@ router.get('/restores', restoreController.listRestores);
  * Show restore operation details
  */
 router.get('/restores/:id', restoreController.showRestoreDetails);
-
-/**
- * GET /admin/restores/:id/status
- * Get restore operation status
- */
-router.get('/restores/:id/status', restoreController.getRestoreStatus);
 
 /**
  * POST /admin/restores/:id/rollback

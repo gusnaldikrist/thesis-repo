@@ -80,7 +80,7 @@ export async function restoreFiles(
         selective: filesToRestore,
         onProgress: (current, total, percent) => {
           if (onProgress) {
-            onProgress(`Extracting: ${percent.toFixed(1)}%`, 4, 5);
+            onProgress(`Extracting: ${percent.toFixed(1)}% (${current}/${total} files)`, 4, 5);
           }
         },
       }

@@ -334,23 +334,125 @@
   <!-- Progress Modal -->
   <div
     id="progressModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900 bg-opacity-50"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto"
   >
-    <div class="mx-4 w-full max-w-md rounded-lg bg-white p-8 shadow-2xl">
-      <div class="text-center">
-        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-50">
-          <i data-lucide="loader-2" class="h-8 w-8 animate-spin text-indigo-600"></i>
+    <div class="relative w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-2xl transition-all">
+      <!-- 1. Active Progress View -->
+      <div id="restoreProgressView" class="space-y-5">
+        <div class="flex items-start gap-4">
+          <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600">
+            <i data-lucide="loader-2" class="h-6 w-6 animate-spin"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 id="progressTitle" class="text-lg font-bold text-slate-900">Restoring from Backup</h3>
+            <p id="progressSubtitle" class="text-xs text-slate-500 mt-0.5">Please keep this window open while the operation completes.</p>
+          </div>
         </div>
-        <h3 id="progressTitle" class="mb-2 text-xl font-bold text-slate-900">Restoring from Backup</h3>
-        <p id="progressMessage" class="mb-6 text-sm text-slate-600">
-          Preparing restore operation...
-        </p>
-        <div class="mb-6 h-3 w-full overflow-hidden rounded-full bg-slate-200">
-          <div id="progressBar" class="h-3 rounded-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+
+        <!-- Overall Progress Bar Card -->
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="restoreStepText" class="text-sm font-semibold text-slate-800 truncate">Starting restore...</span>
+            <span id="restorePercentText" class="font-mono text-base font-bold text-indigo-600 tabular-nums">0%</span>
+          </div>
+          <p id="restoreSubline" class="mt-1 text-xs text-slate-500 truncate">Preparing restore operation...</p>
+
+          <div class="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+            <div id="progressBar" class="h-full rounded-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
         </div>
-        <div class="flex items-center justify-center gap-2 rounded-lg bg-amber-50 p-3">
-          <i data-lucide="alert-circle" class="h-4 w-4 text-amber-600"></i>
-          <p class="text-xs text-amber-800">This may take several minutes. Please do not close this window.</p>
+
+        <!-- Activity Log Console Box -->
+        <div>
+          <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="terminal" class="h-3.5 w-3.5"></i>
+              Activity Log
+            </span>
+            <span id="restoreLogCount" class="font-mono tabular-nums text-slate-400">0 entries</span>
+          </div>
+          <div
+            id="restoreActivityLog"
+            class="h-44 overflow-y-auto rounded-lg border border-slate-800 bg-slate-900 p-3 font-mono text-xs text-slate-200 shadow-inner space-y-1"
+          >
+            <div class="text-slate-500">[System] Initializing restore process...</div>
+          </div>
+        </div>
+
+        <!-- Warning Notice -->
+        <div class="flex items-center gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+          <i data-lucide="alert-circle" class="h-4 w-4 flex-shrink-0 text-amber-600"></i>
+          <p>This operation may take several minutes. Data tables and files are being safely synchronized.</p>
+        </div>
+      </div>
+
+      <!-- 2. Explicit Success View -->
+      <div id="restoreCompleteView" class="hidden space-y-5">
+        <div class="text-center py-2">
+          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 mb-4 ring-8 ring-emerald-50">
+            <i data-lucide="check-circle-2" class="h-8 w-8"></i>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900">Restore Completed Successfully</h3>
+          <p class="mt-2 text-sm text-slate-600 max-w-md mx-auto">
+            The database and file archives have been fully restored. Because database records were replaced, your previous user session has ended.
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 space-y-1.5">
+          <div class="flex items-center gap-2 font-semibold">
+            <i data-lucide="shield-check" class="h-4 w-4 text-emerald-600"></i>
+            <span>System Data Successfully Replaced</span>
+          </div>
+          <p class="text-emerald-800">
+            Please log in with an administrator account present in the restored backup to resume management.
+          </p>
+        </div>
+
+        <div class="pt-2">
+          <a
+            href="/login"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+          >
+            <i data-lucide="log-in" class="h-4 w-4"></i>
+            Done — Sign Back In
+          </a>
+        </div>
+      </div>
+
+      <!-- 3. Failed Error View -->
+      <div id="restoreFailedView" class="hidden space-y-5">
+        <div class="text-center py-2">
+          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 text-rose-600 mb-4 ring-8 ring-rose-50">
+            <i data-lucide="alert-octagon" class="h-8 w-8"></i>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900">Restore Operation Failed</h3>
+          <p class="mt-2 text-sm text-slate-600 max-w-md mx-auto">
+            An error occurred while restoring the system. The operation could not complete.
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-rose-200 bg-rose-50 p-4">
+          <p class="text-xs font-semibold text-rose-900 mb-1">Error Details:</p>
+          <div id="restoreErrorMessage" class="max-h-32 overflow-y-auto font-mono text-xs text-rose-700 break-words whitespace-pre-wrap">
+            Unknown error occurred.
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2.5 pt-2 sm:flex-row">
+          <a
+            href="/admin/restores"
+            class="inline-flex w-full sm:flex-1 items-center justify-center gap-2 rounded-lg bg-rose-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
+          >
+            <i data-lucide="history" class="h-4 w-4"></i>
+            View Restore History
+          </a>
+          <button
+            type="button"
+            id="closeFailedModalBtn"
+            class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2"
+          >
+            Close
+          </button>
         </div>
       </div>
     </div>
@@ -367,18 +469,58 @@
 
   const backupId = '<%= backup.id %>';
 
+  function appendLog(message, isWarning = false) {
+    const logBox = document.getElementById('restoreActivityLog');
+    if (!logBox) return;
+    const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
+    const row = document.createElement('div');
+    row.className = isWarning ? 'text-amber-400' : 'text-slate-300';
+    row.textContent = `[${time}] ${message}`;
+    logBox.appendChild(row);
+    while (logBox.children.length > 100) {
+      logBox.removeChild(logBox.firstChild);
+    }
+    logBox.scrollTop = logBox.scrollHeight;
+    const countEl = document.getElementById('restoreLogCount');
+    if (countEl) {
+      countEl.textContent = `${logBox.children.length} entries`;
+    }
+  }
+
   // Preview restore (dry-run)
   async function previewRestore() {
     const restoreDatabase = document.getElementById('restoreDatabase').checked;
     const restoreFiles = document.getElementById('restoreFiles').checked;
 
     const progressModal = document.getElementById('progressModal');
+    const restoreProgressView = document.getElementById('restoreProgressView');
+    const restoreCompleteView = document.getElementById('restoreCompleteView');
+    const restoreFailedView = document.getElementById('restoreFailedView');
     const progressTitle = document.getElementById('progressTitle');
-    const progressMessage = document.getElementById('progressMessage');
+    const restoreStepText = document.getElementById('restoreStepText');
+    const restoreSubline = document.getElementById('restoreSubline');
+    const progressBar = document.getElementById('progressBar');
+    const restorePercentText = document.getElementById('restorePercentText');
 
-    progressTitle.textContent = 'Analyzing Backup';
-    progressMessage.textContent = 'Running preview (dry-run)...';
+    if (restoreProgressView) restoreProgressView.classList.remove('hidden');
+    if (restoreCompleteView) restoreCompleteView.classList.add('hidden');
+    if (restoreFailedView) restoreFailedView.classList.add('hidden');
+
+    if (progressTitle) progressTitle.textContent = 'Analyzing Backup';
+    if (restoreStepText) restoreStepText.textContent = 'Running preview (dry-run)...';
+    if (restoreSubline) restoreSubline.textContent = 'Simulating restore operation and checking differences...';
+    if (progressBar) progressBar.style.width = '100%';
+    if (restorePercentText) restorePercentText.textContent = '';
+
+    const logBox = document.getElementById('restoreActivityLog');
+    if (logBox) {
+      logBox.innerHTML = '';
+      appendLog('Starting dry-run preview...');
+    }
+
     progressModal.classList.remove('hidden');
+    progressModal.classList.add('flex');
+    if (typeof lucide !== 'undefined') lucide.createIcons();
 
     const csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     try {
@@ -386,6 +528,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept': 'application/json',
           'X-CSRF-Token': csrfToken,
         },
         body: JSON.stringify({
@@ -399,6 +542,7 @@
 
       if (!response.ok) {
         progressModal.classList.add('hidden');
+        progressModal.classList.remove('flex');
         throw new Error(`Server error: ${response.status} - ${responseText.substring(0, 200)}`);
       }
 
@@ -407,26 +551,28 @@
         result = JSON.parse(responseText);
       } catch (parseError) {
         progressModal.classList.add('hidden');
+        progressModal.classList.remove('flex');
         console.error('JSON Parse Error:', parseError);
         console.error('Response text:', responseText.substring(0, 500));
-        throw new Error(`Invalid response from server. The response was not valid JSON. Check browser console for details.`);
+        throw new Error('Invalid response from server. The response was not valid JSON. Check browser console for details.');
       }
 
       progressModal.classList.add('hidden');
+      progressModal.classList.remove('flex');
 
       if (result.success) {
         const preview = result.preview;
         let message = '✓ Preview Results:\n\n';
 
         if (preview.database) {
-          message += `📊 Database Changes:\n`;
+          message += '📊 Database Changes:\n';
           message += `  • Current tables: ${preview.database.currentState.tableCount}\n`;
           message += `  • Current records: ${preview.database.currentState.recordCount}\n`;
           message += `  • Estimated changes: ${preview.database.dumpContents.tables.length} tables\n\n`;
         }
 
         if (preview.files) {
-          message += `📁 Files Changes:\n`;
+          message += '📁 Files Changes:\n';
           message += `  • Total files: ${preview.files.totalFiles}\n`;
           message += `  • Conflicts: ${preview.files.conflicts}\n\n`;
         }
@@ -441,8 +587,8 @@
       }
     } catch (error) {
       progressModal.classList.add('hidden');
+      progressModal.classList.remove('flex');
 
-      // Better error message for network issues
       if (error.message.includes('Failed to fetch')) {
         alert('⚠️ Connection Error\n\nThe server appears to have restarted during the preview operation.\n\nPlease try again in a moment.');
       } else {
@@ -475,11 +621,37 @@
     }
 
     const progressModal = document.getElementById('progressModal');
+    const restoreProgressView = document.getElementById('restoreProgressView');
+    const restoreCompleteView = document.getElementById('restoreCompleteView');
+    const restoreFailedView = document.getElementById('restoreFailedView');
+    const progressTitle = document.getElementById('progressTitle');
+    const restoreStepText = document.getElementById('restoreStepText');
+    const restoreSubline = document.getElementById('restoreSubline');
     const progressBar = document.getElementById('progressBar');
-    const progressMessage = document.getElementById('progressMessage');
+    const restorePercentText = document.getElementById('restorePercentText');
     const restoreBtn = document.getElementById('restoreBtn');
 
+    // Reset views
+    restoreProgressView.classList.remove('hidden');
+    restoreCompleteView.classList.add('hidden');
+    restoreFailedView.classList.add('hidden');
+
+    progressTitle.textContent = 'Restoring from Backup';
+    restoreStepText.textContent = 'Initializing restore operation...';
+    restoreSubline.textContent = 'Sending request to server...';
+    progressBar.style.width = '0%';
+    restorePercentText.textContent = '0%';
+
+    // Clear log box
+    const logBox = document.getElementById('restoreActivityLog');
+    if (logBox) {
+      logBox.innerHTML = '';
+      appendLog('Restore triggered by administrator');
+    }
+
     progressModal.classList.remove('hidden');
+    progressModal.classList.add('flex');
+    if (typeof lucide !== 'undefined') lucide.createIcons();
     restoreBtn.disabled = true;
 
     const csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -488,6 +660,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept': 'application/json',
           'X-CSRF-Token': csrfToken,
         },
         body: JSON.stringify({
@@ -501,76 +674,154 @@
 
       const result = await response.json();
 
-      if (result.success) {
-        // Poll for status
-        const restoreId = result.restoreId;
-        pollRestoreStatus(restoreId);
+      if (result.success && result.restoreId) {
+        appendLog(`Restore operation queued (ID: ${result.restoreId})`);
+        pollRestoreStatus(result.restoreId, result.statusToken);
       } else {
         throw new Error(result.message || 'Restore failed to start');
       }
     } catch (error) {
       progressModal.classList.add('hidden');
+      progressModal.classList.remove('flex');
       restoreBtn.disabled = false;
       alert(`Error starting restore: ${error.message}`);
     }
   });
 
-  // Poll restore status
-  async function pollRestoreStatus(restoreId) {
+  // Poll restore status with in-memory statusToken
+  async function pollRestoreStatus(restoreId, statusToken) {
+    const restoreProgressView = document.getElementById('restoreProgressView');
+    const restoreCompleteView = document.getElementById('restoreCompleteView');
+    const restoreFailedView = document.getElementById('restoreFailedView');
+    const restoreStepText = document.getElementById('restoreStepText');
+    const restoreSubline = document.getElementById('restoreSubline');
     const progressBar = document.getElementById('progressBar');
-    const progressMessage = document.getElementById('progressMessage');
+    const restorePercentText = document.getElementById('restorePercentText');
+    const restoreErrorMessage = document.getElementById('restoreErrorMessage');
+
+    let retryCount = 0;
+    const maxRetries = 30;
+    let lastLoggedMessage = '';
+
+    const tokenQuery = statusToken ? `?statusToken=${encodeURIComponent(statusToken)}` : '';
+    const statusUrl = `/admin/restores/${restoreId}/status${tokenQuery}`;
 
     const checkStatus = async () => {
       try {
-        const response = await fetch(`/admin/restores/${restoreId}/status`);
+        const response = await fetch(statusUrl, {
+          headers: {
+            'Accept': 'application/json',
+          },
+        });
 
-        // Handle non-JSON responses (like HTML error pages)
-        const contentType = response.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-          // Not JSON - might be HTML error page or restore completed and DB was reset
-          // Assume restore completed and redirect
-          progressBar.style.width = '100%';
-          progressMessage.textContent = 'Restore completed! Redirecting...';
-          setTimeout(() => {
-            window.location.href = '/admin/backups';
-          }, 1000);
-          return;
+        // Ensure response is JSON
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error(`Non-JSON response received (status ${response.status})`);
+        }
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.message || `HTTP error ${response.status}`);
         }
 
         const result = await response.json();
 
-        if (result.success) {
-          const restore = result.restore;
-
-          if (restore.lastMessage) {
-            progressMessage.textContent = restore.lastMessage;
-          }
-
-          if (restore.progress) {
-            const percent = (restore.progress.step / restore.progress.total) * 100;
-            progressBar.style.width = percent + '%';
-          }
-
-          if (restore.status === 'COMPLETED') {
-            progressBar.style.width = '100%';
-            progressMessage.textContent = 'Restore completed successfully!';
-            setTimeout(() => {
-              window.location.href = '/admin/backups';
-            }, 2000);
-          } else if (restore.status === 'FAILED') {
-            throw new Error(restore.error || 'Restore failed');
-          } else {
-            // Continue polling
-            setTimeout(checkStatus, 2000);
-          }
-        } else {
-          throw new Error('Failed to get restore status');
+        if (!result.success || !result.restore) {
+          throw new Error(result.message || 'Invalid status response structure');
         }
-      } catch (error) {
-        document.getElementById('progressModal').classList.add('hidden');
-        alert(`Restore error: ${error.message}`);
+
+        // Reset retry count upon valid JSON response
+        retryCount = 0;
+
+        const restore = result.restore;
+
+        // Parse sub-progress percentage if present in lastMessage (e.g., "Extracting: 45.2% (1500/3338 files)")
+        let subPct = 0;
+        if (restore.lastMessage) {
+          const match = restore.lastMessage.match(/([\d.]+)%/);
+          if (match) {
+            subPct = parseFloat(match[1]) || 0;
+          }
+        }
+
+        // Calculate overall progress percentage
+        const step = restore.progress?.step || 1;
+        const totalSteps = restore.progress?.total || 10;
+        let overallPct = Math.min(100, Math.max(0, (((step - 1) + (subPct / 100)) / totalSteps) * 100));
+
+        if (restore.lastMessage && restore.lastMessage !== lastLoggedMessage) {
+          appendLog(restore.lastMessage);
+          lastLoggedMessage = restore.lastMessage;
+        }
+
+        if (restore.status === 'COMPLETED') {
+          overallPct = 100;
+          progressBar.style.width = '100%';
+          restorePercentText.textContent = '100%';
+          restoreStepText.textContent = 'Restore Complete';
+          restoreSubline.textContent = 'All database tables and files restored successfully';
+          appendLog('Restore completed successfully');
+
+          setTimeout(() => {
+            restoreProgressView.classList.add('hidden');
+            restoreCompleteView.classList.remove('hidden');
+            if (typeof lucide !== 'undefined') {
+              lucide.createIcons();
+            }
+          }, 800);
+          return;
+        } else if (restore.status === 'FAILED') {
+          restoreProgressView.classList.add('hidden');
+          restoreFailedView.classList.remove('hidden');
+          if (restoreErrorMessage) {
+            restoreErrorMessage.textContent = restore.error || 'Restore operation failed without error details.';
+          }
+          appendLog(`FATAL: ${restore.error || 'Unknown error'}`, true);
+          if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+          }
+          return;
+        } else {
+          // IN_PROGRESS
+          progressBar.style.width = `${overallPct.toFixed(1)}%`;
+          restorePercentText.textContent = `${Math.round(overallPct)}%`;
+          restoreStepText.textContent = `Step ${step}/${totalSteps} — ${restore.lastMessage ? restore.lastMessage.split(':')[0] : 'Processing'}`;
+          restoreSubline.textContent = restore.lastMessage ? `Step ${step}/${totalSteps} — ${restore.lastMessage}` : `Executing step ${step} of ${totalSteps}...`;
+
+          setTimeout(checkStatus, 2000);
+        }
+      } catch (err) {
+        retryCount++;
+        appendLog(`Connection issue — retrying (${retryCount}/${maxRetries}): ${err.message}`, true);
+
+        if (retryCount >= maxRetries) {
+          restoreProgressView.classList.add('hidden');
+          restoreFailedView.classList.remove('hidden');
+          if (restoreErrorMessage) {
+            restoreErrorMessage.textContent = `Connection lost after ${maxRetries} retry attempts.\nThe restore process may still be running in the background. Please check the Restore History page to verify completion status.`;
+          }
+          if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+          }
+          return;
+        }
+
+        // Retry backoff: 2s up to max 8s
+        const backoffDelay = Math.min(8000, Math.round(2000 * Math.pow(1.25, retryCount - 1)));
+        setTimeout(checkStatus, backoffDelay);
       }
     };
+
+    const closeFailedBtn = document.getElementById('closeFailedModalBtn');
+    if (closeFailedBtn) {
+      closeFailedBtn.onclick = function() {
+        document.getElementById('progressModal').classList.add('hidden');
+        document.getElementById('progressModal').classList.remove('flex');
+        const restoreBtn = document.getElementById('restoreBtn');
+        if (restoreBtn) restoreBtn.disabled = false;
+      };
+    }
 
     checkStatus();
   }

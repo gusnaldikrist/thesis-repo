@@ -11,6 +11,7 @@ import adminRoutes from './routes/admin.js';
 import uploadRoutes from './routes/upload.js';
 import publicRoutes from './routes/public.js';
 import backupRoutes from './routes/backup.js';
+import * as restoreController from './controllers/restoreController.js';
 import layoutMiddleware from './middleware/layout.js';
 import methodOverride from './middleware/methodOverride.js';
 import errorHandler from './middleware/errorHandler.js';
@@ -290,7 +291,17 @@ app.use(layoutMiddleware());
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 // Routes
-// IMPORTANT: Route order matters! More specific routes must come before general ones.
+// IMPORTANT: Restore status polling must be registered BEFORE adminRoutes and authRoutes.
+// When the users table is dropped during a full restore, adminRoutes' requireAdmin would
+// intercept /admin/restores/:id/status and 302-redirect to /login.
+// restoreStatusAccess validates the in-memory statusToken without querying the database.
+app.get(
+  '/admin/restores/:id/status',
+  restoreController.restoreStatusAccess,
+  restoreController.getRestoreStatus
+);
+
+// Route order matters! More specific routes must come before general ones.
 // Admin routes must be registered BEFORE backup routes because backup uses '/admin' prefix
 // with requireSuperAdmin middleware that would block all /admin/* requests for ADMIN role.
 app.use('/', authRoutes);

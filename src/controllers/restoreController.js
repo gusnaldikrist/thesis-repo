@@ -10,6 +10,7 @@ import { RestoreStatus } from '@prisma/client';
 import { formatBytes } from '../config/backup.js';
 import logger from '../utils/logger.js';
 import path from 'path';
+import crypto from 'crypto';
 
 const renderWithAdminLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(
@@ -28,6 +29,37 @@ const renderWithAdminLayout = (res, view, payload = {}) => {
 // In-memory store for active restore operations
 // Completed restores are persisted to the database (RestoreHistory)
 const activeRestores = new Map();
+
+/**
+ * Access guard for GET /admin/restores/:id/status.
+ *
+ * A full restore replaces the users table mid-operation, so the session user id
+ * may no longer resolve (passport.deserializeUser -> null -> redirect to /login).
+ * To keep status polling alive, executeRestore issues an in-memory statusToken
+ * that is validated here without touching the database. Never redirects.
+ */
+export function restoreStatusAccess(req, res, next) {
+  // Session path: still-authenticated super admin
+  if (req.isAuthenticated && req.isAuthenticated() && req.user?.role === 'SUPER_ADMIN') {
+    return next();
+  }
+
+  // Token path: in-memory token issued when the restore was triggered
+  const restore = activeRestores.get(req.params.id);
+  const token = typeof req.query.statusToken === 'string' ? req.query.statusToken : '';
+  if (
+    restore?.statusToken &&
+    token.length === restore.statusToken.length &&
+    crypto.timingSafeEqual(Buffer.from(token), Buffer.from(restore.statusToken))
+  ) {
+    return next();
+  }
+
+  return res.status(401).json({ success: false, message: 'Unauthorized' });
+}
+
+// Exported for diagnostics/tests
+export { activeRestores };
 
 /**
  * GET /admin/backups/:id/restore
@@ -147,6 +179,8 @@ export async function executeRestore(req, res, next) {
 
     const startedAt = new Date();
     const restoreId = `restore-${Date.now()}`;
+    // In-memory status token keeps status polling alive even after the users table is replaced mid-restore
+    const statusToken = crypto.randomBytes(24).toString("base64url");
 
     // Track active restore in memory for fast status updates
     activeRestores.set(restoreId, {
@@ -154,6 +188,7 @@ export async function executeRestore(req, res, next) {
       startedAt,
       status: 'IN_PROGRESS',
       userId: req.user?.id,
+      statusToken,
     });
 
     // Execute restore asynchronously
@@ -325,6 +360,7 @@ export async function executeRestore(req, res, next) {
       success: true,
       message: 'Restore operation started',
       restoreId,
+      statusToken,
     });
   } catch (error) {
     logger.error('Failed to start restore', {
