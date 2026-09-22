@@ -1,8 +1,9 @@
-import { jest } from '@jest/globals';
+import { jest, beforeEach, afterEach } from '@jest/globals';
+import prisma from '../src/config/database.js';
 
 // Set test environment variables
 process.env.NODE_ENV = 'test';
-process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test_db';
+process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test_db?connect_timeout=1';
 process.env.SESSION_SECRET = 'test-secret-key-for-testing-only';
 process.env.CSRF_SECRET = process.env.CSRF_SECRET || 'test-csrf-secret-key-for-testing-only';
 delete process.env.REDIS_URL;
@@ -25,6 +26,28 @@ global.console = {
   warn: jest.fn(),
   error: jest.fn()
 };
+
+// Safe fallback stubs for global middleware and storage metrics
+beforeEach(() => {
+  if (prisma?.$connect && !jest.isMockFunction(prisma.$connect)) {
+    jest.spyOn(prisma, '$connect').mockResolvedValue();
+  }
+  if (prisma?.systemSetting?.findMany && !jest.isMockFunction(prisma.systemSetting.findMany)) {
+    jest.spyOn(prisma.systemSetting, 'findMany').mockResolvedValue([]);
+  }
+  if (prisma?.service?.findMany && !jest.isMockFunction(prisma.service, 'findMany')) {
+    jest.spyOn(prisma.service, 'findMany').mockResolvedValue([]);
+  }
+  if (prisma?.$queryRawUnsafe && !jest.isMockFunction(prisma.$queryRawUnsafe)) {
+    jest.spyOn(prisma, '$queryRawUnsafe').mockResolvedValue([]);
+  }
+  if (prisma?.thesisFile?.aggregate && !jest.isMockFunction(prisma.thesisFile.aggregate)) {
+    jest.spyOn(prisma.thesisFile, 'aggregate').mockResolvedValue({ _sum: { fileSize: 0 } });
+  }
+  if (prisma?.backupHistory?.aggregate && !jest.isMockFunction(prisma.backupHistory.aggregate)) {
+    jest.spyOn(prisma.backupHistory, 'aggregate').mockResolvedValue({ _sum: { fileSize: 0 } });
+  }
+});
 
 // Cleanup function to run after each test
 afterEach(() => {

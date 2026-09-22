@@ -1,69 +1,107 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 import fs from 'fs/promises';
 import path from 'path';
-import { createTempDir, cleanupDir, createMockBackup, createMockUser } from '../../helpers/testHelpers.js';
+import prisma from '../../../src/config/database.js';
+import {
+  createTempDir,
+  cleanupDir,
+  createMockBackup,
+} from '../../helpers/testHelpers.js';
 
-// Mock the dependencies
-const mockDatabaseBackup = {
-  createDatabaseBackup: jest.fn(),
-  validateDatabaseDump: jest.fn(),
-  getDatabaseSize: jest.fn()
-};
+// Setup unstable_mockModule for dependencies before importing the service
+const mockCreateDatabaseBackup = jest.fn();
+const mockValidateDatabaseDump = jest.fn();
+const mockCalculateFileChecksum = jest.fn().mockResolvedValue('test-checksum-12345');
+const mockGetDatabaseSize = jest.fn().mockResolvedValue(BigInt(1024 * 1024));
 
-const mockFileBackup = {
-  createFileArchive: jest.fn()
-};
+jest.unstable_mockModule('../../../src/services/backup/databaseBackup.js', () => ({
+  createDatabaseBackup: mockCreateDatabaseBackup,
+  validateDatabaseDump: mockValidateDatabaseDump,
+  calculateFileChecksum: mockCalculateFileChecksum,
+  estimateBackupSize: jest.fn().mockResolvedValue(BigInt(1024 * 1024)),
+  getDatabaseSize: mockGetDatabaseSize,
+}));
 
-const mockEncryption = {
-  encryptFile: jest.fn(),
-  generateEncryptionKey: jest.fn()
-};
+const mockCreateFileArchive = jest.fn();
+const mockValidateArchive = jest.fn();
 
-const mockPrisma = {
-  backupHistory: {
-    create: jest.fn(),
-    update: jest.fn(),
-    findMany: jest.fn(),
-    delete: jest.fn()
-  }
-};
+jest.unstable_mockModule('../../../src/services/backup/fileBackup.js', () => ({
+  createFileArchive: mockCreateFileArchive,
+  validateArchive: mockValidateArchive,
+  estimateArchiveSize: jest.fn().mockResolvedValue(BigInt(2 * 1024 * 1024)),
+}));
 
-describe('Backup Service', () => {
+const mockEncryptFile = jest.fn();
+const mockDecryptFile = jest.fn();
+
+jest.unstable_mockModule('../../../src/services/backup/encryption.js', () => ({
+  encryptFile: mockEncryptFile,
+  decryptFile: mockDecryptFile,
+  generateEncryptionKey: jest.fn().mockReturnValue(Buffer.alloc(32)),
+}));
+
+// Real service import
+const {
+  createFullBackup,
+  createDatabaseOnlyBackup,
+  createFilesOnlyBackup,
+  cleanupOldBackups,
+  validateBackup,
+  deleteBackup,
+} = await import('../../../src/services/backup/backupService.js');
+
+describe('Backup Service (Real Implementation with Stubs)', () => {
   let tempDir;
-  let backupService;
 
   beforeEach(async () => {
-    tempDir = await createTempDir('backup-test-');
-
-    // Mock the config
-    process.env.BACKUP_DIR = tempDir;
-    process.env.BACKUP_ENCRYPTION_ENABLED = 'true';
-    process.env.BACKUP_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
-
-    // Reset mocks
     jest.clearAllMocks();
+    tempDir = await createTempDir('backup-service-test-');
 
-    // Setup default mock implementations
-    mockDatabaseBackup.createDatabaseBackup.mockResolvedValue({
-      success: true,
-      filePath: path.join(tempDir, 'database.dump'),
-      size: 1024 * 1024
+    mockCreateDatabaseBackup.mockImplementation(async (filePath) => {
+      await fs.mkdir(path.dirname(filePath), { recursive: true });
+      await fs.writeFile(filePath, 'mock database dump content');
+      return { success: true, size: 1024, checksum: 'mock-db-checksum' };
+    });
+    mockValidateDatabaseDump.mockResolvedValue({ valid: true });
+    mockGetDatabaseSize.mockResolvedValue(BigInt(1024 * 1024));
+
+    mockCreateFileArchive.mockImplementation(async (dir, filePath) => {
+      await fs.mkdir(path.dirname(filePath), { recursive: true });
+      await fs.writeFile(filePath, 'mock file archive content');
+      return {
+        success: true,
+        compressedSize: 2048,
+        originalSize: 4096,
+        checksum: 'mock-file-checksum',
+        filesCount: 5,
+      };
+    });
+    mockValidateArchive.mockResolvedValue({ valid: true });
+
+    mockEncryptFile.mockImplementation(async (src, dest) => {
+      await fs.mkdir(path.dirname(dest), { recursive: true });
+      await fs.writeFile(dest, 'mock encrypted content');
     });
 
-    mockDatabaseBackup.validateDatabaseDump.mockResolvedValue(true);
-    mockDatabaseBackup.getDatabaseSize.mockResolvedValue(BigInt(1024 * 1024));
+    mockCalculateFileChecksum.mockResolvedValue('mock-final-checksum');
 
-    mockFileBackup.createFileArchive.mockResolvedValue({
-      success: true,
-      filePath: path.join(tempDir, 'files.tar.gz'),
-      size: 2 * 1024 * 1024
-    });
-
-    mockEncryption.encryptFile.mockResolvedValue(undefined);
-    mockEncryption.generateEncryptionKey.mockReturnValue(Buffer.alloc(32));
-
-    mockPrisma.backupHistory.create.mockResolvedValue(createMockBackup());
-    mockPrisma.backupHistory.update.mockResolvedValue(createMockBackup({ status: 'COMPLETED' }));
+    if (prisma?.backupHistory?.create) {
+      jest.spyOn(prisma.backupHistory, 'create').mockImplementation(async ({ data }) => ({
+        id: 'backup-uuid-1',
+        ...data,
+        createdAt: new Date(),
+        completedAt: null,
+      }));
+    }
+    if (prisma?.backupHistory?.update) {
+      jest.spyOn(prisma.backupHistory, 'update').mockImplementation(async ({ where, data }) => ({
+        id: where.id || 'backup-uuid-1',
+        ...data,
+      }));
+    }
+    if (prisma?.backupHistory?.delete) {
+      jest.spyOn(prisma.backupHistory, 'delete').mockResolvedValue({ id: 'backup-uuid-1' });
+    }
   });
 
   afterEach(async () => {
@@ -71,357 +109,283 @@ describe('Backup Service', () => {
   });
 
   describe('createFullBackup', () => {
-    it('should create a full backup successfully', async () => {
-      const userId = 'user123';
-      const notes = 'Test backup';
+    it('should create a full backup successfully using real service workflow', async () => {
+      const user = { id: 'user-123' };
+      const options = { notes: 'Automated test full backup' };
 
-      // Mock implementation
-      const createFullBackup = async (userId, notes, triggerType = 'MANUAL') => {
-        const backup = await mockPrisma.backupHistory.create({
-          data: {
-            backupType: 'FULL',
-            status: 'PENDING',
-            fileName: `backup-${Date.now()}.tar.gz`,
-            triggeredById: userId,
-            triggerType,
-            notes
-          }
-        });
+      const result = await createFullBackup(user, options);
 
-        // Simulate backup process
-        await mockDatabaseBackup.createDatabaseBackup();
-        await mockFileBackup.createFileArchive();
-
-        await mockPrisma.backupHistory.update({
-          where: { id: backup.id },
-          data: { status: 'COMPLETED' }
-        });
-
-        return backup;
-      };
-
-      const result = await createFullBackup(userId, notes);
-
-      expect(mockPrisma.backupHistory.create).toHaveBeenCalledWith(
+      expect(prisma.backupHistory.create).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             backupType: 'FULL',
             status: 'PENDING',
-            triggeredById: userId,
-            notes
-          })
+            triggeredById: 'user-123',
+            notes: 'Automated test full backup',
+          }),
         })
       );
 
-      expect(mockDatabaseBackup.createDatabaseBackup).toHaveBeenCalled();
-      expect(mockFileBackup.createFileArchive).toHaveBeenCalled();
-      expect(mockPrisma.backupHistory.update).toHaveBeenCalled();
+      expect(mockCreateDatabaseBackup).toHaveBeenCalled();
+      expect(mockValidateDatabaseDump).toHaveBeenCalled();
+      expect(mockCreateFileArchive).toHaveBeenCalled();
+      expect(mockValidateArchive).toHaveBeenCalled();
+      expect(prisma.backupHistory.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            status: 'COMPLETED',
+          }),
+        })
+      );
+      expect(result.status).toBe('COMPLETED');
     });
 
-    it('should handle backup creation failure', async () => {
-      mockDatabaseBackup.createDatabaseBackup.mockRejectedValue(new Error('Database backup failed'));
+    it('should invoke onProgress callback with progress message and step count', async () => {
+      const onProgress = jest.fn();
+      await createFullBackup({ id: 'user-123' }, { onProgress });
 
-      const createFullBackup = async (userId) => {
-        const backup = await mockPrisma.backupHistory.create({
-          data: {
-            backupType: 'FULL',
-            status: 'PENDING',
-            fileName: `backup-${Date.now()}.tar.gz`,
-            triggeredById: userId,
-            triggerType: 'MANUAL'
-          }
-        });
+      expect(onProgress).toHaveBeenCalledWith('Creating database backup', 1, 6);
+      expect(onProgress).toHaveBeenCalledWith(expect.any(String), expect.any(Number), 6);
+    });
 
-        try {
-          await mockDatabaseBackup.createDatabaseBackup();
-          await mockFileBackup.createFileArchive();
+    it('should handle backup creation failure and mark status as FAILED', async () => {
+      mockCreateDatabaseBackup.mockRejectedValueOnce(new Error('Database dump execution failed'));
 
-          await mockPrisma.backupHistory.update({
-            where: { id: backup.id },
-            data: { status: 'COMPLETED' }
-          });
-        } catch (error) {
-          await mockPrisma.backupHistory.update({
-            where: { id: backup.id },
-            data: {
-              status: 'FAILED',
-              errorMessage: error.message
-            }
-          });
-          throw error;
-        }
+      await expect(createFullBackup({ id: 'user-123' })).rejects.toThrow('Database dump execution failed');
 
-        return backup;
-      };
-
-      await expect(createFullBackup('user123')).rejects.toThrow('Database backup failed');
-
-      expect(mockPrisma.backupHistory.update).toHaveBeenCalledWith(
+      expect(prisma.backupHistory.update).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             status: 'FAILED',
-            errorMessage: 'Database backup failed'
-          })
+            errorMessage: 'Database dump execution failed',
+          }),
         })
       );
     });
 
-    it('should encrypt backup if encryption is enabled', async () => {
-      const createFullBackupWithEncryption = async (userId) => {
-        const backup = await mockPrisma.backupHistory.create({
-          data: {
-            backupType: 'FULL',
-            status: 'PENDING',
-            fileName: `backup-${Date.now()}.tar.gz`,
-            triggeredById: userId,
-            triggerType: 'MANUAL',
-            isEncrypted: true
-          }
-        });
+    it('should fail if database validation returns invalid', async () => {
+      mockValidateDatabaseDump.mockResolvedValueOnce({ valid: false });
 
-        await mockDatabaseBackup.createDatabaseBackup();
-        await mockFileBackup.createFileArchive();
+      await expect(createFullBackup({ id: 'user-123' })).rejects.toThrow('Database backup validation failed');
 
-        // Encrypt the backup
-        const key = mockEncryption.generateEncryptionKey();
-        await mockEncryption.encryptFile(
-          path.join(tempDir, 'backup.tar.gz'),
-          path.join(tempDir, 'backup.tar.gz.enc'),
-          key
-        );
-
-        await mockPrisma.backupHistory.update({
-          where: { id: backup.id },
-          data: {
-            status: 'COMPLETED',
-            isEncrypted: true
-          }
-        });
-
-        return backup;
-      };
-
-      await createFullBackupWithEncryption('user123');
-
-      expect(mockEncryption.generateEncryptionKey).toHaveBeenCalled();
-      expect(mockEncryption.encryptFile).toHaveBeenCalled();
+      expect(prisma.backupHistory.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            status: 'FAILED',
+            errorMessage: 'Database backup validation failed',
+          }),
+        })
+      );
     });
   });
 
   describe('createDatabaseOnlyBackup', () => {
-    it('should create database-only backup', async () => {
-      const createDatabaseOnlyBackup = async (userId) => {
-        const backup = await mockPrisma.backupHistory.create({
-          data: {
-            backupType: 'DATABASE',
-            status: 'PENDING',
-            fileName: `database-backup-${Date.now()}.dump`,
-            triggeredById: userId,
-            triggerType: 'MANUAL'
-          }
-        });
+    it('should create database-only backup without touching files', async () => {
+      const result = await createDatabaseOnlyBackup({ id: 'user-123' });
 
-        await mockDatabaseBackup.createDatabaseBackup();
-
-        await mockPrisma.backupHistory.update({
-          where: { id: backup.id },
-          data: { status: 'COMPLETED' }
-        });
-
-        return backup;
-      };
-
-      await createDatabaseOnlyBackup('user123');
-
-      expect(mockDatabaseBackup.createDatabaseBackup).toHaveBeenCalled();
-      expect(mockFileBackup.createFileArchive).not.toHaveBeenCalled();
+      expect(mockCreateDatabaseBackup).toHaveBeenCalled();
+      expect(mockValidateDatabaseDump).toHaveBeenCalled();
+      expect(mockCreateFileArchive).not.toHaveBeenCalled();
+      expect(prisma.backupHistory.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            status: 'COMPLETED',
+          }),
+        })
+      );
+      expect(result.status).toBe('COMPLETED');
     });
 
-    it('should validate database dump after creation', async () => {
-      const createDatabaseOnlyBackup = async (userId) => {
-        const backup = await mockPrisma.backupHistory.create({
-          data: {
-            backupType: 'DATABASE',
-            status: 'PENDING',
-            fileName: `database-backup-${Date.now()}.dump`,
-            triggeredById: userId,
-            triggerType: 'MANUAL'
-          }
-        });
+    it('should handle database backup failure and mark status as FAILED', async () => {
+      mockValidateDatabaseDump.mockResolvedValueOnce({ valid: false });
 
-        const { filePath } = await mockDatabaseBackup.createDatabaseBackup();
-        const isValid = await mockDatabaseBackup.validateDatabaseDump(filePath);
+      await expect(createDatabaseOnlyBackup({ id: 'user-123' })).rejects.toThrow('Database backup validation failed');
 
-        if (!isValid) {
-          throw new Error('Database dump validation failed');
-        }
-
-        await mockPrisma.backupHistory.update({
-          where: { id: backup.id },
-          data: { status: 'COMPLETED' }
-        });
-
-        return backup;
-      };
-
-      await createDatabaseOnlyBackup('user123');
-
-      expect(mockDatabaseBackup.validateDatabaseDump).toHaveBeenCalled();
+      expect(prisma.backupHistory.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            status: 'FAILED',
+          }),
+        })
+      );
     });
   });
 
   describe('createFilesOnlyBackup', () => {
-    it('should create files-only backup', async () => {
-      const createFilesOnlyBackup = async (userId) => {
-        const backup = await mockPrisma.backupHistory.create({
-          data: {
-            backupType: 'FILES',
-            status: 'PENDING',
-            fileName: `files-backup-${Date.now()}.tar.gz`,
-            triggeredById: userId,
-            triggerType: 'MANUAL'
-          }
-        });
+    it('should create files-only backup without touching database', async () => {
+      const result = await createFilesOnlyBackup({ id: 'user-123' });
 
-        await mockFileBackup.createFileArchive();
+      expect(mockCreateFileArchive).toHaveBeenCalled();
+      expect(mockValidateArchive).toHaveBeenCalled();
+      expect(mockCreateDatabaseBackup).not.toHaveBeenCalled();
+      expect(prisma.backupHistory.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            status: 'COMPLETED',
+          }),
+        })
+      );
+      expect(result.status).toBe('COMPLETED');
+    });
 
-        await mockPrisma.backupHistory.update({
-          where: { id: backup.id },
-          data: { status: 'COMPLETED' }
-        });
+    it('should handle file archive validation failure', async () => {
+      mockValidateArchive.mockResolvedValueOnce({ valid: false });
 
-        return backup;
-      };
+      await expect(createFilesOnlyBackup({ id: 'user-123' })).rejects.toThrow('File archive validation failed');
 
-      await createFilesOnlyBackup('user123');
+      expect(prisma.backupHistory.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            status: 'FAILED',
+          }),
+        })
+      );
+    });
+  });
 
-      expect(mockFileBackup.createFileArchive).toHaveBeenCalled();
-      expect(mockDatabaseBackup.createDatabaseBackup).not.toHaveBeenCalled();
+  describe('validateBackup', () => {
+    it('should return valid when file exists and checksum matches', async () => {
+      const testFile = path.join(tempDir, 'test-backup.tar.gz');
+      await fs.writeFile(testFile, 'dummy content');
+      const stats = await fs.stat(testFile);
+
+      jest.spyOn(prisma.backupHistory, 'findUnique').mockResolvedValue({
+        id: 'backup-123',
+        filePath: testFile,
+        fileSize: BigInt(stats.size),
+        checksum: 'mock-final-checksum',
+      });
+
+      const result = await validateBackup('backup-123');
+
+      expect(result.valid).toBe(true);
+      expect(result.fileExists).toBe(true);
+      expect(result.checksumMatch).toBe(true);
+      expect(result.sizeMatch).toBe(true);
+    });
+
+    it('should throw error if backup not found in database', async () => {
+      jest.spyOn(prisma.backupHistory, 'findUnique').mockResolvedValue(null);
+
+      await expect(validateBackup('nonexistent-id')).rejects.toThrow('Backup not found');
+    });
+
+    it('should throw error if backup filePath is not set', async () => {
+      jest.spyOn(prisma.backupHistory, 'findUnique').mockResolvedValue({
+        id: 'backup-no-path',
+        filePath: null,
+      });
+
+      await expect(validateBackup('backup-no-path')).rejects.toThrow('Backup file path not set');
+    });
+
+    it('should return invalid when checksum does not match expected', async () => {
+      const testFile = path.join(tempDir, 'corrupt-backup.tar.gz');
+      await fs.writeFile(testFile, 'dummy content');
+      const stats = await fs.stat(testFile);
+
+      jest.spyOn(prisma.backupHistory, 'findUnique').mockResolvedValue({
+        id: 'backup-corrupt',
+        filePath: testFile,
+        fileSize: BigInt(stats.size),
+        checksum: 'expected-hash-different',
+      });
+
+      mockCalculateFileChecksum.mockResolvedValueOnce('actual-calculated-hash');
+
+      const result = await validateBackup('backup-corrupt');
+
+      expect(result.valid).toBe(false);
+      expect(result.checksumMatch).toBe(false);
+      expect(result.fileExists).toBe(true);
+    });
+
+    it('should return invalid if file does not exist on disk', async () => {
+      jest.spyOn(prisma.backupHistory, 'findUnique').mockResolvedValue({
+        id: 'backup-123',
+        filePath: path.join(tempDir, 'does-not-exist.tar.gz'),
+        fileSize: BigInt(100),
+        checksum: 'mock-final-checksum',
+      });
+
+      const result = await validateBackup('backup-123');
+
+      expect(result.valid).toBe(false);
+      expect(result.fileExists).toBe(false);
+    });
+  });
+
+  describe('deleteBackup', () => {
+    it('should throw error if backup not found in database', async () => {
+      jest.spyOn(prisma.backupHistory, 'findUnique').mockResolvedValue(null);
+
+      await expect(deleteBackup('nonexistent-id')).rejects.toThrow('Backup not found');
+    });
+
+    it('should delete file from disk and update status to DELETED', async () => {
+      const testFile = path.join(tempDir, 'to-delete.tar.gz');
+      await fs.writeFile(testFile, 'dummy content');
+
+      jest.spyOn(prisma.backupHistory, 'findUnique').mockResolvedValue({
+        id: 'backup-delete-1',
+        filePath: testFile,
+      });
+
+      await deleteBackup('backup-delete-1');
+
+      expect(prisma.backupHistory.update).toHaveBeenCalledWith({
+        where: { id: 'backup-delete-1' },
+        data: { status: 'DELETED' },
+      });
+
+      // Verify file is unlinked
+      await expect(fs.access(testFile)).rejects.toThrow();
+    });
+
+    it('should not throw if file already missing on disk (ENOENT)', async () => {
+      jest.spyOn(prisma.backupHistory, 'findUnique').mockResolvedValue({
+        id: 'backup-delete-2',
+        filePath: path.join(tempDir, 'already-gone.tar.gz'),
+      });
+
+      await expect(deleteBackup('backup-delete-2')).resolves.not.toThrow();
+
+      expect(prisma.backupHistory.update).toHaveBeenCalledWith({
+        where: { id: 'backup-delete-2' },
+        data: { status: 'DELETED' },
+      });
     });
   });
 
   describe('cleanupOldBackups', () => {
-    it('should delete backups older than retention period', async () => {
-      const retentionDays = 30;
-      const oldBackups = [
-        createMockBackup({ id: '1', createdAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000) }),
-        createMockBackup({ id: '2', createdAt: new Date(Date.now() - 32 * 24 * 60 * 60 * 1000) })
-      ];
+    it('should respect minimum retention count and delete expired candidates', async () => {
+      const testFile1 = path.join(tempDir, 'old1.tar.gz');
+      const testFile2 = path.join(tempDir, 'old2.tar.gz');
+      const testFile3 = path.join(tempDir, 'old3.tar.gz');
+      await fs.writeFile(testFile1, '1');
+      await fs.writeFile(testFile2, '2');
+      await fs.writeFile(testFile3, '3');
 
-      mockPrisma.backupHistory.findMany.mockResolvedValue(oldBackups);
-
-      const cleanupOldBackups = async (retentionDays) => {
-        const cutoffDate = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
-
-        const oldBackups = await mockPrisma.backupHistory.findMany({
-          where: {
-            createdAt: {
-              lt: cutoffDate
-            }
-          }
-        });
-
-        for (const backup of oldBackups) {
-          await mockPrisma.backupHistory.delete({
-            where: { id: backup.id }
-          });
-        }
-
-        return oldBackups.length;
-      };
-
-      const deletedCount = await cleanupOldBackups(retentionDays);
-
-      expect(deletedCount).toBe(2);
-      expect(mockPrisma.backupHistory.delete).toHaveBeenCalledTimes(2);
-    });
-
-    it('should respect minimum retention count', async () => {
-      const minRetentionCount = 2;
+      const oldDate = new Date(Date.now() - 40 * 24 * 60 * 60 * 1000); // 40 days ago
       const backups = [
-        createMockBackup({ id: '1', createdAt: new Date(Date.now() - 35 * 24 * 60 * 60 * 1000) }),
-        createMockBackup({ id: '2', createdAt: new Date(Date.now() - 32 * 24 * 60 * 60 * 1000) }),
-        createMockBackup({ id: '3', createdAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000) })
+        { id: '1', createdAt: new Date(), fileSize: BigInt(10), filePath: testFile1 },
+        { id: '2', createdAt: new Date(), fileSize: BigInt(20), filePath: testFile2 },
+        { id: '3', createdAt: oldDate, fileSize: BigInt(30), filePath: testFile3 },
       ];
 
-      mockPrisma.backupHistory.findMany.mockResolvedValue(backups);
+      jest.spyOn(prisma.backupHistory, 'findMany').mockResolvedValue(backups);
+      jest.spyOn(prisma.backupHistory, 'findUnique').mockImplementation(async ({ where }) => {
+        return backups.find((b) => b.id === where.id) || null;
+      });
 
-      const cleanupWithMinRetention = async (retentionDays, minCount) => {
-        const cutoffDate = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+      const result = await cleanupOldBackups();
 
-        const allBackups = await mockPrisma.backupHistory.findMany({
-          where: {
-            createdAt: {
-              lt: cutoffDate
-            }
-          },
-          orderBy: {
-            createdAt: 'desc'
-          }
-        });
-
-        // Keep minimum count
-        const toDelete = allBackups.slice(minCount);
-
-        for (const backup of toDelete) {
-          await mockPrisma.backupHistory.delete({
-            where: { id: backup.id }
-          });
-        }
-
-        return toDelete.length;
-      };
-
-      const deletedCount = await cleanupWithMinRetention(30, minRetentionCount);
-
-      expect(deletedCount).toBe(1); // Should only delete 1, keeping 2
-    });
-  });
-
-  describe('getDatabaseSize', () => {
-    it('should return database size', async () => {
-      const expectedSize = BigInt(1024 * 1024 * 100); // 100MB
-      mockDatabaseBackup.getDatabaseSize.mockResolvedValue(expectedSize);
-
-      const size = await mockDatabaseBackup.getDatabaseSize();
-
-      expect(size).toBe(expectedSize);
-      expect(mockDatabaseBackup.getDatabaseSize).toHaveBeenCalled();
-    });
-  });
-
-  describe('Backup Metadata', () => {
-    it('should create metadata file with backup information', async () => {
-      const backup = createMockBackup();
-
-      const createMetadata = async (backup) => {
-        const metadata = {
-          id: backup.id,
-          backupType: backup.backupType,
-          fileName: backup.fileName,
-          fileSize: backup.fileSize.toString(),
-          checksum: backup.checksum,
-          isEncrypted: backup.isEncrypted,
-          createdAt: backup.createdAt.toISOString(),
-          version: '1.0.0',
-          databaseInfo: {
-            size: backup.fileSize.toString(),
-            tables: []
-          }
-        };
-
-        const metadataPath = path.join(tempDir, 'metadata.json');
-        await fs.writeFile(metadataPath, JSON.stringify(metadata, null, 2));
-
-        return metadataPath;
-      };
-
-      const metadataPath = await createMetadata(backup);
-      const savedMetadata = JSON.parse(await fs.readFile(metadataPath, 'utf-8'));
-
-      expect(savedMetadata.id).toBe(backup.id);
-      expect(savedMetadata.backupType).toBe(backup.backupType);
-      expect(savedMetadata.version).toBe('1.0.0');
+      expect(result.deletedCount).toBe(1);
+      expect(result.remainingBackups).toBe(2);
+      expect(prisma.backupHistory.update).toHaveBeenCalledWith({
+        where: { id: '3' },
+        data: { status: 'DELETED' },
+      });
     });
   });
 });

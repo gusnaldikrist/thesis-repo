@@ -13,6 +13,9 @@ import ejs from "ejs";
 describe("Public Contact Page Suite (Ponytail & Bilingual)", () => {
   beforeEach(async () => {
     jest.clearAllMocks();
+    if (prisma?.systemSetting?.findMany) {
+      jest.spyOn(prisma.systemSetting, "findMany").mockResolvedValue([]);
+    }
     await refreshContactSettings();
   });
 

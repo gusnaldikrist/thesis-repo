@@ -13,6 +13,9 @@ import ejs from "ejs";
 describe("Public About Page Suite (Ponytail & Classical Academic Repository)", () => {
   beforeEach(async () => {
     jest.clearAllMocks();
+    if (prisma?.systemSetting?.findMany) {
+      jest.spyOn(prisma.systemSetting, "findMany").mockResolvedValue([]);
+    }
     await refreshAboutSettings();
   });
 

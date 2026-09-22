@@ -12,6 +12,9 @@ describe('Browse Faculties Route Integration Tests (Supertest)', () => {
     if (prisma?.systemSetting?.findMany) {
       jest.spyOn(prisma.systemSetting, 'findMany').mockResolvedValue([]);
     }
+    if (prisma?.service?.findMany) {
+      jest.spyOn(prisma.service, 'findMany').mockResolvedValue([]);
+    }
   });
 
   describe('Legacy 301 Permanent Redirects', () => {
