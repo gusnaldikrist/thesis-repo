@@ -55,11 +55,15 @@ const toPublicPath = (filePath) => {
     return '';
   }
 
-  if (filePath.startsWith('public')) {
-    return `/${filePath.replace(/^public\/?/, '')}`;
+  const normalized = filePath.replace(/\\/g, '/');
+  if (normalized.startsWith('public/')) {
+    return `/${normalized.replace(/^public\//, '')}`;
+  }
+  if (normalized === 'public') {
+    return '/';
   }
 
-  return filePath.startsWith('/') ? filePath : `/${filePath}`;
+  return normalized.startsWith('/') ? normalized : `/${normalized}`;
 };
 
 export const createSlug = (value) => {
@@ -324,7 +328,7 @@ const toSentenceCase = (text) => {
     .replace(/\bad\b/gi, 'AD');
 };
 
-const buildCitation = async (thesis, canonicalUrl) => {
+const buildCitation = async (thesis, canonicalUrl, existingBranding = null) => {
   const year = formatYear(thesis.graduationYear) || new Date().getFullYear();
   // Preserve original title case from admin input
   const title = thesis.title || 'Untitled Thesis';
@@ -356,7 +360,7 @@ const buildCitation = async (thesis, canonicalUrl) => {
   // Get university name used for citation (separate from system identity)
   let universityName = 'Universitas Suaka';
   try {
-    const branding = await getBrandingSettings();
+    const branding = existingBranding || (await getBrandingSettings());
     universityName =
       branding.citationUniversityName || branding.universityName || universityName;
   } catch (error) {
@@ -366,17 +370,59 @@ const buildCitation = async (thesis, canonicalUrl) => {
   return `${authorsString} (${year}). <em>${title}</em> [Undergraduate thesis, ${universityName}]. ${canonicalUrl}`;
 };
 
-const buildMeta = (thesis, canonicalUrl) => {
+export const buildMeta = (thesis, canonicalUrl, options = {}) => {
+  const { baseUrl, branding } = options;
+  const base = baseUrl || (canonicalUrl ? (() => {
+    try {
+      return new URL(canonicalUrl).origin;
+    } catch (e) {
+      return '';
+    }
+  })() : '');
+
   const descriptionSource = thesis.abstractId || thesis.abstractEn || thesis.title || '';
   const description = descriptionSource ? descriptionSource.replace(/\s+/g, ' ').trim().slice(0, 180) : null;
   const keywords = parseKeywords(thesis.keywords);
+
+  const institutionName = branding?.universityName?.trim() || branding?.citationUniversityName?.trim() || 'Universitas Suaka';
+  const defaultLogoUrl = base ? `${base}/images/placeholder-cover.svg` : '/images/placeholder-cover.svg';
+  const institutionLogoUrl = branding?.logoUrl
+    ? (branding.logoUrl.startsWith('http') ? branding.logoUrl : (base ? `${base}${branding.logoUrl}` : branding.logoUrl))
+    : defaultLogoUrl;
+
+  const coverFile = Array.isArray(thesis.files)
+    ? thesis.files.find((f) => {
+        if (f.fileType !== 'COVER') return false;
+        const access = (f.accessLevel || 'PUBLIC').toUpperCase();
+        if (access === 'PUBLIC') return true;
+        if (access === 'EMBARGOED' && f.embargoUntil && new Date(f.embargoUntil) <= new Date()) {
+          return true;
+        }
+        return false;
+      })
+    : null;
+
+  let ogImageUrl;
+  if (coverFile) {
+    if (coverFile.isExternal && coverFile.externalUrl) {
+      ogImageUrl = coverFile.externalUrl;
+    } else if (coverFile.filePath) {
+      const publicPath = toPublicPath(coverFile.filePath);
+      ogImageUrl = base ? `${base}${publicPath}` : publicPath;
+    } else {
+      ogImageUrl = institutionLogoUrl;
+    }
+  } else {
+    ogImageUrl = institutionLogoUrl;
+  }
 
   const openGraph = {
     title: thesis.title,
     description,
     type: 'article',
     url: canonicalUrl,
-    site_name: 'SUAKA: Sistem Unggah-Akses Karya Akademik',
+    image: ogImageUrl,
+    site_name: branding?.universityName || 'SUAKA: Sistem Unggah-Akses Karya Akademik',
     'article:published_time': thesis.publishedAt ? new Date(thesis.publishedAt).toISOString() : undefined,
     'article:author': thesis.authorName || undefined
   };
@@ -384,7 +430,8 @@ const buildMeta = (thesis, canonicalUrl) => {
   const twitter = {
     card: 'summary_large_image',
     title: thesis.title,
-    description
+    description,
+    image: ogImageUrl
   };
 
   const structuredData = {
@@ -393,6 +440,7 @@ const buildMeta = (thesis, canonicalUrl) => {
     name: thesis.title,
     headline: thesis.title,
     url: canonicalUrl,
+    image: ogImageUrl,
     inLanguage: ['id', thesis.abstractEn ? 'en' : null].filter(Boolean),
     datePublished: thesis.publishedAt ? new Date(thesis.publishedAt).toISOString() : undefined,
     author: thesis.authorName
@@ -405,7 +453,11 @@ const buildMeta = (thesis, canonicalUrl) => {
     abstract: thesis.abstractId || undefined,
     publisher: {
       '@type': 'CollegeOrUniversity',
-      name: thesis.department?.faculty?.name || 'University'
+      name: institutionName,
+      logo: {
+        '@type': 'ImageObject',
+        url: institutionLogoUrl
+      }
     }
   };
 
@@ -414,6 +466,7 @@ const buildMeta = (thesis, canonicalUrl) => {
     description: description || undefined,
     keywords,
     canonical: canonicalUrl,
+    image: ogImageUrl,
     openGraph,
     twitter,
     structuredData: JSON.stringify(structuredData, null, 2)
@@ -447,6 +500,14 @@ const buildShareLinks = (url, thesis) => {
 
 const formatThesis = async (thesis, options = {}) => {
   const { baseUrl, currentUser } = options;
+  let branding = options.branding || null;
+  if (!branding) {
+    try {
+      branding = await getBrandingSettings();
+    } catch (brandingError) {
+      // ignore
+    }
+  }
   const slug = createSlug(thesis.title) || thesis.id;
   const canonicalUrl = baseUrl ? `${baseUrl}/thesis/${thesis.id}/${slug}` : `/thesis/${thesis.id}/${slug}`;
 
@@ -477,7 +538,7 @@ const formatThesis = async (thesis, options = {}) => {
   );
 
   // Build citation asynchronously
-  const citation = await buildCitation(thesis, canonicalUrl);
+  const citation = await buildCitation(thesis, canonicalUrl, branding);
 
   return {
     thesis: {
@@ -512,7 +573,7 @@ const formatThesis = async (thesis, options = {}) => {
       citation,
       exportBibtexUrl: `/thesis/${thesis.id}/export/bibtex`
     },
-    meta: buildMeta(thesis, canonicalUrl)
+    meta: buildMeta(thesis, canonicalUrl, { baseUrl, branding })
   };
 };
 
@@ -649,14 +710,28 @@ export const show = async (req, res, next) => {
       });
     }
 
+    const isAlternativeThesesRoute = Boolean(
+      (req.originalUrl && req.originalUrl.startsWith('/theses/')) ||
+      (req.path && req.path.startsWith('/theses/')) ||
+      (req.baseUrl && req.baseUrl.startsWith('/theses'))
+    );
+
+    const canonicalSlug = createSlug(thesisRaw.title) || thesisRaw.id;
+
+    if (isAlternativeThesesRoute || (req.params?.slug && req.params.slug !== canonicalSlug)) {
+      return res.redirect(301, `/thesis/${thesisRaw.id}/${canonicalSlug}`);
+    }
+
     const thesis = structuredClone(thesisRaw);
 
     const baseUrl = getBaseUrl(req);
-    const { thesis: formattedThesis, meta } = await formatThesis(thesis, { baseUrl, currentUser: req.user });
-
-    if (req.params?.slug && req.params.slug !== formattedThesis.slug) {
-      return res.redirect(301, `/thesis/${thesis.id}/${formattedThesis.slug}`);
+    let branding = null;
+    try {
+      branding = await getBrandingSettings();
+    } catch (brandingError) {
+      // ignore
     }
+    const { thesis: formattedThesis, meta } = await formatThesis(thesis, { baseUrl, currentUser: req.user, branding });
 
     try {
       const updatedCount = await logView(thesis.id, req);
@@ -1089,5 +1164,6 @@ export default {
   show,
   preview,
   download,
-  exportBibtex
+  exportBibtex,
+  buildMeta
 };

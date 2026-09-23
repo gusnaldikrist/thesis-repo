@@ -39,6 +39,6 @@ router.get(
 router.get('/thesis/:id/files/:fileId/preview', publicThesisController.preview);
 router.get('/thesis/:id/export/bibtex', publicThesisController.exportBibtex);
 router.get('/thesis/:id/:slug?', publicThesisController.show);
-router.get('/theses/:id', publicThesisController.show);
+router.get('/theses/:id/:slug?', publicThesisController.show);
 
 export default router;

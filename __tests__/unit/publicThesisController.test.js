@@ -207,6 +207,74 @@ const createTestResponse = () => {
         statusCode: 404,
       }));
     });
+
+    it('should include og:image from public COVER file and structuredData publisher with logo', async () => {
+      const req = createMockRequest({
+        params: { id: 'thesis-uuid-1', slug: createSlug(mockApprovedThesis.title) },
+        headers: { host: 'localhost:3000' },
+      });
+      const res = createTestResponse();
+      res.renderWithLayout = jest.fn();
+      const next = jest.fn();
+
+      await show(req, res, next);
+
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        'public/thesis-detail',
+        expect.objectContaining({
+          meta: expect.objectContaining({
+            openGraph: expect.objectContaining({
+              image: 'http://localhost:3000/uploads/theses/cover.pdf',
+            }),
+            twitter: expect.objectContaining({
+              image: 'http://localhost:3000/uploads/theses/cover.pdf',
+            }),
+          }),
+        })
+      );
+
+      const renderCall = res.renderWithLayout.mock.calls[0];
+      const renderedMeta = renderCall[1].meta;
+      const structuredData = JSON.parse(renderedMeta.structuredData);
+
+      expect(structuredData['@type']).toBe('Thesis');
+      expect(structuredData.publisher).toBeDefined();
+      expect(structuredData.publisher['@type']).toBe('CollegeOrUniversity');
+      expect(structuredData.publisher.name).toBeDefined();
+      expect(structuredData.publisher.logo).toBeDefined();
+      expect(structuredData.publisher.logo['@type']).toBe('ImageObject');
+      expect(structuredData.publisher.logo.url).toBeDefined();
+    });
+
+    it('should fallback og:image to institution logo/placeholder when no COVER file exists', async () => {
+      const thesisWithoutCover = {
+        ...mockApprovedThesis,
+        id: 'thesis-no-cover',
+        files: mockApprovedThesis.files.filter((f) => f.fileType !== 'COVER'),
+      };
+      jest.spyOn(prisma.thesis, 'findFirst').mockResolvedValue(thesisWithoutCover);
+
+      const req = createMockRequest({
+        params: { id: 'thesis-no-cover', slug: createSlug(thesisWithoutCover.title) },
+        headers: { host: 'localhost:3000' },
+      });
+      const res = createTestResponse();
+      res.renderWithLayout = jest.fn();
+      const next = jest.fn();
+
+      await show(req, res, next);
+
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        'public/thesis-detail',
+        expect.objectContaining({
+          meta: expect.objectContaining({
+            openGraph: expect.objectContaining({
+              image: expect.stringMatching(/(\/branding\/|\/placeholder-cover\.svg)/),
+            }),
+          }),
+        })
+      );
+    });
   });
 
   describe('2. Canonical Slug 301 Redirect', () => {
@@ -218,6 +286,25 @@ const createTestResponse = () => {
           id: 'thesis-uuid-1',
           slug: 'wrong-or-outdated-slug-value',
         },
+      });
+      const res = createTestResponse();
+      const next = jest.fn();
+
+      await show(req, res, next);
+
+      expect(res.redirect).toHaveBeenCalledWith(
+        301,
+        `/thesis/thesis-uuid-1/${expectedCanonicalSlug}`
+      );
+    });
+
+    it('should redirect 301 to canonical slug when accessed via alternative /theses/:id route', async () => {
+      const expectedCanonicalSlug = createSlug(mockApprovedThesis.title);
+
+      const req = createMockRequest({
+        params: { id: 'thesis-uuid-1' },
+        originalUrl: '/theses/thesis-uuid-1',
+        path: '/theses/thesis-uuid-1',
       });
       const res = createTestResponse();
       const next = jest.fn();

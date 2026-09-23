@@ -15,7 +15,7 @@ export const invalidateMethodBrowseCache = () => {
   // Method cache version bumping in methodCacheVersion.js handles invalidation
 };
 
-export const browseIndex = (req, res) => res.redirect('/browse/faculties');
+export const browseIndex = (req, res, next) => browseFaculties(req, res, next);
 
 export const browseRecent = (req, res) => res.redirect('/search?sort=newest');
 
@@ -928,22 +928,40 @@ export const methodDetail = (req, res) => {
 export const sitemap = async (req, res, next) => {
   try {
     const theses = await prisma.thesis.findMany({
-      where: { status: 'APPROVED' },
-      select: { id: true, title: true, updatedAt: true }
-    });
-    const base = getBaseUrl(req);
-    const urls = theses
-      .map((t) => {
-        const slug = createSlug(t.title) || t.id;
-        const lastmod = t.updatedAt ? `<lastmod>${t.updatedAt.toISOString().slice(0, 10)}</lastmod>` : '';
-        return `  <url><loc>${escapeXml(`${base}/thesis/${t.id}/${slug}`)}</loc>${lastmod}</url>`;
-      })
-      .join('\n');
-    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
-  } catch (error) {
-    return next(error);
-  }
-};
+       where: { status: 'APPROVED' },
+       select: { id: true, title: true, updatedAt: true }
+     });
+     const base = getBaseUrl(req);
+
+     const staticEntries = [
+       { loc: `${base}/`, changefreq: 'daily', priority: '1.0' },
+       { loc: `${base}/browse`, changefreq: 'daily', priority: '0.8' },
+       { loc: `${base}/browse/faculties`, changefreq: 'daily', priority: '0.8' },
+       { loc: `${base}/browse/methods`, changefreq: 'weekly', priority: '0.8' },
+       { loc: `${base}/browse/years`, changefreq: 'weekly', priority: '0.8' },
+       { loc: `${base}/services`, changefreq: 'monthly', priority: '0.7' },
+       { loc: `${base}/about`, changefreq: 'monthly', priority: '0.5' },
+       { loc: `${base}/faq`, changefreq: 'monthly', priority: '0.5' },
+       { loc: `${base}/contact`, changefreq: 'monthly', priority: '0.5' }
+     ];
+
+     const staticUrls = staticEntries.map(
+       (entry) =>
+         `  <url><loc>${escapeXml(entry.loc)}</loc><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`
+     );
+
+     const thesisUrls = theses.map((t) => {
+       const slug = createSlug(t.title) || t.id;
+       const lastmod = t.updatedAt ? `<lastmod>${new Date(t.updatedAt).toISOString().slice(0, 10)}</lastmod>` : '';
+       return `  <url><loc>${escapeXml(`${base}/thesis/${t.id}/${slug}`)}</loc>${lastmod}<changefreq>monthly</changefreq><priority>0.6</priority></url>`;
+     });
+
+     const urls = [...staticUrls, ...thesisUrls].join('\n');
+     res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
+   } catch (error) {
+     return next(error);
+   }
+ };
 
 // ponytail: dynamic so the Sitemap line carries the real absolute host
 export const robotsTxt = (req, res) => {

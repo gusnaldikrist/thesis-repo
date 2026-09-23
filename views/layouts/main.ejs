@@ -39,6 +39,9 @@
     <% } else { %>
       <meta name="description" content="<%= metaDescription %>" />
     <% } %>
+    <% if (pageMeta && pageMeta.robots) { %>
+      <meta name="robots" content="<%= pageMeta.robots %>" />
+    <% } %>
     <% if (Array.isArray(pageMeta.keywords) && pageMeta.keywords.length) { %>
       <meta name="keywords" content="<%= pageMeta.keywords.join(', ') %>" />
     <% } %>
@@ -47,12 +50,13 @@
     <% } %>
     <% if (pageMeta.openGraph && typeof pageMeta.openGraph === 'object') { %>
       <% Object.entries(pageMeta.openGraph).forEach(([property, value]) => { %>
+        <% const propName = property.includes(':') ? property : `og:${property}`; %>
         <% if (Array.isArray(value)) { %>
           <% value.forEach((item) => { %>
-            <meta property="og:<%= property %>" content="<%= item %>" />
+            <meta property="<%= propName %>" content="<%= item %>" />
         <% }) %>
         <% } else if (typeof value !== 'undefined' && value !== null) { %>
-          <meta property="og:<%= property %>" content="<%= value %>" />
+          <meta property="<%= propName %>" content="<%= value %>" />
         <% } %>
       <% }); %>
     <% } %>
@@ -65,7 +69,7 @@
     <% } %>
     <% if (pageMeta.structuredData) { %>
       <script type="application/ld+json">
-        <%= pageMeta.structuredData %>
+        <%- pageMeta.structuredData.replace(/<\/script/gi, '<\\/script') %>
       </script>
     <% } %>
     <% if (csrfToken) { %>

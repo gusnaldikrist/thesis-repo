@@ -583,4 +583,70 @@ describe('Search Controller Unit Tests', () => {
       expect(res.renderWithLayout).not.toHaveBeenCalled();
     });
   });
+
+  describe('7. SEO Meta Robots Guardrail', () => {
+    it('should set meta.robots = "noindex, follow" when query q is provided', async () => {
+      const req = createMockRequest({ query: { q: 'machine learning' } });
+      const res = createMockResponse();
+      res.renderWithLayout = jest.fn();
+      const next = jest.fn();
+
+      await search(req, res, next);
+
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        'public/search',
+        expect.objectContaining({
+          meta: { robots: 'noindex, follow' },
+        })
+      );
+    });
+
+    it('should set meta.robots = "noindex, follow" when filter params (faculty, department, year, method) are present', async () => {
+      const req = createMockRequest({ query: { faculty: 'fac-1', year: '2024' } });
+      const res = createMockResponse();
+      res.renderWithLayout = jest.fn();
+      const next = jest.fn();
+
+      await search(req, res, next);
+
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        'public/search',
+        expect.objectContaining({
+          meta: { robots: 'noindex, follow' },
+        })
+      );
+    });
+
+    it('should set meta.robots = "noindex, follow" when pagination page > 1 or sort is specified', async () => {
+      const req = createMockRequest({ query: { page: '2', sort: 'newest' } });
+      const res = createMockResponse();
+      res.renderWithLayout = jest.fn();
+      const next = jest.fn();
+
+      await search(req, res, next);
+
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        'public/search',
+        expect.objectContaining({
+          meta: { robots: 'noindex, follow' },
+        })
+      );
+    });
+
+    it('should leave meta.robots empty (allowing index/follow) for /search without filters', async () => {
+      const req = createMockRequest({ query: {} });
+      const res = createMockResponse();
+      res.renderWithLayout = jest.fn();
+      const next = jest.fn();
+
+      await search(req, res, next);
+
+      expect(res.renderWithLayout).toHaveBeenCalledWith(
+        'public/search',
+        expect.objectContaining({
+          meta: {},
+        })
+      );
+    });
+  });
 });
