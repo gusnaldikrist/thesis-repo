@@ -36,7 +36,7 @@
           <p><%= translate(flash.success, flash.success) %></p>
         </div>
         <% } %>
-        <form action="/login" method="POST" class="space-y-5" @submit.prevent="handleSubmit($event)">
+        <form action="<%= typeof loginPath === 'string' && loginPath ? loginPath : '/login' %>" method="POST" class="space-y-5" @submit.prevent="handleSubmit($event)">
           <%- include('../partials/csrf') %>
           <div>
             <label for="username" class="block text-sm font-medium text-slate-700"><%= translate('auth.login.username', 'Username') %></label>

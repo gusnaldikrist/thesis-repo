@@ -6,6 +6,7 @@ import { escapeXml, getBaseUrl } from '../utils/seo.js';
 import { createSlug } from './publicThesisController.js';
 import { getMethodCacheVersion } from '../services/methodCacheVersion.js';
 import { getPopularKeywords } from '../services/publicStatsService.js';
+import { getLoginPath } from '../config/authPath.js';
 
 const REMOTE_HOME_TTL = 5 * 60;
 const REMOTE_COLLECTION_TTL = 60 * 60;
@@ -971,7 +972,7 @@ export const robotsTxt = (req, res) => {
       'User-agent: *',
       'Allow: /',
       'Disallow: /admin',
-      'Disallow: /login',
+      `Disallow: ${getLoginPath()}`,
       'Disallow: /thesis/*/files/',
       'Disallow: /setup',
       '',

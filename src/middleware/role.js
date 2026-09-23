@@ -1,3 +1,5 @@
+import { getLoginPath } from '../config/authPath.js';
+
 const validateRoles = (allowedRoles) => {
   if (!Array.isArray(allowedRoles) || allowedRoles.length === 0) {
     throw new Error('allowedRoles must be a non-empty array of roles.');
@@ -19,7 +21,7 @@ export function requireRole(allowedRoles = []) {
           error: 'Please log in to continue.'
         };
       }
-      return res.redirect('/login');
+      return res.redirect(getLoginPath());
     }
 
     const userRole = req.user?.role;

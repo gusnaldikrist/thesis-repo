@@ -182,7 +182,7 @@ const mapThesisToFormData = (thesis) => ({
   defenseDate: thesis.defenseDate ? new Date(thesis.defenseDate).toISOString().slice(0, 10) : ''
 });
 
-const thesisFormSchema = z.object({
+export const thesisFormSchema = z.object({
   title: z.string().trim().min(1, 'Title is required.'),
   authorName: z.string().trim().min(1, 'Author name is required.'),
   studentId: z

@@ -2,8 +2,12 @@ import { Router } from 'express';
 import passport from '../config/passport.js';
 import { loginRateLimiter } from '../middleware/rateLimit.js';
 import { generateToken } from '../middleware/csrfProtection.js';
+import { getLoginPath } from '../config/authPath.js';
 
 const router = Router();
+
+// Resolved once at boot: route registration is static by design.
+const loginPath = getLoginPath();
 
 const redirectByRole = (role) => {
   if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
@@ -15,17 +19,18 @@ const redirectByRole = (role) => {
   return '/';
 };
 
-router.get('/login', generateToken, (req, res) => {
+router.get(loginPath, generateToken, (req, res) => {
   if (req.isAuthenticated && req.isAuthenticated()) {
     return res.redirect(redirectByRole(req.user.role));
   }
 
   return res.render('auth/login', {
-    title: 'Login'
+    title: 'Login',
+    loginPath
   });
 });
 
-router.post('/login', loginRateLimiter, (req, res, next) => {
+router.post(loginPath, loginRateLimiter, (req, res, next) => {
   passport.authenticate('local', (err, user, info) => {
     if (err) {
       return next(err);
@@ -36,7 +41,7 @@ router.post('/login', loginRateLimiter, (req, res, next) => {
           error: info?.message || 'Invalid login credentials.'
         };
       }
-      return res.redirect('/login');
+      return res.redirect(loginPath);
     }
 
     // Regenerate session to prevent session fixation attacks
@@ -79,9 +84,15 @@ router.post('/login', loginRateLimiter, (req, res, next) => {
   })(req, res, next);
 });
 
+// When a custom login path is configured, the default '/login' endpoint must not
+// serve the login form — redirect scanners to the homepage instead.
+if (loginPath !== '/login') {
+  router.all('/login', (req, res) => res.redirect(302, '/'));
+}
+
 router.get('/logout', (req, res, next) => {
   if (!req.isAuthenticated || !req.isAuthenticated()) {
-    return res.redirect('/login');
+    return res.redirect(loginPath);
   }
 
   req.logout((err) => {
@@ -93,7 +104,7 @@ router.get('/logout', (req, res, next) => {
         success: 'You have been logged out successfully.'
       };
     }
-    return res.redirect('/login');
+    return res.redirect(loginPath);
   });
 });
 

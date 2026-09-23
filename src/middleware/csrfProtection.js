@@ -10,6 +10,7 @@
 
 import csrf from 'csrf';
 import { isPlaceholderSecret } from '../utils/secretHelper.js';
+import { getLoginPath } from '../config/authPath.js';
 
 const tokens = new csrf();
 
@@ -64,7 +65,7 @@ export function verifyToken(req, res, next) {
   }
 
   // Skip CSRF check for login endpoint (entry point to system)
-  if (req.path === '/login' && req.method === 'POST') {
+  if (req.path === getLoginPath() && req.method === 'POST') {
     return next();
   }
 
