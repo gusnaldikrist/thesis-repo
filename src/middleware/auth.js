@@ -1,3 +1,4 @@
+import { getLoginPath } from '../config/authPath.js';
 import { requireRole } from './role.js';
 
 export function isAuthenticated(req, res, next) {
@@ -10,7 +11,7 @@ export function isAuthenticated(req, res, next) {
       error: 'Please log in to continue.'
     };
   }
-  return res.redirect('/login');
+  return res.redirect(getLoginPath());
 }
 
 export { requireRole };

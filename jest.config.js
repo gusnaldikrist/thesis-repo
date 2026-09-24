@@ -17,8 +17,6 @@ export default {
   // Coverage settings
   collectCoverageFrom: [
     'src/**/*.js',
-    '!src/server.js',
-    '!src/app.js',
     '!**/node_modules/**',
     '!**/__tests__/**',
     '!**/coverage/**'

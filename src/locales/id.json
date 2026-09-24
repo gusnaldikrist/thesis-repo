@@ -101,13 +101,974 @@
       "research_methods": "Metode Penelitian",
       "content_management": "Manajemen Konten",
       "services": "Layanan",
-      "faqs": "FAQ"
+      "faqs": "FAQ",
+      "repository": "Repositori",
+      "content_and_insights": "Informasi & Analitik",
+      "system_administration": "Tata Kelola Sistem"
     },
     "topbar": {
       "toggle": "Tampilkan menu navigasi",
       "signed_in_as": "Masuk sebagai",
       "profile_settings": "Profil & Pengaturan",
       "notifications": "Notifikasi review menunggu"
+    },
+    "dashboard": {
+      "urgentBannerTitle": "Perlu Tindakan Segera",
+      "urgentBannerText": "Terdapat {{count}} tugas mendesak yang memerlukan perhatian Anda.",
+      "urgentBannerAction": "Lihat Tugas",
+      "welcome": "Selamat datang kembali, {{name}}",
+      "subtitle": "Ringkasan aktivitas dan metrik repositori karya akademik hari ini.",
+      "metrics": {
+        "totalTheses": "Total Skripsi",
+        "weekSubmissions": "+{{count}} minggu ini",
+        "registeredTheses": "Koleksi akademik terdaftar",
+        "approved": "Disetujui",
+        "publicAccessible": "Dapat diakses publik",
+        "actionRequired": "Perlu Tindakan",
+        "draftNeedVerification": "Draf butuh verifikasi",
+        "draftNeedFiles": "Draf belum terbit & perlu berkas",
+        "allDraftsDone": "Semua draf selesai",
+        "expiringEmbargo": "Embargo Berakhir",
+        "within7Days": "Dalam 7 hari ke depan",
+        "noPendingRelease": "Tidak ada rilis tertunda"
+      },
+      "storage": {
+        "title": "Penyimpanan Server",
+        "free": "sisa",
+        "unavailable": "Status tidak tersedia"
+      },
+      "quickActions": {
+        "uploadThesis": "Unggah Skripsi",
+        "uploadSubtitle": "Registrasi karya akademik baru",
+        "statistics": "Laporan Statistik",
+        "statisticsSubtitle": "Analisis kunjungan & unduhan",
+        "settings": "Pengaturan Sistem",
+        "settingsSubtitle": "Konfigurasi repositori & branding",
+        "embargo": "Kelola Embargo",
+        "embargoSubtitle": "Audit & rilis akses berkas"
+      },
+      "priorityTasks": {
+        "title": "Tugas Prioritas",
+        "subtitle": "Tugas yang memerlukan penanganan staf",
+        "taskCount": "{{count}} tugas",
+        "allClearTitle": "Semua Terkendali!",
+        "allClearSubtitle": "Tidak ada antrean tugas mendesak saat ini.",
+        "urgent": "Mendesak",
+        "reviewLabel": "Tinjau",
+        "completeFilesLabel": "Lengkapi Berkas",
+        "manageLabel": "Kelola",
+        "draftSubtitle": "Draf skripsi menunggu peninjauan ({{time}}) oleh {{author}}",
+        "embargoSubtitle": "Masa embargo berakhir {{time}}",
+        "untitledThesis": "Skripsi Tanpa Judul",
+        "unknownAuthor": "Penulis Tidak Diketahui"
+      },
+      "activityStream": {
+        "title": "Aktivitas Terbaru",
+        "timeframe": "Pembaruan 24 Jam",
+        "empty": "Belum ada aktivitas dalam 24 jam terakhir.",
+        "approvedAction": "menyetujui",
+        "updatedAction": "memperbarui",
+        "unknownUser": "Tidak Diketahui",
+        "justNow": "baru saja",
+        "minutesAgo": "{{count}} menit lalu",
+        "hoursAgo": "{{count}} jam lalu",
+        "daysAgo": "{{count}} hari lalu"
+      }
+    },
+    "statistics": {
+      "badge": "Analitik Repositori",
+      "title": "Statistik & Wawasan",
+      "subtitle": "Metrik komprehensif terkait keterlibatan karya akademik, kontribusi fakultas, dan distribusi metodologi penelitian di repositori institusi.",
+      "refresh": "Segarkan Data",
+      "export": "Ekspor Data",
+      "nav": {
+        "trend": "Tren Aktivitas",
+        "growth": "Pertumbuhan Korpus",
+        "faculties": "Fakultas",
+        "programs": "Program Studi",
+        "methods": "Metode Riset",
+        "rankings": "Peringkat Karya",
+        "export": "Ekspor Laporan"
+      },
+      "kpi": {
+        "totalTheses": "Total Skripsi",
+        "thesesSub": "Disetujui & terpublikasi",
+        "totalViews": "Total Dilihat",
+        "totalDownloads": "Total Diunduh",
+        "allTime": "Sepanjang masa",
+        "monthViews": "Dilihat Bulan Ini",
+        "monthDownloads": "Diunduh Bulan Ini",
+        "vsLastMonth": "vs bulan lalu",
+        "lowVolume": "volume rendah"
+      },
+      "timeline": {
+        "title": "Tren Aktivitas 30 Hari",
+        "subtitle": "Kunjungan dan unduhan harian selama 30 hari terakhir",
+        "peak": "Aktivitas puncak",
+        "views": "kunjungan",
+        "trend": "Tren",
+        "downloads30d": "Unduhan",
+        "in30days": "dalam 30 hari",
+        "empty": "Data linimasa akan muncul setelah tercatat aktivitas interaksi"
+      },
+      "composition": {
+        "facultyTitle": "Skripsi per Fakultas",
+        "facultySub": "Distribusi akademik antar fakultas",
+        "facultyUnit": "Fakultas",
+        "facultyEmpty": "Belum ada data fakultas",
+        "programTitle": "Skripsi per Program Studi",
+        "programSub": "Distribusi per departemen / prodi",
+        "programUnit": "Program Studi",
+        "programEmpty": "Belum ada data program studi",
+        "methodTitle": "Metodologi Penelitian",
+        "methodSub": "Pembagian metode dan proporsi kontribusi",
+        "methodEmpty": "Belum ada data metode"
+      },
+      "growth": {
+        "title": "Pertumbuhan Korpus",
+        "subtitle": "Distribusi jumlah skripsi per tahun kelulusan",
+        "yearUnit": "Tahun",
+        "empty": "Belum ada data tahun kelulusan tercatat"
+      },
+      "rankings": {
+        "title": "Karya Akademik Terpopuler",
+        "subtitle": "Karya ilmiah unggulan berdasarkan atensi dan kecepatan interaksi",
+        "topViewed": "Paling Sering Dilihat",
+        "topDownloaded": "Paling Sering Diunduh",
+        "colTitle": "Judul Skripsi",
+        "colAuthor": "Penulis",
+        "colProgram": "Program Studi",
+        "colViews": "Kunjungan",
+        "colDownloads": "Unduhan",
+        "colVelocity": "Velocity",
+        "colAge": "Usia",
+        "day": "hari",
+        "days": "hari",
+        "empty": "Belum ada statistik karya tersedia",
+        "velocityTooltipViews": "(Kunjungan + Unduhan) dibagi jumlah hari sejak dipublikasikan. Semakin tinggi nilainya, semakin cepat karya ini mendapat interaksi.",
+        "velocityTooltipDownloads": "Unduhan dibagi jumlah hari sejak dipublikasikan. Semakin tinggi nilainya, semakin cepat karya ini diunduh."
+      },
+      "keywords": {
+        "title": "Kata Kunci Populer",
+        "subtitle": "Topik riset yang paling sering dieksplorasi",
+        "unit": "kata kunci",
+        "empty": "Belum ada kata kunci terdaftar"
+      },
+      "exportSection": {
+        "title": "Ekspor Data Skripsi",
+        "subtitle": "Filter dan ekspor metadata skripsi lengkap (CSV menyertakan rincian menyeluruh dan tabel ringkasan).",
+        "startYear": "Tahun Awal",
+        "endYear": "Tahun Akhir",
+        "faculty": "Fakultas",
+        "allFaculties": "Semua fakultas",
+        "program": "Program Studi",
+        "allPrograms": "Semua program",
+        "method": "Metode",
+        "allMethods": "Semua metode",
+        "format": "Format",
+        "btnExport": "Ekspor Data Terfilter"
+      }
+    },
+    "faculties": {
+      "title": "Manajemen Fakultas",
+      "subtitle": "Kelola master data fakultas dan pantau departemen/prodi yang terhubung.",
+      "addFaculty": "Tambah Fakultas",
+      "searchPlaceholder": "Cari fakultas berdasarkan nama atau kode...",
+      "searchLabel": "Cari fakultas",
+      "table": {
+        "name": "Nama Fakultas",
+        "nameEn": "Nama (EN)",
+        "code": "Kode",
+        "departments": "Departemen",
+        "actions": "Aksi"
+      },
+      "empty": {
+        "title": "Belum ada data fakultas",
+        "subtitle": "Tambahkan fakultas pertama untuk memulai penataan repositori."
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Hapus"
+      },
+      "deleteModal": {
+        "title": "Hapus Fakultas {{name}}?",
+        "relationWarningTitle": "Peringatan Relasi:",
+        "relationWarning": "Fakultas ini masih memiliki {{count}} departemen terdaftar. Penghapusan akan ditolak sistem sampai departemen dipindahkan/dihapus.",
+        "confirmText": "Tindakan ini tidak dapat dibatalkan. Fakultas akan dihapus permanen.",
+        "cancel": "Batal",
+        "confirm": "Konfirmasi Hapus"
+      },
+      "pagination": {
+        "showing": "Menampilkan {{start}} sampai {{end}} dari total {{total}} fakultas",
+        "prev": "Sebelumnya",
+        "next": "Berikutnya"
+      },
+      "form": {
+        "createTitle": "Tambah Fakultas",
+        "editTitle": "Edit Fakultas",
+        "createSubtitle": "Lengkapi rincian data di bawah untuk menambahkan fakultas baru.",
+        "editSubtitle": "Lengkapi rincian data di bawah untuk memperbarui data fakultas.",
+        "nameId": "Nama Fakultas (Indonesia)",
+        "required": "Wajib",
+        "nameIdPlaceholder": "Contoh: Fakultas Ilmu Budaya",
+        "nameEn": "Nama Fakultas (English)",
+        "nameEnPlaceholder": "Contoh: Faculty of Humanities",
+        "code": "Kode Fakultas",
+        "codePlaceholder": "Opsional, contoh: FIB",
+        "description": "Deskripsi Singkat",
+        "descriptionPlaceholder": "Deskripsi profil singkat fakultas (opsional)",
+        "cancel": "Batal",
+        "submitCreate": "Tambah Fakultas",
+        "submitUpdate": "Perbarui Fakultas",
+        "processing": "Memproses...",
+        "validationNameRequired": "Nama fakultas wajib diisi."
+      }
+    },
+    "departments": {
+      "title": "Manajemen Departemen",
+      "subtitle": "Kelola program studi / departemen di bawah fakultas dan pantau distribusi karya ilmiah.",
+      "addDepartment": "Tambah Departemen",
+      "searchPlaceholder": "Cari departemen berdasarkan nama atau kode...",
+      "searchLabel": "Cari departemen",
+      "table": {
+        "name": "Nama Departemen",
+        "faculty": "Fakultas",
+        "code": "Kode",
+        "theses": "Skripsi",
+        "actions": "Aksi"
+      },
+      "empty": {
+        "title": "Belum ada data departemen",
+        "subtitle": "Tambahkan departemen pertama untuk menghubungkannya dengan fakultas."
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Hapus"
+      },
+      "deleteModal": {
+        "title": "Hapus Departemen {{name}}?",
+        "relationWarningTitle": "Peringatan Relasi:",
+        "relationWarning": "Departemen ini memiliki {{count}} karya ilmiah terdaftar. Penghapusan akan ditolak sistem sampai karya ilmiah dialihkan.",
+        "confirmText": "Tindakan ini tidak dapat dibatalkan. Departemen akan dihapus permanen.",
+        "cancel": "Batal",
+        "confirm": "Konfirmasi Hapus"
+      },
+      "pagination": {
+        "showing": "Menampilkan {{start}} sampai {{end}} dari total {{total}} departemen",
+        "prev": "Sebelumnya",
+        "next": "Berikutnya"
+      },
+      "form": {
+        "createTitle": "Tambah Departemen",
+        "editTitle": "Edit Departemen",
+        "createSubtitle": "Lengkapi formulir di bawah untuk mendaftarkan departemen/prodi baru.",
+        "editSubtitle": "Lengkapi formulir di bawah untuk memperbarui data departemen/prodi.",
+        "noFacultyWarning": "Belum ada fakultas aktif. Harap buat data fakultas terlebih dahulu sebelum mendaftarkan departemen.",
+        "parentFaculty": "Fakultas Naungan",
+        "selectFaculty": "Pilih fakultas",
+        "required": "Wajib",
+        "nameId": "Nama Departemen (Indonesia)",
+        "nameIdPlaceholder": "Contoh: Ilmu Perpustakaan dan Informasi",
+        "nameEn": "Nama Departemen (English)",
+        "nameEnPlaceholder": "Contoh: Library and Information Science",
+        "code": "Kode Departemen",
+        "codePlaceholder": "Opsional, contoh: ILPUS",
+        "cancel": "Batal",
+        "submitCreate": "Tambah Departemen",
+        "submitUpdate": "Perbarui Departemen",
+        "processing": "Memproses...",
+        "validationFacultyRequired": "Fakultas naungan wajib dipilih.",
+        "validationNameRequired": "Nama departemen wajib diisi."
+      }
+    },
+    "lecturers": {
+      "title": "Manajemen Dosen",
+      "subtitle": "Kelola data dosen pembimbing & penguji, format nama sitasi, serta departemen penugasan.",
+      "addLecturer": "+ Tambah Dosen",
+      "searchPlaceholder": "Cari berdasarkan nama, gelar, NIDN, atau email...",
+      "searchLabel": "Cari dosen",
+      "searchButton": "Cari",
+      "cancelSearch": "Batal",
+      "searchResultBanner": {
+        "label": "Kata kunci pencarian:",
+        "results": "— {{count}} hasil ditemukan"
+      },
+      "table": {
+        "nidn": "NIDN",
+        "nameAndContact": "Nama & Kontak",
+        "email": "Email",
+        "department": "Departemen",
+        "actions": "Aksi",
+        "unassigned": "Belum ditugaskan"
+      },
+      "empty": {
+        "searchTitle": "Tidak ada dosen yang cocok dengan kata kunci pencarian",
+        "title": "Belum ada data dosen",
+        "searchSubtitle": "Coba kata kunci lain atau <a href=\"/admin/lecturers\" class=\"font-medium text-indigo-600 hover:text-indigo-700\">reset pencarian</a>.",
+        "subtitle": "Tambahkan dosen untuk memulai penugasan pembimbing dan penguji."
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Hapus"
+      },
+      "deleteModal": {
+        "title": "Hapus Data Dosen?",
+        "body": "Data dosen <strong class=\"text-slate-800\">{{name}}</strong> akan dihapus permanen. Dosen yang masih ditugaskan pada pembimbing/penguji karya ilmiah tidak dapat dihapus.",
+        "cancel": "Batal",
+        "confirm": "Ya, Hapus"
+      },
+      "pagination": {
+        "showing": "Menampilkan {{start}} sampai {{end}} dari {{total}} dosen",
+        "prev": "Sebelumnya",
+        "next": "Berikutnya"
+      },
+      "form": {
+        "createTitle": "Tambah Dosen",
+        "editTitle": "Edit Dosen",
+        "defaultTitle": "Formulir Dosen",
+        "subtitle": "Pastikan penulisan nama dosen mengikuti format sitasi baku agar sitasi bibliografi karya ilmiah seragam.",
+        "sectionTitle": "Rincian Data Dosen",
+        "nidn": "NIDN",
+        "optional": "(opsional)",
+        "nidnPlaceholder": "Contoh: 0012058001",
+        "nidnHelp": "Kosongkan jika dosen belum memiliki NIDN resmi.",
+        "email": "Email Institusi",
+        "emailPlaceholder": "gusnaldik@undip.ac.id",
+        "emailHelp": "Alamat email resmi universitas untuk keperluan korespondensi riset.",
+        "citationName": "Nama Format Sitasi",
+        "required": "Wajib",
+        "citationNamePlaceholder": "Format: Belakang, Depan (Contoh: Syah, Gusnaldi Kristiadi)",
+        "citationNameHelp": "Format baku sitasi: <strong class=\"text-slate-800\">NamaBelakang, NamaDepan</strong> (misalnya nama lengkap \"Gusnaldi Kristiadi Syah\" diisi: <strong class=\"text-slate-800\">Syah, Gusnaldi Kristiadi</strong>). Jangan sertakan gelar akademik (seperti Dr., M.Kom.).",
+        "displayName": "Nama Tampilan Publik",
+        "displayNamePlaceholder": "Format: NamaDepan NamaBelakang (Contoh: Gusnaldi Kristiadi Syah)",
+        "displayNameBadge": "Otomatis",
+        "displayNameHelp": "Format tampilan umum: <strong class=\"text-slate-800\">NamaDepan NamaBelakang</strong>. Ditampilkan pada halaman karya ilmiah publik dan pencarian.",
+        "department": "Departemen / Program Studi",
+        "unassigned": "Belum Ditugaskan",
+        "departmentHelp": "Departemen homebase dosen untuk mempermudah distribusi tugas penelaahan karya akhir.",
+        "cancel": "Batal",
+        "submitCreate": "Tambah Dosen",
+        "submitUpdate": "Perbarui Dosen",
+        "save": "Simpan Dosen",
+        "processing": "Memproses..."
+      }
+    },
+    "researchMethods": {
+      "title": "Metode Riset",
+      "subtitle": "Kelola taksonomi metode penelitian yang digunakan pada karya ilmiah, filter pencarian, dan statistik repositori.",
+      "addMethod": "Tambah Metode",
+      "empty": {
+        "title": "Belum ada metode riset",
+        "subtitle": "Gunakan tombol \"Tambah Metode\" di atas untuk mendaftarkan metode penelitian baru."
+      },
+      "table": {
+        "code": "Kode",
+        "nameId": "Nama (ID)",
+        "nameEn": "Nama (EN)",
+        "type": "Tipe",
+        "status": "Status",
+        "actions": "Aksi",
+        "default": "Default",
+        "custom": "Khusus",
+        "active": "Aktif",
+        "inactive": "Nonaktif"
+      },
+      "actions": {
+        "edit": "Edit",
+        "activate": "Aktifkan",
+        "deactivate": "Nonaktifkan"
+      },
+      "form": {
+        "createTitle": "Tambah Metode Riset",
+        "editTitle": "Perbarui Metode Riset",
+        "defaultTitle": "Formulir Metode Riset",
+        "createSubtitle": "Daftarkan metode riset baru untuk digunakan pada formulir karya ilmiah dan filter pencarian.",
+        "editSubtitle": "Perbarui nama, status keaktifan, dan urutan tampilan metode riset ini.",
+        "validationErrorAlert": "Harap perbaiki kolom yang ditandai di bawah ini:",
+        "sectionTitle": "Rincian Metode Penelitian",
+        "sectionSubtitle": "Konfigurasi kode identifikasi dan penamaan dwibahasa.",
+        "code": "Kode Metode",
+        "required": "Wajib",
+        "codePlaceholder": "Contoh: QUALITATIVE",
+        "codeHelp": "Pengidentifikasi huruf kapital unik (A–Z, 0–9, garis bawah). Tidak dapat diubah setelah disimpan.",
+        "sortOrder": "Urutan Tampilan",
+        "numericBadge": "(angka)",
+        "sortOrderHelp": "Angka lebih kecil tampil lebih awal pada pilihan dropdown formulir karya ilmiah.",
+        "nameId": "Nama Metode (Indonesia)",
+        "nameIdPlaceholder": "Contoh: Kualitatif",
+        "nameEn": "Nama Metode (English)",
+        "optional": "(opsional)",
+        "nameEnPlaceholder": "Contoh: Qualitative",
+        "isDefaultLabel": "Metode Standar (Default)",
+        "isDefaultHelp": "Metode standar sistem yang diprioritaskan pada filter dan default formulir.",
+        "isActiveLabel": "Status Aktif",
+        "isActiveHelp": "Metode nonaktif tetap tersimpan di riwayat lama namun disembunyikan dari pengunggahan baru.",
+        "cancel": "Batal",
+        "submitCreate": "Buat Metode",
+        "submitUpdate": "Simpan Perubahan"
+      },
+      "flash": {
+        "created": "Metode riset berhasil dibuat.",
+        "updated": "Metode riset berhasil diperbarui.",
+        "activated": "Metode riset berhasil diaktifkan.",
+        "deactivated": "Metode riset berhasil dinonaktifkan.",
+        "invalidCode": "Pengidentifikasi metode tidak valid.",
+        "notFound": "Metode riset yang diminta tidak ditemukan.",
+        "codeUnique": "Kode harus unik. Kode yang dimasukkan sudah digunakan.",
+        "codeRequired": "Kode metode wajib diisi.",
+        "codePattern": "Kode hanya boleh berisi huruf kapital, angka, dan garis bawah.",
+        "nameRequired": "Nama metode dalam bahasa Indonesia wajib diisi."
+      }
+    },
+    "services": {
+      "title": "Manajemen Layanan Perpustakaan",
+      "subtitle": "Kelola katalog layanan perpustakaan. Layanan aktif secara otomatis muncul pada navigasi navbar dan footer.",
+      "addService": "Tambah Layanan Baru",
+      "table": {
+        "displayOrder": "Urutan",
+        "title": "Judul Layanan",
+        "slug": "Slug URL",
+        "status": "Status",
+        "actions": "Aksi",
+        "active": "Aktif",
+        "inactive": "Nonaktif"
+      },
+      "empty": {
+        "title": "Belum ada layanan perpustakaan",
+        "subtitle": "Klik tombol di atas untuk mendaftarkan layanan perpustakaan pertama."
+      },
+      "actions": {
+        "view": "Lihat",
+        "previewTitle": "Lihat Pratinjau Publik",
+        "edit": "Edit",
+        "delete": "Hapus"
+      },
+      "deleteModal": {
+        "title": "Hapus Layanan Perpustakaan?",
+        "body": "Layanan <strong class=\"text-slate-800\">\"{{title}}\"</strong> akan dihapus permanen dari sistem dan dihilangkan dari menu navigasi publik.",
+        "cancel": "Batal",
+        "confirm": "Ya, Hapus"
+      },
+      "form": {
+        "createTitle": "Tambah Layanan Perpustakaan",
+        "editTitle": "Perbarui Layanan Perpustakaan",
+        "createSubtitle": "Buat halaman layanan perpustakaan baru. Layanan aktif akan secara otomatis tampil pada bilah navigasi dan footer publik.",
+        "editSubtitle": "Perbarui rincian informasi layanan perpustakaan. Perubahan akan langsung aktif untuk layanan berstatus aktif.",
+        "titleLabel": "Judul Layanan",
+        "required": "Wajib",
+        "optional": "(opsional)",
+        "numericBadge": "(angka)",
+        "titlePlaceholder": "Contoh: Pemeriksaan Plagiarisme Turnitin",
+        "titleHelp": "Slug URL publik akan di-generate secara otomatis dari judul layanan ini.",
+        "currentSlug": "Slug URL saat ini:",
+        "contentLabel": "Konten & Prosedur Layanan",
+        "editorPlaceholder": "Tuliskan rincian layanan, prosedur, berkas persyaratan, atau panduan...",
+        "contentHelp": "Jelaskan tata cara, berkas persyaratan, atau panduan layanan. Menempelkan gambar langsung (base64) dilarang untuk menjaga stabilitas repositori.",
+        "externalLinkLabel": "Tautan Layanan Eksternal",
+        "externalLinkPlaceholder": "https://library.suaka.ac.id",
+        "externalLinkHelp": "Jika diisi, tombol tindakan \"Buka Layanan\" akan ditampilkan pada halaman detail layanan publik.",
+        "displayOrderLabel": "Urutan Tampilan",
+        "displayOrderHelp": "Angka lebih kecil tampil lebih awal pada menu navbar dan daftar layanan (0 = pertama).",
+        "statusLabel": "Status Publikasi",
+        "statusActive": "Aktif (Tampil Publik)",
+        "statusInactive": "Nonaktif (Disembunyikan)",
+        "cancel": "Batal",
+        "submitCreate": "Buat Layanan",
+        "submitUpdate": "Simpan Perubahan",
+        "alertBase64": "Menempelkan gambar langsung (base64) tidak diizinkan. Silakan gunakan tautan eksternal.",
+        "alertContentRequired": "Konten layanan tidak boleh kosong"
+      },
+      "flash": {
+        "created": "Layanan berhasil dibuat",
+        "updated": "Layanan berhasil diperbarui",
+        "deleted": "Layanan berhasil dihapus",
+        "loadFailed": "Gagal memuat layanan",
+        "createFailed": "Gagal membuat layanan",
+        "updateFailed": "Gagal memperbarui layanan",
+        "deleteFailed": "Gagal menghapus layanan",
+        "notFound": "Layanan tidak ditemukan",
+        "titleContentRequired": "Judul dan konten wajib diisi",
+        "noBase64": "Konten tidak boleh memuat gambar langsung (base64). Gunakan tautan eksternal.",
+        "invalidLink": "Tautan eksternal tidak valid"
+      }
+    },
+    "faqs": {
+      "title": "Manajemen Tanya Jawab (FAQ)",
+      "subtitle": "Kelola daftar pertanyaan yang sering diajukan. FAQ berstatus aktif akan muncul pada halaman publik FAQ repositori.",
+      "addFaq": "Tambah FAQ Baru",
+      "table": {
+        "displayOrder": "Urutan",
+        "question": "Pertanyaan",
+        "status": "Status",
+        "actions": "Aksi",
+        "active": "Aktif",
+        "inactive": "Nonaktif"
+      },
+      "empty": {
+        "title": "Belum ada data FAQ",
+        "subtitle": "Klik tombol di atas untuk membuat butir tanya-jawab pertama."
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Hapus"
+      },
+      "deleteModal": {
+        "title": "Hapus Pertanyaan FAQ?",
+        "body": "Pertanyaan <strong class=\"text-slate-800\">\"{{question}}\"</strong> akan dihapus permanen dari sistem dan tidak ditampilkan lagi pada publik.",
+        "cancel": "Batal",
+        "confirm": "Ya, Hapus"
+      },
+      "form": {
+        "createTitle": "Tambah Pertanyaan FAQ Baru",
+        "editTitle": "Perbarui Butir FAQ",
+        "createSubtitle": "Buat butir tanya-jawab baru untuk membantu pengunjung memahami prosedur repositori, unggah mandiri, dan layanan perpustakaan.",
+        "editSubtitle": "Perbarui isi pertanyaan dan jawaban FAQ. Perubahan akan segera diterapkan pada halaman publik.",
+        "questionLabel": "Pertanyaan",
+        "required": "Wajib",
+        "numericBadge": "(angka)",
+        "questionPlaceholder": "Contoh: Bagaimana tata cara penyerahan softfile skripsi ke repositori?",
+        "questionHelp": "Tuliskan pertanyaan yang ringkas dan jelas sebagaimana yang sering ditanyakan civitas akademika.",
+        "answerLabel": "Jawaban Penjelasan",
+        "editorPlaceholder": "Tuliskan jawaban yang lengkap dan jelas untuk pertanyaan ini...",
+        "answerHelp": "Berikan jawaban yang lugas, informatif, dan solutif. Menempelkan gambar langsung (base64) tidak diizinkan demi efisiensi repositori.",
+        "displayOrderLabel": "Urutan Tampilan",
+        "displayOrderHelp": "Angka lebih kecil tampil lebih awal pada accordion halaman FAQ (0 = paling atas).",
+        "statusLabel": "Status Publikasi",
+        "statusActive": "Aktif (Tampil Publik)",
+        "statusInactive": "Nonaktif (Disembunyikan)",
+        "cancel": "Batal",
+        "submitCreate": "Buat FAQ",
+        "submitUpdate": "Simpan Perubahan",
+        "alertBase64": "Menempelkan gambar langsung (base64) tidak diizinkan. Silakan gunakan teks atau tautan eksternal.",
+        "alertAnswerRequired": "Jawaban pertanyaan FAQ wajib diisi"
+      },
+      "flash": {
+        "created": "FAQ berhasil dibuat",
+        "updated": "FAQ berhasil diperbarui",
+        "deleted": "FAQ berhasil dihapus",
+        "loadFailed": "Gagal memuat FAQ",
+        "loadOneFailed": "Gagal memuat FAQ",
+        "createFailed": "Gagal membuat FAQ",
+        "updateFailed": "Gagal memperbarui FAQ",
+        "deleteFailed": "Gagal menghapus FAQ",
+        "notFound": "FAQ tidak ditemukan",
+        "questionAnswerRequired": "Pertanyaan dan jawaban FAQ wajib diisi",
+        "noBase64": "Jawaban tidak boleh memuat gambar langsung (base64). Gunakan teks atau tautan eksternal."
+      }
+    },
+    "users": {
+      "title": "Manajemen Pengguna",
+      "subtitle": "Tinjau akun super admin dan administrator, reset kata sandi, dan kelola aktivitas akun.",
+      "addUser": "Tambah Akun Admin",
+      "credentialsCard": {
+        "title": "Kredensial {{role}} dibuat",
+        "accountType": "Tipe akun:",
+        "username": "Username:",
+        "password": "Password:",
+        "notice": "Simpan detail ini sekarang—tidak akan ditampilkan lagi."
+      },
+      "filters": {
+        "all": "Semua Pengguna",
+        "superAdmin": "Super Admin",
+        "admin": "Admin"
+      },
+      "searchLabel": "Cari pengguna",
+      "searchPlaceholder": "Cari berdasarkan username, nama, atau email...",
+      "table": {
+        "username": "Username",
+        "name": "Nama Lengkap",
+        "role": "Peran",
+        "status": "Status",
+        "lastLogin": "Login Terakhir",
+        "actions": "Aksi"
+      },
+      "never": "Belum Pernah",
+      "roles": {
+        "superAdmin": "Super Admin",
+        "admin": "Administrator"
+      },
+      "status": {
+        "active": "Aktif",
+        "inactive": "Nonaktif"
+      },
+      "empty": {
+        "title": "Tidak ada pengguna ditemukan",
+        "subtitle": "Tidak ada pengguna yang cocok dengan filter yang dipilih."
+      },
+      "actions": {
+        "currentAccount": "Akun Saat Ini",
+        "resetPassword": "Reset Password",
+        "activate": "Aktifkan",
+        "deactivate": "Nonaktifkan",
+        "restricted": "Terbatas untuk super admin",
+        "confirmReset": "Buat password baru untuk {{username}}? Password baru akan ditampilkan satu kali setelah halaman dimuat ulang.",
+        "confirmDeactivate": "Nonaktifkan akun ini?",
+        "confirmActivate": "Aktifkan akun ini?"
+      },
+      "credentialModal": {
+        "title": "Kredensial Akun",
+        "subtitle": "Simpan kredensial ini dengan aman. Kredensial tidak akan ditampilkan lagi.",
+        "accountType": "Tipe Akun",
+        "username": "Username",
+        "password": "Password",
+        "warning": "Peringatan: Simpan kredensial ini sekarang. Tidak dapat dipulihkan kembali nanti.",
+        "copy": "Salin ke clipboard",
+        "close": "Tutup",
+        "copied": "Berhasil disalin ke clipboard!",
+        "copyFailed": "Gagal menyalin. Pilih dan salin kredensial secara manual."
+      },
+      "form": {
+        "createTitle": "Tambah Akun Admin",
+        "createSubtitleMulti": "Pilih tipe akun dan lengkapi detail di bawah ini. Anda dapat membuat password otomatis atau memasukkannya secara manual.",
+        "createSubtitleSingle": "Lengkapi detail di bawah untuk membuat akun {{role}} baru. Anda dapat membuat password otomatis atau memasukkannya secara manual.",
+        "accountType": "Tipe Akun",
+        "accountSuffix": "akun {{role}}",
+        "username": "Username",
+        "required": "Wajib",
+        "usernamePlaceholder": "cth. admin01",
+        "usernameHelp": "Gunakan huruf kecil, angka, titik, atau tanda hubung. Spasi tidak diperbolehkan.",
+        "name": "Nama Lengkap",
+        "namePlaceholder": "Nama lengkap (opsional)",
+        "email": "Email",
+        "emailPlaceholder": "Alamat email (opsional)",
+        "passwordOptions": "Opsi Password",
+        "passwordAuto": "Buat password aman secara otomatis",
+        "passwordAutoHelp": "Password 12 karakter kombinasi huruf dan angka akan dibuat dan ditampilkan satu kali setelah akun dibuat.",
+        "passwordManual": "Masukkan password secara manual",
+        "passwordManualHelp": "Password minimal 8 karakter dan harus menyertakan kombinasi huruf dan angka.",
+        "manualPassword": "Password Manual",
+        "manualPasswordPlaceholder": "Masukkan password yang kuat",
+        "show": "Tampilkan",
+        "hide": "Sembunyikan",
+        "strength": "Kekuatan password",
+        "strengthLevels": {
+          "strong": "Kuat",
+          "moderate": "Sedang",
+          "weak": "Lemah",
+          "empty": "Belum ada password"
+        },
+        "cancel": "Batal",
+        "submit": "Buat Akun Admin",
+        "processing": "Memproses..."
+      },
+      "flash": {
+        "onlySuperAdmin": "Hanya super administrator yang dapat membuat akun pengguna.",
+        "createdSuccess": "Akun {{role}} berhasil dibuat. Bagikan kredensial dengan aman kepada pengguna.",
+        "resetSuccess": "Password {{role}} berhasil direset. Berikan password baru kepada pengguna.",
+        "userNotFound": "Pengguna tidak ditemukan.",
+        "onlySuperAdminReset": "Hanya super admin yang dapat mereset password.",
+        "cannotResetSelf": "Untuk mengubah password Anda sendiri, silakan gunakan menu Ubah Password.",
+        "cannotResetSuperAdmin": "Anda tidak dapat mereset password sesama super admin.",
+        "cannotDeactivateSelf": "Anda tidak dapat menonaktifkan akun Anda sendiri.",
+        "cannotDeactivateSuperAdmin": "Akun super admin tidak dapat dinonaktifkan dari halaman ini.",
+        "onlySuperAdminStatus": "Hanya super admin yang dapat mengubah status administrator.",
+        "activatedSuccess": "Akun {{role}} berhasil diaktifkan.",
+        "deactivatedSuccess": "Akun {{role}} berhasil dinonaktifkan.",
+        "validationError": "Harap perbaiki kesalahan yang disorot sebelum melanjutkan.",
+        "usernameInUse": "Username sudah digunakan. Silakan gunakan username lain.",
+        "usernameInUseTryDifferent": "Username sudah digunakan. Silakan gunakan username lain.",
+        "usernameRequired": "Username wajib diisi.",
+        "usernameMin": "Username minimal 3 karakter.",
+        "usernameMax": "Username maksimal 32 karakter.",
+        "usernameSpaces": "Username tidak boleh mengandung spasi.",
+        "usernamePattern": "Username hanya boleh menggunakan huruf, angka, titik, tanda hubung, dan garis bawah.",
+        "emailInvalid": "Format email tidak valid.",
+        "passwordManualRequired": "Password wajib diisi jika memilih mode manual.",
+        "roleNotAllowed": "Anda tidak memiliki izin untuk membuat tipe akun tersebut."
+      }
+    },
+    "theses": {
+      "form": {
+        "createTitle": "Tambah Skripsi Baru",
+        "editTitle": "Edit Skripsi",
+        "createSubtitle": "Daftarkan naskah karya ilmiah mahasiswa dan lengkapi metadata utama. Setelah disimpan, Anda dapat mengunggah berkas PDF dari menu kelola berkas.",
+        "editSubtitle": "Perbarui metadata skripsi. Perubahan yang disimpan akan langsung diterapkan di seluruh repositori.",
+        "backToListing": "Kembali ke daftar",
+        "status": "Status:",
+        "faculty": "Fakultas:",
+        "department": "Departemen:",
+        "validationAlert": "Harap perbaiki kolom yang disorot di bawah ini.",
+        "sectionDetails": "Detail Skripsi",
+        "sectionDetailsSubtitle": "Informasi utama naskah karya ilmiah dan data mahasiswa.",
+        "titleId": "Judul (Indonesia)",
+        "titleIdPlaceholder": "Judul skripsi dalam Bahasa Indonesia",
+        "titleEn": "Judul (Inggris)",
+        "titleEnPlaceholder": "Judul terjemahan (opsional)",
+        "authorName": "Nama Mahasiswa / Penulis",
+        "authorNamePlaceholder": "Nama lengkap mahasiswa",
+        "studentId": "NIM / ID Mahasiswa",
+        "studentIdPlaceholder": "190234567",
+        "departmentSelect": "Departemen / Program Studi",
+        "departmentSelectPlaceholder": "Pilih departemen",
+        "graduationYear": "Tahun Kelulusan",
+        "graduationYearPlaceholder": "Contoh: 2025",
+        "researchMethod": "Metode Penelitian",
+        "researchMethodPlaceholder": "Pilih metode penelitian",
+        "defenseDate": "Tanggal Ujian / Sidang",
+        "sectionAbstract": "Abstrak & Kata Kunci",
+        "sectionAbstractSubtitle": "Diperlukan untuk pencarian repositori dan ekspor bibliografi (BibTeX).",
+        "abstractId": "Abstrak (Indonesia)",
+        "abstractIdPlaceholder": "Tuliskan abstrak dalam Bahasa Indonesia...",
+        "abstractEn": "Abstrak (Inggris)",
+        "abstractEnPlaceholder": "Tuliskan abstrak dalam Bahasa Inggris (opsional)...",
+        "keywordsId": "Kata Kunci (Indonesia)",
+        "keywordsIdPlaceholder": "Ketik keyword dan tekan Enter...",
+        "keywordsIdHelp": "Ketik keyword lalu tekan Enter untuk menambahkan tag.",
+        "keywordsEn": "Kata Kunci (Inggris)",
+        "keywordsEnPlaceholder": "Ketik keyword (EN) dan tekan Enter...",
+        "keywordsEnHelp": "Type keyword then press Enter to add tag.",
+        "sectionLecturers": "Penetapan Pembimbing & Penguji",
+        "sectionLecturersSubtitle": "Pilih dosen pembimbing dan penguji agar terdata pada sitasi bibliografi karya ilmiah.",
+        "advisor1": "Dosen Pembimbing Utama",
+        "advisor1Placeholder": "Pilih dosen pembimbing",
+        "advisor2": "Dosen Pembimbing Pendamping",
+        "advisor2Placeholder": "Tanpa pembimbing pendamping",
+        "examiner1": "Dosen Penguji 1",
+        "examiner1Placeholder": "Tanpa penguji",
+        "examiner2": "Dosen Penguji 2",
+        "examiner2Placeholder": "Tanpa penguji",
+        "examiner3": "Dosen Penguji 3",
+        "examiner3Placeholder": "Tanpa penguji",
+        "createHelper": "Setelah menyimpan, Anda akan diarahkan ke pengelola berkas untuk mengunggah dokumen yang diperlukan.",
+        "editHelper": "Setelah menyimpan Anda akan tetap di halaman ini. Gunakan aksi di atas untuk membuka pengelola berkas jika diperlukan.",
+        "cancel": "Batal",
+        "saveChanges": "Simpan Perubahan",
+        "saveAndManageFiles": "Simpan & Kelola Berkas",
+        "optional": "(Opsional)",
+        "required": "Wajib",
+        "lecturerSearchPlaceholder": "Cari dosen...",
+        "lecturerItemSelectText": "Klik untuk memilih",
+        "lecturerNoResultsText": "Dosen tidak ditemukan",
+        "lecturerNoChoicesText": "Tidak ada pilihan dosen"
+      },
+      "files": {
+        "pageTitle": "Kelola Berkas Skripsi",
+        "pageSubtitle": "Unggah atau ganti dokumen PDF yang terkait dengan skripsi ini. Dokumen wajib harus diunggah sebelum skripsi dapat dipublikasikan.",
+        "backToListing": "Kembali ke daftar",
+        "addNewThesis": "Tambah Skripsi Lain",
+        "thesisSummary": "Ringkasan Skripsi",
+        "summaryTitle": "Judul",
+        "summaryStatus": "Status",
+        "summaryAuthor": "Penulis",
+        "summaryNIM": "NIM:",
+        "summaryDeptFaculty": "Program Studi & Fakultas",
+        "summarySubmitter": "Akun Pengunggah",
+        "guidelinesTitle": "Panduan Unggah",
+        "guidelinesSectionTitle": "Panduan & Ketentuan Dokumen",
+        "guidelinePdfOnly": "Hanya format PDF. Ukuran maksimal berkas ditampilkan pada formulir (maks 50 MB per file). Untuk format lain, gunakan tautan eksternal.",
+        "guidelineReplace": "Mengunggah berkas baru akan otomatis menggantikan versi sebelumnya.",
+        "guidelineDelete": "Gunakan tombol hapus jika ingin membatalkan atau membersihkan berkas.",
+        "guidelineAccess": "Atur akses file (Publik atau Terbatas) sebelum publikasi.",
+        "guidelineNoLimit": "Sistem tidak membatasi jumlah dokumen. Gunakan label yang jelas untuk memudahkan peninjauan.",
+        "guidelinePortalSync": "Berkas yang disimpan otomatis terindeks pada repositori karya akademik.",
+        "sectionDocuments": "Dokumen skripsi",
+        "sectionDocumentsSubtitle": "Admin dapat mengunggah file PDF karya akademik atau menambahkan tautan dokumen eksternal.",
+        "totalStored": "Total ukuran tersimpan:",
+        "addDocument": "Tambah Dokumen",
+        "publishThesis": "Publikasikan Skripsi",
+        "updatePublication": "Perbarui Publikasi",
+        "publishConfirm": "Publikasikan skripsi ini sekarang? Setelah dipublikasikan, skripsi akan tersedia untuk umum.",
+        "republishConfirm": "Perbarui publikasi skripsi ini? Perubahan file akan langsung terlihat di publik.",
+        "emptyNotice": "Belum ada dokumen. Gunakan tombol Tambah Dokumen untuk mengunggah PDF atau membuat tautan eksternal.",
+        "table": {
+          "fileCount": "Berkas",
+          "document": "Dokumen",
+          "access": "Akses",
+          "size": "Ukuran",
+          "lastUpdated": "Terakhir Diperbarui",
+          "actions": "Aksi",
+          "download": "Unduh",
+          "externalLink": "Tautan eksternal",
+          "internalPdf": "PDF internal",
+          "public": "Publik",
+          "restrictedStaffOnly": "Terbatas (Hanya Staf)",
+          "restrictedUntil": "Terbatas hingga {{date}}",
+          "autoRelease": "Rilis otomatis:",
+          "edit": "Ubah",
+          "delete": "Hapus",
+          "deleteConfirm": "Hapus dokumen \"{{label}}\"?"
+        },
+        "form": {
+          "addTitle": "Tambah Dokumen",
+          "editTitle": "Ubah Dokumen",
+          "cancel": "Batal",
+          "documentName": "Nama Dokumen",
+          "documentNamePlaceholder": "Contoh: Naskah Lengkap, Bab 1, atau Lampiran",
+          "documentNameHelp": "Gunakan nama yang jelas untuk memudahkan identifikasi dokumen.",
+          "source": "Sumber Dokumen",
+          "uploadPdf": "Unggah PDF",
+          "externalLink": "Tautan eksternal",
+          "access": "Akses Dokumen",
+          "public": "Publik",
+          "restricted": "Terbatas (Hanya Staf)",
+          "releaseDate": "Tanggal rilis otomatis (opsional)",
+          "releaseDateHelp": "Kosongkan jika file tetap terbatas tanpa batas waktu.",
+          "embargoReason": "Catatan embargo (opsional)",
+          "embargoReasonPlaceholder": "Contoh: Rahasia paten sampai publikasi jurnal",
+          "pdfFile": "Berkas PDF",
+          "pdfHelp": "Maksimal {{size}}. Format dokumen harus PDF.",
+          "linkUrl": "URL Tautan",
+          "linkUrlPlaceholder": "https://...",
+          "save": "Simpan",
+          "update": "Perbarui"
+        },
+        "feedback": {
+          "saveSuccess": "Dokumen berhasil disimpan.",
+          "updateSuccess": "Dokumen berhasil diperbarui.",
+          "deleteSuccess": "Dokumen berhasil dihapus.",
+          "saveError": "Gagal menyimpan dokumen.",
+          "deleteError": "Gagal menghapus dokumen.",
+          "nameRequired": "Nama dokumen wajib diisi.",
+          "linkRequired": "URL tautan wajib diisi.",
+          "fileRequired": "Pilih berkas PDF untuk diunggah."
+        }
+      }
+    },
+    "embargo": {
+      "title": "Manajemen Embargo",
+      "subtitle": "Pantau berkas skripsi yang diembargo dan lakukan rilis akses jika diperlukan.",
+      "releaseExpiredButton": "Rilis {{count}} Berkas Kedaluwarsa",
+      "summary": {
+        "filtered": "Hasil Filter",
+        "total": "Total Embargo"
+      },
+      "search": {
+        "placeholder": "Cari berdasarkan judul skripsi, penulis, NIM, label berkas, atau departemen...",
+        "button": "Cari",
+        "clear": "Reset",
+        "clearTitle": "Reset pencarian"
+      },
+      "schedule": {
+        "label": "Rilis Otomatis Terjadwal:",
+        "daily": "Setiap hari pukul 00:01 WIB",
+        "nextRun": "Berikutnya: {{time}}",
+        "expiredNotice": "{{count}} berkas telah melewati masa berlaku dan siap dirilis.",
+        "allActive": "Semua berkas berada dalam masa embargo aktif."
+      },
+      "empty": {
+        "searchTitle": "Tidak ada berkas embargo yang cocok",
+        "searchSubtitle": "Tidak ada hasil ditemukan untuk \"{{search}}\". Coba cari dengan kata kunci lain.",
+        "clearSearch": "Reset Pencarian",
+        "title": "Semua Terkendali!",
+        "subtitle": "Saat ini tidak ada berkas yang diembargo di repositori."
+      },
+      "table": {
+        "thesis": "Skripsi",
+        "file": "Berkas",
+        "embargoUntil": "Embargo Sampai",
+        "daysRemaining": "Sisa Waktu",
+        "reason": "Alasan",
+        "actions": "Aksi",
+        "unknownAuthor": "Penulis tidak diketahui",
+        "authorLabel": "Penulis:",
+        "notSet": "Belum diatur",
+        "notSpecified": "Tidak ditentukan",
+        "notProvided": "Tidak dicantumkan",
+        "untitledThesis": "Skripsi Tanpa Judul"
+      },
+      "badge": {
+        "expired": "Kedaluwarsa",
+        "releasesToday": "Rilis hari ini",
+        "daysCount": "{{count}} hari",
+        "daysLeft": "sisa {{count}} hari",
+        "readyToRelease": "Siap dirilis"
+      },
+      "actions": {
+        "releaseNow": "Rilis Sekarang"
+      },
+      "pagination": {
+        "showing": "Menampilkan {{start}} sampai {{end}} dari {{total}} berkas embargo",
+        "prev": "Sebelumnya",
+        "next": "Berikutnya"
+      },
+      "modal": {
+        "title": "Rilis Embargo?",
+        "subtitle": "Tindakan ini tidak dapat dibatalkan",
+        "thesisTitle": "Judul Skripsi",
+        "fileType": "Tipe Berkas",
+        "warningLabel": "Peringatan:",
+        "warningText": "Setelah dirilis, berkas ini akan langsung dapat diakses oleh publik. Pastikan Anda telah meninjau dokumen dan memverifikasi bahwa masa berlaku embargo telah selesai.",
+        "cancel": "Batal",
+        "releasing": "Merilis...",
+        "confirm": "Konfirmasi Rilis"
+      },
+      "flash": {
+        "bulkReleased": "Berhasil merilis {{count}} berkas embargo.",
+        "noEligible": "Tidak ada berkas embargo yang memenuhi syarat untuk dirilis.",
+        "singleReleased": "Embargo berhasil dirilis untuk berkas yang dipilih.",
+        "invalidId": "Identifikasi berkas tidak valid.",
+        "cannotComplete": "Operasi tidak dapat diselesaikan.",
+        "error": "Terjadi kesalahan saat memproses rilis embargo.",
+        "loadError": "Gagal memuat informasi embargo saat ini."
+      }
+    },
+    "backup": {
+      "title": "Backup & Restore",
+      "management": "Manajemen Cadangan",
+      "subtitle": "Buat, validasi, dan kelola cadangan untuk database dan berkas unggahan.",
+      "createBackup": "Buat Cadangan",
+      "restoreFromFile": "Pulihkan dari Berkas",
+      "cleanupOld": "Bersihkan Cadangan Lama",
+      "cleanupTitle": "Otomatis menghapus arsip cadangan yang berusia lebih dari 30 hari, dengan proteksi tetap mempertahankan minimal 2 cadangan terbaru.",
+      "cleanupAria": "Bersihkan cadangan lama sesuai kebijakan retensi",
+      "system": "Sistem",
+      "filters": {
+        "label": "Filter",
+        "filterByType": "Filter berdasarkan jenis",
+        "filterByStatus": "Filter berdasarkan status",
+        "sortBy": "Urutkan berdasarkan",
+        "allTypes": "Semua Jenis",
+        "fullBackup": "Cadangan Penuh",
+        "databaseOnly": "Hanya Database",
+        "filesOnly": "Hanya Berkas",
+        "allStatuses": "Semua Status",
+        "sortDate": "Urutkan: Tanggal",
+        "sortSize": "Urutkan: Ukuran",
+        "sortType": "Urutkan: Jenis",
+        "apply": "Terapkan Filter",
+        "reset": "Atur Ulang"
+      },
+      "table": {
+        "type": "Jenis",
+        "status": "Status",
+        "size": "Ukuran",
+        "created": "Dibuat",
+        "triggeredBy": "Dipicu Oleh",
+        "actions": "Aksi"
+      },
+      "type": {
+        "full": "Penuh",
+        "database": "Database",
+        "files": "Berkas"
+      },
+      "status": {
+        "completed": "Selesai",
+        "failed": "Gagal",
+        "inProgress": "Sedang Berjalan"
+      },
+      "actions": {
+        "detail": "Detail",
+        "download": "Unduh",
+        "restore": "Pulihkan",
+        "delete": "Hapus"
+      },
+      "pagination": {
+        "showing": "Menampilkan {{count}} dari {{total}} cadangan",
+        "previous": "Sebelumnya",
+        "next": "Selanjutnya"
+      },
+      "empty": {
+        "title": "Belum ada cadangan",
+        "subtitle": "Buat cadangan pertama Anda untuk menyimpan salinan database dan berkas dengan aman."
+      },
+      "js": {
+        "cleanupConfirm": "Bersihkan cadangan lama sesuai kebijakan retensi?",
+        "cleanupFailed": "Pembersihan gagal. Silakan coba lagi.",
+        "cleanupSuccess": "Pembersihan selesai.",
+        "deleteConfirm": "Hapus cadangan ini secara permanen? Tindakan ini tidak dapat dibatalkan.",
+        "deleteFailed": "Gagal menghapus cadangan. Silakan coba lagi.",
+        "deleteSuccess": "Cadangan berhasil dihapus."
+      }
     }
   },
   "auth": {
@@ -213,7 +1174,7 @@
         "method": "Metode Penelitian",
         "published": "Dipublikasikan",
         "views": "Dilihat",
-        "downloads": "Unduhan"
+        "downloads": "Unduhan Berkas"
       },
       "files": {
         "mixedAccess": "Akses Campuran",
@@ -275,16 +1236,27 @@
       "text": "Kunjungi <a href=\"{{contactLink}}\" class=\"font-semibold text-indigo-600 underline decoration-dotted hover:text-indigo-700\">halaman kontak</a> untuk menghubungi staf kami. Kami dapat membantu dengan akses repositori, panduan pengajuan, atau laporan statistik."
     }
   },
+  "faq": {
+    "label": "Pertanyaan Umum",
+    "title": "Ada Pertanyaan?",
+    "subtitle": "Temukan jawaban atas pertanyaan yang sering diajukan seputar layanan repositori, akses naskah, dan sirkulasi perpustakaan.",
+    "empty": {
+      "title": "Belum Ada FAQ",
+      "description": "Daftar pertanyaan dan jawaban umum belum tersedia saat ini. Silakan hubungi staf perpustakaan jika memerlukan bantuan."
+    }
+  },
   "offline": {
     "title": "Mode Offline",
     "about": "Konten tentang sementara tidak tersedia karena koneksi database offline.",
     "contact": "Informasi kontak sementara tidak tersedia karena koneksi database offline."
   },
   "contact": {
+    "label": "Kontak",
     "title": "Hubungi Kami",
     "subtitle": "Kami siap membantu Anda. Hubungi kami melalui salah satu saluran di bawah ini, atau kunjungi kami secara langsung.",
     "getInTouch": "Mari Terhubung",
     "getInTouchSubtitle": "Tim kami siap membantu pertanyaan Anda.",
+    "mapNotAvailable": "Peta lokasi belum tersedia.",
     "fields": {
       "address": "Alamat",
       "phone": "Telepon",
@@ -297,10 +1269,27 @@
     }
   },
   "services": {
-    "title": "Layanan",
-    "description": "Jelajahi layanan yang tersedia untuk mendukung kebutuhan akademik dan penelitian Anda.",
-    "externalService": "Layanan eksternal",
-    "visitService": "Kunjungi Layanan",
+    "title": "Layanan & Panduan Repositori",
+    "description": "Jelajahi panduan SOP, administrasi tugas akhir, dan portal layanan untuk mendukung kebutuhan akademik Anda.",
+    "directoryBadge": "DIREKTORI LAYANAN AKADEMIK",
+    "academicGuideBadge": "PANDUAN AKADEMIK",
+    "readingTime": "menit baca",
+    "tableOfContents": "Daftar Isi Halaman",
+    "otherServices": "Layanan Terkait",
+    "helpDesk": {
+      "title": "Pusat Bantuan Repositori",
+      "description": "Butuh asistensi teknis mengenai berkas atau administrasi layanan?",
+      "action": "Hubungi Meja Bantuan →"
+    },
+    "searchPlaceholder": "Cari layanan, panduan SOP, atau berkas administrasi...",
+    "filterAll": "Semua Layanan",
+    "filterInternal": "Panduan Internal",
+    "filterExternal": "Portal Mitra",
+    "internalService": "Panduan Internal",
+    "readGuide": "Baca Prosedur & Syarat →",
+    "openPortal": "Buka Portal Layanan ↗",
+    "externalService": "Portal Mitra",
+    "visitService": "Buka Portal Layanan",
     "backToServices": "Kembali ke Layanan",
     "lastUpdated": "Terakhir diperbarui",
     "empty": {
@@ -386,13 +1375,24 @@
     }
   },
   "statistics": {
-    "pageTitle": "Statistik Riset",
-    "title": "Statistik Riset",
-    "subtitle": "Temukan tren riset dan pola metodologi",
-    "totalTheses": "Total Skripsi Disetujui",
-    "totalKeywords": "Total Kata Kunci Unik",
+    "pageTitle": "Statistik Penelitian",
+    "pageSubtitle": "Temukan tren penelitian dan pola metodologi karya ilmiah.",
+    "title": "Statistik Penelitian",
+    "subtitle": "Temukan tren penelitian dan pola metodologi karya ilmiah.",
+    "totalTheses": "Total Skripsi",
+    "totalThesesSub": "Naskah disetujui",
+    "dominantMethod": "Metode Dominan",
+    "dominantMethodSub": "Porsi terbanyak",
+    "methodVariety": "Ragam Metode",
+    "methodVarietySub": "Jenis metode aktif",
+    "totalKeywords": "Kata Kunci Unik",
+    "totalKeywordsSub": "Topik terindeks",
+    "yearRange": "Rentang Tahun",
+    "yearRangeSub": "Tahun publikasi",
+    "annualOutput": "Rata-rata per Tahun",
+    "annualOutputSub": "Skripsi / tahun",
     "filters": "Filter",
-    "methodologyDistribution": "Distribusi Metodologi Penelitian",
+    "methodologyDistribution": "Sebaran Metode Penelitian",
     "noData": "Tidak Ada Data",
     "filter": {
       "faculty": "Fakultas",

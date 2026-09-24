@@ -1,27 +1,31 @@
-<% const hasUsers = Array.isArray(users) && users.length > 0; %>
-<% const viewerRole = typeof currentUserRole === 'string' ? currentUserRole : currentUser?.role || 'ADMIN'; %>
-<% const viewerIsSuperAdmin = viewerRole === 'SUPER_ADMIN'; %>
-<% const showCreateAdminButton = viewerIsSuperAdmin; %>
+<%
+  const hasUsers = Array.isArray(users) && users.length > 0;
+  const viewerRole = typeof currentUserRole === 'string' ? currentUserRole : currentUser?.role || 'ADMIN';
+  const viewerIsSuperAdmin = viewerRole === 'SUPER_ADMIN';
+  const showCreateAdminButton = viewerIsSuperAdmin;
+  const translate = typeof t === 'function' ? t : (k, f, v) => {
+    if (!v) return f || k;
+    let res = f || k;
+    Object.entries(v).forEach(([key, val]) => { res = res.replace(new RegExp(`{{${key}}}`, 'g'), val); });
+    return res;
+  };
+%>
 <section class="space-y-6">
-  <style>
-    .js-enabled [x-cloak] {
-      display: none !important;
-    }
-  </style>
-  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-semibold text-slate-800">User Management</h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= translate('admin.users.title', 'Manajemen Pengguna') %></h1>
       <p class="mt-1 text-sm text-slate-600">
-        Review super admin and administrator accounts, reset passwords, and manage account activity.
+        <%= translate('admin.users.subtitle', 'Tinjau akun super admin dan administrator, reset kata sandi, dan kelola aktivitas akun.') %>
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <% if (showCreateAdminButton) { %>
         <a
           href="/admin/users/create?role=ADMIN"
-          class="inline-flex items-center justify-center rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
         >
-          + Create Admin Account
+          <i data-lucide="plus" class="h-4 w-4"></i>
+          <%= translate('admin.users.addUser', 'Tambah Akun Admin') %>
         </a>
       <% } %>
     </div>
@@ -29,25 +33,25 @@
 
   <% if (credentials) { %>
     <% const credentialRole = typeof credentials.role === 'string' ? credentials.role.toUpperCase() : 'ADMIN'; %>
-    <% const credentialRoleLabel = credentials.roleLabel || (credentialRole === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin'); %>
+    <% const credentialRoleLabel = credentials.roleLabel || (credentialRole === 'SUPER_ADMIN' ? translate('admin.users.roles.superAdmin', 'Super Admin') : translate('admin.users.roles.admin', 'Administrator')); %>
     <div
       id="generated-credentials-fallback"
       class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm"
     >
-      <p class="font-semibold text-amber-900"><%= credentialRoleLabel %> credentials generated</p>
+      <p class="font-semibold text-amber-900"><%= translate('admin.users.credentialsCard.title', `${credentialRoleLabel} credentials generated`, { role: credentialRoleLabel }) %></p>
       <p class="mt-2">
-        Account type:
+        <%= translate('admin.users.credentialsCard.accountType', 'Tipe akun:') %>
         <span class="font-semibold text-amber-900"><%= credentialRoleLabel %></span>
       </p>
       <p class="mt-2">
-        Username:
+        <%= translate('admin.users.credentialsCard.username', 'Username:') %>
         <span class="font-mono text-indigo-600"><%= credentials.username %></span>
       </p>
       <p class="mt-1">
-        Password:
+        <%= translate('admin.users.credentialsCard.password', 'Password:') %>
         <span class="font-mono text-rose-700"><%= credentials.password %></span>
       </p>
-      <p class="mt-3 text-xs text-amber-800">Save these details now—they will not be shown again.</p>
+      <p class="mt-3 text-xs text-amber-800"><%= translate('admin.users.credentialsCard.notice', 'Simpan detail ini sekarang—tidak akan ditampilkan lagi.') %></p>
     </div>
   <% } %>
 
@@ -61,14 +65,14 @@
         <% const isActive = tab.key === activeFilter; %>
         <% const href = tab.key === 'ALL' ? '/admin/users' : `/admin/users?role=${tab.key.toLowerCase()}`; %>
         <% const tabClass = isActive
-          ? 'border border-indigo-500 bg-indigo-500 text-white'
+          ? 'border border-indigo-600 bg-indigo-600 text-white'
           : 'border border-slate-300 text-slate-600 hover:border-indigo-300 hover:text-indigo-600'; %>
         <a
           href="<%= href %>"
           class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition <%= tabClass %>"
         >
           <span><%= tab.label %></span>
-          <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700">
+          <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700 tabular-nums">
             <%= tab.count %>
           </span>
         </a>
@@ -77,22 +81,16 @@
 
     <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
       <div class="relative w-full md:max-w-xs">
-        <label for="user-search" class="sr-only">Search users</label>
+        <label for="user-search" class="sr-only"><%= translate('admin.users.searchLabel', 'Cari pengguna') %></label>
         <input
           id="user-search"
           x-model="search"
           type="search"
-          placeholder="Search by username, name, or email..."
-          class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          placeholder="<%= translate('admin.users.searchPlaceholder', 'Cari berdasarkan username, nama, atau email...') %>"
+          class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
         />
         <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
-            <path
-              fill-rule="evenodd"
-              d="M9 3.5a5.5 5.5 0 1 0 3.88 9.48l3.12 3.12a.75.75 0 1 0 1.06-1.06l-3.12-3.12A5.5 5.5 0 0 0 9 3.5ZM4.5 9a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0Z"
-              clip-rule="evenodd"
-            />
-          </svg>
+          <i data-lucide="search" class="h-4 w-4"></i>
         </div>
       </div>
     </div>
@@ -102,32 +100,36 @@
         <table class="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-600">
           <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
             <tr>
-              <th scope="col" class="px-6 py-3">Username</th>
-              <th scope="col" class="hidden px-6 py-3 sm:table-cell">Name</th>
-              <th scope="col" class="px-6 py-3">Role</th>
-              <th scope="col" class="hidden px-6 py-3 md:table-cell">Status</th>
-              <th scope="col" class="hidden px-6 py-3 lg:table-cell">Last Login</th>
-              <th scope="col" class="px-6 py-3 text-right">Actions</th>
+              <th scope="col" class="px-6 py-3"><%= translate('admin.users.table.username', 'Username') %></th>
+              <th scope="col" class="hidden px-6 py-3 sm:table-cell"><%= translate('admin.users.table.name', 'Nama Lengkap') %></th>
+              <th scope="col" class="px-6 py-3"><%= translate('admin.users.table.role', 'Peran') %></th>
+              <th scope="col" class="hidden px-6 py-3 md:table-cell"><%= translate('admin.users.table.status', 'Status') %></th>
+              <th scope="col" class="hidden px-6 py-3 lg:table-cell"><%= translate('admin.users.table.lastLogin', 'Login Terakhir') %></th>
+              <th scope="col" class="px-6 py-3 text-right"><%= translate('admin.users.table.actions', 'Aksi') %></th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200 bg-white" x-cloak>
+          <tbody class="divide-y divide-slate-200 bg-white">
             <% if (!hasUsers) { %>
               <tr>
                 <td colspan="6" class="px-6 py-12 text-center">
                   <div class="mx-auto flex max-w-sm flex-col items-center justify-center space-y-3">
-                    <svg class="h-12 w-12 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                    <p class="text-sm font-medium text-slate-700">No users found</p>
-                    <p class="text-xs text-slate-500">No users found for the selected filter.</p>
+                    <i data-lucide="users" class="h-12 w-12 text-slate-300"></i>
+                    <p class="text-sm font-medium text-slate-700"><%= translate('admin.users.empty.title', 'Tidak ada pengguna ditemukan') %></p>
+                    <p class="text-xs text-slate-500"><%= translate('admin.users.empty.subtitle', 'Tidak ada pengguna yang cocok dengan filter yang dipilih.') %></p>
                   </div>
                 </td>
               </tr>
             <% } else { %>
               <% users.forEach((user) => { %>
+                <% const resolvedRoleLabel = user.role === 'SUPER_ADMIN'
+                  ? translate('admin.users.roles.superAdmin', 'Super Admin')
+                  : translate('admin.users.roles.admin', 'Administrator'); %>
+                <% const resolvedStatusLabel = user.isActive
+                  ? translate('admin.users.status.active', 'Aktif')
+                  : translate('admin.users.status.inactive', 'Nonaktif'); %>
                 <tr
                   class="transition hover:bg-slate-50"
-                  x-show="matches(<%= JSON.stringify([user.username, user.name, user.email, user.roleLabel, user.statusLabel]) %>)"
+                  x-show="matches(<%= JSON.stringify([user.username, user.name, user.email, resolvedRoleLabel, resolvedStatusLabel]) %>)"
                 >
                   <td class="px-6 py-4 font-mono text-sm text-slate-800">
                     <%= user.username %>
@@ -145,7 +147,7 @@
                       ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
                       : 'border-amber-200 bg-amber-50 text-amber-700'; %>
                     <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border <%= roleBadgeClass %>">
-                      <%= user.roleLabel %>
+                      <%= resolvedRoleLabel %>
                     </span>
                   </td>
                   <td class="hidden whitespace-nowrap px-6 py-4 md:table-cell">
@@ -153,30 +155,36 @@
                       ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
                       : 'border-slate-300 bg-slate-100 text-slate-600'; %>
                     <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border <%= statusBadgeClass %>">
-                      <%= user.statusLabel %>
+                      <%= resolvedStatusLabel %>
                     </span>
                   </td>
-                  <td class="hidden whitespace-nowrap px-6 py-4 text-sm text-slate-600 lg:table-cell">
-                    <%= user.lastLoginLabel %>
+                  <td class="hidden whitespace-nowrap px-6 py-4 text-sm text-slate-600 lg:table-cell tabular-nums">
+                    <%= user.lastLogin ? user.lastLoginLabel : translate('admin.users.never', 'Belum Pernah') %>
                   </td>
                   <td class="whitespace-nowrap px-6 py-4">
-                    <% const canResetPassword = viewerIsSuperAdmin && user.role === 'ADMIN'; %>
-                    <% const canToggleStatus = viewerIsSuperAdmin && user.role === 'ADMIN'; %>
+                    <% const isSelf = typeof currentUser !== 'undefined' && currentUser && currentUser.id === user.id; %>
+                    <% const canResetPassword = viewerIsSuperAdmin && user.role === 'ADMIN' && !isSelf; %>
+                    <% const canToggleStatus = viewerIsSuperAdmin && user.role === 'ADMIN' && !isSelf; %>
                     <div class="flex flex-col gap-2 text-sm sm:flex-row sm:justify-end">
+                      <% if (isSelf) { %>
+                        <span class="inline-flex items-center rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
+                          <%= translate('admin.users.actions.currentAccount', 'Akun Saat Ini') %>
+                        </span>
+                      <% } %>
                       <% if (canResetPassword) { %>
                         <form
                           method="POST"
                           action="/admin/users/<%= user.id %>/reset-password"
-                          onsubmit="return confirm(<%= JSON.stringify(`Generate a new password for ${user.username}? It will be shown once after the page reloads.`) %>);"
+                          onsubmit="return confirm(<%= JSON.stringify(translate('admin.users.actions.confirmReset', `Buat password baru untuk ${user.username}? Password baru akan ditampilkan satu kali setelah halaman dimuat ulang.`, { username: user.username })) %>);"
                           class="inline"
                         >
                           <%- include('../../partials/csrf') %>
                           <input type="hidden" name="redirectTo" value="<%= currentPath %>" />
                           <button
                             type="submit"
-                            class="inline-flex items-center justify-center rounded-md border border-indigo-300 px-3 py-1.5 font-medium text-indigo-600 transition hover:border-indigo-400 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
+                            class="inline-flex items-center justify-center rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-indigo-600 transition hover:border-indigo-300 hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                           >
-                            Reset Password
+                            <%= translate('admin.users.actions.resetPassword', 'Reset Password') %>
                           </button>
                         </form>
                       <% } %>
@@ -184,22 +192,22 @@
                         <form
                           method="POST"
                           action="/admin/users/<%= user.id %>/toggle-status"
-                          onsubmit="return confirm(<%= JSON.stringify(user.isActive ? 'Deactivate this account?' : 'Activate this account?') %>);"
+                          onsubmit="return confirm(<%= JSON.stringify(user.isActive ? translate('admin.users.actions.confirmDeactivate', 'Nonaktifkan akun ini?') : translate('admin.users.actions.confirmActivate', 'Aktifkan akun ini?')) %>);"
                           class="inline"
                         >
                           <%- include('../../partials/csrf') %>
                           <input type="hidden" name="redirectTo" value="<%= currentPath %>" />
                           <button
                             type="submit"
-                            class="inline-flex items-center justify-center rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2"
+                            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-300"
                           >
-                            <%= user.isActive ? 'Deactivate' : 'Activate' %>
+                            <%= user.isActive ? translate('admin.users.actions.deactivate', 'Nonaktifkan') : translate('admin.users.actions.activate', 'Aktifkan') %>
                           </button>
                         </form>
                       <% } %>
-                      <% if (!canResetPassword && !canToggleStatus) { %>
-                        <div class="whitespace-nowrap rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-500">
-                          Restricted to super admins
+                      <% if (!isSelf && !canResetPassword && !canToggleStatus) { %>
+                        <div class="whitespace-nowrap rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-500">
+                          <%= translate('admin.users.actions.restricted', 'Terbatas untuk super admin') %>
                         </div>
                       <% } %>
                     </div>
@@ -219,43 +227,43 @@
       @click.self="closeModal()"
     >
       <div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-left shadow-2xl">
-        <h2 class="text-lg font-semibold text-slate-800">Admin Credentials</h2>
+        <h2 class="text-lg font-semibold text-slate-800"><%= translate('admin.users.credentialModal.title', 'Kredensial Akun') %></h2>
         <p class="mt-2 text-sm text-slate-600">
-          Save these credentials securely. They will not be displayed again.
+          <%= translate('admin.users.credentialModal.subtitle', 'Simpan kredensial ini dengan aman. Kredensial tidak akan ditampilkan lagi.') %>
         </p>
         <div class="mt-4 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
           <template x-if="credentials?.roleLabel">
             <div>
-              <p class="text-xs uppercase tracking-wide text-slate-500">Account Type</p>
+              <p class="text-xs uppercase tracking-wide text-slate-500"><%= translate('admin.users.credentialModal.accountType', 'Tipe Akun') %></p>
               <p class="mt-1 text-sm font-semibold text-amber-700" x-text="credentials?.roleLabel"></p>
             </div>
           </template>
           <div>
-            <p class="text-xs uppercase tracking-wide text-slate-500">Username</p>
+            <p class="text-xs uppercase tracking-wide text-slate-500"><%= translate('admin.users.credentialModal.username', 'Username') %></p>
             <p class="mt-1 font-mono text-sm text-indigo-600" x-text="credentials?.username"></p>
           </div>
           <div>
-            <p class="text-xs uppercase tracking-wide text-slate-500">Password</p>
+            <p class="text-xs uppercase tracking-wide text-slate-500"><%= translate('admin.users.credentialModal.password', 'Password') %></p>
             <p class="mt-1 font-mono text-sm text-rose-700" x-text="credentials?.password"></p>
           </div>
         </div>
         <p class="mt-3 text-xs font-medium text-amber-700">
-          Warning: Save these credentials now. They cannot be recovered later.
+          <%= translate('admin.users.credentialModal.warning', 'Peringatan: Simpan kredensial ini sekarang. Tidak dapat dipulihkan kembali nanti.') %>
         </p>
         <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
-            class="inline-flex items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-800"
+            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:border-slate-400"
             @click="copyCredentials()"
           >
-            Copy to clipboard
+            <%= translate('admin.users.credentialModal.copy', 'Salin ke clipboard') %>
           </button>
           <button
             type="button"
-            class="inline-flex items-center justify-center rounded-md bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
+            class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
             @click="closeModal()"
           >
-            Close
+            <%= translate('admin.users.credentialModal.close', 'Tutup') %>
           </button>
         </div>
         <p
@@ -298,13 +306,13 @@
         try {
           if (navigator?.clipboard?.writeText) {
             await navigator.clipboard.writeText(payload);
-            this.copyFeedback = 'Copied to clipboard!';
+            this.copyFeedback = <%- JSON.stringify(translate('admin.users.credentialModal.copied', 'Berhasil disalin ke clipboard!')) %>;
             this.copyFeedbackType = 'success';
           } else {
             throw new Error('Clipboard API unavailable');
           }
         } catch (error) {
-          this.copyFeedback = 'Copy failed. Select and copy the credentials manually.';
+          this.copyFeedback = <%- JSON.stringify(translate('admin.users.credentialModal.copyFailed', 'Gagal menyalin. Pilih dan salin kredensial secara manual.')) %>;
           this.copyFeedbackType = 'error';
         }
       },

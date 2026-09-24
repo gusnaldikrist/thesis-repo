@@ -11,6 +11,7 @@ import adminRoutes from './routes/admin.js';
 import uploadRoutes from './routes/upload.js';
 import publicRoutes from './routes/public.js';
 import backupRoutes from './routes/backup.js';
+import * as restoreController from './controllers/restoreController.js';
 import layoutMiddleware from './middleware/layout.js';
 import methodOverride from './middleware/methodOverride.js';
 import errorHandler from './middleware/errorHandler.js';
@@ -39,9 +40,33 @@ app.disable('x-powered-by');
 
 app.use(
   helmet({
-    contentSecurityPolicy: false,
+    // ponytail: unsafe-inline kept — 34 inline scripts/styles not yet refactored; upgrade to nonces later
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'self'"],
+        // ponytail: unsafe-eval needed by Alpine.js standard build (new Function for directives)
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        fontSrc: ["'self'"],
+        connectSrc: ["'self'"],
+        mediaSrc: ["'self'"],
+        // ponytail: admin-configurable Google Maps embed on /contact
+        frameSrc: ["'self'", 'https://www.google.com', 'https://maps.google.com'],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'none'"],
+        formAction: ["'self'"]
+      }
+    },
     crossOriginEmbedderPolicy: false,
-    crossOriginOpenerPolicy: { policy: 'same-origin' }
+    crossOriginOpenerPolicy: { policy: 'same-origin' },
+    // ponytail: gated on USE_HTTPS to match secure-cookie flag; add preload only after domain confirmed HTTPS-only
+    strictTransportSecurity:
+      process.env.USE_HTTPS === 'true'
+        ? { maxAge: 60 * 60 * 24 * 365, includeSubDomains: true }
+        : false
   })
 );
 
@@ -56,6 +81,9 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
 
 app.use(compression());
+
+// ponytail: block direct static access to private thesis uploads; force authorized controller route
+app.use('/uploads/theses', (req, res) => res.status(404).end());
 
 // Static files
 const STATIC_CACHE_SECONDS = Number(process.env.STATIC_CACHE_SECONDS || 60 * 60 * 24);
@@ -263,7 +291,17 @@ app.use(layoutMiddleware());
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 // Routes
-// IMPORTANT: Route order matters! More specific routes must come before general ones.
+// IMPORTANT: Restore status polling must be registered BEFORE adminRoutes and authRoutes.
+// When the users table is dropped during a full restore, adminRoutes' requireAdmin would
+// intercept /admin/restores/:id/status and 302-redirect to /login.
+// restoreStatusAccess validates the in-memory statusToken without querying the database.
+app.get(
+  '/admin/restores/:id/status',
+  restoreController.restoreStatusAccess,
+  restoreController.getRestoreStatus
+);
+
+// Route order matters! More specific routes must come before general ones.
 // Admin routes must be registered BEFORE backup routes because backup uses '/admin' prefix
 // with requireSuperAdmin middleware that would block all /admin/* requests for ADMIN role.
 app.use('/', authRoutes);

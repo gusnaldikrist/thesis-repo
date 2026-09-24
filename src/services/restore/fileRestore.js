@@ -80,7 +80,7 @@ export async function restoreFiles(
         selective: filesToRestore,
         onProgress: (current, total, percent) => {
           if (onProgress) {
-            onProgress(`Extracting: ${percent.toFixed(1)}%`, 4, 5);
+            onProgress(`Extracting: ${percent.toFixed(1)}% (${current}/${total} files)`, 4, 5);
           }
         },
       }
@@ -282,6 +282,22 @@ async function resolveConflicts(conflicts, destinationDir, options) {
  * @param {Object} options - Extraction options
  * @returns {Promise<Object>} Extraction result
  */
+/**
+ * Validate that an archive entry path cannot escape the destination directory (anti-Zip Slip)
+ * @param {string} entryPath - Path from archive entry
+ * @param {string} destinationDir - Target extraction root
+ * @returns {boolean} True if safe, false if path traversal detected
+ */
+export function isSafeArchivePath(entryPath, destinationDir) {
+  if (!entryPath || typeof entryPath !== 'string') return false;
+  if (path.isAbsolute(entryPath)) return false;
+  const normalized = path.normalize(entryPath);
+  if (normalized.startsWith('..') || normalized.split(path.sep).includes('..')) return false;
+  const resolved = path.resolve(destinationDir, normalized);
+  const destResolved = path.resolve(destinationDir);
+  return resolved.startsWith(destResolved + path.sep) || resolved === destResolved;
+}
+
 async function extractArchive(archivePath, destinationDir, options = {}) {
   const { selective, onProgress } = options;
 
@@ -295,6 +311,12 @@ async function extractArchive(archivePath, destinationDir, options = {}) {
     file: archivePath,
     cwd: destinationDir,
     filter: (entryPath) => {
+      // Anti-Zip Slip / Path Traversal: reject paths escaping destinationDir
+      if (!isSafeArchivePath(entryPath, destinationDir)) {
+        logger.warn('Blocked path traversal attempt in archive extraction', { entryPath });
+        return false;
+      }
+
       // If selective, only extract matching paths
       if (selective && !selective.includes(entryPath)) {
         return false;
@@ -493,6 +515,7 @@ export async function rollbackFileRestore(backupDir, destinationDir) {
 }
 
 export default {
+  isSafeArchivePath,
   restoreFiles,
   backupExistingFiles,
   rollbackFileRestore,

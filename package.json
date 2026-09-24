@@ -11,6 +11,7 @@
     "seed": "node prisma/seed-default.js",
     "seed:basic": "node prisma/seed.js",
     "admin:reset": "node scripts/reset-admin-password.js",
+    "build:css": "tailwindcss -i ./tailwind.input.css -o ./public/css/app.css --minify",
     "postinstall": "prisma generate",
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
     "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --watch",
@@ -18,11 +19,7 @@
     "test:unit": "cross-env NODE_OPTIONS=--experimental-vm-modules jest __tests__/unit",
     "test:integration": "cross-env NODE_OPTIONS=--experimental-vm-modules jest __tests__/integration",
     "test:backup": "cross-env NODE_OPTIONS=--experimental-vm-modules jest __tests__/unit/backup",
-    "test:restore": "cross-env NODE_OPTIONS=--experimental-vm-modules jest __tests__/unit/restore",
-    "test:performance": "node performance-test.js",
-    "test:database": "node database-performance-test.js",
-    "analyze:performance": "node analyze-performance.js",
-    "test:all": "npm run test:coverage && npm run analyze:performance && npm run test:database && npm run test:performance"
+    "test:restore": "cross-env NODE_OPTIONS=--experimental-vm-modules jest __tests__/unit/restore"
   },
   "keywords": [
     "thesis",
@@ -64,6 +61,7 @@
     "nodemon": "^3.1.0",
     "prettier": "^3.2.5",
     "prisma": "^5.22.0",
-    "supertest": "^7.1.4"
+    "supertest": "^7.1.4",
+    "tailwindcss": "^3.4.19"
   }
 }

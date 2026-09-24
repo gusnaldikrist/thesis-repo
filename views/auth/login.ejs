@@ -14,8 +14,8 @@
     <% if (csrfToken) { %>
       <meta name="csrf-token" content="<%= csrfToken %>" />
     <% } %>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="/css/app.css">
+    <script defer src="/vendor/alpine.min.js"></script>
   </head>
   <body class="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-100/60 to-white flex items-center justify-center p-4 sm:p-10">
     <div class="w-full max-w-md">
@@ -36,7 +36,7 @@
           <p><%= translate(flash.success, flash.success) %></p>
         </div>
         <% } %>
-        <form action="/login" method="POST" class="space-y-5" @submit.prevent="handleSubmit($event)">
+        <form action="<%= typeof loginPath === 'string' && loginPath ? loginPath : '/login' %>" method="POST" class="space-y-5" @submit.prevent="handleSubmit($event)">
           <%- include('../partials/csrf') %>
           <div>
             <label for="username" class="block text-sm font-medium text-slate-700"><%= translate('auth.login.username', 'Username') %></label>

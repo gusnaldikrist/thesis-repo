@@ -1,407 +1,363 @@
 <%
-  const hasYears = Array.isArray(years) && years.length > 0;
-  const totalTheses = hasYears ? years.reduce((sum, y) => sum + (y.thesisCount || 0), 0) : 0;
+  const currentLocale = typeof locale === 'string' ? locale : 'id';
+  const isIndonesian = currentLocale === 'id';
+  const yearList = Array.isArray(years) ? years : [];
+  const hasYears = yearList.length > 0;
+  const initialActiveYear = (activeYear && yearList.some(y => Number(y.year) === Number(activeYear)))
+    ? Number(activeYear)
+    : (hasYears ? Number(yearList[0].year) : null);
+
+  const totalTheses = hasYears ? yearList.reduce((sum, y) => sum + (Number(y.thesisCount) || 0), 0) : 0;
+  const totalYears = yearList.length;
 %>
 
-<style>
-  .browse-years-page {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background: #F8FAFC;
-  }
-
-  .browse-years-container {
-    max-width: 56rem;
-    margin: 0 auto;
-    padding: 1.25rem 1rem;
-  }
-
-  @media (min-width: 480px) {
-    .browse-years-container {
-      padding: 1.5rem 1.25rem;
+<div
+  class="space-y-6 sm:space-y-8"
+  x-data="{
+    activeYear: <%= initialActiveYear !== null ? initialActiveYear : 'null' %>,
+    setActiveYear(year) {
+      this.activeYear = Number(year);
+      if (window.history.replaceState) {
+        const url = new URL(window.location);
+        url.searchParams.set('year', year);
+        window.history.replaceState({}, '', url);
+      }
     }
-  }
+  }"
+>
+  <!-- Page Header Block & Total Coverage Stats Banner -->
+  <header class="border-b border-slate-200 pb-6">
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+      <div class="space-y-1.5 max-w-2xl">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <%= isIndonesian ? (typeof t === 'function' ? t('browse.years.heading', 'Indeks Naskah Berdasarkan Tahun') : 'Indeks Naskah Berdasarkan Tahun') : (typeof t === 'function' ? t('browse.years.title', 'Publication Years') : 'Publication Years') %>
+        </h1>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          <%= isIndonesian
+            ? 'Jelajahi karya ilmiah dan naskah skripsi berdasarkan tahun kelulusan mahasiswa.'
+            : 'Browse academic theses grouped by graduation year.' %>
+        </p>
+      </div>
 
-  @media (min-width: 768px) {
-    .browse-years-container {
-      padding: 2rem 1.5rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .browse-years-container {
-      padding: 2.5rem 2rem;
-    }
-  }
-
-  /* Header */
-  .browse-years-header {
-    text-align: center;
-    margin-bottom: 1.5rem;
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-header {
-      margin-bottom: 2rem;
-    }
-  }
-
-  .browse-years-label {
-    display: inline-block;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    color: #2563EB;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin: 0 0 0.375rem 0;
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-label {
-      font-size: 0.75rem;
-      margin: 0 0 0.5rem 0;
-    }
-  }
-
-  .browse-years-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #0F172A;
-    margin: 0;
-    line-height: 1.3;
-    letter-spacing: -0.02em;
-  }
-
-  @media (min-width: 480px) {
-    .browse-years-title {
-      font-size: 1.5rem;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-title {
-      font-size: 1.75rem;
-      line-height: 1.25;
-      letter-spacing: -0.025em;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .browse-years-title {
-      font-size: 2rem;
-    }
-  }
-
-  .browse-years-subtitle {
-    margin: 0.5rem auto 0;
-    font-size: 0.8125rem;
-    color: #64748B;
-    line-height: 1.5;
-    max-width: 100%;
-    padding: 0 0.5rem;
-  }
-
-  @media (min-width: 480px) {
-    .browse-years-subtitle {
-      font-size: 0.875rem;
-      line-height: 1.6;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-subtitle {
-      font-size: 0.9375rem;
-      max-width: 32rem;
-      padding: 0;
-    }
-  }
-
-  /* Stats Row */
-  .browse-years-stats {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 1.25rem;
-  }
-
-  .browse-years-stat {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 0.5rem;
-    padding: 0.625rem 1rem;
-    text-align: center;
-    min-width: 5rem;
-  }
-
-  .browse-years-stat-value {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #0F172A;
-    line-height: 1.2;
-  }
-
-  .browse-years-stat-label {
-    font-size: 0.6875rem;
-    font-weight: 500;
-    color: #64748B;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    margin-top: 0.125rem;
-  }
-
-  /* Offline Banner */
-  .browse-years-offline {
-    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
-    border: 1px solid #FDE68A;
-    border-radius: 0.625rem;
-    padding: 0.875rem 1rem;
-    display: flex;
-    align-items: flex-start;
-    gap: 0.625rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .browse-years-offline-icon {
-    color: #D97706;
-    flex-shrink: 0;
-    width: 1.125rem;
-    height: 1.125rem;
-    margin-top: 0.0625rem;
-  }
-
-  .browse-years-offline-content h2 {
-    font-weight: 600;
-    color: #92400E;
-    margin: 0;
-    font-size: 0.875rem;
-  }
-
-  .browse-years-offline-content p {
-    color: #B45309;
-    margin: 0.125rem 0 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-  }
-
-  /* Empty State */
-  .browse-years-empty {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 0.625rem;
-    padding: 3rem 1.5rem;
-    text-align: center;
-  }
-
-  .browse-years-empty-icon {
-    width: 3.5rem;
-    height: 3.5rem;
-    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
-    border-radius: 0.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #2563EB;
-    margin: 0 auto 1rem;
-  }
-
-  .browse-years-empty-icon svg {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-
-  .browse-years-empty-title {
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: #1E293B;
-    margin: 0 0 0.5rem 0;
-  }
-
-  .browse-years-empty-text {
-    font-size: 0.875rem;
-    color: #64748B;
-    margin: 0;
-    line-height: 1.5;
-  }
-
-  /* Years Content Card */
-  .browse-years-content {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 0.625rem;
-    padding: 1.25rem;
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-content {
-      padding: 1.5rem;
-    }
-  }
-
-  .browse-years-section-header {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    margin-bottom: 1rem;
-  }
-
-  @media (min-width: 768px) {
-    .browse-years-section-header {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-
-  .browse-years-section-title {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #1E293B;
-    margin: 0;
-  }
-
-  .browse-years-section-count {
-    font-size: 0.8125rem;
-    color: #64748B;
-  }
-
-  /* Years List - Compact Chips */
-  .years-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  @media (min-width: 768px) {
-    .years-list {
-      gap: 0.625rem;
-    }
-  }
-
-  /* Year Chip */
-  .year-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    border-radius: 0.5rem;
-    padding: 0.5rem 0.875rem;
-    text-decoration: none;
-    transition: all 0.15s ease;
-  }
-
-  .year-chip:hover {
-    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
-    border-color: #BFDBFE;
-    transform: translateY(-1px);
-  }
-
-  .year-chip-year {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #0F172A;
-  }
-
-  .year-chip:hover .year-chip-year {
-    color: #1D4ED8;
-  }
-
-  .year-chip-count {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    color: #64748B;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    padding: 0.125rem 0.375rem;
-    border-radius: 0.25rem;
-  }
-
-  .year-chip:hover .year-chip-count {
-    background: #FFFFFF;
-    border-color: #BFDBFE;
-    color: #2563EB;
-  }
-
-  .year-chip-arrow {
-    width: 0.875rem;
-    height: 0.875rem;
-    color: #CBD5E1;
-    transition: all 0.15s ease;
-  }
-
-  .year-chip:hover .year-chip-arrow {
-    color: #2563EB;
-    transform: translateX(2px);
-  }
-</style>
-
-<main class="browse-years-page">
-  <div class="browse-years-container">
-    <!-- Header -->
-    <header class="browse-years-header">
-      <p class="browse-years-label"><%= typeof t === 'function' ? t('browse.years.label', 'Browse Repository') : 'Browse Repository' %></p>
-      <h1 class="browse-years-title"><%= typeof t === 'function' ? t('browse.years.title', 'Publication Years') : 'Publication Years' %></h1>
-      <p class="browse-years-subtitle">
-        <%= typeof t === 'function' ? t('browse.years.subtitle', 'Explore theses by publication year. Select a year to discover all academic works published in that period.') : 'Explore theses by publication year. Select a year to discover all academic works published in that period.' %>
-      </p>
-      <div class="browse-years-stats">
-        <div class="browse-years-stat">
-          <div class="browse-years-stat-value"><%= hasYears ? years.length : 0 %></div>
-          <div class="browse-years-stat-label"><%= typeof t === 'function' ? t('browse.years.stats.years', 'Years') : 'Years' %></div>
+      <!-- Coverage Summary Badge -->
+      <div class="inline-flex flex-wrap items-center gap-1.5 sm:gap-3 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 shadow-2xs text-xs text-slate-600">
+        <div class="flex items-center gap-1 sm:gap-1.5">
+          <span class="font-bold text-slate-900 tabular-nums"><%= totalYears %></span>
+          <span class="text-slate-500 font-medium"><%= isIndonesian ? 'Tahun' : 'Years' %></span>
         </div>
-        <div class="browse-years-stat">
-          <div class="browse-years-stat-value"><%= totalTheses %></div>
-          <div class="browse-years-stat-label"><%= typeof t === 'function' ? t('browse.years.stats.theses', 'Theses') : 'Theses' %></div>
+        <span class="h-3 sm:h-3.5 w-px bg-slate-200 shrink-0" aria-hidden="true"></span>
+        <div class="inline-flex items-center gap-1 rounded-md bg-indigo-50/80 px-2 py-0.5 text-indigo-700 font-medium">
+          <span class="font-bold text-indigo-600 tabular-nums"><%= totalTheses.toLocaleString(isIndonesian ? 'id-ID' : 'en-US') %></span>
+          <span><%= isIndonesian ? 'Skripsi' : 'Theses' %></span>
         </div>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <% if (offline) { %>
-      <!-- Offline Banner -->
-      <div class="browse-years-offline">
-        <svg class="browse-years-offline-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-          <path d="M12 9v4"/>
-          <path d="M12 17h.01"/>
+  <% if (offline) { %>
+    <!-- Offline Banner -->
+    <div class="rounded-lg border border-amber-200 bg-amber-50 p-4 flex items-start gap-3" role="alert">
+      <svg class="h-5 w-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+      </svg>
+      <div class="space-y-0.5">
+        <h2 class="text-sm font-semibold text-amber-900">
+          <%= typeof t === 'function' ? t('browse.years.offline.title', isIndonesian ? 'Mode Offline' : 'Offline mode') : (isIndonesian ? 'Mode Offline' : 'Offline mode') %>
+        </h2>
+        <p class="text-xs sm:text-sm text-amber-800 leading-relaxed">
+          <%= typeof t === 'function' ? t('browse.years.offline.description', isIndonesian ? 'Koneksi database tidak tersedia. Data tahun mungkin tidak lengkap.' : 'Database connectivity is unavailable. Year data may be incomplete.') : (isIndonesian ? 'Koneksi database tidak tersedia. Data tahun mungkin tidak lengkap.' : 'Database connectivity is unavailable. Year data may be incomplete.') %>
+        </p>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (!hasYears) { %>
+    <!-- Clean Academic Empty State -->
+    <div class="rounded-lg border border-slate-200 bg-white p-8 sm:p-12 text-center shadow-xs">
+      <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
         </svg>
-        <div class="browse-years-offline-content">
-          <h2><%= typeof t === 'function' ? t('browse.years.offline.title', 'Offline mode') : 'Offline mode' %></h2>
-          <p><%= typeof t === 'function' ? t('browse.years.offline.description', 'Database connectivity is unavailable. Year data may be incomplete.') : 'Database connectivity is unavailable. Year data may be incomplete.' %></p>
-        </div>
       </div>
-    <% } %>
+      <h2 class="text-base sm:text-lg font-semibold text-slate-900">
+        <%= typeof t === 'function' ? t('browse.years.empty.title', isIndonesian ? 'Tidak ada tahun publikasi tersedia' : 'No publication years available') : (isIndonesian ? 'Tidak ada tahun publikasi tersedia' : 'No publication years available') %>
+      </h2>
+      <p class="mt-1.5 text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
+        <%= typeof t === 'function' ? t('browse.years.empty.description', isIndonesian ? 'Setelah skripsi dipublikasikan, akan muncul di sini dikelompokkan berdasarkan tahun.' : 'Once theses are published, they will appear here grouped by year.') : (isIndonesian ? 'Setelah skripsi dipublikasikan, akan muncul di sini dikelompokkan berdasarkan tahun.' : 'Once theses are published, they will appear here grouped by year.') %>
+      </p>
+    </div>
+  <% } else { %>
 
-    <% if (!hasYears) { %>
-      <!-- Empty State -->
-      <div class="browse-years-empty">
-        <div class="browse-years-empty-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-          </svg>
-        </div>
-        <h3 class="browse-years-empty-title"><%= typeof t === 'function' ? t('browse.years.empty.title', 'No publication years available') : 'No publication years available' %></h3>
-        <p class="browse-years-empty-text"><%= typeof t === 'function' ? t('browse.years.empty.description', 'Once theses are published, they will appear here grouped by year.') : 'Once theses are published, they will appear here grouped by year.' %></p>
+    <!-- Tablet & Mobile Horizontal Year Selector Ribbon (< 1024px) -->
+    <div class="block lg:hidden">
+      <div class="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <% yearList.forEach((entry) => {
+             const isInitialActive = Number(entry.year) === initialActiveYear;
+             const thesisCountFormatted = (entry.thesisCount || 0).toLocaleString(isIndonesian ? 'id-ID' : 'en-US');
+        %>
+          <button
+            type="button"
+            @click="setActiveYear(<%= entry.year %>)"
+            class="shrink-0 px-3.5 py-2.5 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-2 cursor-pointer border min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 <%= isInitialActive
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300' %>"
+            :class="{
+              'bg-indigo-600 text-white border-indigo-600 shadow-xs': activeYear === <%= entry.year %>,
+              'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300': activeYear !== <%= entry.year %>
+            }"
+            aria-pressed="<%= isInitialActive ? 'true' : 'false' %>"
+            :aria-pressed="activeYear === <%= entry.year %>"
+            aria-label="<%= entry.year %>, <%= thesisCountFormatted %> <%= isIndonesian ? 'Skripsi' : 'Theses' %>"
+            data-impeccable-ignore="gray-on-color"
+          >
+            <span class="font-bold tabular-nums text-sm"><%= entry.year %></span>
+            <span
+              class="text-xs px-1.5 py-0.5 rounded tabular-nums font-semibold <%= isInitialActive
+                ? 'bg-indigo-700 text-white'
+                : 'bg-slate-100 text-slate-600' %>"
+              :class="{
+                'bg-indigo-700 text-white': activeYear === <%= entry.year %>,
+                'bg-slate-100 text-slate-600': activeYear !== <%= entry.year %>
+              }"
+              data-impeccable-ignore="gray-on-color"
+            >
+              <%= thesisCountFormatted %>
+            </span>
+          </button>
+        <% }); %>
       </div>
-    <% } else { %>
-      <!-- Years Content -->
-      <div class="browse-years-content">
-        <div class="browse-years-section-header">
-          <h2 class="browse-years-section-title"><%= typeof t === 'function' ? t('browse.years.section.title', 'Select a publication year') : 'Select a publication year' %></h2>
-          <span class="browse-years-section-count"><%= typeof t === 'function' ? t('browse.years.section.count', 'Showing {{count}} years', { count: years.length }) : 'Showing ' + years.length + ' years' %></span>
-        </div>
+    </div>
 
-        <!-- Years List - Compact Chips -->
-        <div class="years-list">
-          <% years.forEach((entry) => { %>
-            <a href="/browse/years/<%= entry.year %>" class="year-chip">
-              <span class="year-chip-year"><%= entry.year %></span>
-              <span class="year-chip-count"><%= entry.thesisCountLabel %></span>
-              <svg class="year-chip-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-              </svg>
-            </a>
-          <% }) %>
+    <!-- Desktop Split Layout (5:7 Grid) -->
+    <div class="grid grid-cols-12 gap-8 items-start">
+      
+      <!-- Left Column: Master Rail (5/12 Grid on Desktop) -->
+      <aside class="hidden lg:flex lg:col-span-5 flex-col space-y-2 border-r border-slate-200 pr-6">
+        <div class="sticky top-24 max-h-[calc(100vh-7rem)] flex flex-col space-y-2 w-full">
+          <!-- Master Rail Header -->
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 pb-2 flex items-center justify-between shrink-0">
+            <span><%= isIndonesian ? 'Linimasa Repositori' : 'Repository Timeline' %></span>
+            <span class="font-mono text-slate-400 font-normal tabular-nums"><%= yearList.length %> <%= isIndonesian ? 'Tahun' : 'Years' %></span>
+          </div>
+
+          <!-- Master Rail List -->
+          <div class="overflow-y-auto pr-1 pb-4 flex-1 space-y-1.5">
+            <% yearList.forEach((entry) => {
+                 const isInitialActive = Number(entry.year) === initialActiveYear;
+                 const thesisCountFormatted = (entry.thesisCount || 0).toLocaleString(isIndonesian ? 'id-ID' : 'en-US');
+            %>
+              <button
+                type="button"
+                @click="setActiveYear(<%= entry.year %>)"
+                class="group cursor-pointer rounded-lg px-3 py-2 flex items-center justify-between transition duration-150 relative text-left w-full border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 <%= isInitialActive ? 'bg-white border-indigo-300 shadow-sm ring-1 ring-indigo-200' : 'bg-slate-50/60 border-slate-200 hover:border-slate-300 hover:bg-white' %>"
+                :class="activeYear === <%= entry.year %> ? 'bg-white border-indigo-300 shadow-sm ring-1 ring-indigo-200' : 'bg-slate-50/60 border-slate-200 hover:border-slate-300 hover:bg-white'"
+                aria-pressed="<%= isInitialActive ? 'true' : 'false' %>"
+                :aria-pressed="activeYear === <%= entry.year %>"
+                aria-label="<%= entry.year %>, <%= thesisCountFormatted %> <%= isIndonesian ? 'Skripsi' : 'Theses' %>"
+              >
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div
+                    class="w-1 h-5 rounded-full shrink-0 transition <%= isInitialActive ? 'bg-indigo-600' : 'bg-transparent group-hover:bg-slate-300' %>"
+                    :class="activeYear === <%= entry.year %> ? 'bg-indigo-600' : 'bg-transparent group-hover:bg-slate-300'"
+                    aria-hidden="true"
+                  ></div>
+                  <div class="flex items-baseline gap-2 truncate">
+                    <span
+                      class="text-sm font-bold tabular-nums transition-colors <%= isInitialActive ? 'text-slate-900' : 'text-slate-700' %>"
+                      :class="activeYear === <%= entry.year %> ? 'text-slate-900' : 'text-slate-700'"
+                    >
+                      <%= entry.year %>
+                    </span>
+                    <p class="text-xs text-slate-500 truncate">
+                      <span class="tabular-nums font-semibold text-slate-700"><%= thesisCountFormatted %></span> <%= isIndonesian ? 'Skripsi' : 'Theses' %>
+                    </p>
+                  </div>
+                </div>
+
+                <svg
+                  class="h-4 w-4 shrink-0 transition duration-150 <%= isInitialActive ? 'text-indigo-600' : 'text-slate-300 group-hover:text-slate-500 group-hover:translate-x-0.5' %>"
+                  :class="activeYear === <%= entry.year %> ? 'text-indigo-600' : 'text-slate-300 group-hover:text-slate-500 group-hover:translate-x-0.5'"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            <% }); %>
+          </div>
         </div>
-      </div>
-    <% } %>
-  </div>
-</main>
+      </aside>
+
+      <!-- Right Column: Detail Panel (7/12 Grid on Desktop) -->
+      <section class="col-span-12 lg:col-span-7 flex flex-col space-y-6">
+        <% yearList.forEach((entry) => {
+             const isInitialActive = Number(entry.year) === initialActiveYear;
+             const deptList = Array.isArray(entry.departments) ? entry.departments : [];
+             const rawKeywords = Array.isArray(entry.popularKeywords) ? entry.popularKeywords : [];
+             const validKeywords = rawKeywords.map(k => {
+               if (typeof k === 'string') return { keyword: k.trim(), count: null };
+               if (k && typeof k.keyword === 'string') return { keyword: k.keyword.trim(), count: k.count || null };
+               return null;
+             }).filter(k => k && k.keyword);
+             const thesisCountFormatted = (entry.thesisCount || 0).toLocaleString(isIndonesian ? 'id-ID' : 'en-US');
+        %>
+          <article
+            x-show="activeYear === <%= entry.year %>"
+            x-transition:enter="transition ease-out duration-150"
+            x-transition:enter-start="opacity-0 translate-y-1"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            class="space-y-6"
+            <%- !isInitialActive ? 'style="display: none;"' : '' %>
+          >
+            <!-- Detail Header -->
+            <div class="pb-6 border-b border-slate-200">
+              <div class="flex items-center gap-2.5 mb-2.5">
+                <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-600 font-bold font-mono text-xs border border-indigo-100 tabular-nums">
+                  <%= entry.year %>
+                </span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <%= isIndonesian ? 'Koleksi Tahunan' : 'Annual Collection' %>
+                </span>
+              </div>
+
+              <h2 class="text-2xl font-bold text-slate-900 tracking-tight">
+                <%= isIndonesian ? `Koleksi Skripsi Tahun ${entry.year}` : `Academic Works of ${entry.year}` %>
+              </h2>
+
+              <p class="text-sm text-slate-600 leading-relaxed mt-3">
+                <%= isIndonesian
+                  ? `Sebanyak ${thesisCountFormatted} naskah skripsi terdata untuk tahun kelulusan ${entry.year}.`
+                  : `A total of ${thesisCountFormatted} academic theses recorded for graduation year ${entry.year}.` %>
+              </p>
+
+              <!-- Micro Stats Bar -->
+              <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-3 border-t border-dashed border-slate-200">
+                <div class="flex items-center gap-1.5">
+                  <svg class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                  <span><strong class="text-slate-800 tabular-nums"><%= deptList.length %></strong> <%= isIndonesian ? 'Program Studi Aktif' : 'Active Departments' %></span>
+                </div>
+                <span class="text-slate-300 select-none" aria-hidden="true">·</span>
+                <div class="flex items-center gap-1.5">
+                  <svg class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                  </svg>
+                  <span><strong class="text-slate-800 tabular-nums"><%= thesisCountFormatted %></strong> <%= isIndonesian ? 'Total Skripsi' : 'Total Theses' %></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Program Studi & Collections List -->
+            <div class="space-y-4">
+              <div class="flex items-center justify-between pb-1">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <%= isIndonesian ? 'Daftar Program Studi & Koleksi' : 'Academic Departments & Collections' %>
+                </h3>
+                <span class="text-xs text-slate-400 font-medium tabular-nums">
+                  <%= deptList.length %> <%= isIndonesian ? 'Program Studi' : 'Departments' %>
+                </span>
+              </div>
+
+              <% if (deptList.length === 0) { %>
+                <div class="rounded-xl border border-slate-200/80 bg-white p-8 text-center text-slate-500 text-sm shadow-xs">
+                  <%= isIndonesian ? 'Belum ada rincian program studi untuk tahun ini.' : 'No department breakdown available for this year.' %>
+                </div>
+              <% } else { %>
+                <div class="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+                  <% deptList.filter(Boolean).forEach((dept) => {
+                       const deptUrl = dept.searchUrl || `/search?year=${entry.year}&department=${encodeURIComponent(dept.id || '')}`;
+                       const deptCountFormatted = (dept.thesisCount || 0).toLocaleString(isIndonesian ? 'id-ID' : 'en-US');
+                  %>
+                    <div class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50/70 transition">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-bold font-mono text-indigo-600">
+                            <%= dept.code || 'PRODI' %>
+                          </span>
+                          <h4 class="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition truncate">
+                            <%= dept.name || 'Program Studi' %>
+                          </h4>
+                        </div>
+                        <% if (dept.facultyName) { %>
+                          <p class="text-xs text-slate-400 mt-0.5 truncate"><%= dept.facultyName %></p>
+                        <% } %>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                          <span class="tabular-nums font-medium text-slate-700"><%= deptCountFormatted %></span> <%= isIndonesian ? 'Skripsi' : 'Theses' %>
+                        </p>
+                      </div>
+                      <a
+                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition shrink-0 self-start sm:self-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded"
+                        href="<%= deptUrl %>"
+                        aria-label="<%= isIndonesian ? 'Telusuri Koleksi Skripsi' : 'Browse Theses' %> <%= dept.name %>"
+                      >
+                        <span><%= isIndonesian ? 'Telusuri Koleksi Skripsi' : 'Browse Theses' %></span>
+                        <svg class="h-3.5 w-3.5 group-hover:translate-x-0.5 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                      </a>
+                    </div>
+                  <% }); %>
+                </div>
+              <% } %>
+            </div>
+
+            <!-- Research Highlights / Topik Populer -->
+            <div class="space-y-2 pt-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <%= isIndonesian ? 'Topik Riset & Kata Kunci Populer' : 'Popular Research Topics & Keywords' %>
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                <% if (validKeywords.length > 0) { %>
+                  <% validKeywords.forEach((kw) => { %>
+                    <a
+                      href="/search?year=<%= entry.year %>&q=<%= encodeURIComponent(kw.keyword) %>"
+                      class="text-xs px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-600 hover:border-indigo-200 hover:text-indigo-600 transition inline-flex items-center gap-1 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    >
+                      <span class="font-medium text-indigo-600">#</span>
+                      <span><%= kw.keyword %></span>
+                      <% if (typeof kw.count === 'number' && kw.count > 0) { %>
+                        <span class="text-slate-400 tabular-nums text-xs">(<%= kw.count %>)</span>
+                      <% } %>
+                    </a>
+                  <% }); %>
+                <% } else { %>
+                  <p class="text-xs text-slate-400 italic">
+                    <%= isIndonesian ? 'Belum ada data tren kata kunci untuk tahun ini.' : 'No research keyword trends recorded for this year.' %>
+                  </p>
+                <% } %>
+              </div>
+            </div>
+
+            <!-- Primary Action Bar -->
+            <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <a
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                href="<%= entry.searchUrl %>"
+              >
+                <span><%= isIndonesian ? `Jelajahi Seluruh Koleksi Tahun ${entry.year} (${thesisCountFormatted})` : `Explore All Theses from ${entry.year} (${thesisCountFormatted})` %></span>
+                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7V17" />
+                </svg>
+              </a>
+            </div>
+          </article>
+        <% }); %>
+      </section>
+    </div>
+
+    <!-- Discovery Footer Strip -->
+    <div class="pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+      <span><%= isIndonesian ? 'Mencari kata kunci, judul naskah, atau pembimbing spesifik?' : 'Looking for specific keywords, authors, or advisors?' %></span>
+      <a href="/search" class="font-medium text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded">
+        <span><%= isIndonesian ? 'Penelusuran Lanjutan' : 'Advanced Search' %></span>
+        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+        </svg>
+      </a>
+    </div>
+  <% } %>
+</div>

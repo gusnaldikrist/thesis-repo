@@ -1,20 +1,20 @@
-import prisma from '../config/database.js';
+import prisma from "../config/database.js";
 import {
   getMethodologyDistribution,
   getBasicStats,
   getMethodologyEvolution,
   getPopularKeywords,
-  getKeywordsTrend
-} from '../services/publicStatsService.js';
-import { RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
+  getKeywordsTrend,
+} from "../services/publicStatsService.js";
+import { RESEARCH_METHOD_LABELS } from "../constants/researchMethods.js";
 
 export const index = async (req, res, next) => {
   try {
     const filters = {
-      facultyId: req.query?.facultyId || '',
-      departmentId: req.query?.departmentId || '',
-      yearFrom: req.query?.yearFrom || '',
-      yearTo: req.query?.yearTo || ''
+      facultyId: req.query?.facultyId || "",
+      departmentId: req.query?.departmentId || "",
+      yearFrom: req.query?.yearFrom || "",
+      yearTo: req.query?.yearTo || "",
     };
 
     const [
@@ -26,9 +26,8 @@ export const index = async (req, res, next) => {
       faculties,
       allThesesForKeywords,
       allThesesForMethodology,
-      allThesesForEvolution,
       allThesesForTrend,
-      methodDefinitionsRaw
+      methodDefinitionsRaw,
     ] = await Promise.all([
       getMethodologyDistribution(filters),
       getBasicStats(),
@@ -37,90 +36,76 @@ export const index = async (req, res, next) => {
       getKeywordsTrend({ ...filters, limit: 10 }),
       prisma.faculty.findMany({
         where: { isActive: true },
-        orderBy: { name: 'asc' },
+        orderBy: { name: "asc" },
         select: {
           id: true,
           name: true,
           departments: {
             where: { isActive: true },
-            orderBy: { name: 'asc' },
+            orderBy: { name: "asc" },
             select: {
               id: true,
-              name: true
-            }
-          }
-        }
+              name: true,
+            },
+          },
+        },
       }),
       prisma.thesis.findMany({
         where: {
-          status: 'APPROVED',
-          OR: [
-            { keywords: { not: null } },
-            { keywordsEn: { not: null } }
-          ]
+          status: "APPROVED",
+          OR: [{ keywords: { not: null } }, { keywordsEn: { not: null } }],
         },
         select: {
           keywords: true,
           keywordsEn: true,
           departmentId: true,
-          graduationYear: true
-        }
-      }),
-      prisma.thesis.findMany({
-        where: {
-          status: 'APPROVED',
-          researchMethodCode: { not: null }
+          graduationYear: true,
         },
-        select: {
-          researchMethodCode: true,
-          departmentId: true,
-          graduationYear: true
-        }
       }),
       prisma.thesis.findMany({
         where: {
-          status: 'APPROVED',
+          status: "APPROVED",
           researchMethodCode: { not: null },
-          graduationYear: { not: null }
         },
         select: {
           researchMethodCode: true,
           departmentId: true,
-          graduationYear: true
-        }
+          graduationYear: true,
+        },
       }),
       prisma.thesis.findMany({
         where: {
-          status: 'APPROVED',
+          status: "APPROVED",
           graduationYear: { not: null },
-          OR: [
-            { keywords: { not: null } },
-            { keywordsEn: { not: null } }
-          ]
+          OR: [{ keywords: { not: null } }, { keywordsEn: { not: null } }],
         },
         select: {
           keywords: true,
           keywordsEn: true,
           departmentId: true,
-          graduationYear: true
-        }
+          graduationYear: true,
+        },
       }),
       prisma.researchMethod.findMany({
         where: { isActive: true },
-        orderBy: [
-          { isDefault: 'desc' },
-          { sortOrder: 'asc' },
-          { code: 'asc' }
-        ],
+        orderBy: [{ isDefault: "desc" }, { sortOrder: "asc" }, { code: "asc" }],
         select: {
           code: true,
-          name: true
-        }
-      })
+          name: true,
+          nameEn: true,
+        },
+      }),
     ]);
 
-    return res.renderWithLayout('public/statistics', {
-      title: res.__('statistics.pageTitle') || 'Research Statistics',
+    const activeLocale =
+      req.query?.lang ||
+      res.locals?.locale ||
+      (typeof req.getLocale === "function" ? req.getLocale() : "en");
+
+    return res.renderWithLayout("public/statistics", {
+      title:
+        activeLocale === "en" ? "Research Statistics" : "Statistik Penelitian",
+      locale: activeLocale,
       methodologyDist,
       basicStats,
       methodologyEvolution,
@@ -130,19 +115,29 @@ export const index = async (req, res, next) => {
       filters,
       methodDefinitions: methodDefinitionsRaw.map((method) => ({
         code: method.code,
-        name: method.name || RESEARCH_METHOD_LABELS[method.code] || method.code
+        name:
+          activeLocale === "en"
+            ? method.nameEn ||
+              method.name ||
+              RESEARCH_METHOD_LABELS[method.code] ||
+              method.code
+            : method.name || RESEARCH_METHOD_LABELS[method.code] || method.code,
+        nameEn:
+          method.nameEn ||
+          method.name ||
+          RESEARCH_METHOD_LABELS[method.code] ||
+          method.code,
       })),
       allThesesForKeywords,
       allThesesForMethodology,
-      allThesesForEvolution,
-      allThesesForTrend
+      allThesesForTrend,
     });
   } catch (error) {
-    console.error('Error rendering statistics page:', error);
+    console.error("Error rendering statistics page:", error);
     next(error);
   }
 };
 
 export default {
-  index
+  index,
 };

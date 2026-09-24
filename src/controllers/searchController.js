@@ -125,16 +125,18 @@ const parseSort = (value) => {
 const ensureArrayParam = (value) => {
   if (!value) return [];
   if (Array.isArray(value)) {
-    return value.map((item) => String(item)).filter(Boolean);
+    return value.map((item) => String(item).trim()).filter(Boolean);
   }
   if (typeof value === 'string') {
-    if (value.includes(',')) {
-      return value
+    const trimmed = value.trim();
+    if (!trimmed) return [];
+    if (trimmed.includes(',')) {
+      return trimmed
         .split(',')
         .map((item) => item.trim())
         .filter(Boolean);
     }
-    return [value];
+    return [trimmed];
   }
   return [];
 };
@@ -729,6 +731,22 @@ const search = async (req, res, next) => {
   const locale = typeof req.getLocale === 'function' ? req.getLocale() : 'en';
   res.locals.searchQuery = query;
 
+  const sortParam = typeof req.query.sort === 'string' ? req.query.sort.trim() : '';
+  const searchInParam = typeof req.query.searchIn === 'string' ? req.query.searchIn.trim() : '';
+  const hasFilterParams = Boolean(
+    query ||
+    facultyIds.length > 0 ||
+    departmentIds.length > 0 ||
+    requestedMethodValues.length > 0 ||
+    year !== null ||
+    yearFrom !== null ||
+    yearTo !== null ||
+    page > 1 ||
+    sortParam ||
+    (searchInParam && searchInParam !== 'all')
+  );
+  const meta = hasFilterParams ? { robots: 'noindex, follow' } : {};
+
   const terms = buildSearchTerms(query);
 
   let methodOptionsPayload = getFallbackMethodPayload();
@@ -854,6 +872,7 @@ const search = async (req, res, next) => {
 
     const payload = {
       title: query ? `${t('search.title', 'Search Theses')}: ${query}` : t('search.title', 'Search Theses'),
+      meta,
       query,
       sort,
       sortOptions: buildSortOptions(t),

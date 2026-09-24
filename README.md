@@ -103,19 +103,25 @@ The command starts the Express server with Nodemon, compiles Tailwind via CDN, a
 - `npm start` – production server without Nodemon
 - `npm run dev` – development server with auto-reload
 - `npm run seed` – run the Prisma seed script
-- `npm run format` – format the codebase with Prettier
-- `npm test` – reserved for future automated tests
+- `npm test` – run automated test suite (Jest)
+- `npm run test:unit` – run unit tests only
+- `npm run test:integration` – run integration tests only
+- `npm run test:coverage` – run tests with coverage report
 
 ## Testing
 
-Unit/integration tests are pending. Until then, manual smoke tests include:
+SUAKA includes an automated test suite with Jest (unit and integration tests under `__tests__/`):
 
-1. Student login, thesis submission across all five steps, and final submission for review.
-2. Admin review approval, request changes, and rejection flows.
-3. Public search, browse, PDF preview, download, and RIS export.
-4. Statistics dashboard refresh after view/download/export activity.
+```bash
+# Run all test suites
+npm test
 
-Add automated suites under `tests/` and wire them into `npm test` as the project evolves.
+# Run unit tests only
+npm run test:unit
+
+# Run with test coverage
+npm run test:coverage
+```
 
 ## Deployment Guide
 

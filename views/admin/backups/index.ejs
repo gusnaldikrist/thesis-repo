@@ -3,90 +3,117 @@
   const hasFilters =
     (filters && (filters.type || filters.status)) ||
     (filters && filters.sortBy && filters.sortBy !== 'createdAt');
+  const translate = typeof t === 'function' ? t : (key, fallback, vars = {}) => {
+    let text = fallback || key;
+    if (vars && typeof vars === 'object') {
+      Object.entries(vars).forEach(([k, v]) => {
+        text = text.replace(new RegExp(`\\{\\{\\s*${k}\\s*\\}}`, 'g'), String(v ?? ''));
+      });
+    }
+    return text;
+  };
+  const currentLocale = typeof locale === 'string' && locale === 'en' ? 'en-GB' : 'id-ID';
 %>
 
-<section class="space-y-8">
+<section class="space-y-6">
   <!-- Header -->
-  <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold text-slate-800">Backup Management</h1>
+      <h1 class="text-2xl font-bold text-slate-800"><%= translate('admin.backup.title', 'Backup & Restore') %></h1>
       <p class="mt-1 text-sm text-slate-600">
-        Create, validate, and manage backups for the database and uploaded files.
+        <%= translate('admin.backup.subtitle', 'Buat, validasi, dan kelola cadangan untuk database dan berkas unggahan.') %>
       </p>
     </div>
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="flex flex-wrap items-center gap-2.5">
       <a
         href="/admin/backups/create"
-        class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2 focus:ring-offset-white"
+        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
       >
         <i data-lucide="hard-drive-download" class="h-4 w-4"></i>
-        Create Backup
+        <%= translate('admin.backup.createBackup', 'Buat Cadangan') %>
       </a>
       <a
         href="/admin/backups/restore-from-file"
-        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2 focus:ring-offset-white"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
       >
         <i data-lucide="upload-cloud" class="h-4 w-4"></i>
-        Restore from File
+        <%= translate('admin.backup.restoreFromFile', 'Pulihkan dari Berkas') %>
       </a>
       <button
         type="button"
         id="cleanupBtn"
-        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2 focus:ring-offset-white"
+        title="<%= translate('admin.backup.cleanupTitle', 'Otomatis menghapus arsip cadangan yang berusia lebih dari 30 hari, dengan proteksi tetap mempertahankan minimal 2 cadangan terbaru.') %>"
+        aria-label="<%= translate('admin.backup.cleanupAria', 'Bersihkan cadangan lama sesuai kebijakan retensi') %>"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
       >
         <i data-lucide="recycle" class="h-4 w-4"></i>
-        Cleanup Old
+        <%= translate('admin.backup.cleanupOld', 'Bersihkan Cadangan Lama') %>
       </button>
     </div>
   </div>
 
-  <!-- Filters -->
+  <!-- Filters Toolbar -->
   <div
-    class="rounded-xl border <%= hasFilters ? 'border-indigo-300 bg-indigo-50/30' : 'border-slate-200 bg-white' %> p-6 shadow-sm transition-colors"
+    class="rounded-xl border <%= hasFilters ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-white' %> px-4 py-3 shadow-xs transition-colors"
   >
-    <form method="GET" action="/admin/backups" class="grid grid-cols-1 gap-4 md:grid-cols-4">
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">Type</label>
+    <form method="GET" action="/admin/backups" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <i data-lucide="filter" class="h-3.5 w-3.5 text-indigo-500"></i>
+          <span><%= translate('admin.backup.filters.label', 'Filter') %></span>
+        </div>
+
         <select
           name="type"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          aria-label="<%= translate('admin.backup.filters.filterByType', 'Filter berdasarkan jenis') %>"
+          class="rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 text-xs font-medium text-slate-700 shadow-2xs hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
         >
-          <option value="">All Types</option>
-          <option value="FULL" <%= filters.type === 'FULL' ? 'selected' : '' %>>Full Backup</option>
-          <option value="DATABASE_ONLY" <%= filters.type === 'DATABASE_ONLY' ? 'selected' : '' %>>Database Only</option>
-          <option value="FILES_ONLY" <%= filters.type === 'FILES_ONLY' ? 'selected' : '' %>>Files Only</option>
+          <option value=""><%= translate('admin.backup.filters.allTypes', 'Semua Jenis') %></option>
+          <option value="FULL" <%= filters.type === 'FULL' ? 'selected' : '' %>><%= translate('admin.backup.filters.fullBackup', 'Cadangan Penuh') %></option>
+          <option value="DATABASE_ONLY" <%= filters.type === 'DATABASE_ONLY' ? 'selected' : '' %>><%= translate('admin.backup.filters.databaseOnly', 'Hanya Database') %></option>
+          <option value="FILES_ONLY" <%= filters.type === 'FILES_ONLY' ? 'selected' : '' %>><%= translate('admin.backup.filters.filesOnly', 'Hanya Berkas') %></option>
         </select>
-      </div>
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">Status</label>
+
         <select
           name="status"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          aria-label="<%= translate('admin.backup.filters.filterByStatus', 'Filter berdasarkan status') %>"
+          class="rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 text-xs font-medium text-slate-700 shadow-2xs hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
         >
-          <option value="">All Statuses</option>
-          <option value="COMPLETED" <%= filters.status === 'COMPLETED' ? 'selected' : '' %>>Completed</option>
-          <option value="FAILED" <%= filters.status === 'FAILED' ? 'selected' : '' %>>Failed</option>
-          <option value="IN_PROGRESS" <%= filters.status === 'IN_PROGRESS' ? 'selected' : '' %>>In Progress</option>
+          <option value=""><%= translate('admin.backup.filters.allStatuses', 'Semua Status') %></option>
+          <option value="COMPLETED" <%= filters.status === 'COMPLETED' ? 'selected' : '' %>><%= translate('admin.backup.status.completed', 'Selesai') %></option>
+          <option value="FAILED" <%= filters.status === 'FAILED' ? 'selected' : '' %>><%= translate('admin.backup.status.failed', 'Gagal') %></option>
+          <option value="IN_PROGRESS" <%= filters.status === 'IN_PROGRESS' ? 'selected' : '' %>><%= translate('admin.backup.status.inProgress', 'Sedang Berjalan') %></option>
         </select>
-      </div>
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">Sort By</label>
+
         <select
           name="sortBy"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          aria-label="<%= translate('admin.backup.filters.sortBy', 'Urutkan berdasarkan') %>"
+          class="rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 text-xs font-medium text-slate-700 shadow-2xs hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
         >
-          <option value="createdAt" <%= filters.sortBy === 'createdAt' ? 'selected' : '' %>>Date</option>
-          <option value="fileSize" <%= filters.sortBy === 'fileSize' ? 'selected' : '' %>>Size</option>
-          <option value="backupType" <%= filters.sortBy === 'backupType' ? 'selected' : '' %>>Type</option>
+          <option value="createdAt" <%= filters.sortBy === 'createdAt' ? 'selected' : '' %>><%= translate('admin.backup.filters.sortDate', 'Urutkan: Tanggal') %></option>
+          <option value="fileSize" <%= filters.sortBy === 'fileSize' ? 'selected' : '' %>><%= translate('admin.backup.filters.sortSize', 'Urutkan: Ukuran') %></option>
+          <option value="backupType" <%= filters.sortBy === 'backupType' ? 'selected' : '' %>><%= translate('admin.backup.filters.sortType', 'Urutkan: Jenis') %></option>
         </select>
       </div>
-      <div class="flex items-end">
+
+      <div class="flex items-center gap-2">
         <button
           type="submit"
-          class="inline-flex w-full items-center justify-center rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
         >
-          Apply Filters
+          <%= translate('admin.backup.filters.apply', 'Terapkan Filter') %>
         </button>
+
+        <% if (hasFilters) { %>
+          <a
+            href="/admin/backups"
+            class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+            title="<%= translate('admin.backup.filters.reset', 'Atur Ulang Filter') %>"
+          >
+            <i data-lucide="rotate-ccw" class="h-3 w-3"></i>
+            <%= translate('admin.backup.filters.reset', 'Atur Ulang') %>
+          </a>
+        <% } %>
       </div>
     </form>
   </div>
@@ -99,22 +126,22 @@
           <thead class="bg-slate-50">
             <tr>
               <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Type
+                <%= translate('admin.backup.table.type', 'Jenis') %>
               </th>
               <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Status
+                <%= translate('admin.backup.table.status', 'Status') %>
               </th>
               <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Size
+                <%= translate('admin.backup.table.size', 'Ukuran') %>
               </th>
               <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Created
+                <%= translate('admin.backup.table.created', 'Dibuat') %>
               </th>
               <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Triggered By
+                <%= translate('admin.backup.table.triggeredBy', 'Dipicu Oleh') %>
               </th>
               <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Actions
+                <%= translate('admin.backup.table.actions', 'Aksi') %>
               </th>
             </tr>
           </thead>
@@ -126,19 +153,19 @@
                     <span
                       class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700"
                     >
-                      Full
+                      <%= translate('admin.backup.type.full', 'Penuh') %>
                     </span>
                   <% } else if (backup.backupType === 'DATABASE_ONLY') { %>
                     <span
                       class="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-700"
                     >
-                      Database
+                      <%= translate('admin.backup.type.database', 'Database') %>
                     </span>
                   <% } else { %>
                     <span
                       class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700"
                     >
-                      Files
+                      <%= translate('admin.backup.type.files', 'Berkas') %>
                     </span>
                   <% } %>
                 </td>
@@ -147,19 +174,19 @@
                     <span
                       class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700"
                     >
-                      Completed
+                      <%= translate('admin.backup.status.completed', 'Selesai') %>
                     </span>
                   <% } else if (backup.status === 'FAILED') { %>
                     <span
                       class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-700"
                     >
-                      Failed
+                      <%= translate('admin.backup.status.failed', 'Gagal') %>
                     </span>
                   <% } else if (backup.status === 'IN_PROGRESS') { %>
                     <span
                       class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700"
                     >
-                      In Progress
+                      <%= translate('admin.backup.status.inProgress', 'Sedang Berjalan') %>
                     </span>
                   <% } else { %>
                     <span
@@ -169,11 +196,11 @@
                     </span>
                   <% } %>
                 </td>
-                <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-800 font-medium">
+                <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-800 font-medium tabular-nums">
                   <%= backup.fileSizeFormatted %>
                 </td>
-                <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
-                  <%= new Date(backup.createdAt).toLocaleString('id-ID', {
+                <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-600 tabular-nums">
+                  <%= new Date(backup.createdAt).toLocaleString(currentLocale, {
                     day: '2-digit',
                     month: 'short',
                     year: 'numeric',
@@ -186,7 +213,7 @@
                     <span class="font-medium text-slate-800"><%= backup.triggeredBy.name || backup.triggeredBy.username %></span>
                     <span class="block text-xs text-slate-500"><%= backup.triggeredBy.username %></span>
                   <% } else { %>
-                    <span class="text-slate-400 text-sm">System</span>
+                    <span class="text-slate-400 text-sm"><%= translate('admin.backup.system', 'Sistem') %></span>
                   <% } %>
                 </td>
                 <td class="whitespace-nowrap px-6 py-4 text-right text-sm">
@@ -194,34 +221,35 @@
                     <a
                       href="/admin/backups/<%= backup.id %>"
                       class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-indigo-300 transition-colors"
-                      title="View details"
+                      title="<%= translate('admin.backup.actions.detail', 'Detail') %>"
                     >
                       <i data-lucide="info" class="h-3.5 w-3.5"></i>
-                      Detail
+                      <%= translate('admin.backup.actions.detail', 'Detail') %>
                     </a>
                     <% if (backup.status === 'COMPLETED' && backup.filePath) { %>
                       <a
                         href="/admin/backups/<%= backup.id %>/download"
                         class="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 transition-colors"
-                        title="Download backup"
+                        title="<%= translate('admin.backup.actions.download', 'Unduh') %>"
                       >
                         <i data-lucide="download" class="h-3.5 w-3.5"></i>
-                        Download
+                        <%= translate('admin.backup.actions.download', 'Unduh') %>
                       </a>
                       <a
                         href="/admin/backups/<%= backup.id %>/restore"
                         class="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-100 transition-colors"
-                        title="Restore"
+                        title="<%= translate('admin.backup.actions.restore', 'Pulihkan') %>"
                       >
                         <i data-lucide="history" class="h-3.5 w-3.5"></i>
-                        Restore
+                        <%= translate('admin.backup.actions.restore', 'Pulihkan') %>
                       </a>
                     <% } %>
                     <button
                       type="button"
                       class="delete-backup-btn inline-flex items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-2 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 transition-colors"
                       data-backup-id="<%= backup.id %>"
-                      title="Delete"
+                      title="<%= translate('admin.backup.actions.delete', 'Hapus') %>"
+                      aria-label="<%= translate('admin.backup.actions.delete', 'Hapus') %>"
                     >
                       <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                     </button>
@@ -237,10 +265,7 @@
       <% if (pagination.totalPages > 1) { %>
         <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
           <div>
-            Showing <span class="font-medium text-slate-800"><%= backups.length %></span>
-            of
-            <span class="font-medium text-slate-800"><%= pagination.total %></span>
-            backups
+            <%- translate('admin.backup.pagination.showing', 'Menampilkan <span class="font-medium text-slate-800 tabular-nums">{{count}}</span> dari <span class="font-medium text-slate-800 tabular-nums">{{total}}</span> cadangan', { count: backups.length, total: pagination.total }) %>
           </div>
           <div class="flex items-center gap-2">
             <% if (pagination.hasPrev) { %>
@@ -248,19 +273,19 @@
                 href="?page=<%= pagination.page - 1 %>&limit=<%= pagination.limit %>"
                 class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-indigo-300 transition-colors"
               >
-                Previous
+                <%= translate('admin.backup.pagination.previous', 'Sebelumnya') %>
               </a>
             <% } %>
 
             <% for (let i = 1; i <= pagination.totalPages; i++) { %>
               <% if (i === pagination.page) { %>
-                <span class="rounded-lg border border-indigo-500 bg-indigo-500 px-3 py-1.5 text-sm font-medium text-white">
+                <span class="rounded-lg border border-indigo-600 bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white tabular-nums">
                   <%= i %>
                 </span>
               <% } else if (i === 1 || i === pagination.totalPages || (i >= pagination.page - 2 && i <= pagination.page + 2)) { %>
                 <a
                   href="?page=<%= i %>&limit=<%= pagination.limit %>"
-                  class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-indigo-300 transition-colors"
+                  class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-indigo-300 transition-colors tabular-nums"
                 >
                   <%= i %>
                 </a>
@@ -274,7 +299,7 @@
                 href="?page=<%= pagination.page + 1 %>&limit=<%= pagination.limit %>"
                 class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-indigo-300 transition-colors"
               >
-                Next
+                <%= translate('admin.backup.pagination.next', 'Selanjutnya') %>
               </a>
             <% } %>
           </div>
@@ -284,20 +309,20 @@
   <% } else { %>
     <!-- Empty State -->
     <div class="rounded-xl border border-dashed border-slate-300 bg-white/80 p-12 text-center shadow-sm">
-      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-indigo-500">
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
         <i data-lucide="archive" class="h-7 w-7"></i>
       </div>
-      <h2 class="mt-4 text-lg font-semibold text-slate-800">No backups yet</h2>
+      <h2 class="mt-4 text-lg font-semibold text-slate-800"><%= translate('admin.backup.empty.title', 'Belum ada cadangan') %></h2>
       <p class="mt-2 text-sm text-slate-600">
-        Create your first backup to safely store a snapshot of the database and files.
+        <%= translate('admin.backup.empty.subtitle', 'Buat cadangan pertama Anda untuk menyimpan salinan database dan berkas dengan aman.') %>
       </p>
       <div class="mt-6">
         <a
           href="/admin/backups/create"
-          class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2 focus:ring-offset-white"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-white"
         >
           <i data-lucide="hard-drive-download" class="h-4 w-4"></i>
-          Create Backup
+          <%= translate('admin.backup.createBackup', 'Buat Cadangan') %>
         </a>
       </div>
     </div>
@@ -306,36 +331,48 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
+    const i18n = {
+      cleanupConfirm: `<%= (translate('admin.backup.js.cleanupConfirm', 'Bersihkan cadangan lama sesuai kebijakan retensi?')).replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`,
+      cleanupFailed: `<%= (translate('admin.backup.js.cleanupFailed', 'Pembersihan gagal. Silakan coba lagi.')).replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`,
+      cleanupSuccess: `<%= (translate('admin.backup.js.cleanupSuccess', 'Pembersihan selesai.')).replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`,
+      deleteConfirm: `<%= (translate('admin.backup.js.deleteConfirm', 'Hapus cadangan ini secara permanen? Tindakan ini tidak dapat dibatalkan.')).replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`,
+      deleteFailed: `<%= (translate('admin.backup.js.deleteFailed', 'Gagal menghapus cadangan. Silakan coba lagi.')).replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`,
+      deleteSuccess: `<%= (translate('admin.backup.js.deleteSuccess', 'Cadangan berhasil dihapus.')).replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`
+    };
+
     // Cleanup button
     const cleanupBtn = document.getElementById('cleanupBtn');
     if (cleanupBtn) {
       cleanupBtn.addEventListener('click', async function() {
-        if (!confirm('Cleanup old backups according to retention policy?')) {
+        if (!confirm(i18n.cleanupConfirm)) {
           return;
         }
 
+        const csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         try {
           const response = await fetch('/admin/backups/cleanup', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRF-Token': csrfToken,
             },
+            body: JSON.stringify({ _csrf: csrfToken }),
             credentials: 'same-origin',
           });
 
           const data = await response.json();
 
           if (!response.ok || !data.success) {
-            alert(data.message || 'Cleanup failed.');
+            alert(data.message || i18n.cleanupFailed);
             return;
           }
 
-          alert(data.message || 'Cleanup completed.');
+          alert(data.message || i18n.cleanupSuccess);
           window.location.reload();
         } catch (error) {
           console.error('Cleanup error', error);
-          alert('Cleanup failed. Please try again.');
+          alert(i18n.cleanupFailed);
         }
       });
     }
@@ -347,32 +384,35 @@
         const id = this.getAttribute('data-backup-id');
         if (!id) return;
 
-        if (!confirm('Delete this backup permanently? This action cannot be undone.')) {
+        if (!confirm(i18n.deleteConfirm)) {
           return;
         }
 
+        const csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         try {
           const response = await fetch('/admin/backups/' + encodeURIComponent(id), {
             method: 'DELETE',
             headers: {
               'Content-Type': 'application/json',
               'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRF-Token': csrfToken,
             },
+            body: JSON.stringify({ _csrf: csrfToken }),
             credentials: 'same-origin',
           });
 
           const data = await response.json();
 
           if (!response.ok || !data.success) {
-            alert(data.message || 'Failed to delete backup.');
+            alert(data.message || i18n.deleteFailed);
             return;
           }
 
-          alert(data.message || 'Backup deleted.');
+          alert(data.message || i18n.deleteSuccess);
           window.location.reload();
         } catch (error) {
           console.error('Delete error', error);
-          alert('Failed to delete backup. Please try again.');
+          alert(i18n.deleteFailed);
         }
       });
     });

@@ -62,14 +62,6 @@ const applyFlash = (req, type, message) => {
   req.session.flash = { ...previous, [type]: message };
 };
 
-const applyImmediateFlash = (res, type, message) => {
-  if (!res || !type || !message) {
-    return;
-  }
-  res.locals = res.locals || {};
-  const previous = res.locals.flash || {};
-  res.locals.flash = { ...previous, [type]: message };
-};
 
 const consumeGeneratedCredentials = (req) => {
   const credentials = req?.session?.generatedCredentials || null;
@@ -168,10 +160,19 @@ const safeRedirect = (value, fallback = '/admin/users') => {
   return trimmed || fallback;
 };
 
-const USER_BREADCRUMBS = [
-  { label: 'Dashboard', href: '/admin/dashboard' },
-  { label: 'Users', href: '/admin/users' }
-];
+const getT = (req) =>
+  typeof req?.t === 'function'
+    ? req.t
+    : (key, fallback, vars = {}) => {
+        let text = fallback || key;
+        if (vars && typeof vars === 'object') {
+          Object.entries(vars).forEach(([k, v]) => {
+            text = text.replace(new RegExp(`{{${k}}}`, 'g'), v);
+          });
+        }
+        return text;
+      };
+
 
 const renderWithLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(
@@ -179,7 +180,7 @@ const renderWithLayout = (res, view, payload = {}) => {
     {
       title: 'User Management',
       pageTitle: 'Users',
-      breadcrumbs: USER_BREADCRUMBS,
+      breadcrumbs: [],
       ...payload
     },
     'layouts/admin'
@@ -210,6 +211,7 @@ const ensureUniqueUsername = async (username) => {
 };
 
 export const index = async (req, res, next) => {
+  const t = getT(req);
   const currentUserRole = req.user?.role || 'ADMIN';
   const isSuperAdmin = currentUserRole === 'SUPER_ADMIN';
   const visibleFilters = isSuperAdmin ? ['ALL', 'SUPER_ADMIN', 'ADMIN'] : ['ALL', 'ADMIN'];
@@ -217,9 +219,9 @@ export const index = async (req, res, next) => {
   const activeFilter = visibleFilters.includes(requestedFilter) ? requestedFilter : 'ALL';
   const redirectPath = safeRedirect(req.originalUrl || '/admin/users');
   const filterLabels = {
-    ALL: 'All Users',
-    SUPER_ADMIN: 'Super Admins',
-    ADMIN: 'Admins'
+    ALL: t('admin.users.filters.all', 'All Users'),
+    SUPER_ADMIN: t('admin.users.filters.superAdmin', 'Super Admins'),
+    ADMIN: t('admin.users.filters.admin', 'Admins')
   };
 
   try {
@@ -241,7 +243,9 @@ export const index = async (req, res, next) => {
       activeFilter === 'ALL' ? serialized : serialized.filter((user) => user.role === activeFilter);
 
     return renderWithLayout(res, 'admin/users/index', {
-      title: 'User Management',
+      title: t('admin.users.title', 'User Management'),
+      pageTitle: t('admin.users.title', 'User Management'),
+      breadcrumbs: [],
       users: filteredUsers,
       activeFilter,
       filterTabs: visibleFilters.map((key) => ({
@@ -260,12 +264,13 @@ export const index = async (req, res, next) => {
 };
 
 export const create = async (req, res) => {
+  const t = getT(req);
   const currentUserRole = req.user?.role || 'ADMIN';
   const isSuperAdmin = currentUserRole === 'SUPER_ADMIN';
 
   // Only super admin can create users (admin accounts only, no student accounts)
   if (!isSuperAdmin) {
-    req.flash('error', 'Only super administrators can create user accounts.');
+    req.flash('error', t('admin.users.flash.onlySuperAdmin', 'Only super administrators can create user accounts.'));
     return res.redirect('/admin/users');
   }
 
@@ -276,13 +281,13 @@ export const create = async (req, res) => {
   const formData = consumeFormState(req, { role: defaultRole });
   const validationErrors = consumeValidationErrors(req);
   const activeRole = availableRoles.includes(formData.role) ? formData.role : availableRoles[0];
-  const pageTitle = 'Create Admin Account';
-  const submitLabel = 'Create Admin Account';
+  const pageTitle = t('admin.users.form.createTitle', 'Create Admin Account');
+  const submitLabel = t('admin.users.form.submit', 'Create Admin Account');
 
   return renderWithLayout(res, 'admin/users/create', {
     title: pageTitle,
     pageTitle,
-    breadcrumbs: [...USER_BREADCRUMBS, { label: 'Create', href: '/admin/users/create' }],
+    breadcrumbs: [],
     formAction: '/admin/users',
     submitLabel,
     availableRoles: availableRoles.map((role) => ({
@@ -297,6 +302,7 @@ export const create = async (req, res) => {
 };
 
 export const store = async (req, res, next) => {
+  const t = getT(req);
   const formData = buildFormState(req.body);
   const username = sanitize(formData.username).toLowerCase();
   const name = sanitize(formData.name);
@@ -308,7 +314,7 @@ export const store = async (req, res, next) => {
 
   // Only super admin can create users (admin accounts only)
   if (!isSuperAdmin) {
-    req.flash('error', 'Only super administrators can create user accounts.');
+    req.flash('error', t('admin.users.flash.onlySuperAdmin', 'Only super administrators can create user accounts.'));
     return res.redirect('/admin/users');
   }
 
@@ -318,24 +324,24 @@ export const store = async (req, res, next) => {
   const errors = {};
 
   if (!username) {
-    errors.username = 'Username is required.';
+    errors.username = t('admin.users.flash.usernameRequired', 'Username is required.');
   } else if (username.length < 3) {
-    errors.username = 'Username must be at least 3 characters.';
+    errors.username = t('admin.users.flash.usernameMin', 'Username must be at least 3 characters.');
   } else if (username.length > 32) {
-    errors.username = 'Username must be 32 characters or fewer.';
+    errors.username = t('admin.users.flash.usernameMax', 'Username must be 32 characters or fewer.');
   } else if (/\s/.test(username)) {
-    errors.username = 'Username cannot contain spaces.';
+    errors.username = t('admin.users.flash.usernameSpaces', 'Username cannot contain spaces.');
   } else if (!USERNAME_REGEX.test(username)) {
-    errors.username = 'Username may only contain letters, numbers, periods, hyphens, and underscores.';
+    errors.username = t('admin.users.flash.usernamePattern', 'Username may only contain letters, numbers, periods, hyphens, and underscores.');
   }
 
   if (email && !EMAIL_REGEX.test(email)) {
-    errors.email = 'Please provide a valid email address.';
+    errors.email = t('admin.users.flash.emailInvalid', 'Please provide a valid email address.');
   }
 
   if (passwordMode === 'manual') {
     if (!manualPassword) {
-      errors.password = 'Password is required when using manual mode.';
+      errors.password = t('admin.users.flash.passwordManualRequired', 'Password is required when using manual mode.');
     } else {
       // Validate password strength
       const passwordValidation = validatePasswordStrength(manualPassword);
@@ -346,23 +352,23 @@ export const store = async (req, res, next) => {
   }
 
   if (!allowedRoles.includes(requestedRole)) {
-    errors.role = 'You do not have permission to create that type of account.';
+    errors.role = t('admin.users.flash.roleNotAllowed', 'You do not have permission to create that type of account.');
   }
 
   if (Object.keys(errors).length > 0) {
     persistFormState(req, { ...formData, username, name, email, passwordMode, role: requestedRole });
     persistValidationErrors(req, errors);
-    applyFlash(req, 'error', 'Please correct the highlighted errors before continuing.');
+    applyFlash(req, 'error', t('admin.users.flash.validationError', 'Please correct the highlighted errors before continuing.'));
     return res.redirect('/admin/users/create');
   }
 
   try {
     const usernameExists = await ensureUniqueUsername(username);
     if (usernameExists) {
-      errors.username = 'This username is already taken. Please choose another.';
+      errors.username = t('admin.users.flash.usernameInUse', 'This username is already taken. Please choose another.');
       persistFormState(req, { ...formData, username, name, email, passwordMode, role: requestedRole });
       persistValidationErrors(req, errors);
-      applyFlash(req, 'error', 'The username is already in use. Please try a different value.');
+      applyFlash(req, 'error', t('admin.users.flash.usernameInUseTryDifferent', 'The username is already in use. Please try a different value.'));
       return res.redirect('/admin/users/create');
     }
 
@@ -381,7 +387,6 @@ export const store = async (req, res, next) => {
       }
     });
 
-    // Declare successRoleLabel before using it
     const successRoleLabel = ROLE_LABELS[targetRole] || 'User';
 
     storeGeneratedCredentials(req, {
@@ -394,7 +399,7 @@ export const store = async (req, res, next) => {
     applyFlash(
       req,
       'success',
-      `${successRoleLabel} account created successfully. Share the credentials securely with the user.`
+      t('admin.users.flash.createdSuccess', `${successRoleLabel} account created successfully. Share the credentials securely with the user.`, { role: successRoleLabel })
     );
 
     return res.redirect('/admin/users');
@@ -404,6 +409,7 @@ export const store = async (req, res, next) => {
 };
 
 export const resetPassword = async (req, res, next) => {
+  const t = getT(req);
   const userId = req.params?.id;
   const redirectTo = safeRedirect(req.body?.redirectTo);
   const currentUserRole = req.user?.role || 'ADMIN';
@@ -415,19 +421,25 @@ export const resetPassword = async (req, res, next) => {
     });
 
     if (!user) {
-      applyFlash(req, 'error', 'User not found.');
+      applyFlash(req, 'error', t('admin.users.flash.userNotFound', 'User not found.'));
       return res.redirect(redirectTo);
     }
 
     // Only super admins can reset passwords
     if (!isSuperAdmin) {
-      applyFlash(req, 'error', 'Only super admins can reset passwords.');
+      applyFlash(req, 'error', t('admin.users.flash.onlySuperAdminReset', 'Only super admins can reset passwords.'));
+      return res.redirect(redirectTo);
+    }
+
+    // Anti-lockout: Do not reset own password via admin user table
+    if (user.id === req.user?.id) {
+      applyFlash(req, 'error', t('admin.users.flash.cannotResetSelf', 'To change your own password, please use the Change Password menu.'));
       return res.redirect(redirectTo);
     }
 
     // Super admins cannot reset other super admin passwords
-    if (user.role === 'SUPER_ADMIN' && user.id !== req.user?.id) {
-      applyFlash(req, 'error', 'You cannot reset another super admin\'s password.');
+    if (user.role === 'SUPER_ADMIN') {
+      applyFlash(req, 'error', t('admin.users.flash.cannotResetSuperAdmin', "You cannot reset another super admin's password."));
       return res.redirect(redirectTo);
     }
 
@@ -448,7 +460,11 @@ export const resetPassword = async (req, res, next) => {
       roleLabel
     });
 
-    applyFlash(req, 'success', `${roleLabel} password reset successfully. Provide the new password to the user.`);
+    applyFlash(
+      req,
+      'success',
+      t('admin.users.flash.resetSuccess', `${roleLabel} password reset successfully. Provide the new password to the user.`, { role: roleLabel })
+    );
 
     return res.redirect(redirectTo);
   } catch (error) {
@@ -457,6 +473,7 @@ export const resetPassword = async (req, res, next) => {
 };
 
 export const toggleStatus = async (req, res, next) => {
+  const t = getT(req);
   const userId = req.params?.id;
   const redirectTo = safeRedirect(req.body?.redirectTo);
   const currentUserRole = req.user?.role || 'ADMIN';
@@ -468,17 +485,23 @@ export const toggleStatus = async (req, res, next) => {
     });
 
     if (!user) {
-      applyFlash(req, 'error', 'User not found.');
+      applyFlash(req, 'error', t('admin.users.flash.userNotFound', 'User not found.'));
+      return res.redirect(redirectTo);
+    }
+
+    // Anti-lockout: Cannot deactivate own account
+    if (user.id === req.user?.id) {
+      applyFlash(req, 'error', t('admin.users.flash.cannotDeactivateSelf', 'You cannot deactivate your own account.'));
       return res.redirect(redirectTo);
     }
 
     if (user.role === 'SUPER_ADMIN') {
-      applyFlash(req, 'error', 'Super admin accounts cannot be deactivated from this page.');
+      applyFlash(req, 'error', t('admin.users.flash.cannotDeactivateSuperAdmin', 'Super admin accounts cannot be deactivated from this page.'));
       return res.redirect(redirectTo);
     }
 
     if (user.role === 'ADMIN' && !isSuperAdmin) {
-      applyFlash(req, 'error', 'Only super admins can change administrator status.');
+      applyFlash(req, 'error', t('admin.users.flash.onlySuperAdminStatus', 'Only super admins can change administrator status.'));
       return res.redirect(redirectTo);
     }
 
@@ -487,12 +510,13 @@ export const toggleStatus = async (req, res, next) => {
       data: { isActive: !user.isActive }
     });
 
+    const roleLabel = ROLE_LABELS[user.role] || 'User';
     applyFlash(
       req,
       'success',
       updated.isActive
-        ? `${ROLE_LABELS[user.role] || 'User'} account activated successfully.`
-        : `${ROLE_LABELS[user.role] || 'User'} account deactivated successfully.`
+        ? t('admin.users.flash.activatedSuccess', `${roleLabel} account activated successfully.`, { role: roleLabel })
+        : t('admin.users.flash.deactivatedSuccess', `${roleLabel} account deactivated successfully.`, { role: roleLabel })
     );
 
     return res.redirect(redirectTo);

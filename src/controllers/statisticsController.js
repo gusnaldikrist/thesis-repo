@@ -1,14 +1,6 @@
 import prisma from '../config/database.js';
-import {
-  getGlobalStats,
-  createEmptyGlobalStats
-} from '../services/statsService.js';
+import statsService from '../services/statsService.js';
 import { RESEARCH_METHOD_LABELS } from '../constants/researchMethods.js';
-
-const ADMIN_BREADCRUMBS = [
-  { label: 'Dashboard', href: '/admin/dashboard' },
-  { label: 'Statistics', href: '/admin/statistics' }
-];
 
 const renderWithAdminLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(
@@ -16,7 +8,7 @@ const renderWithAdminLayout = (res, view, payload = {}) => {
     {
       title: 'Repository Statistics',
       pageTitle: 'Statistics',
-      breadcrumbs: ADMIN_BREADCRUMBS,
+      breadcrumbs: [],
       ...payload
     },
     'layouts/admin'
@@ -54,7 +46,7 @@ const escapeCsv = (value) => {
 export const index = async (req, res, next) => {
   const forceRefresh = normalizeBoolean(req.query?.refresh);
   let warningMessage = null;
-  let stats = createEmptyGlobalStats();
+  let stats = statsService.createEmptyGlobalStats();
 
   let faculties = [];
   let departments = [];
@@ -62,21 +54,13 @@ export const index = async (req, res, next) => {
 
   try {
     const [statsResult, facultyResult, departmentResult, methodResult] = await Promise.all([
-      getGlobalStats({ forceRefresh }),
+      statsService.getGlobalStats({ forceRefresh }),
       prisma.faculty.findMany({
         where: { isActive: true },
         orderBy: { name: 'asc' },
         select: {
           id: true,
-          name: true,
-          departments: {
-            where: { isActive: true },
-            orderBy: { name: 'asc' },
-            select: {
-              id: true,
-              name: true
-            }
-          }
+          name: true
         }
       }),
       prisma.department.findMany({
@@ -181,9 +165,7 @@ export const exportReport = async (req, res, next) => {
     ...(facultyId
       ? {
           department: {
-            is: {
-              facultyId
-            }
+            facultyId
           }
         }
       : {})
@@ -203,19 +185,13 @@ export const exportReport = async (req, res, next) => {
         status: true,
         authorName: true,
         studentId: true,
-      graduationYear: true,
-      defenseDate: true,
-      researchMethodCode: true,
-      viewCount: true,
-      downloadCount: true,
-      createdAt: true,
-      submittedAt: true,
-      publishedAt: true,
-      updatedAt: true,
-      abstractId: true,
-      abstractEn: true,
-      keywords: true,
-      department: {
+        graduationYear: true,
+        researchMethodCode: true,
+        viewCount: true,
+        downloadCount: true,
+        abstractId: true,
+        keywords: true,
+        department: {
           select: {
             id: true,
             name: true,
@@ -230,18 +206,7 @@ export const exportReport = async (req, res, next) => {
           }
         },
         advisor1: { select: { name: true } },
-        advisor2: { select: { name: true } },
-        examiner1: { select: { name: true } },
-        examiner2: { select: { name: true } },
-        examiner3: { select: { name: true } },
-        submitter: {
-          select: {
-            id: true,
-            name: true,
-            username: true,
-            email: true
-          }
-        }
+        advisor2: { select: { name: true } }
       }
     });
 

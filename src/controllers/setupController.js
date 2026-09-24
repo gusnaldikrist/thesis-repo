@@ -7,6 +7,7 @@
 import bcrypt from 'bcrypt';
 import prisma from '../config/database.js';
 import { validatePasswordStrength } from '../utils/inputSanitizer.js';
+import { getLoginPath } from '../config/authPath.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
@@ -68,7 +69,7 @@ export const showSetupPage = async (req, res) => {
       if (req.session) {
         req.session.flash = { info: 'Setup has already been completed.' };
       }
-      return res.redirect('/login');
+      return res.redirect(getLoginPath());
     }
 
     const formData = req.session?.setupFormData || {
@@ -113,7 +114,7 @@ export const processSetup = async (req, res) => {
       if (req.session) {
         req.session.flash = { error: 'Setup has already been completed.' };
       }
-      return res.redirect('/login');
+      return res.redirect(getLoginPath());
     }
 
     const { username, name, email, password, confirmPassword } = req.body;
@@ -185,7 +186,7 @@ export const processSetup = async (req, res) => {
       };
     }
 
-    return res.redirect('/login');
+    return res.redirect(getLoginPath());
   } catch (error) {
     console.error('Setup process error:', error);
 

@@ -83,7 +83,7 @@
         @click="closeBulkModal()"
       >
         <div
-          class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-200"
+          class="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-200"
           @click.stop
         >
           <div class="flex items-start justify-between gap-4">
@@ -163,7 +163,7 @@
         </div>
       </div>
     </div>
-    <div class="rounded-2xl border border-slate-200/70 bg-slate-50 px-6 py-4 text-sm text-slate-600">
+    <div class="rounded-xl border border-slate-200/70 bg-slate-50 px-6 py-4 text-sm text-slate-600">
       <p class="font-semibold text-slate-800">Submitter</p>
       <% if (thesis?.submitter) { %>
         <p class="mt-1 text-lg font-semibold text-white"><%= thesis.submitter.name %></p>
@@ -182,7 +182,7 @@
 
   <div class="grid gap-6 lg:grid-cols-5">
     <div class="space-y-6 lg:col-span-3">
-      <div class="rounded-2xl border border-slate-200/60 bg-slate-50 p-6 shadow-lg shadow-slate-200">
+      <div class="rounded-xl border border-slate-200/60 bg-slate-50 p-6 shadow-lg shadow-slate-200">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-lg font-semibold text-white">Basic Information</h2>
@@ -215,7 +215,7 @@
         </dl>
       </div>
 
-      <div class="rounded-2xl border border-slate-200/60 bg-slate-50 p-6 shadow-lg shadow-slate-200" x-data="{ open: true }">
+      <div class="rounded-xl border border-slate-200/60 bg-slate-50 p-6 shadow-lg shadow-slate-200" x-data="{ open: true }">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-lg font-semibold text-white">Abstract</h2>
@@ -274,7 +274,7 @@
         </div>
       </div>
 
-      <div class="rounded-2xl border border-slate-200/60 bg-slate-50 p-6 shadow-lg shadow-slate-200">
+      <div class="rounded-xl border border-slate-200/60 bg-slate-50 p-6 shadow-lg shadow-slate-200">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-lg font-semibold text-white">Advisors &amp; Examiners</h2>
@@ -319,7 +319,7 @@
     </div>
 
     <div class="space-y-6 lg:col-span-2">
-      <div class="rounded-2xl border border-slate-200/60 bg-slate-50 p-6 shadow-lg shadow-slate-200">
+      <div class="rounded-xl border border-slate-200/60 bg-slate-50 p-6 shadow-lg shadow-slate-200">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 class="text-lg font-semibold text-white">Uploaded Files</h2>
@@ -536,7 +536,7 @@
       </div>
 
       <div
-        class="rounded-2xl border border-slate-200/60 bg-slate-50 p-6 shadow-lg shadow-slate-200"
+        class="rounded-xl border border-slate-200/60 bg-slate-50 p-6 shadow-lg shadow-slate-200"
         x-data="reviewActions(<%= JSON.stringify(reviewActionConfig) %>)"
         x-init="init()"
         @keydown.window.escape="closeModals()"
@@ -677,7 +677,7 @@
           x-transition.opacity
           class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur"
         >
-          <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white/95 p-6 shadow-2xl">
+          <div class="w-full max-w-lg rounded-xl border border-slate-200 bg-white/95 p-6 shadow-2xl">
             <div class="flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">Request Changes</h3>
               <button type="button" class="text-slate-400 hover:text-slate-800" @click="closeRequestModal()">
@@ -756,7 +756,7 @@
           x-transition.opacity
           class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur"
         >
-          <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white/95 p-6 shadow-2xl">
+          <div class="w-full max-w-lg rounded-xl border border-slate-200 bg-white/95 p-6 shadow-2xl">
             <div class="flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">Reject Thesis</h3>
               <button type="button" class="text-slate-400 hover:text-slate-800" @click="closeRejectModal()">
@@ -843,7 +843,7 @@
     role="dialog"
     aria-modal="true"
   >
-    <div class="flex h-[90vh] w-[95vw] max-w-6xl flex-col rounded-2xl border border-slate-200 bg-white/95 shadow-2xl">
+    <div class="flex h-[90vh] w-[95vw] max-w-6xl flex-col rounded-xl border border-slate-200 bg-white/95 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3 text-sm text-slate-800">
         <div class="flex items-center gap-2">
           <i data-lucide="file-text" class="h-4 w-4 text-indigo-300"></i>
@@ -899,13 +899,11 @@
   </div>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha512-/tDnp3nkBJJ1GOFgh2hrDZqbi1GY1Wb67s7NXI37AKuVPcIoXu81J9QfkM4wo4ALJ6kU6qtQ/6LJrVN6aCMsyw==" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" integrity="sha512-zGj33jjXNMTvEihQ/HtS4sJuSADAG4Z8/BggWQOd/HC9exJT9cDANILg6zJZSLyHpch4r/U10cGsFHJ/7ZW7iw==" crossorigin="anonymous"></script>
+<script src="/vendor/pdf.min.js"></script>
 <script>
   document.addEventListener('alpine:init', () => {
     if (window.pdfjsLib) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.js';
     }
 
     window.reviewDetail = function reviewDetail(config = {}) {

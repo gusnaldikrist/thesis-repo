@@ -175,8 +175,8 @@ Panduan menggunakan dashboard statistik dan analytics.
 
 ### Main Documentation
 
-- [System Overview](../SYSTEM_OVERVIEW.md) - Overview lengkap sistem
 - [README](../../README.md) - Project README
+- [User Manual](../user-manual.md) - Panduan penggunaan sistem
 - [API Documentation](../api.md) - API reference (untuk developers)
 - [Database Schema](../database.md) - Database structure
 - [Deployment Guide](../deployment.md) - Production deployment
@@ -184,7 +184,7 @@ Panduan menggunakan dashboard statistik dan analytics.
 ### Technical Documentation
 
 - [Security Guide](../SECURITY.md) - Security implementations
-- [Migration Guide](../MIGRATION_GUIDE.md) - Database migrations
+- [Access Control](../access-control-settings.md) - Kontrol akses & file level
 - [Maintenance Guide](../maintenance.md) - System maintenance
 
 ---
@@ -350,8 +350,6 @@ See project commit history for details.
 - Citation tracking
 - Advanced analytics
 
-See: [System Overview](../SYSTEM_OVERVIEW.md) → Section "Future Enhancements"
-
 ---
 
 ## 📝 Contributing
@@ -386,6 +384,5 @@ Dokumentasi ini adalah bagian dari Thesis Repository System project.
 ---
 
 **Quick Links:**
-- [← Back to Main Documentation](../)
-- [System Overview](../SYSTEM_OVERVIEW.md)
+- [User Manual](../user-manual.md)
 - [Project README](../../README.md)

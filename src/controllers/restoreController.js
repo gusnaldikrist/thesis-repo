@@ -10,12 +10,7 @@ import { RestoreStatus } from '@prisma/client';
 import { formatBytes } from '../config/backup.js';
 import logger from '../utils/logger.js';
 import path from 'path';
-
-const ADMIN_BREADCRUMBS = [
-  { label: 'Dashboard', href: '/admin/dashboard' },
-  { label: 'Backup & Restore', href: '/admin/backups' },
-  { label: 'Restore History', href: '/admin/restores' },
-];
+import crypto from 'crypto';
 
 const renderWithAdminLayout = (res, view, payload = {}) => {
   return res.renderWithLayout(
@@ -23,7 +18,7 @@ const renderWithAdminLayout = (res, view, payload = {}) => {
     {
       title: 'Restore History',
       pageTitle: 'Restore Operations',
-      breadcrumbs: payload.breadcrumbs || ADMIN_BREADCRUMBS,
+      breadcrumbs: payload.breadcrumbs !== undefined ? payload.breadcrumbs : [],
       formatBytes,
       ...payload,
     },
@@ -34,6 +29,37 @@ const renderWithAdminLayout = (res, view, payload = {}) => {
 // In-memory store for active restore operations
 // Completed restores are persisted to the database (RestoreHistory)
 const activeRestores = new Map();
+
+/**
+ * Access guard for GET /admin/restores/:id/status.
+ *
+ * A full restore replaces the users table mid-operation, so the session user id
+ * may no longer resolve (passport.deserializeUser -> null -> redirect to /login).
+ * To keep status polling alive, executeRestore issues an in-memory statusToken
+ * that is validated here without touching the database. Never redirects.
+ */
+export function restoreStatusAccess(req, res, next) {
+  // Session path: still-authenticated super admin
+  if (req.isAuthenticated && req.isAuthenticated() && req.user?.role === 'SUPER_ADMIN') {
+    return next();
+  }
+
+  // Token path: in-memory token issued when the restore was triggered
+  const restore = activeRestores.get(req.params.id);
+  const token = typeof req.query.statusToken === 'string' ? req.query.statusToken : '';
+  if (
+    restore?.statusToken &&
+    token.length === restore.statusToken.length &&
+    crypto.timingSafeEqual(Buffer.from(token), Buffer.from(restore.statusToken))
+  ) {
+    return next();
+  }
+
+  return res.status(401).json({ success: false, message: 'Unauthorized' });
+}
+
+// Exported for diagnostics/tests
+export { activeRestores };
 
 /**
  * GET /admin/backups/:id/restore
@@ -68,12 +94,7 @@ export async function showRestoreConfirmation(req, res, next) {
     renderWithAdminLayout(res, 'admin/backups/restore', {
       title: 'Restore from Backup',
       pageTitle: 'Restore from Backup',
-      breadcrumbs: [
-        { label: 'Dashboard', href: '/admin/dashboard' },
-        { label: 'Backup & Restore', href: '/admin/backups' },
-        { label: 'Backup Details', href: `/admin/backups/${id}` },
-        { label: 'Restore', href: '#', active: true },
-      ],
+      breadcrumbs: [],
       backup: formattedBackup,
     });
   } catch (error) {
@@ -158,6 +179,8 @@ export async function executeRestore(req, res, next) {
 
     const startedAt = new Date();
     const restoreId = `restore-${Date.now()}`;
+    // In-memory status token keeps status polling alive even after the users table is replaced mid-restore
+    const statusToken = crypto.randomBytes(24).toString("base64url");
 
     // Track active restore in memory for fast status updates
     activeRestores.set(restoreId, {
@@ -165,6 +188,7 @@ export async function executeRestore(req, res, next) {
       startedAt,
       status: 'IN_PROGRESS',
       userId: req.user?.id,
+      statusToken,
     });
 
     // Execute restore asynchronously
@@ -187,7 +211,7 @@ export async function executeRestore(req, res, next) {
 
     // Handle completion
     restorePromise
-      .then((result) => {
+      .then(async (result) => {
         const completedAt = new Date();
 
         // Update in-memory state
@@ -196,6 +220,20 @@ export async function executeRestore(req, res, next) {
           restore.status = 'COMPLETED';
           restore.completedAt = completedAt;
           restore.result = result;
+        }
+
+        // Validate user existence in restored database to prevent FK constraint error
+        let validUserId = null;
+        if (req.user?.id) {
+          try {
+            const userExists = await prisma.user.findUnique({
+              where: { id: req.user.id },
+              select: { id: true },
+            });
+            if (userExists) validUserId = req.user.id;
+          } catch {
+            validUserId = null;
+          }
         }
 
         // Persist completion to database (create or update)
@@ -211,7 +249,7 @@ export async function executeRestore(req, res, next) {
                 restoreFiles,
               }),
               createRestorePoint: createRestorePoint === 'true' || createRestorePoint === true,
-              triggeredById: req.user?.id ?? null,
+              triggeredById: validUserId,
               startedAt,
               completedAt,
               errorMessage: null,
@@ -248,7 +286,7 @@ export async function executeRestore(req, res, next) {
           activeRestores.delete(restoreId);
         }, 5 * 60 * 1000);
       })
-      .catch((error) => {
+      .catch(async (error) => {
         const completedAt = new Date();
 
         const restore = activeRestores.get(restoreId);
@@ -256,6 +294,20 @@ export async function executeRestore(req, res, next) {
           restore.status = 'FAILED';
           restore.completedAt = completedAt;
           restore.error = error.message;
+        }
+
+        // Validate user existence in current/rolled-back database to prevent FK constraint error
+        let validUserId = null;
+        if (req.user?.id) {
+          try {
+            const userExists = await prisma.user.findUnique({
+              where: { id: req.user.id },
+              select: { id: true },
+            });
+            if (userExists) validUserId = req.user.id;
+          } catch {
+            validUserId = null;
+          }
         }
 
         prisma.restoreHistory
@@ -270,7 +322,7 @@ export async function executeRestore(req, res, next) {
                 restoreFiles,
               }),
               createRestorePoint: createRestorePoint === 'true' || createRestorePoint === true,
-              triggeredById: req.user?.id ?? null,
+              triggeredById: validUserId,
               startedAt,
               completedAt,
               errorMessage: error.message,
@@ -308,6 +360,7 @@ export async function executeRestore(req, res, next) {
       success: true,
       message: 'Restore operation started',
       restoreId,
+      statusToken,
     });
   } catch (error) {
     logger.error('Failed to start restore', {
@@ -432,6 +485,7 @@ export async function listRestores(req, res, next) {
 
     renderWithAdminLayout(res, 'admin/restores/index', {
       restores: allRestores,
+      breadcrumbs: [],
       stats,
       filters: {
         status: statusFilter,

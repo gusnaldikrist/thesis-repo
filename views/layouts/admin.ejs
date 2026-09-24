@@ -18,132 +18,19 @@
     <% } %>
     <% if (csrfToken) { %>
       <meta name="csrf-token" content="<%= csrfToken %>" />
-    <% } %>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js@11.0.2/public/assets/styles/choices.min.css">
-    <style>
-      /* Custom Choices.js styling to match Tailwind form inputs */
-      .choices {
-        margin-bottom: 0;
-        font-size: 0.875rem;
-      }
-
-      .choices__inner {
-        background-color: white;
-        border: 1px solid rgb(203 213 225);
-        border-radius: 0.5rem;
-        padding: 0.625rem 1rem;
-        min-height: 2.75rem;
-        font-size: 0.875rem;
-        color: rgb(30 41 59);
-      }
-
-      .choices__inner:focus,
-      .choices.is-focused .choices__inner,
-      .choices.is-open .choices__inner {
-        border-color: rgb(99 102 241);
-        box-shadow: 0 0 0 3px rgb(99 102 241 / 0.1);
-        outline: none;
-      }
-
-      .choices__list--dropdown {
-        border: 1px solid rgb(203 213 225);
-        border-radius: 0.5rem;
-        background-color: white;
-        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-        margin-top: 0.25rem;
-        overflow: hidden;
-      }
-
-      .choices__list--dropdown .choices__item {
-        padding: 0.625rem 1rem;
-        font-size: 0.875rem;
-        color: rgb(51 65 85);
-      }
-
-      .choices__list--dropdown .choices__item--selectable.is-highlighted {
-        background-color: rgb(224 231 255);
-        color: rgb(30 41 59);
-      }
-
-      .choices__input {
-        background-color: transparent;
-        font-size: 0.875rem;
-        color: rgb(30 41 59);
-        padding: 0;
-        margin-bottom: 0;
-      }
-
-      .choices__input::placeholder {
-        color: rgb(148 163 184);
-      }
-
-      .choices__placeholder {
-        color: rgb(148 163 184);
-        opacity: 1;
-      }
-
-      .choices[data-type*="select-one"] .choices__inner {
-        padding-bottom: 0.625rem;
-      }
-
-      .choices__list--single {
-        padding: 0;
-      }
-
-      .choices__item {
-        color: rgb(30 41 59);
-      }
-
-      /* Error state styling */
-      .choices.is-error .choices__inner {
-        border-color: rgb(244 63 94);
-      }
-
-      .choices.is-error .choices__inner:focus,
-      .choices.is-error.is-focused .choices__inner {
-        border-color: rgb(244 63 94);
-        box-shadow: 0 0 0 3px rgb(244 63 94 / 0.1);
-      }
-
-      /* Subtle sidebar scrollbar */
-      .admin-sidebar {
-        scrollbar-width: thin;
-        scrollbar-color: rgba(148, 163, 184, 0.5) transparent;
-      }
-
-      .admin-sidebar::-webkit-scrollbar {
-        width: 6px;
-      }
-
-      .admin-sidebar::-webkit-scrollbar-track {
-        background: transparent;
-      }
-
-      .admin-sidebar::-webkit-scrollbar-thumb {
-        background-color: rgba(148, 163, 184, 0.35);
-        border-radius: 9999px;
-      }
-
-      .admin-sidebar:hover::-webkit-scrollbar-thumb {
-        background-color: rgba(148, 163, 184, 0.7);
-      }
-    </style>
-    <script defer src="https://unpkg.com/alpinejs@3.13.1/dist/cdn.min.js"></script>
-    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/choices.js@11.0.2/public/assets/scripts/choices.min.js"></script>
-    <% if (csrfToken) { %>
       <script>
         window.csrfToken = '<%= csrfToken %>';
         window.getCsrfToken = function () {
-          if (window.csrfToken) {
-            return window.csrfToken;
-          }
-          const meta = document.querySelector('meta[name="csrf-token"]');
-          return meta ? meta.getAttribute('content') || '' : '';
+          return window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         };
       </script>
     <% } %>
+    <link rel="stylesheet" href="/fonts/inter.css">
+    <link rel="stylesheet" href="/vendor/choices.min.css">
+    <link rel="stylesheet" href="/css/app.css">
+    <script defer src="/vendor/alpine.min.js"></script>
+    <script defer src="/vendor/lucide.min.js"></script>
+    <script src="/vendor/choices.min.js"></script>
     <script>
       document.documentElement.classList.add('js-enabled');
     </script>
@@ -198,7 +85,7 @@
       class="pointer-events-none fixed inset-0 z-[100] hidden items-center justify-center bg-white/90 backdrop-blur"
     >
       <div class="flex flex-col items-center gap-3 text-slate-800">
-        <svg class="h-8 w-8 animate-spin text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <svg class="h-8 w-8 animate-spin text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>

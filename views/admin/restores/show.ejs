@@ -58,7 +58,7 @@
       <% if (restore.backup) { %>
         <a
           href="/admin/backups/<%= restore.backup.id %>"
-          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
         >
           <i data-lucide="database" class="h-4 w-4"></i>
           Lihat Backup
@@ -141,7 +141,7 @@
             </div>
             <div>
               <dt class="text-sm font-medium text-slate-500">Started At</dt>
-              <dd class="mt-1 text-sm text-slate-900">
+              <dd class="mt-1 text-sm text-slate-900 tabular-nums">
                 <%= startedAt
                   ? startedAt.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' })
                   : '-' %>
@@ -149,7 +149,7 @@
             </div>
             <div>
               <dt class="text-sm font-medium text-slate-500">Completed At</dt>
-              <dd class="mt-1 text-sm text-slate-900">
+              <dd class="mt-1 text-sm text-slate-900 tabular-nums">
                 <%= completedAt
                   ? completedAt.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' })
                   : (isInProgress ? 'In progress' : '-') %>
@@ -157,7 +157,7 @@
             </div>
             <div>
               <dt class="text-sm font-medium text-slate-500">Duration</dt>
-              <dd class="mt-1 text-sm text-slate-900">
+              <dd class="mt-1 text-sm text-slate-900 tabular-nums">
                 <% if (startedAt && completedAt) { %>
                   <% const seconds = Math.round((completedAt - startedAt) / 1000); %>
                   <% if (seconds < 60) { %>
@@ -391,40 +391,53 @@
 
       if (
         !confirm(
-          'KONFIRMASI AKHIR\\n\\nRollback adalah operasi kritis dan tidak dapat dibatalkan. Klik OK untuk melanjutkan.',
+          'KONFIRMASI AKHIR\n\nRollback adalah operasi kritis dan tidak dapat dibatalkan. Klik OK untuk melanjutkan.',
         )
       ) {
         return;
       }
 
       try {
-        const response = await fetch('/admin/restores/<%= restore.id %>/rollback', {
+        const csrfToken =
+          (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') ||
+          window.csrfToken ||
+          document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+          <%- JSON.stringify(typeof csrfToken !== 'undefined' ? csrfToken : '') %>;
+
+        const restoreId = <%- JSON.stringify(restore.id || '') %>;
+
+        const response = await fetch(`/admin/restores/${encodeURIComponent(restoreId)}/rollback`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'CSRF-Token': '<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>',
+            'X-CSRF-Token': csrfToken,
           },
           body: JSON.stringify({
-            dbRestorePointPath: '<%= restore.dbRestorePointPath || '' %>',
-            filesBackupPath: '<%= restore.filesBackupPath || '' %>',
+            dbRestorePointPath: <%- JSON.stringify(restore.dbRestorePointPath || '') %>,
+            filesBackupPath: <%- JSON.stringify(restore.filesBackupPath || '') %>,
           }),
         });
 
-        const data = await response.json();
+        let data = {};
+        try {
+          data = await response.json();
+        } catch {
+          // non-JSON response fallback
+        }
 
         if (response.ok) {
           alert('Rollback completed successfully. System has been reverted to the previous state.');
           window.location.reload();
         } else {
-          alert('Rollback failed:\\n\\n' + (data.message || 'Unknown error occurred.'));
+          alert('Rollback failed:\n\n' + (data.message || 'Unknown error occurred.'));
         }
       } catch (error) {
-        alert('Error during rollback:\\n\\n' + error.message);
+        alert('Error during rollback:\n\n' + error.message);
       }
     }
 
     function copyRestoreId() {
-      const id = '<%= restore.id %>';
+      const id = <%- JSON.stringify(restore.id || '') %>;
       navigator.clipboard
         .writeText(id)
         .then(() => {

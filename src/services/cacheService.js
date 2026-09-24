@@ -46,6 +46,10 @@ export const buildCacheKey = (...segments) => {
 };
 
 const connectRedis = async () => {
+  if (process.env.NODE_ENV === 'test') {
+    return null;
+  }
+
   if (redisClientPromise) {
     return redisClientPromise;
   }
@@ -67,6 +71,9 @@ const connectRedis = async () => {
       return client;
     } catch (error) {
       redisAvailable = false;
+      try {
+        await client?.disconnect();
+      } catch (_) {}
       logger.info?.('Redis unavailable, falling back to in-memory cache', {
         error: error?.message,
       });

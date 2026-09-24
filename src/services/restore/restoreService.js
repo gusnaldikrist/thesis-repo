@@ -675,6 +675,23 @@ async function syncBackupMetadataAfterRestore(backupId, metadata, backupInfo) {
       },
     });
 
+    // Validate triggeredById exists in restored database to prevent foreign key violation
+    let validTriggeredById = null;
+    if (backupInfo.triggeredById) {
+      const userExists = await prisma.user.findUnique({
+        where: { id: backupInfo.triggeredById },
+        select: { id: true },
+      });
+      if (userExists) {
+        validTriggeredById = backupInfo.triggeredById;
+      } else {
+        logger.warn('TriggeredBy user does not exist in restored database, setting to null', {
+          backupId,
+          originalTriggeredById: backupInfo.triggeredById,
+        });
+      }
+    }
+
     // Ensure backup record exists and is up to date
     await prisma.backupHistory.upsert({
       where: { id: backupId },
@@ -690,7 +707,7 @@ async function syncBackupMetadataAfterRestore(backupId, metadata, backupInfo) {
         databaseDumpPath: null,
         fileArchivePath: null,
         metadataPath: null,
-        triggeredById: backupInfo.triggeredById || null,
+        triggeredById: validTriggeredById,
         triggerType: backupInfo.triggerType || 'MANUAL',
         startedAt: backupInfo.startedAt || new Date(),
         completedAt: backupInfo.completedAt || backupInfo.startedAt || new Date(),

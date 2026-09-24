@@ -1,21 +1,17 @@
-<section class="space-y-8">
-
-  <!-- Back Link -->
-  <div class="flex items-center gap-4">
-    <a
-      href="/admin/services"
-      class="inline-flex items-center text-sm text-slate-500 transition hover:text-slate-800"
-    >
-      <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i>
-      Back to Services
-    </a>
-  </div>
-
+<%
+  const translate = typeof t === 'function' ? t : (k, f, v) => {
+    if (!v) return f || k;
+    let res = f || k;
+    Object.entries(v).forEach(([key, val]) => { res = res.replace(new RegExp(`{{${key}}}`, 'g'), val); });
+    return res;
+  };
+%>
+<section class="space-y-6">
   <!-- Header -->
   <div>
-    <h1 class="text-3xl font-semibold text-slate-800 md:text-4xl">Add New Service</h1>
-    <p class="mt-2 text-base text-slate-600">
-      Create a new service page. Active services will automatically appear in the navbar and footer.
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= translate('admin.services.form.createTitle', 'Tambah Layanan Perpustakaan') %></h1>
+    <p class="mt-1 text-sm text-slate-600">
+      <%= translate('admin.services.form.createSubtitle', 'Buat halaman layanan perpustakaan baru. Layanan aktif akan secara otomatis tampil pada bilah navigasi dan footer publik.') %>
     </p>
   </div>
 
@@ -23,61 +19,65 @@
   <form method="POST" action="/admin/services" class="space-y-6">
     <%- include('../../partials/csrf') %>
 
-    <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="space-y-6">
-        <!-- Title -->
-        <div>
-          <label for="title" class="block text-sm font-medium text-slate-700">
-            Service Title <span class="text-rose-500">*</span>
-          </label>
-          <input
-            type="text"
-            id="title"
-            name="title"
-            required
-            class="mt-2 w-full rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-800 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            placeholder="e.g., Turnitin Plagiarism Check"
-          />
-          <p class="mt-1 text-xs text-slate-500">
-            URL slug will be auto-generated from this title
-          </p>
-        </div>
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-6">
+      <!-- Title -->
+      <div>
+        <label for="title" class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <%= translate('admin.services.form.titleLabel', 'Judul Layanan') %>
+          <span class="inline-flex items-center justify-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 shadow-xs"><%= translate('admin.services.form.required', 'Wajib') %></span>
+        </label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          required
+          class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          placeholder="<%= translate('admin.services.form.titlePlaceholder', 'Contoh: Pemeriksaan Plagiarisme Turnitin') %>"
+        />
+        <p class="mt-1.5 text-xs text-slate-500">
+          <%= translate('admin.services.form.titleHelp', 'Slug URL publik akan di-generate secara otomatis dari judul layanan ini.') %>
+        </p>
+      </div>
 
-        <!-- Content (Quill Editor) -->
-        <div>
-          <label for="content" class="block text-sm font-medium text-slate-700">
-            Service Content <span class="text-rose-500">*</span>
-          </label>
-          <div class="mt-2">
-            <div id="editor" class="bg-white" style="min-height: 300px;"></div>
-            <input type="hidden" id="content" name="content" required />
-          </div>
-          <p class="mt-1 text-xs text-slate-500">
-            Describe the service, procedures, requirements, or instructions
-          </p>
+      <!-- Content (Quill Editor) -->
+      <div>
+        <label for="content" class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <%= translate('admin.services.form.contentLabel', 'Konten & Prosedur Layanan') %>
+          <span class="inline-flex items-center justify-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 shadow-xs"><%= translate('admin.services.form.required', 'Wajib') %></span>
+        </label>
+        <div class="mt-2 rounded-lg border border-slate-200 overflow-hidden shadow-xs">
+          <div id="editor" class="bg-white text-slate-900" style="min-height: 280px;"></div>
+          <textarea id="content" name="content" class="hidden" style="display:none;" required></textarea>
         </div>
+        <p class="mt-1.5 text-xs text-slate-500">
+          <%= translate('admin.services.form.contentHelp', 'Jelaskan tata cara, berkas persyaratan, atau panduan layanan. Menempelkan gambar langsung (base64) dilarang untuk menjaga stabilitas repositori.') %>
+        </p>
+      </div>
 
-        <!-- External Link -->
-        <div>
-          <label for="externalLink" class="block text-sm font-medium text-slate-700">
-            External Link (Optional)
-          </label>
-          <input
-            type="url"
-            id="externalLink"
-            name="externalLink"
-            class="mt-2 w-full rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-800 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            placeholder="https://example.com/service"
-          />
-          <p class="mt-1 text-xs text-slate-500">
-            If provided, a "Visit Service" button will appear on the service page
-          </p>
-        </div>
+      <!-- External Link -->
+      <div>
+        <label for="externalLink" class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <%= translate('admin.services.form.externalLinkLabel', 'Tautan Layanan Eksternal') %>
+          <span class="text-xs font-normal text-slate-500"><%= translate('admin.services.form.optional', '(opsional)') %></span>
+        </label>
+        <input
+          type="url"
+          id="externalLink"
+          name="externalLink"
+          class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          placeholder="<%= translate('admin.services.form.externalLinkPlaceholder', 'https://library.suaka.ac.id') %>"
+        />
+        <p class="mt-1.5 text-xs text-slate-500">
+          <%= translate('admin.services.form.externalLinkHelp', 'Jika diisi, tombol tindakan "Buka Layanan" akan ditampilkan pada halaman detail layanan publik.') %>
+        </p>
+      </div>
 
-        <!-- Display Order -->
+      <!-- Display Order & Status -->
+      <div class="grid gap-6 md:grid-cols-2 border-t border-slate-100 pt-5">
         <div>
-          <label for="displayOrder" class="block text-sm font-medium text-slate-700">
-            Display Order
+          <label for="displayOrder" class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <%= translate('admin.services.form.displayOrderLabel', 'Urutan Tampilan') %>
+            <span class="text-xs font-normal text-slate-500"><%= translate('admin.services.form.numericBadge', '(angka)') %></span>
           </label>
           <input
             type="number"
@@ -85,71 +85,70 @@
             name="displayOrder"
             value="0"
             min="0"
-            class="mt-2 w-full rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-800 transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 font-mono tabular-nums text-sm text-slate-900 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
           />
-          <p class="mt-1 text-xs text-slate-500">
-            Lower numbers appear first in navbar and footer (0 = first)
+          <p class="mt-1.5 text-xs text-slate-500">
+            <%= translate('admin.services.form.displayOrderHelp', 'Angka lebih kecil tampil lebih awal pada menu navbar dan daftar layanan (0 = pertama).') %>
           </p>
         </div>
 
-        <!-- Status -->
         <div>
-          <label class="block text-sm font-medium text-slate-700">Status</label>
-          <div class="mt-2 flex items-center gap-4">
-            <label class="inline-flex items-center">
+          <label class="block text-sm font-semibold text-slate-900"><%= translate('admin.services.form.statusLabel', 'Status Publikasi') %></label>
+          <div class="mt-3 flex items-center gap-6">
+            <label class="inline-flex items-center cursor-pointer">
               <input
                 type="radio"
                 name="isActive"
                 value="true"
                 checked
-                class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-200"
+                class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500"
               />
-              <span class="ml-2 text-sm text-slate-700">Active (visible to public)</span>
+              <span class="ml-2 text-sm text-slate-700"><%= translate('admin.services.form.statusActive', 'Aktif (Tampil Publik)') %></span>
             </label>
-            <label class="inline-flex items-center">
+            <label class="inline-flex items-center cursor-pointer">
               <input
                 type="radio"
                 name="isActive"
                 value="false"
-                class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-200"
+                class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500"
               />
-              <span class="ml-2 text-sm text-slate-700">Inactive (hidden)</span>
+              <span class="ml-2 text-sm text-slate-700"><%= translate('admin.services.form.statusInactive', 'Nonaktif (Disembunyikan)') %></span>
             </label>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Actions -->
-    <div class="flex items-center justify-end gap-3">
-      <a
-        href="/admin/services"
-        class="rounded-md border border-slate-200 px-6 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-      >
-        Cancel
-      </a>
-      <button
-        type="submit"
-        class="rounded-md bg-indigo-500 px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
-      >
-        Create Service
-      </button>
+      <!-- Actions -->
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end border-t border-slate-100 pt-5">
+        <a
+          href="/admin/services"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+        >
+          <%= translate('admin.services.form.cancel', 'Batal') %>
+        </a>
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+        >
+          <%= translate('admin.services.form.submitCreate', 'Buat Layanan') %>
+        </button>
+      </div>
     </div>
   </form>
 </section>
 
 <!-- Quill CSS -->
-<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+<link href="/vendor/quill.snow.css" rel="stylesheet" />
 
 <!-- Quill JS -->
-<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+<script src="/vendor/quill.js"></script>
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     // Initialize Quill editor
     const quill = new Quill('#editor', {
       theme: 'snow',
-      placeholder: 'Enter service details, procedures, requirements, etc...',
+      placeholder: <%- JSON.stringify(translate('admin.services.form.editorPlaceholder', 'Tuliskan rincian layanan, prosedur, berkas persyaratan, atau panduan...')) %>,
       modules: {
         toolbar: [
           [{ header: [1, 2, 3, false] }],
@@ -163,20 +162,63 @@
       }
     });
 
+    // Prevent base64/binary image pasting into Quill
+    const Delta = Quill.import ? Quill.import('delta') : null;
+    const alertBase64 = <%- JSON.stringify(translate('admin.services.form.alertBase64', 'Menempelkan gambar langsung (base64) tidak diizinkan. Silakan gunakan tautan eksternal.')) %>;
+
+    if (quill.clipboard && typeof quill.clipboard.addMatcher === 'function') {
+      const blockImageMatcher = () => {
+        alert(alertBase64);
+        return Delta ? new Delta() : { ops: [] };
+      };
+      quill.clipboard.addMatcher('IMG', blockImageMatcher);
+      quill.clipboard.addMatcher('img', blockImageMatcher);
+    }
+
+    quill.root.addEventListener(
+      'paste',
+      (e) => {
+        const clipboardData = e.clipboardData || window.clipboardData;
+        if (!clipboardData) return;
+
+        let hasImage = false;
+        const items = clipboardData.items;
+        if (items && items.length > 0) {
+          for (let i = 0; i < items.length; i++) {
+            if (items[i].type && items[i].type.startsWith('image/')) {
+              hasImage = true;
+              break;
+            }
+          }
+        }
+
+        const html = clipboardData.getData('text/html');
+        if (html && (/data:\s*image\//i.test(html) || /data:\s*[^"'\s>]+;base64/i.test(html) || /<img /i.test(html))) {
+          hasImage = true;
+        }
+
+        if (hasImage) {
+          e.preventDefault();
+          e.stopPropagation();
+          alert(alertBase64);
+          return false;
+        }
+      },
+      true
+    );
+
     // Sync Quill content to hidden input on form submit
     const form = document.querySelector('form');
     const contentInput = document.getElementById('content');
+    const alertContentRequired = <%- JSON.stringify(translate('admin.services.form.alertContentRequired', 'Konten layanan tidak boleh kosong')) %>;
 
     form.addEventListener('submit', (e) => {
       const html = quill.root.innerHTML;
-
-      // Check if editor is empty (Quill adds <p><br></p> by default)
       if (html === '<p><br></p>' || quill.getText().trim().length === 0) {
         e.preventDefault();
-        alert('Please enter service content');
+        alert(alertContentRequired);
         return false;
       }
-
       contentInput.value = html;
     });
   });

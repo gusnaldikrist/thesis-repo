@@ -7,7 +7,6 @@ import { normalizeResearchMethod } from '../constants/researchMethods.js';
 import { deleteFile } from '../utils/fileHandler.js';
 import { sanitizeSearchQuery } from '../utils/inputSanitizer.js';
 
-const THESIS_STATUSES = ['DRAFT', 'APPROVED'];
 const sanitize = (value) => (typeof value === 'string' ? value.trim() : '');
 const nullIfEmpty = (value) => {
   const sanitized = sanitize(value);
@@ -70,17 +69,7 @@ const formatDateLabel = (value) => {
   }
 };
 
-const formatStatusLabel = (status) => {
-  if (!status) {
-    return 'Unknown';
-  }
-
-  return status
-    .toLowerCase()
-    .split('_')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ');
-};
+const formatStatusLabel = (status) => (status === 'APPROVED' ? 'Approved' : 'Draft');
 
 const formatThesisFileRecord = (file) => {
   if (!file) {
@@ -193,7 +182,7 @@ const mapThesisToFormData = (thesis) => ({
   defenseDate: thesis.defenseDate ? new Date(thesis.defenseDate).toISOString().slice(0, 10) : ''
 });
 
-const thesisFormSchema = z.object({
+export const thesisFormSchema = z.object({
   title: z.string().trim().min(1, 'Title is required.'),
   authorName: z.string().trim().min(1, 'Author name is required.'),
   studentId: z
@@ -205,12 +194,10 @@ const thesisFormSchema = z.object({
   abstractId: z
     .string()
     .trim()
-    .min(1, 'Indonesian abstract is required.')
-    .max(2000, 'Indonesian abstract must not exceed 2000 characters.'),
+    .min(1, 'Indonesian abstract is required.'),
   abstractEn: z
     .string()
     .trim()
-    .max(2000, 'English abstract must not exceed 2000 characters.')
     .optional()
     .or(z.literal('')),
   keywords: z
@@ -361,17 +348,12 @@ const validateThesisForm = async (formData, { submitterId = null, requireSubmitt
 };
 
 export const index = async (req, res, next) => {
-  const rawStatus = typeof req.query?.status === 'string' ? req.query.status.toUpperCase() : '';
   const searchTerm = typeof req.query?.search === 'string' ? req.query.search.trim() : '';
   const page = parseInt(req.query.page, 10) || 1;
   const perPage = 10;
   const skip = (page - 1) * perPage;
 
   const where = {};
-
-  if (rawStatus && THESIS_STATUSES.includes(rawStatus)) {
-    where.status = rawStatus;
-  }
 
   if (searchTerm) {
     // Sanitize search query to prevent injection and limit length
@@ -383,13 +365,23 @@ export const index = async (req, res, next) => {
         { studentId: { contains: query, mode: 'insensitive' } },
         { submitter: { is: { name: { contains: query, mode: 'insensitive' } } } },
         { submitter: { is: { username: { contains: query, mode: 'insensitive' } } } },
-        { submitter: { is: { email: { contains: query, mode: 'insensitive' } } } }
+        { submitter: { is: { email: { contains: query, mode: 'insensitive' } } } },
+        { advisor1: { is: { displayName: { contains: query, mode: 'insensitive' } } } },
+        { advisor1: { is: { name: { contains: query, mode: 'insensitive' } } } },
+        { advisor2: { is: { displayName: { contains: query, mode: 'insensitive' } } } },
+        { advisor2: { is: { name: { contains: query, mode: 'insensitive' } } } },
+        { examiner1: { is: { displayName: { contains: query, mode: 'insensitive' } } } },
+        { examiner1: { is: { name: { contains: query, mode: 'insensitive' } } } },
+        { examiner2: { is: { displayName: { contains: query, mode: 'insensitive' } } } },
+        { examiner2: { is: { name: { contains: query, mode: 'insensitive' } } } },
+        { examiner3: { is: { displayName: { contains: query, mode: 'insensitive' } } } },
+        { examiner3: { is: { name: { contains: query, mode: 'insensitive' } } } }
       ];
     }
   }
 
   try {
-    const [theses, total, groupedStatuses] = await Promise.all([
+    const [theses, total, totalAllTheses] = await Promise.all([
       prisma.thesis.findMany({
         where,
         include: {
@@ -402,13 +394,6 @@ export const index = async (req, res, next) => {
                 }
               }
             }
-          },
-          submitter: {
-            select: {
-              name: true,
-              username: true,
-              email: true
-            }
           }
         },
         orderBy: [
@@ -419,22 +404,11 @@ export const index = async (req, res, next) => {
         take: perPage
       }),
       prisma.thesis.count({ where }),
-      prisma.thesis.groupBy({
-        by: ['status'],
-        _count: {
-          status: true
-        }
-      })
+      searchTerm ? prisma.thesis.count() : null
     ]);
 
-    const statusCounts = THESIS_STATUSES.map((status) => {
-      const entry = groupedStatuses.find((group) => group.status === status);
-      return {
-        status,
-        label: formatStatusLabel(status),
-        count: entry?._count?.status ?? 0
-      };
-    });
+    const totalTheses = searchTerm ? (totalAllTheses ?? total) : total;
+    const totalPages = Math.ceil(total / perPage);
 
     const formattedTheses = theses.map((thesis) => ({
       id: thesis.id,
@@ -443,8 +417,6 @@ export const index = async (req, res, next) => {
       statusLabel: formatStatusLabel(thesis.status),
       authorName: thesis.authorName || 'Unknown Student',
       studentId: thesis.studentId || '—',
-      submitterName: thesis.submitter?.name || thesis.submitter?.username || 'Unknown User',
-      submitterEmail: thesis.submitter?.email || null,
       departmentName: thesis.department?.name || '—',
       facultyName: thesis.department?.faculty?.name || null,
       submittedAt: thesis.submittedAt,
@@ -454,20 +426,12 @@ export const index = async (req, res, next) => {
       downloadCount: thesis.downloadCount ?? 0
     }));
 
-    const totalTheses = statusCounts.reduce((accumulator, entry) => accumulator + entry.count, 0);
-    const totalPages = Math.ceil(total / perPage);
-
     return res.renderWithLayout(
       'admin/theses/index',
       {
         title: 'Thesis Management',
         pageTitle: 'Thesis Management',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Thesis Management', href: '/admin/theses' }
-        ],
-        statusOptions: statusCounts,
-        filterStatus: THESIS_STATUSES.includes(rawStatus) ? rawStatus : '',
+        breadcrumbs: [],
         searchTerm,
         theses: formattedTheses,
         totalTheses,
@@ -497,11 +461,7 @@ export const create = async (req, res, next) => {
         mode: 'create',
         title: 'Add Thesis',
         pageTitle: 'Add Thesis',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Thesis Management', href: '/admin/theses' },
-          { label: 'Add Thesis', href: '/admin/theses/create' }
-        ],
+        breadcrumbs: [],
         faculties,
         lecturers,
         researchMethods,
@@ -536,11 +496,7 @@ export const store = async (req, res, next) => {
           mode: 'create',
           title: 'Add Thesis',
           pageTitle: 'Add Thesis',
-          breadcrumbs: [
-            { label: 'Dashboard', href: '/admin/dashboard' },
-            { label: 'Thesis Management', href: '/admin/theses' },
-            { label: 'Add Thesis', href: '/admin/theses/create' }
-          ],
+          breadcrumbs: [],
           faculties,
           lecturers,
           researchMethods,
@@ -625,8 +581,7 @@ export const files = async (req, res, next) => {
 
     const formattedFiles = (thesis.files || [])
       .map((file) => formatThesisFileRecord(file))
-      .filter(Boolean)
-      .sort((a, b) => (a.sequenceOrder || 0) - (b.sequenceOrder || 0));
+      .filter(Boolean);
 
     const formattedThesis = {
       id: thesis.id,
@@ -637,8 +592,8 @@ export const files = async (req, res, next) => {
       studentId: thesis.studentId,
       department: thesis.department?.name || '—',
       faculty: thesis.department?.faculty?.name || '—',
-      submitter: thesis.submitter?.name || thesis.submitter?.username || 'Unknown Student',
-      submitterEmail: thesis.submitter?.email || null
+      submitter: thesis.submitter?.name || thesis.submitter?.username || '—',
+      submitterEmail: thesis.submitter?.email || '—'
     };
 
     return res.renderWithLayout(
@@ -646,11 +601,7 @@ export const files = async (req, res, next) => {
       {
         title: `Manage Files – ${formattedThesis.title}`,
         pageTitle: 'Manage Thesis Files',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Thesis Management', href: '/admin/theses' },
-          { label: 'Manage Files', href: `/admin/theses/${thesis.id}/files` }
-        ],
+        breadcrumbs: [],
         thesis: formattedThesis,
         files: formattedFiles,
         fileConfig: { maxFileSize: MAX_FILE_SIZE, maxTotalSize: MAX_TOTAL_UPLOAD_SIZE }
@@ -804,11 +755,7 @@ export const edit = async (req, res, next) => {
         mode: 'edit',
         title: 'Edit Thesis',
         pageTitle: 'Edit Thesis',
-        breadcrumbs: [
-          { label: 'Dashboard', href: '/admin/dashboard' },
-          { label: 'Thesis Management', href: '/admin/theses' },
-          { label: thesis.title.length > 60 ? `${thesis.title.slice(0, 57)}…` : thesis.title, href: `/admin/theses/${thesisId}/edit` }
-        ],
+        breadcrumbs: [],
         faculties,
         lecturers,
         researchMethods,
@@ -887,11 +834,7 @@ export const update = async (req, res, next) => {
           mode: 'edit',
           title: 'Edit Thesis',
           pageTitle: 'Edit Thesis',
-          breadcrumbs: [
-            { label: 'Dashboard', href: '/admin/dashboard' },
-            { label: 'Thesis Management', href: '/admin/theses' },
-            { label: thesis.title.length > 60 ? `${thesis.title.slice(0, 57)}…` : thesis.title, href: `/admin/theses/${thesisId}/edit` }
-          ],
+          breadcrumbs: [],
           faculties,
           lecturers,
           researchMethods,

@@ -1,38 +1,34 @@
 <%
+  const translate = typeof t === 'function' ? t : (key, fallback, vars) => {
+    if (!fallback) return key;
+    if (!vars) return fallback;
+    return Object.entries(vars).reduce((acc, [k, v]) => acc.replace(new RegExp(`{{${k}}}`, 'g'), v), fallback);
+  };
   const formMode = mode === 'edit' ? 'edit' : 'create';
   const isEdit = formMode === 'edit';
-  const heading = isEdit ? 'Edit Research Method' : 'Add Research Method';
+  const heading = isEdit
+    ? translate('admin.researchMethods.form.editTitle', 'Perbarui Metode Riset')
+    : translate('admin.researchMethods.form.createTitle', 'Tambah Metode Riset');
   const introText = isEdit
-    ? 'Update label, status, and ordering for this research method.'
-    : 'Create a new research method that can be used in thesis forms and filters.';
+    ? translate('admin.researchMethods.form.editSubtitle', 'Perbarui nama, status keaktifan, dan urutan tampilan metode riset ini.')
+    : translate('admin.researchMethods.form.createSubtitle', 'Daftarkan metode riset baru untuk digunakan pada formulir karya ilmiah dan filter pencarian.');
   const formActionUrl = formAction || '/admin/research-methods';
   const formHttpMethod = formMethod || 'POST';
   const methodOverrideValue = typeof formMethodOverride !== 'undefined' ? formMethodOverride : (isEdit ? 'PUT' : null);
 %>
 
-<section class="space-y-8">
-  <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-2xl font-semibold text-slate-800"><%= heading %></h1>
-        <p class="mt-1 text-sm text-slate-600"><%= introText %></p>
-      </div>
-      <a
-        href="/admin/research-methods"
-        class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600"
-      >
-        <i data-lucide="arrow-left" class="h-4 w-4"></i>
-        Back to methods
-      </a>
-    </div>
+<section class="space-y-6">
+  <div class="flex flex-col gap-2">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= heading %></h1>
+    <p class="text-sm text-slate-600"><%= introText %></p>
   </div>
 
   <% if (Object.keys(validationErrors || {}).length) { %>
-    <div class="rounded-2xl border border-rose-200 bg-rose-50 px-6 py-4 text-sm text-rose-700 shadow-sm">
+    <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 shadow-xs">
       <div class="flex items-start gap-3">
-        <i data-lucide="x-circle" class="mt-0.5 h-4 w-4"></i>
+        <i data-lucide="x-circle" class="mt-0.5 h-5 w-5 flex-shrink-0 text-rose-600"></i>
         <div>
-          <p class="font-semibold">Please correct the highlighted fields below.</p>
+          <p class="font-semibold"><%= translate('admin.researchMethods.form.validationErrorAlert', 'Harap perbaiki kolom yang ditandai di bawah ini:') %></p>
           <ul class="mt-2 list-disc space-y-1 pl-5 text-xs">
             <% Object.entries(validationErrors).forEach(([key, message]) => { %>
               <li><%= message %></li>
@@ -49,122 +45,135 @@
       <input type="hidden" name="_method" value="<%= methodOverrideValue %>" />
     <% } %>
 
-    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-slate-800">Method Details</h2>
-      <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-6">
+      <div class="border-b border-slate-100 pb-4">
+        <h2 class="text-base font-bold text-slate-900"><%= translate('admin.researchMethods.form.sectionTitle', 'Rincian Metode Penelitian') %></h2>
+        <p class="mt-1 text-xs text-slate-500"><%= translate('admin.researchMethods.form.sectionSubtitle', 'Konfigurasi kode identifikasi dan penamaan dwibahasa.') %></p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
         <div>
-          <label for="code" class="mb-1 block text-sm font-medium text-slate-700">
-            Code
+          <label for="code" class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <%= translate('admin.researchMethods.form.code', 'Kode Metode') %>
+            <span class="inline-flex items-center justify-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 shadow-xs"><%= translate('admin.researchMethods.form.required', 'Wajib') %></span>
           </label>
           <input
             id="code"
             name="code"
             value="<%= formData.code %>"
             <%= isEdit ? 'readonly' : '' %>
-            class="w-full rounded-lg border <%= validationErrors.code ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-200' %> bg-slate-50 px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring"
-            placeholder="QUALITATIVE"
+            class="mt-2 w-full rounded-lg border <%= validationErrors.code ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> <%= isEdit ? 'bg-slate-100 cursor-not-allowed text-slate-600' : 'bg-white text-slate-900' %> px-4 py-2.5 font-mono text-sm shadow-xs transition focus:outline-none focus:ring-2"
+            placeholder="<%= translate('admin.researchMethods.form.codePlaceholder', 'Contoh: QUALITATIVE') %>"
+            required
           />
-          <p class="mt-1 text-xs text-slate-500">
-            Uppercase identifier used in filters (A–Z, 0–9, underscore). Cannot be changed after creation.
+          <p class="mt-1.5 text-xs text-slate-500">
+            <%= translate('admin.researchMethods.form.codeHelp', 'Pengidentifikasi huruf kapital unik (A–Z, 0–9, garis bawah). Tidak dapat diubah setelah disimpan.') %>
           </p>
-          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.code || '' %></p>
+          <% if (validationErrors.code) { %>
+            <p class="mt-1 text-xs font-medium text-rose-600"><%= validationErrors.code %></p>
+          <% } %>
         </div>
         <div>
-          <label for="sortOrder" class="mb-1 block text-sm font-medium text-slate-700">
-            Sort order
+          <label for="sortOrder" class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <%= translate('admin.researchMethods.form.sortOrder', 'Urutan Tampilan') %>
+            <span class="text-xs font-normal text-slate-500"><%= translate('admin.researchMethods.form.numericBadge', '(angka)') %></span>
           </label>
           <input
             id="sortOrder"
             name="sortOrder"
             type="number"
             value="<%= formData.sortOrder %>"
-            class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-indigo-300 focus:ring-indigo-200 focus:outline-none"
+            class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 font-mono tabular-nums text-sm text-slate-900 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
           />
-          <p class="mt-1 text-xs text-slate-500">
-            Lower numbers appear first in dropdowns and charts.
+          <p class="mt-1.5 text-xs text-slate-500">
+            <%= translate('admin.researchMethods.form.sortOrderHelp', 'Angka lebih kecil tampil lebih awal pada pilihan dropdown formulir karya ilmiah.') %>
           </p>
         </div>
       </div>
 
-      <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <div class="grid gap-6 md:grid-cols-2">
         <div>
-          <label for="name" class="mb-1 block text-sm font-medium text-slate-700">
-            Name (ID)
+          <label for="name" class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <%= translate('admin.researchMethods.form.nameId', 'Nama Metode (Indonesia)') %>
+            <span class="inline-flex items-center justify-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 shadow-xs"><%= translate('admin.researchMethods.form.required', 'Wajib') %></span>
           </label>
           <input
             id="name"
             name="name"
             value="<%= formData.name %>"
-            class="w-full rounded-lg border <%= validationErrors.name ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-200' %> bg-white px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring"
-            placeholder="Kualitatif"
+            class="mt-2 w-full rounded-lg border <%= validationErrors.name ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/30' : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-500/30' %> bg-white px-4 py-2.5 text-sm text-slate-900 shadow-xs transition focus:outline-none focus:ring-2"
+            placeholder="<%= translate('admin.researchMethods.form.nameIdPlaceholder', 'Contoh: Kualitatif') %>"
+            required
           />
-          <p class="mt-1 text-xs text-rose-500"><%= validationErrors.name || '' %></p>
+          <% if (validationErrors.name) { %>
+            <p class="mt-1.5 text-xs font-medium text-rose-600"><%= validationErrors.name %></p>
+          <% } %>
         </div>
         <div>
-          <label for="nameEn" class="mb-1 block text-sm font-medium text-slate-700">
-            Name (EN)
-            <span class="ml-1 text-xs font-normal text-slate-500">(optional)</span>
+          <label for="nameEn" class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <%= translate('admin.researchMethods.form.nameEn', 'Nama Metode (English)') %>
+            <span class="text-xs font-normal text-slate-500"><%= translate('admin.researchMethods.form.optional', '(opsional)') %></span>
           </label>
           <input
             id="nameEn"
             name="nameEn"
             value="<%= formData.nameEn %>"
-            class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-indigo-300 focus:ring-indigo-200 focus:outline-none"
-            placeholder="Qualitative"
+            class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-xs transition focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            placeholder="<%= translate('admin.researchMethods.form.nameEnPlaceholder', 'Contoh: Qualitative') %>"
           />
         </div>
       </div>
 
-      <div class="mt-4 grid gap-4 md:grid-cols-2">
-        <div class="flex items-center gap-3">
+      <div class="grid gap-6 md:grid-cols-2 border-t border-slate-100 pt-5">
+        <div class="flex items-start gap-3">
           <input
             id="isDefault"
             name="isDefault"
             type="checkbox"
             value="on"
             <%= formData.isDefault ? 'checked' : '' %>
-            class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
           />
           <div>
-            <label for="isDefault" class="text-sm font-medium text-slate-700">Default method</label>
+            <label for="isDefault" class="text-sm font-semibold text-slate-900 cursor-pointer"><%= translate('admin.researchMethods.form.isDefaultLabel', 'Metode Standar (Default)') %></label>
             <p class="mt-0.5 text-xs text-slate-500">
-              Default methods are shown first and used in system defaults.
+              <%= translate('admin.researchMethods.form.isDefaultHelp', 'Metode standar sistem yang diprioritaskan pada filter dan default formulir.') %>
             </p>
           </div>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-start gap-3">
           <input
             id="isActive"
             name="isActive"
             type="checkbox"
             value="on"
             <%= formData.isActive ? 'checked' : '' %>
-            class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
           />
           <div>
-            <label for="isActive" class="text-sm font-medium text-slate-700">Active</label>
+            <label for="isActive" class="text-sm font-semibold text-slate-900 cursor-pointer"><%= translate('admin.researchMethods.form.isActiveLabel', 'Status Aktif') %></label>
             <p class="mt-0.5 text-xs text-slate-500">
-              Inactive methods remain in old records but are hidden from new forms.
+              <%= translate('admin.researchMethods.form.isActiveHelp', 'Metode nonaktif tetap tersimpan di riwayat lama namun disembunyikan dari pengunggahan baru.') %>
             </p>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="flex items-center justify-end gap-3">
-      <a
-        href="/admin/research-methods"
-        class="inline-flex items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-800"
-      >
-        Cancel
-      </a>
-      <button
-        type="submit"
-        class="inline-flex items-center rounded-full bg-indigo-500 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:ring-offset-2"
-      >
-        <i data-lucide="save" class="mr-2 h-4 w-4"></i>
-        <%= isEdit ? 'Save changes' : 'Create method' %>
-      </button>
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end border-t border-slate-100 pt-5">
+        <a
+          href="/admin/research-methods"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+        >
+          <%= translate('admin.researchMethods.form.cancel', 'Batal') %>
+        </a>
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+        >
+          <i data-lucide="save" class="h-4 w-4"></i>
+          <%= isEdit ? translate('admin.researchMethods.form.submitUpdate', 'Simpan Perubahan') : translate('admin.researchMethods.form.submitCreate', 'Buat Metode') %>
+        </button>
+      </div>
     </div>
   </form>
 </section>

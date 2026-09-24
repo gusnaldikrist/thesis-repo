@@ -1,10 +1,4 @@
 <section class="space-y-6">
-  <style>
-    .js-enabled [x-cloak] {
-      display: none !important;
-    }
-  </style>
-
   <!-- Header -->
   <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
     <div>
@@ -18,36 +12,34 @@
         href="/admin/backups"
         class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2"
       >
-        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-        </svg>
+        <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
         Back to List
       </a>
     </div>
   </div>
 
   <!-- Estimates Card -->
-  <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg border border-blue-200 p-6">
+  <div class="rounded-xl border border-slate-200 bg-slate-50 p-6">
     <h3 class="text-lg font-semibold text-slate-800 mb-4">Current System Status</h3>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white rounded-lg p-4 shadow-sm">
+      <div class="bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-600 uppercase tracking-wide mb-1">Database Size</div>
-        <div class="text-2xl font-bold text-blue-600"><%= estimates.databaseSize %></div>
-        <div class="text-xs text-slate-500 mt-1">Estimated backup: <%= estimates.estimatedDbBackupSize %></div>
+        <div class="text-2xl font-bold text-indigo-600 tabular-nums"><%= estimates.databaseSize %></div>
+        <div class="text-xs text-slate-500 mt-1">Estimated backup: <span class="tabular-nums"><%= estimates.estimatedDbBackupSize %></span></div>
       </div>
-      <div class="bg-white rounded-lg p-4 shadow-sm">
+      <div class="bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-600 uppercase tracking-wide mb-1">Files Size</div>
-        <div class="text-2xl font-bold text-purple-600"><%= estimates.filesSize %></div>
-        <div class="text-xs text-slate-500 mt-1">Estimated backup: <%= estimates.estimatedFilesBackupSize %></div>
+        <div class="text-2xl font-bold text-indigo-600 tabular-nums"><%= estimates.filesSize %></div>
+        <div class="text-xs text-slate-500 mt-1">Estimated backup: <span class="tabular-nums"><%= estimates.estimatedFilesBackupSize %></span></div>
       </div>
-      <div class="bg-white rounded-lg p-4 shadow-sm">
+      <div class="bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-600 uppercase tracking-wide mb-1">Total Backup Size</div>
-        <div class="text-2xl font-bold text-emerald-600"><%= estimates.estimatedFullBackupSize %></div>
+        <div class="text-2xl font-bold text-emerald-600 tabular-nums"><%= estimates.estimatedFullBackupSize %></div>
         <div class="text-xs text-slate-500 mt-1">Full backup estimate</div>
       </div>
-      <div class="bg-white rounded-lg p-4 shadow-sm">
+      <div class="bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-600 uppercase tracking-wide mb-1">Available Space</div>
-        <div class="text-2xl font-bold text-slate-700"><%= estimates.availableSpace %></div>
+        <div class="text-2xl font-bold text-slate-800 tabular-nums"><%= estimates.availableSpace %></div>
         <div class="text-xs text-slate-500 mt-1">Free disk space</div>
       </div>
     </div>
@@ -75,9 +67,7 @@
             <span class="flex flex-1">
               <span class="flex flex-col">
                 <span class="block text-sm font-medium text-slate-900">
-                  <svg class="w-5 h-5 inline-block mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                  </svg>
+                  <i data-lucide="archive" class="w-5 h-5 inline-block mr-2 text-purple-600"></i>
                   Full Backup (Recommended)
                 </span>
                 <span class="mt-1 flex items-center text-sm text-slate-500">
@@ -88,9 +78,7 @@
                 </span>
               </span>
             </span>
-            <svg class="h-5 w-5 text-emerald-600 hidden radio-check" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-            </svg>
+            <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-600 hidden radio-check"></i>
           </label>
 
           <label class="relative flex cursor-pointer rounded-lg border border-slate-300 bg-white p-4 shadow-sm hover:border-blue-400 focus:outline-none transition">
@@ -104,9 +92,7 @@
             <span class="flex flex-1">
               <span class="flex flex-col">
                 <span class="block text-sm font-medium text-slate-900">
-                  <svg class="w-5 h-5 inline-block mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
-                  </svg>
+                  <i data-lucide="database" class="w-5 h-5 inline-block mr-2 text-blue-600"></i>
                   Database Only
                 </span>
                 <span class="mt-1 flex items-center text-sm text-slate-500">
@@ -117,9 +103,7 @@
                 </span>
               </span>
             </span>
-            <svg class="h-5 w-5 text-blue-600 hidden radio-check" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-            </svg>
+            <i data-lucide="check-circle-2" class="h-5 w-5 text-blue-600 hidden radio-check"></i>
           </label>
 
           <label class="relative flex cursor-pointer rounded-lg border border-slate-300 bg-white p-4 shadow-sm hover:border-amber-400 focus:outline-none transition">
@@ -133,9 +117,7 @@
             <span class="flex flex-1">
               <span class="flex flex-col">
                 <span class="block text-sm font-medium text-slate-900">
-                  <svg class="w-5 h-5 inline-block mr-2 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                  </svg>
+                  <i data-lucide="folder" class="w-5 h-5 inline-block mr-2 text-amber-600"></i>
                   Files Only
                 </span>
                 <span class="mt-1 flex items-center text-sm text-slate-500">
@@ -146,9 +128,7 @@
                 </span>
               </span>
             </span>
-            <svg class="h-5 w-5 text-amber-600 hidden radio-check" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-            </svg>
+            <i data-lucide="check-circle-2" class="h-5 w-5 text-amber-600 hidden radio-check"></i>
           </label>
         </div>
       </div>
@@ -171,9 +151,7 @@
       <!-- Warning Notice -->
       <div class="rounded-lg border border-amber-300 bg-amber-50 p-4">
         <div class="flex">
-          <svg class="h-5 w-5 text-amber-400 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-          </svg>
+          <i data-lucide="alert-triangle" class="h-5 w-5 text-amber-500 mt-0.5"></i>
           <div class="ml-3">
             <h3 class="text-sm font-medium text-amber-800">Important Information</h3>
             <div class="mt-2 text-sm text-amber-700 space-y-1">
@@ -191,11 +169,9 @@
         <button
           type="submit"
           id="submitBtn"
-          class="inline-flex justify-center items-center rounded-lg bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition"
+          class="inline-flex justify-center items-center rounded-lg bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition"
         >
-          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-          </svg>
+          <i data-lucide="check" class="w-5 h-5 mr-2"></i>
           Create Backup
         </button>
         <a
@@ -300,12 +276,15 @@
         progressBar.style.width = progress + '%';
       }, 500);
 
+      const csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
       const response = await fetch('/admin/backups/create', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
         },
         body: JSON.stringify({
+          _csrf: csrfToken,
           backupType,
           notes,
         }),
