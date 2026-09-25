@@ -1,163 +1,158 @@
-# Thesis Repository System
+# SUAKA: Sistem Unggah-Akses Karya Akademik
 
-**System Name:** SUAKA: Sistem Unggah-Akses Karya Akademik  
 **Author:** Gusnaldi Kristiadi Syah  
 **Email:** gusnaldikrist@gmail.com  
-**LinkedIn:** https://id.linkedin.com/in/tristiadis
+**LinkedIn:** https://id.linkedin.com/in/tristiadis  
 
-A production-ready repository platform for managing undergraduate theses. The system supports student submissions, librarian review workflows, public discovery, and analytics while remaining deployable on commodity infrastructure.
+SUAKA is an institutional repository platform for managing, preserving, and publishing undergraduate theses. Built with Node.js, Express, and PostgreSQL, the application provides an administrative workspace for library staff to review and catalogue research works, alongside a public discovery portal for open access research.
 
 ## Features
 
-- 🔐 Authentication with Passport.js, role-based access control, and login lockout protection.
-- 🧾 End-to-end thesis submission wizard with auto-save drafts, advisor assignment, and embargo-aware file uploads.
-- 🗃️ Comprehensive admin dashboard for managing faculties, departments, lecturers, student accounts, and review queues.
-- 📊 Embedded statistics tracking for views, downloads, and metadata exports plus interactive admin analytics.
-- 🌐 Public discovery portal featuring search (full-text enabled), browse by faculty/year/department, and SEO friendly thesis pages with PDF preview and RIS export.
-- 🗂️ Scheduled embargo auto-release job, manual override controls, and access-level enforcement on downloads.
-- 🌍 Indonesian/English localisation with language switcher across public and authenticated interfaces.
-- ⚙️ Redis-backed caching + session persistence, HTTP compression, and Prisma query monitoring for high-traffic deployments.
+- Public discovery portal: Full-text search, multi-criteria filtering (faculty, department, year, research method), bilingual abstract display (Indonesian and English), inline PDF preview, and citation export in APA 7th and BibTeX formats.
+- Guest access by design: Public visitors access repository records anonymously without user registration. Restricted or embargoed files redirect access requests directly to library staff.
+- Thesis management workflow: Internal review queue for librarians (Draft to Approved), metadata cataloguing, and file attachments.
+- Access control and embargo: Timed embargo scheduling with node-cron, automatic release tasks, and permission checks on file downloads.
+- Institutional master data: Management interfaces for faculties, departments, supervisors, examiners, research methods, FAQs, and library service pages.
+- Backup and recovery: Multi-mode backups (full archives, database-only dumps, and physical file packages) with optional encryption, path traversal guards, and live restore monitoring.
+- Security controls: Passport.js authentication, rate-limited login endpoints, configurable login paths, session management with Redis, CSRF token validation, and Helmet headers.
+- Analytics and reporting: Usage metrics for views and file downloads, anonymized IP tracking, and administrative statistics charts.
 
-## Technology Stack
+## Technology stack
 
-- **Runtime:** Node.js 18 LTS
-- **Framework:** Express.js 4 + EJS templating
-- **ORM:** Prisma 5 with PostgreSQL 15+
-- **Authentication:** Passport.js (Local strategy) & express-session
-- **Upload Handling:** Multer + custom file pipeline with checksum validation
-- **Front-end Helpers:** Tailwind CSS, Alpine.js, Chart.js, Dropzone.js, PDF.js, Lucide Icons
-- **Background Tasks:** node-cron for embargo automation
-- **Caching & Metrics:** Redis (sessions + cache), Winston logging, Prisma instrumentation
+- **Runtime:** Node.js 18+ (tested on Node 24 LTS and Node 25)
+- **Application framework:** Express.js 4 and EJS templates
+- **Database and ORM:** PostgreSQL 15+ with Prisma 5
+- **Authentication:** Passport.js (Local strategy) with express-session
+- **CSS and styling:** Tailwind CSS v3 compiled locally via CLI, self-hosted Inter fonts
+- **Client helpers:** Alpine.js, Chart.js, PDF.js, Choices.js
+- **Caching and sessions:** Redis 6+
+- **Background jobs:** node-cron
+- **Logging:** Winston
+- **Test suite:** Jest with 35 test suites and 587 automated tests (100% pass)
 
 ## Prerequisites
 
-- Node.js **18.x** or later
-- npm (bundled with Node.js) or Yarn
-- PostgreSQL **15+**
-- Redis **6+** (required for session store and recommended caching)
-- Recommended: ClamAV or similar for virus scanning uploaded PDFs (optional)
+- Node.js 18.x or newer (Node 20 or 24 LTS recommended)
+- npm (bundled with Node.js)
+- PostgreSQL 15 or newer
+- Redis 6 or newer (used for sessions and caching)
 
 ## Installation
 
-1. **Install dependencies**
+1. Clone the repository and install dependencies:
    ```bash
    npm install
    ```
-2. **Create environment configuration**
+
+2. Configure environment settings:
    ```bash
    cp .env.example .env
    ```
-3. **Set environment variables** (see [Environment Variables](#environment-variables)).
-4. **Prepare the database**
+   Open `.env` and fill in your database credentials and secret keys. Both `SESSION_SECRET` and `CSRF_SECRET` must contain at least 12 characters and avoid placeholder text.
+
+3. Run database migrations:
    ```bash
-   npx prisma migrate dev --name init
+   npx prisma migrate deploy
    npx prisma generate
    ```
-5. **Seed reference data** (optional but recommended for demos)
+
+4. Seed default reference data:
    ```bash
    npm run seed
    ```
-6. **Start the development server**
+   This command provisions default research methods and creates the initial administrator account (`superadmin`).
+
+5. Compile frontend styles:
    ```bash
-   npm run dev
+   npm run build:css
    ```
 
-> **Offline mode** – The repository bundles lightweight stubs for critical dependencies (Express, Prisma Client, bcrypt, etc.) so the codebase remains importable in sandboxed environments. In production, always run `npm install` to use the official packages.
+6. Start the application:
+   ```bash
+   # Development mode with Nodemon
+   npm run dev
 
-## Environment Variables
+   # Production mode
+   npm start
+   ```
+
+Open http://localhost:3000 in your browser. Library administrators can log in at `/login` (or at the custom path set in `ADMIN_LOGIN_PATH`) using username `superadmin` and the default password `ChangeMe123!SuperSecure`. Change this password immediately after your first sign in.
+
+## Environment variables
 
 | Variable | Description |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string (required). |
-| `SESSION_SECRET` | Strong random string for signing sessions (required). |
+| `DATABASE_URL` | PostgreSQL connection URL (required). |
+| `SESSION_SECRET` | Secret key for signing sessions. Must be at least 12 characters (required). |
+| `CSRF_SECRET` | Pepper string for generating CSRF tokens. Must be at least 12 characters (required). |
 | `COOKIE_SECRET` | CSRF cookie signing secret (defaults to `SESSION_SECRET`). |
-| `PORT` | HTTP port (default: `3000`). |
-| `NODE_ENV` | `development` or `production` (affects logging and security defaults). |
-| `LOGIN_MAX_ATTEMPTS` | Maximum login attempts before lockout (default: `5`). |
-| `LOGIN_LOCKOUT_MINUTES` | Lockout duration in minutes (default: `15`). |
-| `STATS_SALT` | Salt used when hashing IP addresses for anonymised statistics (required for GDPR compliance). |
-| `REDIS_URL` | Redis connection string (`redis://`…), required for session store and shared cache. |
-| `CSRF_SECRET` | Strong secret pepper combined with per-session tokens (required). |
-| `CACHE_PREFIX` | Cache namespace prefix (default: `thesis`). |
-| `STATIC_CACHE_SECONDS` | Cache-Control max-age for static assets (default: `86400`). |
-| `EMBARGO_CRON_SCHEDULE` | Cron expression for embargo release job (default: `1 0 * * *`). |
-| `UNIVERSITY_NAME` | Displayed in metadata exports and public pages (default: `University Thesis Repository`). |
-| `PRISMA_SLOW_QUERY_THRESHOLD` | Milliseconds before a query is logged as slow (default: `1000`). |
-| `PRISMA_LOG_QUERIES` | Set to `true` to log all Prisma queries (verbose). |
-| `CSRF_COOKIE_NAME` | Override CSRF cookie key (default: `_csrf`). |
-| `TRUST_PROXY` | Set to `true` when running behind a reverse proxy (default: auto-enabled in production). |
-| `TRUST_PROXY_HOPS` | Number of proxy hops to trust when `TRUST_PROXY` is enabled (default: `1`). |
+| `PORT` | HTTP port for the web server (default: `3000`). |
+| `NODE_ENV` | Environment mode (`development` or `production`). |
+| `ADMIN_LOGIN_PATH` | Custom path for the administrative login form (default: `/login`). |
+| `REDIS_URL` | Redis connection URL for session storage and cache. |
+| `STATS_SALT` | Random salt used to hash visitor IP addresses for privacy-friendly analytics. |
+| `LOGIN_MAX_ATTEMPTS` | Allowed login failures before a temporary lockout (default: `5`). |
+| `LOGIN_LOCKOUT_MINUTES` | Lockout duration in minutes after failed attempts (default: `15`). |
+| `EMBARGO_CRON_SCHEDULE` | Cron expression for the daily embargo release task (default: `1 0 * * *`). |
+| `UNIVERSITY_NAME` | Default institution name used across metadata and views. |
+| `STATIC_CACHE_SECONDS` | Cache duration in seconds for static assets. |
+| `TRUST_PROXY` | Set to `true` when the application runs behind a reverse proxy such as Nginx. |
 
-Review `.env.example` for the complete list, including optional performance and security toggles.
-
-## Running Locally
-
-```bash
-npm run dev
-```
-
-The command starts the Express server with Nodemon, compiles Tailwind via CDN, and auto-loads locale/i18n resources. Access http://localhost:3000 and log in with seeded credentials (`admin` / `admin123`).
-
-### Scripts
-
-- `npm start` – production server without Nodemon
-- `npm run dev` – development server with auto-reload
-- `npm run seed` – run the Prisma seed script
-- `npm test` – run automated test suite (Jest)
-- `npm run test:unit` – run unit tests only
-- `npm run test:integration` – run integration tests only
-- `npm run test:coverage` – run tests with coverage report
+See `.env.example` for the full list of configuration options.
 
 ## Testing
 
-SUAKA includes an automated test suite with Jest (unit and integration tests under `__tests__/`):
+The test suite runs with Jest under Node.js ES module support:
 
 ```bash
-# Run all test suites
+# Run all automated tests
 npm test
 
 # Run unit tests only
 npm run test:unit
 
-# Run with test coverage
+# Run integration tests only
+npm run test:integration
+
+# Run backup and restore test suites
+npm run test:backup
+npm run test:restore
+
+# Run tests with code coverage
 npm run test:coverage
 ```
-
-## Deployment Guide
-
-High-level deployment guidance is provided in [`docs/deployment.md`](docs/deployment.md). It covers:
-
-- Railway/Render quick start
-- VPS setup (Ubuntu on DigitalOcean/Linode)
-- AWS/GCP production considerations
-- Database provisioning and migrations
-- SSL, reverse proxies, and monitoring hooks
 
 ## Troubleshooting
 
 | Issue | Resolution |
 | --- | --- |
-| Cannot connect to PostgreSQL | Verify `DATABASE_URL`, ensure the DB accepts remote connections, and run `npx prisma migrate deploy`. |
-| Login lockout triggered unexpectedly | Adjust `LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_MINUTES` and clear the `auth_lockouts` table if necessary. |
-| Redis unavailable | Sessions and cache require Redis. Verify the service is reachable at `REDIS_URL` and restart the app once the connection succeeds. |
-| PDF preview fails | Confirm files are valid PDFs and accessible in `public/uploads/theses/{id}`; check server logs for Multer errors. |
-| Embargo job not running | Ensure `EMBARGO_CRON_SCHEDULE` is valid and the server imports `src/jobs/embargoJob.js` (done in `server.js`). |
-| CSRF token mismatch | Include `<%- include('partials/csrf') %>` within forms and clear stale cookies during development. |
+| Cannot connect to PostgreSQL | Check `DATABASE_URL` in `.env`, verify database service status, and run `npx prisma migrate deploy`. |
+| Login lockout triggered | Adjust `LOGIN_MAX_ATTEMPTS` or `LOGIN_LOCKOUT_MINUTES` in `.env`, or clear rows from the `auth_lockouts` table. |
+| Redis unavailable | Verify that Redis is running and accessible at `REDIS_URL`. Redis is required for session persistence and caching. |
+| File uploads fail | Verify directory write permissions on `public/uploads/` and confirm files match accepted MIME types and size limits. |
+| Embargo release not running | Check `EMBARGO_CRON_SCHEDULE` in `.env` and verify PM2 or Node logs for `src/jobs/embargoJob.js` execution records. |
+| CSRF validation errors | Ensure form submissions include the `_csrf` token field and requests carry valid session cookies. |
 
-## Project Structure
+## Project structure
 
 ```
 .
-├── docs/                # Extended documentation
-├── prisma/              # Prisma schema & migrations
-├── public/              # Static assets (CSS, JS, uploads)
-├── src/                 # Application code (config, controllers, services, middleware)
-├── views/               # EJS templates
-├── server.js            # Entry point
-├── package.json         # Scripts and dependencies
-└── README.md            # This file
+├── docs/                # Architecture, guides, and security documentation
+├── prisma/              # Prisma schema, migrations, and seed scripts
+├── public/              # Static files (compiled CSS, local fonts, vendor scripts)
+├── src/                 # Application source code
+│   ├── config/          # Environment, passport, session, and path configurations
+│   ├── controllers/     # Route controllers for public and admin features
+│   ├── middleware/      # Authentication, rate limiting, and security filters
+│   ├── routes/          # Express route definitions
+│   ├── services/        # Business logic for theses, backups, and metrics
+│   └── utils/           # Helpers and Winston logger
+├── views/               # EJS layout and page templates
+├── server.js            # HTTP server entry point
+├── package.json         # Package dependencies and task scripts
+└── README.md            # System documentation
 ```
 
 ## License
 
-This project is released under the [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE).
